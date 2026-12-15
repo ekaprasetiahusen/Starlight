@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/MonsterData.gd" id="1_nnm70"]
+
+[resource]
+script = ExtResource("1_nnm70")
+id = "dragon_boss"
+display_name = "Celestial Starlight Dragon"
+zone_id = "AstralSanctum"
+level = 100
+is_boss = true
+max_hp = 65000
+atk = 520
+def = 195
+exp_reward = 95000
+gold_reward = 8500
+starlight_coins_reward = 150
+starlight_coins_chance = 1.0
+model_path = "res://assets/models/monsters/dragon.glb"
+model_scale = 2.5
+respawn_time = 90.0
+drops = Array[Dictionary]([{
+"chance": 0.75,
+"item_id": "egg_dragon",
+"max_qty": 1,
+"min_qty": 1
+}, {
+"chance": 1.0,
+"item_id": "starlight_crown",
+"max_qty": 1,
+"min_qty": 1
+}])

@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/QuestData.gd" id="1_ihx3c"]
+
+[resource]
+script = ExtResource("1_ihx3c")
+id = "q5_tier3"
+display_name = "Perburuan Alpha Viper & Ujian Tier 3"
+issuer_type = "guild"
+issuer_npc_id = "npc_job_master"
+zone_id = "ShroomForest"
+required_level = 50
+description = "Capai Lv. 50 lalu kalahkan 10 Giant Wasp & 1 Alpha Viper di ShroomForest untuk naik ke Tier 3 Master Job."
+objectives = Array[Dictionary]([{
+"required": 10,
+"target_id": "wasp_giant",
+"type": "kill"
+}, {
+"required": 1,
+"target_id": "snake_boss",
+"type": "kill"
+}])
+reward_exp = 26000
+reward_gold = 2500
+reward_starlight_coins = 30
+reward_guild_rank = "B"
+unlocks_zone_id = "StarlightRuins"
+advances_job_tier = 3

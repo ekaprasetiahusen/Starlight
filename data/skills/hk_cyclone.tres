@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/SkillData.gd" id="1_44uq4"]
+
+[resource]
+script = ExtResource("1_44uq4")
+id = "hk_cyclone"
+display_name = "Gale Arrow Storm"
+job_id = "hawkeye"
+tier = 4
+skill_type = "ranged_aoe"
+multiplier = 3.3
+mp_cost = 35
+cooldown = 10.0
+range_m = 11.0
+aoe_radius = 5.0
+effects = {
+"hits": 4,
+"pull_center": true
+}
+description = "Pusaran panah angin 5m menarik musuh ke tengah + damage beruntun."

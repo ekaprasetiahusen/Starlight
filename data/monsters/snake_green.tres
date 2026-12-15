@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/MonsterData.gd" id="1_m78xe"]
+
+[resource]
+script = ExtResource("1_m78xe")
+id = "snake_green"
+display_name = "Forest Snake"
+zone_id = "ShroomForest"
+level = 28
+max_hp = 980
+atk = 82
+def = 30
+exp_reward = 1150
+gold_reward = 110
+model_path = "res://assets/models/monsters/snake.glb"
+drops = Array[Dictionary]([{
+"chance": 0.25,
+"item_id": "food_berries",
+"max_qty": 1,
+"min_qty": 1
+}, {
+"chance": 0.2,
+"item_id": "potion_m",
+"max_qty": 1,
+"min_qty": 1
+}])

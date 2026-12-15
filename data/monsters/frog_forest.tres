@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/MonsterData.gd" id="1_qmjan"]
+
+[resource]
+script = ExtResource("1_qmjan")
+id = "frog_forest"
+display_name = "Forest Frog"
+level = 6
+max_hp = 150
+atk = 18
+def = 6
+exp_reward = 95
+gold_reward = 22
+model_path = "res://assets/models/monsters/frog.glb"
+drops = Array[Dictionary]([{
+"chance": 0.25,
+"item_id": "food_carrot",
+"max_qty": 1,
+"min_qty": 1
+}, {
+"chance": 0.18,
+"item_id": "potion_s",
+"max_qty": 1,
+"min_qty": 1
+}])

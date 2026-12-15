@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/SkillData.gd" id="1_y4wrm"]
+
+[resource]
+script = ExtResource("1_y4wrm")
+id = "k_taunt"
+display_name = "Guardian Roar"
+job_id = "knight"
+tier = 2
+skill_type = "melee_aoe"
+multiplier = 1.1
+mp_cost = 16
+cooldown = 10.0
+range_m = 0.0
+aoe_radius = 5.0
+effects = {
+"duration": 6.0,
+"enemy_atk_pct": -0.15,
+"taunt": true
+}
+description = "Tarik aggro 5m + turunkan ATK musuh -15% (6s)."

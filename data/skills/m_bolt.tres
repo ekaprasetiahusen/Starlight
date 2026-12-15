@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/SkillData.gd" id="1_vf55g"]
+
+[resource]
+script = ExtResource("1_vf55g")
+id = "m_bolt"
+display_name = "Star Bolt"
+job_id = "mage"
+skill_type = "magic_ranged"
+is_magic = true
+multiplier = 1.6
+mp_cost = 10
+cooldown = 2.5
+range_m = 10.0
+description = "Proyektil bintang cepat (MATK)."

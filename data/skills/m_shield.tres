@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/SkillData.gd" id="1_w1hkc"]
+
+[resource]
+script = ExtResource("1_w1hkc")
+id = "m_shield"
+display_name = "Mana Barrier"
+job_id = "mage"
+skill_type = "self_shield"
+is_magic = true
+multiplier = 1.2
+mp_cost = 15
+cooldown = 13.0
+range_m = 0.0
+effects = {
+"duration": 6.0,
+"shield_hp_pct": 0.2,
+"shield_matk_mult": 1.2
+}
+description = "Perisai sihir serap 20% Max HP + 1.2x MATK (6s)."

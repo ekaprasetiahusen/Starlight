@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/SkillData.gd" id="1_aijqg"]
+
+[resource]
+script = ExtResource("1_aijqg")
+id = "ph_eclipse"
+display_name = "Eclipse Assassination"
+job_id = "phantom"
+tier = 4
+is_ultimate = true
+skill_type = "blink_burst"
+multiplier = 4.9
+mp_cost = 46
+cooldown = 14.0
+range_m = 8.5
+aoe_radius = 2.5
+effects = {
+"detonate_poison": true,
+"hits": 6
+}
+description = "Ultimate: Teleport ke belakang target, 6 tebasan bayangan + ledakkan racun."

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/SkillData.gd" id="1_mypmd"]
+
+[resource]
+script = ExtResource("1_mypmd")
+id = "cr_judgment"
+display_name = "Heaven's Bastion"
+job_id = "crusader"
+tier = 4
+is_ultimate = true
+skill_type = "melee_aoe"
+multiplier = 3.8
+mp_cost = 45
+cooldown = 16.0
+range_m = 0.0
+aoe_radius = 6.0
+effects = {
+"heal_max_hp_pct": 0.35,
+"invulnerable": 2.5
+}
+description = "Ultimate: Hantaman cahaya 6m + kebal 2.5s + pulihkan 35% HP."

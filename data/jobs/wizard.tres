@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="JobData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/JobData.gd" id="1_22pop"]
+
+[resource]
+script = ExtResource("1_22pop")
+id = "wizard"
+display_name = "Wizard"
+role_summary = "Penyihir destruktif spesialis menyapu banyak monster sekaligus."
+tier = 2
+parent_job_id = "mage"
+base_job_id = "mage"
+required_level = 20
+required_quest_id = "q3_tier2"
+advancement_cost_gold = 500
+weapon_type = "staff"
+weapon_mesh_path = "res://assets/models/weapons/staff_A.gltf"
+offhand_mesh_path = "res://assets/models/weapons/spellbook_open.gltf"
+weapon_patk = 10
+weapon_matk = 46
+armor_def = 12
+bonus_int = 15
+bonus_vit = 3
+passive_id = "elemental_surge"
+passive_name = "Elemental Surge"
+passive_description = "+15% MATK, radius skill AoE +15%"
+passive_modifiers = {
+"aoe_radius_pct": 0.15,
+"matk_pct": 0.15
+}
+unlocked_skill_ids = Array[String](["wz_meteor", "wz_chain"])

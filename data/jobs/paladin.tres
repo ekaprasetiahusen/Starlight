@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="JobData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/JobData.gd" id="1_tryep"]
+
+[resource]
+script = ExtResource("1_tryep")
+id = "paladin"
+display_name = "Paladin"
+role_summary = "Ksatria suci yang memadukan pertahanan tebal dengan self-heal & cahaya."
+tier = 3
+parent_job_id = "knight"
+required_level = 50
+required_quest_id = "q5_tier3"
+advancement_cost_gold = 3000
+weapon_mesh_path = "res://assets/models/weapons/sword_golden.glb"
+offhand_mesh_path = "res://assets/models/weapons/shield_B.gltf"
+weapon_patk = 72
+weapon_matk = 24
+armor_def = 64
+bonus_str = 10
+bonus_int = 6
+bonus_vit = 18
+passive_id = "holy_vigor"
+passive_name = "Holy Vigor"
+passive_description = "Regen +1.5% Max HP tiap 3 detik saat combat"
+passive_modifiers = {
+"hp_regen_pct_3s": 0.015
+}
+unlocked_skill_ids = Array[String](["p_holy", "p_lance"])

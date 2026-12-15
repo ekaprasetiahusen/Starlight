@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/ItemData.gd" id="1_ssp5p"]
+
+[resource]
+script = ExtResource("1_ssp5p")
+id = "food_carrot"
+display_name = "Crunchy Carrot"
+category = "pet_food"
+description = "Wortel segar favorit Pet (+35 Hunger, +5% Affinity)."
+price_gold = 30
+sell_gold = 12
+model_path = "res://assets/models/items/food_carrot.glb"
+effects = {
+"affinity": 5,
+"hunger": 35
+}

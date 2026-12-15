@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/ItemData.gd" id="1_ddr6e"]
+
+[resource]
+script = ExtResource("1_ddr6e")
+id = "food_pumpkin"
+display_name = "Golden Pumpkin"
+category = "pet_food"
+description = "Labu emas spesial (+50 Hunger, +8% Affinity)."
+price_gold = 75
+sell_gold = 30
+model_path = "res://assets/models/items/food_pumpkin.glb"
+effects = {
+"affinity": 8,
+"hunger": 50
+}

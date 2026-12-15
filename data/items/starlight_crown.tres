@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/ItemData.gd" id="1_1x3hv"]
+
+[resource]
+script = ExtResource("1_1x3hv")
+id = "starlight_crown"
+display_name = "Starlight Crown"
+category = "cosmetic"
+description = "Mahkota kehormatan dari Celestial Starlight Dragon (Lv. 100)."
+sell_gold = 5000
+model_path = "res://assets/models/items/starlight_gems.glb"
+effects = {
+"cosmetic_slot": "head"
+}

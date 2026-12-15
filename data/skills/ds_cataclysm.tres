@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/SkillData.gd" id="1_yhes5"]
+
+[resource]
+script = ExtResource("1_yhes5")
+id = "ds_cataclysm"
+display_name = "Starbreaker Slam"
+job_id = "destroyer"
+tier = 4
+is_ultimate = true
+skill_type = "melee_aoe"
+multiplier = 4.8
+mp_cost = 48
+cooldown = 15.0
+range_m = 4.0
+aoe_radius = 6.0
+effects = {
+"waves": 3
+}
+description = "Ultimate: Lompat & hantam tanah, 3 gelombang retakan bintang."

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StoreItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/StoreItemData.gd" id="1_b66t1"]
+
+[resource]
+script = ExtResource("1_b66t1")
+id = "store_pet_skin_slime"
+display_name = "Pastel Crowned Slime Skin"
+tab = "pet_skins"
+description = "Skin mahkota pastel berkilau untuk Pudding Slime."
+price_starlight_coins = 55
+cosmetic_slot = "pet_slime"
+model_path = "res://assets/models/pets/pet_slime_t2.glb"

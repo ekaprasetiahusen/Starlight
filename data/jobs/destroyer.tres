@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="JobData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/JobData.gd" id="1_48tgd"]
+
+[resource]
+script = ExtResource("1_48tgd")
+id = "destroyer"
+display_name = "Destroyer"
+role_summary = "Penghancur Garis Depan. Spesialis burst fisik brutal untuk Boss ber-HP tebal."
+tier = 4
+parent_job_id = "gladiator"
+required_level = 80
+required_quest_id = "q7_tier4"
+advancement_cost_gold = 12000
+weapon_type = "axe"
+weapon_mesh_path = "res://assets/models/weapons/axe_double.glb"
+weapon_has_starlight_glow = true
+weapon_patk = 175
+armor_def = 55
+bonus_str = 32
+bonus_agi = 10
+bonus_vit = 10
+passive_id = "titan_breaker"
+passive_name = "Titan Breaker"
+passive_description = "+20% PATK, serangan abaikan 20% DEF musuh"
+passive_modifiers = {
+"armor_penetration_pct": 0.2,
+"patk_pct": 0.2
+}
+unlocked_skill_ids = Array[String](["ds_quake", "ds_cataclysm"])

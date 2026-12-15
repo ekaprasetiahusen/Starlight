@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/SkillData.gd" id="1_ge3i7"]
+
+[resource]
+script = ExtResource("1_ge3i7")
+id = "f_guard"
+display_name = "Iron Stance"
+job_id = "fighter"
+skill_type = "self_buff"
+multiplier = 0.0
+mp_cost = 12
+cooldown = 12.0
+range_m = 0.0
+effects = {
+"def_pct": 0.3,
+"duration": 8.0
+}
+description = "+30% DEF selama 8s."

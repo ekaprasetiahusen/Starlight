@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="JobData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/JobData.gd" id="1_rrb0q"]
+
+[resource]
+script = ExtResource("1_rrb0q")
+id = "crusader"
+display_name = "Crusader"
+role_summary = "Benteng Cahaya Bintang. Hampir mustahil tumbang saat duel Boss Lv. 100."
+tier = 4
+parent_job_id = "paladin"
+required_level = 80
+required_quest_id = "q7_tier4"
+advancement_cost_gold = 12000
+weapon_mesh_path = "res://assets/models/weapons/sword_golden.glb"
+offhand_mesh_path = "res://assets/models/weapons/shield_celtic_golden.glb"
+weapon_has_starlight_glow = true
+weapon_patk = 135
+weapon_matk = 55
+armor_def = 120
+bonus_str = 16
+bonus_int = 10
+bonus_vit = 26
+passive_id = "starlight_bastion"
+passive_name = "Starlight Bastion"
+passive_description = "+20% DEF, kebal stun/slow, refleksikan 15% damage fisik"
+passive_modifiers = {
+"cc_immune": true,
+"def_pct": 0.2,
+"reflect_phys_pct": 0.15
+}
+unlocked_skill_ids = Array[String](["cr_consecrate", "cr_judgment"])

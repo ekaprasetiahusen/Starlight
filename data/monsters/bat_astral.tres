@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/MonsterData.gd" id="1_ln026"]
+
+[resource]
+script = ExtResource("1_ln026")
+id = "bat_astral"
+display_name = "Astral Wraith Bat"
+zone_id = "AstralSanctum"
+level = 86
+max_hp = 8800
+atk = 335
+def = 132
+exp_reward = 14500
+gold_reward = 850
+starlight_coins_reward = 3
+starlight_coins_chance = 0.15
+model_path = "res://assets/models/monsters/bat.glb"
+model_scale = 1.2
+drops = Array[Dictionary]([{
+"chance": 0.3,
+"item_id": "potion_l",
+"max_qty": 1,
+"min_qty": 1
+}])

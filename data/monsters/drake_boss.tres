@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/MonsterData.gd" id="1_auj2j"]
+
+[resource]
+script = ExtResource("1_auj2j")
+id = "drake_boss"
+display_name = "Starlight Drake"
+zone_id = "StarlightRuins"
+level = 80
+is_boss = true
+max_hp = 28000
+atk = 340
+def = 125
+exp_reward = 42000
+gold_reward = 3200
+starlight_coins_reward = 60
+starlight_coins_chance = 1.0
+model_path = "res://assets/models/monsters/dragon.glb"
+model_scale = 1.8
+respawn_time = 90.0
+drops = Array[Dictionary]([{
+"chance": 0.4,
+"item_id": "egg_dragon",
+"max_qty": 1,
+"min_qty": 1
+}])

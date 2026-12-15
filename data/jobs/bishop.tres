@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="JobData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/JobData.gd" id="1_67rob"]
+
+[resource]
+script = ExtResource("1_67rob")
+id = "bishop"
+display_name = "Bishop"
+role_summary = "Penjaga suci dengan sustain tak terbatas + damage sihir Holy solid."
+tier = 3
+parent_job_id = "cleric"
+base_job_id = "mage"
+required_level = 50
+required_quest_id = "q5_tier3"
+advancement_cost_gold = 3000
+weapon_type = "staff"
+weapon_mesh_path = "res://assets/models/weapons/staff_holy.glb"
+offhand_mesh_path = "res://assets/models/weapons/shield_C.gltf"
+weapon_patk = 18
+weapon_matk = 84
+armor_def = 46
+bonus_int = 22
+bonus_vit = 12
+passive_id = "divine_ward"
+passive_name = "Divine Ward"
+passive_description = "Saat HP < 35%, otomatis muncul perisai cahaya 30% Max HP (CD 30s)"
+passive_modifiers = {
+"auto_shield_cd": 30.0,
+"auto_shield_hp_pct": 0.3,
+"auto_shield_threshold": 0.35
+}
+unlocked_skill_ids = Array[String](["bs_sanctuary", "bs_aegis_buff"])

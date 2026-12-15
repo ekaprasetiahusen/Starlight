@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/SkillData.gd" id="1_hkxnu"]
+
+[resource]
+script = ExtResource("1_hkxnu")
+id = "r_agility"
+display_name = "Wind Step"
+job_id = "rogue"
+skill_type = "self_buff"
+multiplier = 0.0
+mp_cost = 12
+cooldown = 14.0
+range_m = 0.0
+effects = {
+"crit_rate": 15.0,
+"duration": 8.0,
+"move_speed_pct": 0.25
+}
+description = "+25% Move Speed & +15% Crit Rate selama 8s."

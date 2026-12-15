@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="JobData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/JobData.gd" id="1_va8vr"]
+
+[resource]
+script = ExtResource("1_va8vr")
+id = "warrior"
+display_name = "Warrior"
+role_summary = "Pendekar pedang besar berfokus burst damage dan sapuan area jarak dekat."
+tier = 2
+parent_job_id = "fighter"
+required_level = 20
+required_quest_id = "q3_tier2"
+advancement_cost_gold = 500
+weapon_type = "greatsword"
+weapon_mesh_path = "res://assets/models/weapons/sword_D.gltf"
+weapon_patk = 44
+armor_def = 16
+bonus_str = 14
+bonus_vit = 4
+passive_id = "battle_fury"
+passive_name = "Battle Fury"
+passive_description = "+12% PATK, +10% Attack Speed"
+passive_modifiers = {
+"attack_speed_pct": 0.1,
+"patk_pct": 0.12
+}
+unlocked_skill_ids = Array[String](["w_spin", "w_warcry"])

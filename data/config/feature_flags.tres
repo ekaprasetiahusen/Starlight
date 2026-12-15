@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="FeatureFlags" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/FeatureFlags.gd" id="1_60nx4"]
+
+[resource]
+script = ExtResource("1_60nx4")

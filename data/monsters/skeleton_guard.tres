@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/MonsterData.gd" id="1_fcvfo"]
+
+[resource]
+script = ExtResource("1_fcvfo")
+id = "skeleton_guard"
+display_name = "Ruin Skeleton"
+zone_id = "StarlightRuins"
+level = 68
+max_hp = 5400
+atk = 245
+def = 95
+exp_reward = 7900
+gold_reward = 510
+model_path = "res://assets/models/monsters/skeleton.glb"
+model_scale = 1.05
+drops = Array[Dictionary]([{
+"chance": 0.25,
+"item_id": "potion_l",
+"max_qty": 1,
+"min_qty": 1
+}, {
+"chance": 0.02,
+"item_id": "egg_dragon",
+"max_qty": 1,
+"min_qty": 1
+}])

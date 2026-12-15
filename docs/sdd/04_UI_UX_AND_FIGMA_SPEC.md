@@ -81,7 +81,7 @@ Buat 1 file Figma bernama `StarlightTales_UI` dengan **8 frame** ukuran `1280×7
 
 ### 4.3 `MainMenu.tscn` (Layar Awal Saat Masuk Game)
 - **Latar Belakang:** Mini diorama 3D `StarlightForest` / `SunnyHarbor` hidup dengan kamera *slow pan*, cahaya bintang lembut, dan slime memantul.
-- **Atas-Tengah / Kiri:** Logo besar **Starlight Tales** (gaya bulan sabit & bintang pastel emas-biru).
+- **Atas-Tengah / Kiri:** Logo besar **Starlight Tales** (gaya bulan sabit & bintang pastel emas-biru; sumber vektor awal sudah tersedia di `Ide Game\Starlight.svg` untuk dirasterisasi ke `res://assets/ui/`).
 - **Menu Vertikal Kiri/Tengah (5 Tombol):**
   1. **Lanjutkan (*Continue / Load*)** — Muncul paling atas & menyala hijau/emas **hanya jika `SaveManager.has_save_file()` bernilai `true`** (dilengkapi badge kecil: `StarlightHero • Lv. 12 Fighter • Sunny Harbor`). Jika belum ada save, tombol dalam status nonaktif (*disabled*) atau disembunyikan.
   2. **Mulai Baru (*New Game*)** — Masuk ke `CharacterCreation.tscn` (tampilkan konfirmasi pop-up jika sudah ada save).
@@ -93,7 +93,7 @@ Buat 1 file Figma bernama `StarlightTales_UI` dengan **8 frame** ukuran `1280×7
 Layout 3 kolom responsif:
 - **Kolom Kiri (30% — Kustomisasi Karakter):**
   - Field **Nama Karakter** + tombol dadu *Acak Nama*.
-  - Pemilih **Gaya Tubuh** (`Style A` / `Style B`).
+  - Pemilih **Gender / Karakter Dasar** (`Cowok — Kael [player_*_m.glb]` / `Cewek — Lyra [player_*_f.glb]`, opsional varian `Anime Styled`) & **Gaya Tubuh** (`Style A` / `Style B`).
   - Pemilih **Gaya Rambut** (`Spiky`, `Bob`, `Ponytail`, `Long`) + grid 8 swatch **Warna Rambut**.
   - Grid 4 swatch **Warna Kulit**, 3 tombol **Gaya Mata**, dan 6 swatch **Warna Outfit**.
 - **Kolom Tengah (38% — 3D Chibi Preview Stage):**

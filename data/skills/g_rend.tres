@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/SkillData.gd" id="1_uvbat"]
+
+[resource]
+script = ExtResource("1_uvbat")
+id = "g_rend"
+display_name = "Crimson Rend"
+job_id = "gladiator"
+tier = 3
+skill_type = "melee_cone"
+multiplier = 2.2
+mp_cost = 22
+cooldown = 7.0
+range_m = 3.2
+aoe_radius = 3.0
+effects = {
+"bleed_mult": 0.45,
+"duration": 5.0
+}
+description = "Tebasan berdarah (Bleed 0.45x PATK/s selama 5s)."

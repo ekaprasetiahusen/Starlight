@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/MonsterData.gd" id="1_r8nm2"]
+
+[resource]
+script = ExtResource("1_r8nm2")
+id = "wasp_giant"
+display_name = "Giant Wasp"
+zone_id = "ShroomForest"
+level = 46
+max_hp = 2350
+atk = 148
+def = 54
+exp_reward = 3150
+gold_reward = 240
+model_path = "res://assets/models/monsters/wasp.glb"
+model_scale = 1.1
+drops = Array[Dictionary]([{
+"chance": 0.25,
+"item_id": "potion_m",
+"max_qty": 1,
+"min_qty": 1
+}, {
+"chance": 0.03,
+"item_id": "egg_bat",
+"max_qty": 1,
+"min_qty": 1
+}])

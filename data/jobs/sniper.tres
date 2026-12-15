@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="JobData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/JobData.gd" id="1_qajqc"]
+
+[resource]
+script = ExtResource("1_qajqc")
+id = "sniper"
+display_name = "Sniper"
+role_summary = "Penembak jitu berdaya kritis ekstrem sebelum musuh mendekat."
+tier = 3
+parent_job_id = "ranger"
+base_job_id = "rogue"
+required_level = 50
+required_quest_id = "q5_tier3"
+advancement_cost_gold = 3000
+weapon_type = "bow"
+weapon_mesh_path = "res://assets/models/weapons/bow_golden.glb"
+offhand_mesh_path = "res://assets/models/weapons/quiver.gltf"
+weapon_patk = 88
+armor_def = 28
+bonus_str = 10
+bonus_agi = 24
+passive_id = "lethal_aim"
+passive_name = "Lethal Aim"
+passive_description = "+0.35x Crit Multiplier (1.75x -> 2.10x)"
+passive_modifiers = {
+"crit_mult": 0.35
+}
+unlocked_skill_ids = Array[String](["sn_pierce", "sn_mark"])

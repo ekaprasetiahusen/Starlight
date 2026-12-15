@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/ItemData.gd" id="1_y30w0"]
+
+[resource]
+script = ExtResource("1_y30w0")
+id = "egg_dragon"
+display_name = "Luna Drake Egg"
+category = "pet_egg"
+description = "Telur langka cahaya bintang yang menetas menjadi Luna Drake."
+price_gold = 4000
+sell_gold = 1200
+model_path = "res://assets/models/items/pet_egg.glb"
+effects = {
+"pet_id": "pet_dragon"
+}

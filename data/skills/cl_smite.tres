@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/SkillData.gd" id="1_yin1i"]
+
+[resource]
+script = ExtResource("1_yin1i")
+id = "cl_smite"
+display_name = "Holy Smite"
+job_id = "cleric"
+tier = 2
+skill_type = "magic_aoe"
+is_magic = true
+multiplier = 2.0
+mp_cost = 16
+cooldown = 4.5
+range_m = 9.5
+aoe_radius = 2.5
+description = "Pilar cahaya cepat & hemat MP untuk solo leveling."

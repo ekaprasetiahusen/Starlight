@@ -70,10 +70,10 @@ Saat game pertama kali dibuka, pemain melewati alur berikut:
   exp_required(L) = floor(100 * (L ^ 1.62))
   ```
   - Lv. 1 → 2: `100 EXP`
-  - Lv. 20 → 21 *(Tier 2 Job)*: `12.811 EXP`
-  - Lv. 50 → 51 *(Tier 3 Job)*: `56.517 EXP`
-  - Lv. 80 → 81 *(Tier 4 Ascended Job)*: `121.119 EXP`
-  - Lv. 99 → 100 *(Cap)*: `171.630 EXP`
+  - Lv. 20 → 21 *(Tier 2 Job)*: `12.813 EXP`
+  - Lv. 50 → 51 *(Tier 3 Job)*: `56.536 EXP`
+  - Lv. 80 → 81 *(Tier 4 Ascended Job)*: `121.061 EXP`
+  - Lv. 99 → 100 *(Cap)*: `170.973 EXP`
 - **Hadiah Setiap Naik Level:**
   - `+3 Stat Point` (total `297` poin bebas hingga Lv. 100 + bonus stat permanen dari naik Tier Job)
   - `+1 Skill Point` (setiap skill dapat ditingkatkan hingga `Lv. 10`, `+10%` multiplier per level)

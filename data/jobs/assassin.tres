@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="JobData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/JobData.gd" id="1_82ibt"]
+
+[resource]
+script = ExtResource("1_82ibt")
+id = "assassin"
+display_name = "Assassin"
+role_summary = "Pembunuh bayangan jarak dekat berbasis racun DoT & kombo super cepat."
+tier = 2
+parent_job_id = "rogue"
+base_job_id = "rogue"
+required_level = 20
+required_quest_id = "q3_tier2"
+advancement_cost_gold = 500
+weapon_type = "dagger"
+weapon_mesh_path = "res://assets/models/weapons/dagger_A.gltf"
+offhand_mesh_path = "res://assets/models/weapons/dagger_B.gltf"
+weapon_patk = 40
+armor_def = 14
+bonus_str = 8
+bonus_agi = 10
+passive_id = "shadow_step"
+passive_name = "Shadow Step"
+passive_description = "+12% Evasion, +15% Attack Speed"
+passive_modifiers = {
+"attack_speed_pct": 0.15,
+"evasion": 12.0
+}
+unlocked_skill_ids = Array[String](["as_venom", "as_smoke"])

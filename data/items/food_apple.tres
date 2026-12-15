@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/ItemData.gd" id="1_huutb"]
+
+[resource]
+script = ExtResource("1_huutb")
+id = "food_apple"
+display_name = "Starlight Apple"
+category = "pet_food"
+description = "Makanan Pet manis (+35 Hunger, +5% Affinity)."
+price_gold = 25
+sell_gold = 10
+model_path = "res://assets/models/items/food_apple.glb"
+effects = {
+"affinity": 5,
+"hunger": 35
+}

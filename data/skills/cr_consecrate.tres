@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/SkillData.gd" id="1_vsckp"]
+
+[resource]
+script = ExtResource("1_vsckp")
+id = "cr_consecrate"
+display_name = "Starlight Consecration"
+job_id = "crusader"
+tier = 4
+skill_type = "ground_aoe"
+multiplier = 0.9
+mp_cost = 34
+cooldown = 11.0
+range_m = 0.0
+aoe_radius = 5.5
+effects = {
+"duration": 5.0,
+"self_hp_regen_pct_s": 0.03,
+"tick_rate": 1.0
+}
+description = "Zona cahaya 5s membakar musuh + regen 3% HP/s."

@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="JobData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/JobData.gd" id="1_heo4a"]
+
+[resource]
+script = ExtResource("1_heo4a")
+id = "gladiator"
+display_name = "Gladiator"
+role_summary = "Petarung arena agresif, raja farming cepat di kerumunan monster."
+tier = 3
+parent_job_id = "warrior"
+required_level = 50
+required_quest_id = "q5_tier3"
+advancement_cost_gold = 3000
+weapon_type = "greatsword"
+weapon_mesh_path = "res://assets/models/weapons/claymore.glb"
+weapon_patk = 96
+armor_def = 34
+bonus_str = 22
+bonus_agi = 6
+bonus_vit = 6
+passive_id = "bloodlust"
+passive_name = "Bloodlust"
+passive_description = "Kill pulihkan 6% Max HP & +15% PATK (6s)"
+passive_modifiers = {
+"on_kill_heal_pct": 0.06,
+"on_kill_patk_pct": 0.15
+}
+unlocked_skill_ids = Array[String](["g_cleave", "g_rend"])

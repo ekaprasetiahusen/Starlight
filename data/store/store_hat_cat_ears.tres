@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="StoreItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/StoreItemData.gd" id="1_5cyd6"]
+
+[resource]
+script = ExtResource("1_5cyd6")
+id = "store_hat_cat_ears"
+display_name = "Pastel Cat Ears"
+description = "Bando telinga kucing lucu ala Celestia Luna."
+price_starlight_coins = 35
+cosmetic_slot = "head"
+model_path = "res://assets/models/characters/accessories/hat_cat_ears.glb"

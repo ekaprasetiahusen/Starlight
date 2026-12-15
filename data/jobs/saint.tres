@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="JobData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/JobData.gd" id="1_db124"]
+
+[resource]
+script = ExtResource("1_db124")
+id = "saint"
+display_name = "Saint"
+role_summary = "Orang Suci Bintang. Sinergi puncak dengan Pet evolusi tinggi & nyaris kebal mati."
+tier = 4
+parent_job_id = "bishop"
+base_job_id = "mage"
+required_level = 80
+required_quest_id = "q7_tier4"
+advancement_cost_gold = 12000
+weapon_type = "staff"
+weapon_mesh_path = "res://assets/models/weapons/staff_holy.glb"
+offhand_mesh_path = "res://assets/models/weapons/shield_celtic_golden.glb"
+weapon_has_starlight_glow = true
+weapon_patk = 26
+weapon_matk = 152
+armor_def = 78
+bonus_int = 32
+bonus_vit = 20
+passive_id = "celestial_blessing"
+passive_name = "Celestial Blessing"
+passive_description = "+35% Heal Power, Pet aktif menerima +40% efektivitas buff & damage"
+passive_modifiers = {
+"heal_power_pct": 0.35,
+"pet_effectiveness_pct": 0.4
+}
+unlocked_skill_ids = Array[String](["st_beam", "st_miracle"])

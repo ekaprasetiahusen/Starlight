@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="JobData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/JobData.gd" id="1_jyexr"]
+
+[resource]
+script = ExtResource("1_jyexr")
+id = "shadow"
+display_name = "Shadow"
+role_summary = "Penguasa bayangan dengan DPS single-target sangat mematikan."
+tier = 3
+parent_job_id = "assassin"
+base_job_id = "rogue"
+required_level = 50
+required_quest_id = "q5_tier3"
+advancement_cost_gold = 3000
+weapon_type = "dagger"
+weapon_mesh_path = "res://assets/models/weapons/dagger_B.gltf"
+offhand_mesh_path = "res://assets/models/weapons/dagger.gltf"
+weapon_patk = 90
+armor_def = 30
+bonus_str = 14
+bonus_agi = 20
+passive_id = "venom_mastery"
+passive_name = "Venom Mastery"
+passive_description = "Damage racun +40%, serang musuh keracunan +15% Crit Rate"
+passive_modifiers = {
+"crit_vs_poisoned": 15.0,
+"poison_dmg_pct": 0.4
+}
+unlocked_skill_ids = Array[String](["sh_flurry", "sh_blink"])

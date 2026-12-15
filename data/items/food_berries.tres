@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/ItemData.gd" id="1_nu2fj"]
+
+[resource]
+script = ExtResource("1_nu2fj")
+id = "food_berries"
+display_name = "Forest Berries"
+category = "pet_food"
+description = "Beri hutan wangi (+40 Hunger, +6% Affinity)."
+price_gold = 45
+sell_gold = 18
+model_path = "res://assets/models/items/food_berries.glb"
+effects = {
+"affinity": 6,
+"hunger": 40
+}

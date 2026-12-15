@@ -10,6 +10,14 @@ config/description="3D Stylized Chibi Fantasy Open-Field Action RPG (Level 1-100
 run/main_scene="res://scenes/menus/MainMenu.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 
+[autoload]
+
+EventBus="*res://scripts/autoload/EventBus.gd"
+DataRegistry="*res://scripts/autoload/DataRegistry.gd"
+GameState="*res://scripts/autoload/GameState.gd"
+AudioManager="*res://scripts/autoload/AudioManager.gd"
+SaveManager="*res://scripts/autoload/SaveManager.gd"
+
 [display]
 
 window/size/viewport_width=1280

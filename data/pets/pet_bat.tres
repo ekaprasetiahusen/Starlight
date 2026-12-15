@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="PetData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/PetData.gd" id="1_yj3ph"]
+
+[resource]
+script = ExtResource("1_yj3ph")
+id = "pet_bat"
+display_name = "Moon Wing"
+theme = "Speed / Crit"
+egg_item_id = "egg_bat"
+shop_price_gold = 1200
+passive_stat_type = "agi_crit"
+passive_base_pct = 0.05
+passive_max_pct = 0.22
+passive_description = "+5% -> +22% AGI & Crit Rate (Universal semua Job)"
+active_skill_name = "Sonic Spark"
+active_skill_description = "Serangan sihir ringan + Buff Move Speed selama 4 detik."
+active_skill_effects = {
+"duration": 4.0,
+"magic_mult": 1.1,
+"move_speed_pct": 0.15
+}
+stage_names = Array[String](["Baby Pastel Bat", "Winged Star Bat", "Radiant Astral Wing"])
+stage_model_paths = Array[String](["res://assets/models/pets/pet_bat_t1.glb", "res://assets/models/pets/pet_bat_t2.glb", "res://assets/models/pets/pet_bat_t3.glb"])
+mount_motion_style = "hover"

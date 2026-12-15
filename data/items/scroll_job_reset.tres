@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/ItemData.gd" id="1_tnes3"]
+
+[resource]
+script = ExtResource("1_tnes3")
+id = "scroll_job_reset"
+display_name = "Job Branch Reset Scroll"
+category = "scroll"
+description = "Berpindah cabang Job dalam Base Job yang sama tanpa kehilangan level."
+price_gold = 5000
+sell_gold = 1000
+model_path = "res://assets/models/items/reset_scroll.glb"
+effects = {
+"action": "reset_job_branch"
+}

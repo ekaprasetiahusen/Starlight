@@ -5,13 +5,14 @@
 ---
 
 ## Status Global
-- **Fase Aktif:** `Phase 2 — Core Architecture & Data Layer (Change-Ready)`
-- **Last Completed Phase:** `Phase 1 — Asset Pipeline & 6 VRoid Chibi Per-Job Characters (Verified 0 Errors in Blender & Godot 4.7.2)`
+- **Terakhir Diperbarui:** `2026-12-15`
+- **Fase Aktif:** `Phase 3 — Main Menu, Character Creation, Player Movement & Real-Time Combat`
+- **Last Completed Phase:** `Phase 2 — Core Architecture & Data Layer (114 .tres, 5 Autoloads, 8 Resource Schemas, Stat/Damage Math, Save/Migrate — Verified 100% Pass in Godot 4.7.2)`
 - **Target Repo:** `https://github.com/ekaprasetiahusen/Starlight.git`
 - **Godot Project Path:** `C:\Users\ADMIN\Documents\Create Game\Ide Game\Starlight Tales`
 - **Godot Console CLI:** `C:\Users\ADMIN\Documents\Aplikasi\Godot_v4.7.2-stable_win64_console.exe` (`4.7.2.stable.official.ed1daf0bf`, wrapper `tools\godot_console.cmd`)
 - **Figma MCP:** Aktif (`Devi Novita Sari`, Starter plan)
-- **Last Verified Commit:** `phase-1 (local main)`
+- **Last Verified Commit:** `faaa5a2` *(local `main` — belum di-push ke remote)*
 
 ---
 
@@ -20,34 +21,43 @@
 | Fase | Nama Fase | Status | Commit Hash | Catatan |
 | :--- | :--- | :---: | :---: | :--- |
 | **Phase 0** | Repo, Workspace & Godot 4.7.2 Bootstrap | `[x] Done` | `20f8a81` | Repo Git `Starlight` (`main`), `.gitignore`, `docs/sdd/`, `project.godot` (3D, 7 Collision Layer, full InputMap), `MainMenu.tscn`, `Main.tscn`, `toon_base.gdshader`, Godot import 0 error |
-| **Phase 1** | Asset Pipeline (Blender → GLB) & VRoid Chibi Rig | `[x] Done` | `phase-1` | 6 karakter VRoid Chibi 2.85 kepala per-Job (`player_fighter/rogue/mage_m/f.glb`, 91–135 bone, continuous skinned mesh, Face ShapeKeys, 4 socket, 7 animasi + genggaman 5 jari) + 260 aset dunia/monster/pet/senjata terimport bersih di Godot 4.7.2 (`0 error`) |
-| **Phase 2** | Core Architecture & Data Layer (Change-Ready) | `[ ] Pending` | - | `EventBus`, auto-scan `DataRegistry`, `FeatureFlags`, `SaveManager` (migration + Settings), 21 Job/45 Skill/15 Mob/Pet/Store |
-| **Phase 3** | Main Menu, Character Creation & Real-Time Combat | `[ ] Pending` | - | `MainMenu` (New/Load/Settings/Store/Exit), `CharacterCreation` (+Base Job → `StarlightForest`), WASD/Dash, HUD `[1-5][R]` |
+| **Phase 1** | Asset Pipeline (VRoid + Blender 5.3 → GLB) | `[x] Done` | `faaa5a2` | **191 model `.glb`/`.gltf` terverifikasi (`0 errors` di Godot 4.7.2):** 6 VRoid Chibi per-Job (`player_fighter/rogue/mage_m/f.glb`, 91–135 bone, 58 ShapeKeys, 4 socket, 7 anims) + prototipe `player_starlight_styled.glb` + 6 KayKit NPC (32 anims) + 12 monster + 9 evolusi Pet (+`MountSeatSocket`) + 53 senjata + 11 item + 79 aset dunia (`env_nature`, `env_town`, `env_ruins`) |
+| **Phase 2** | Core Architecture & Data Layer (Change-Ready) | `[x] Done` | `phase-2` | 8 `Resource` schemas, 5 Autoloads (`EventBus`, `DataRegistry` auto-scan+overrides, `GameState`, `AudioManager`, `SaveManager` merge/migrate), `StatCalculator` & `DamageSystem`, **114 `.tres`** (21 Jobs, 45 Skills, 15 Monsters, 3 Universal Pets, 13 Items, 10 Quests, 6 Store, FeatureFlags) + `verify_data_layer.gd` **100% PASS** (`0 errors`) |
+| **Phase 3** | Main Menu, Character Creation & Real-Time Combat | `[ ] Pending` | - | `MainMenu` (New/Load/Settings/Store/Exit), `CharacterCreation` (Gender + Base Job → `StarlightForest`), WASD/Dash, HUD `[1-5][R]` |
 | **Phase 4** | World Maps (6 Zona Lv.1–100), Guild & Gov Quests | `[ ] Pending` | - | Bangun 6 scene (`StarlightForest` start → `SunnyHarbor` Guild & Gov → `SunnyMeadow` → `ShroomForest` → `StarlightRuins` → `AstralSanctum`) |
 | **Phase 5** | 4-Tier Job Advancement (21 Jobs), Passives & 45 Skills | `[ ] Pending` | - | NPC Job Master (Lv.20/50/80), pohon Job 4-Tier, bonus stat & Passive Trait, weapon swap (+glow T4), 6-slot loadout |
 | **Phase 6** | Universal Pet System (Evolution Lv.25/60 & Mount) | `[ ] Pending` | - | Pet bebas semua Job, Hatch Egg, Auto-Loot, Feed, Evolusi Lv.25/60 (Lv.100), **Mount (`M`) +45%/+75% speed & Quick Dismount** |
-| **Phase 7** | Figma UI Polish, Audacity Audio, Boss Lv.100 & Export | `[ ] Pending` | - | Integrasi 8 frame Figma, SFX/BGM Audacity `.ogg`, Final Boss Celestial Starlight Dragon, Save/Load QA, export `.exe` |
+| **Phase 7** | Figma UI Polish, Audacity Audio, Boss Lv.100 & Export | `[ ] Pending` | - | Integrasi `Starlight.svg` + 8 frame Figma, SFX/BGM Audacity `.ogg`/`.wav`, Final Boss Celestial Starlight Dragon, Save/Load QA, export `.exe` |
 
 ---
 
-## Checklist Detail Fase 0 (Selesai)
-- [x] Verifikasi tool lokal (`git`, `Godot_v4.7.2-stable_win64_console.exe`, `blender.exe`, `Figma.exe` + Figma MCP, `audacity.exe`, `VRoidStudio.exe`)
-- [x] Buat folder proyek `C:\Users\ADMIN\Documents\Create Game\Ide Game\Starlight Tales` + helper `tools\godot_console.cmd`
-- [x] Inisialisasi repo Git `https://github.com/ekaprasetiahusen/Starlight.git` (`main`) di `Starlight Tales`
-- [x] Salin folder `sdd/` ke dalam repo `Starlight Tales\docs\sdd\`
-- [x] Buat `.gitignore` khusus Godot 4 + Blender + OS
-- [x] Inisialisasi `project.godot` (Godot 4.7.2, Forward+, 1280×720, 7 Collision Layer 3D, full InputMap termasuk `[1-5]`, `[R]`, `[M]`)
-- [x] Buat kerangka direktori `res://` (*change-ready*: `data/config`, `data/overrides`, `scripts/extensions`), `toon_base.gdshader`, `MainMenu.tscn`, `Main.tscn`
-- [x] Verifikasi buka/import headless dengan `Godot_v4.7.2-stable_win64_console.exe --headless --import` (`191 aset, 0 error`)
-- [x] Commit awal (`phase-0: initialize Starlight Tales Godot 4.7.2 project and SDD`)
+## Checklist Detail Phase 0 & Phase 1 (Selesai)
+- [x] Verifikasi seluruh toolchain lokal (`git`, `Godot_v4.7.2-stable_win64_console.exe`, `blender.exe`, `VRoidStudio.exe`, `Figma.exe` + MCP, `audacity.exe`)
+- [x] Inisialisasi proyek `Starlight Tales` (`project.godot` 3D Forward+, 7 Collision Layer, InputMap lengkap, struktur *change-ready*)
+- [x] Konversi & kurasi 191 model `.glb`/`.gltf` (`characters`, `npcs`, `monsters`, `pets`, `weapons`, `items`, `env_nature`, `env_town`, `env_ruins`) + `toon_base.gdshader`
+- [x] Konversi `AvatarSample_A.vrm` (Cewek/Lyra) & `AvatarSample_C.vrm` (Cowok/Kael) via `tools/chibify_vroid_to_glb.py` → 6 karakter VRoid Chibi 2.85 kepala per-Job (`player_*_m/f.glb`) + uji impor bersih Godot 4.7.2 (`0 errors`)
+- [x] Prototipe gaya anime ramping tanpa kacamata (`player_starlight_styled.glb`) via `tools/style_vrm_anime_hero.py` terimpor bersih di Godot 4.7.2 *(untracked / menunggu keputusan user untuk dipakai atau dipoles dagu)*
+- [x] Sinkronisasi penuh seluruh dokumen SDD (`sdd/` & `Starlight Tales/docs/sdd/`) dengan inventaris aset aktual
 
-## Checklist Berikutnya (Phase 2)
-- [x] Ekspor `AvatarSample_A.vrm` (Cewe) & `AvatarSample_C.vrm` (Cowo) dari VRoid Studio 2.17.1 → konversi ke 6 karakter per-Job (`player_fighter/rogue/mage_m/f.glb`) & import bersih di Godot 4.7.2
-- [ ] Mulai Phase 2: Autoload singletons (`EventBus`, `DataRegistry`, `GameState`, `AudioManager`, `SaveManager`) & 8 Resource schemas + `.tres` data layer (21 Job, 45 Skill, 15 Monster, 3 Pet, 8 Quest, Store)
+## Checklist Detail Phase 2 (Selesai)
+- [x] 8 `Resource` bertipe ketat di `scripts/resources/` (`JobData`, `SkillData`, `MonsterData`, `PetData`, `ItemData`, `QuestData`, `StoreItemData`, `FeatureFlags`)
+- [x] 5 Autoload singletons terdaftar di `project.godot` (`EventBus`, `DataRegistry`, `GameState`, `AudioManager`, `SaveManager`)
+- [x] `StatCalculator.gd` & `DamageSystem.gd` sesuai formula eksak SDD Lv. 1–100 + stacking passive Job + Pet Affinity & Mount Speed
+- [x] Generator `tools/generate_data_tres.gd` → menghasilkan **114 file `.tres`** (`1` FeatureFlags, `21` Jobs, `45` Skills, `15` Monsters, `3` Universal Pets, `13` Items, `10` Quests, `6` Store Items) dengan seluruh path model 3D terverifikasi ada
+- [x] Self-test headless `tools/verify_data_layer.gd` lulus 100% di Godot 4.7.2 (`exit code 0`, `0 errors`)
+
+## Checklist Berikutnya (Phase 3)
+- [ ] Bangun `MainMenu.tscn` (diorama 3D, Continue/Load preview, New Game, Store, Settings, Exit) + `SettingsModal.tscn` + `StoreModal.tscn`
+- [ ] Bangun `CharacterCreation.tscn` (nama, Gender Cowok/Cewek → `player_*_m/f.glb`, aksesori/warna, pilih Base Job Lv. 1 + preview 3D putar 360°)
+- [ ] Bangun `Player.tscn` + `PlayerController.gd` + `CameraRig.gd` + `SkillExecutor.gd` + `Hud.tscn` & real-time combat dasar (`LMB`/`1-5`/`R`/`Q`/`Shift`/`T`)
 
 ---
 
 ## Log Keputusan & Issue Terbuka
-- `2026-12-14`: SDD modular selesai dibuat berdasarkan inventaris nyata 9 pack aset Quaternius di `C:\Users\ADMIN\Documents\Create Game\Ide Game`.
-- **Gap Aset Tercatat:** Belum ada model 3D humanoid *chibi* untuk Player & NPC di folder `Ide Game` → diselesaikan di Phase 1 (generate/rig via Blender script atau tambah pack *KayKit Adventurers* / *Quaternius Modular Characters*).
-- **Gap Audio Tercatat:** Belum ada file BGM/SFX di folder `Ide Game` → siapkan aset CC0 (Pixabay/Freesound) & proses di Audacity pada Phase 7 (placeholder audio disiapkan lebih awal jika perlu).
+- `2026-12-14`: SDD modular selesai dibuat & Phase 0 ter-commit (`20f8a81`).
+- `2026-12-15`: Prototipe karakter prosedural Blender lama dihapus; diganti permanen dengan pipeline **VRoid Studio 2.17.1** (`player_fighter/rogue/mage_m/f.glb`, commit `faaa5a2`). Kesiapan aset 3D kini **~99%**.
+- **Catatan Prototipe `player_starlight_styled.glb`:** Sudah terimpor di Godot (`0 errors`), namun jika ingin dijadikan model playable (bukan sekadar prototipe), ujung dagu perlu dihaluskan agar tidak terlalu lancip ke bawah + perlu ditambah 7 klip animasi gameplay & 4 socket.
+- **Gap Tersisa (Non-Blocker untuk Phase 2–6):**
+  1. **UI 2D (`res://assets/ui/`):** Masih kosong (ada `Starlight.svg` di root `Ide Game\` untuk logo); Phase 2–6 memakai fallback `StyleBoxFlat` pastel, dipoles Figma di Phase 7.
+  2. **Audio BGM/SFX (`res://assets/audio/`):** Masih kosong; siapkan aset CC0 & olah di Audacity pada Phase 7.
+  3. **Animasi Ekspansi *(Opsional)*:** `Elf/Orc` (`npcs/`) dan `Imp/Puglin` (`monsters/`) belum memiliki klip animasi (`0 anims`).

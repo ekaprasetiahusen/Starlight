@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/MonsterData.gd" id="1_4cm0b"]
+
+[resource]
+script = ExtResource("1_4cm0b")
+id = "bat_star"
+display_name = "Starlight Bat"
+zone_id = "StarlightRuins"
+level = 58
+max_hp = 3600
+atk = 195
+def = 72
+exp_reward = 5200
+gold_reward = 360
+model_path = "res://assets/models/monsters/bat.glb"
+drops = Array[Dictionary]([{
+"chance": 0.3,
+"item_id": "food_pumpkin",
+"max_qty": 1,
+"min_qty": 1
+}, {
+"chance": 0.2,
+"item_id": "potion_l",
+"max_qty": 1,
+"min_qty": 1
+}])

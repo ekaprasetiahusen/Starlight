@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="JobData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/JobData.gd" id="1_upwms"]
+
+[resource]
+script = ExtResource("1_upwms")
+id = "ranger"
+display_name = "Ranger"
+role_summary = "Pemanah jarak jauh spesialis kiting sambil menghindari serangan monster."
+tier = 2
+parent_job_id = "rogue"
+base_job_id = "rogue"
+required_level = 20
+required_quest_id = "q3_tier2"
+advancement_cost_gold = 500
+weapon_type = "bow"
+weapon_mesh_path = "res://assets/models/weapons/bow_A_withString.gltf"
+offhand_mesh_path = "res://assets/models/weapons/quiver.gltf"
+weapon_patk = 38
+armor_def = 14
+bonus_str = 6
+bonus_agi = 12
+passive_id = "eagle_eye"
+passive_name = "Eagle Eye"
+passive_description = "+2.5m jangkauan panah, +10% Crit Rate"
+passive_modifiers = {
+"bow_range_bonus": 2.5,
+"crit_rate": 10.0
+}
+unlocked_skill_ids = Array[String](["rg_volley", "rg_backflip"])

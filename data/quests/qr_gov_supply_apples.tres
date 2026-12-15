@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/QuestData.gd" id="1_8a0yb"]
+
+[resource]
+script = ExtResource("1_8a0yb")
+id = "qr_gov_supply_apples"
+display_name = "[Harian Pemerintah] Pasokan Apel Kota"
+issuer_type = "government"
+issuer_npc_id = "npc_governor"
+zone_id = "SunnyHarbor"
+required_level = 5
+is_repeatable = true
+description = "Misi harian Pemerintah: kirim 3 Starlight Apple ke Balai Kota SunnyHarbor."
+objectives = Array[Dictionary]([{
+"required": 3,
+"target_id": "food_apple",
+"type": "deliver"
+}])
+reward_exp = 300
+reward_gold = 180
+reward_starlight_coins = 10

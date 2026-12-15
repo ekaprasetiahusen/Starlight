@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/SkillData.gd" id="1_wbkwm"]
+
+[resource]
+script = ExtResource("1_wbkwm")
+id = "k_bash"
+display_name = "Shield Bash"
+job_id = "knight"
+tier = 2
+skill_type = "melee_cone"
+multiplier = 1.8
+mp_cost = 14
+cooldown = 6.0
+range_m = 2.8
+aoe_radius = 2.5
+effects = {
+"stun": 1.5
+}
+description = "Hantaman perisai stun musuh 1.5s."

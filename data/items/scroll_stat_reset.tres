@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/ItemData.gd" id="1_g0oop"]
+
+[resource]
+script = ExtResource("1_g0oop")
+id = "scroll_stat_reset"
+display_name = "Stat Reset Scroll"
+category = "scroll"
+description = "Mengembalikan seluruh Stat Point bebas untuk dialokasikan ulang."
+price_gold = 1000
+sell_gold = 250
+model_path = "res://assets/models/items/reset_scroll.glb"
+effects = {
+"action": "reset_stats"
+}

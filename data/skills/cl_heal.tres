@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/SkillData.gd" id="1_0k1yb"]
+
+[resource]
+script = ExtResource("1_0k1yb")
+id = "cl_heal"
+display_name = "Blessing Light"
+job_id = "cleric"
+tier = 2
+skill_type = "heal"
+is_magic = true
+multiplier = 2.2
+mp_cost = 20
+cooldown = 8.0
+range_m = 0.0
+effects = {
+"heal_pet": true
+}
+description = "Pulihkan HP Player & Pet sebesar MATK * 2.2."

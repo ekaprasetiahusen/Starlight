@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/MonsterData.gd" id="1_r4xw0"]
+
+[resource]
+script = ExtResource("1_r4xw0")
+id = "slime_king"
+display_name = "King Slime"
+zone_id = "SunnyMeadow"
+level = 22
+is_mini_boss = true
+max_hp = 2600
+atk = 76
+def = 26
+exp_reward = 2800
+gold_reward = 350
+starlight_coins_reward = 15
+starlight_coins_chance = 1.0
+model_path = "res://assets/models/monsters/slime.glb"
+model_scale = 2.0
+respawn_time = 45.0
+drops = Array[Dictionary]([{
+"chance": 0.35,
+"item_id": "egg_slime",
+"max_qty": 1,
+"min_qty": 1
+}])

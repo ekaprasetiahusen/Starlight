@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/QuestData.gd" id="1_8e5dc"]
+
+[resource]
+script = ExtResource("1_8e5dc")
+id = "q1_newcomer_forest"
+display_name = "Pendatang Baru di Dunia Starlight"
+issuer_npc_id = "npc_forest_guide"
+description = "Bicara dengan Pemandu Hutan di StarlightForest, kalahkan 3 Blue Slime, lalu berjalan menuju gerbang Kota SunnyHarbor."
+objectives = Array[Dictionary]([{
+"required": 3,
+"target_id": "slime_blue",
+"type": "kill"
+}, {
+"required": 1,
+"target_id": "SunnyHarbor",
+"type": "visit"
+}])
+reward_exp = 180
+reward_gold = 150
+reward_items = Array[Dictionary]([{
+"item_id": "egg_slime",
+"qty": 1
+}])
+unlocks_zone_id = "SunnyHarbor"

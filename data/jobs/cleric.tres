@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="JobData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/JobData.gd" id="1_m5gvf"]
+
+[resource]
+script = ExtResource("1_m5gvf")
+id = "cleric"
+display_name = "Cleric"
+role_summary = "Pendeta cahaya tahan lama berkat heal mandiri & buff Pet."
+tier = 2
+parent_job_id = "mage"
+base_job_id = "mage"
+required_level = 20
+required_quest_id = "q3_tier2"
+advancement_cost_gold = 500
+weapon_type = "staff"
+weapon_mesh_path = "res://assets/models/weapons/staff_B.gltf"
+offhand_mesh_path = "res://assets/models/weapons/shield_badge_color.gltf"
+weapon_patk = 12
+weapon_matk = 38
+armor_def = 22
+bonus_int = 11
+bonus_vit = 7
+passive_id = "graceful_light"
+passive_name = "Graceful Light"
+passive_description = "+20% Heal Power, +10% Max HP"
+passive_modifiers = {
+"heal_power_pct": 0.2,
+"max_hp_pct": 0.1
+}
+unlocked_skill_ids = Array[String](["cl_heal", "cl_smite"])

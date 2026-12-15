@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/QuestData.gd" id="1_vksn3"]
+
+[resource]
+script = ExtResource("1_vksn3")
+id = "q2_citizen_registration"
+display_name = "Registrasi Warga Baru"
+issuer_type = "government"
+issuer_npc_id = "npc_governor"
+zone_id = "SunnyHarbor"
+required_level = 5
+description = "Lapor ke Pejabat Pemerintah di Balai Kota SunnyHarbor dan daftarkan diri ke Balai Guild."
+objectives = Array[Dictionary]([{
+"required": 1,
+"target_id": "npc_governor",
+"type": "talk"
+}, {
+"required": 1,
+"target_id": "npc_guild_receptionist",
+"type": "talk"
+}])
+reward_exp = 320
+reward_gold = 200
+reward_starlight_coins = 20
+reward_items = Array[Dictionary]([{
+"item_id": "potion_s",
+"qty": 3
+}])
+reward_guild_rank = "E"
+reward_citizen_title = "Citizen"
+unlocks_zone_id = "SunnyMeadow"

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/SkillData.gd" id="1_8s0k1"]
+
+[resource]
+script = ExtResource("1_8s0k1")
+id = "sn_pierce"
+display_name = "Starlight Snipe"
+job_id = "sniper"
+tier = 3
+skill_type = "ranged_line"
+multiplier = 3.1
+mp_cost = 26
+cooldown = 8.5
+range_m = 11.0
+aoe_radius = 1.2
+effects = {
+"extra_crit_rate": 30.0
+}
+description = "Tembakan menembus 11m dengan +30% Crit Rate."

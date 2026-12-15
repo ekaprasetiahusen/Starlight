@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="JobData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/JobData.gd" id="1_1kvws"]
+
+[resource]
+script = ExtResource("1_1kvws")
+id = "rogue"
+display_name = "Rogue"
+role_summary = "Karakter lincah dengan mobilitas & critical tinggi untuk hit-and-run."
+base_job_id = "rogue"
+weapon_type = "dagger"
+weapon_mesh_path = "res://assets/models/weapons/dagger_A.gltf"
+weapon_patk = 11
+armor_def = 5
+bonus_str = 3
+bonus_agi = 5
+passive_id = "nimble_feet"
+passive_name = "Nimble Feet"
+passive_description = "+10% Move Speed, +5% Crit Rate"
+passive_modifiers = {
+"crit_rate": 5.0,
+"move_speed_pct": 0.1
+}
+unlocked_skill_ids = Array[String](["r_dash", "r_agility", "r_throw"])

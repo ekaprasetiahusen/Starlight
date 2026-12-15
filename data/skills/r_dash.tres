@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/SkillData.gd" id="1_baigi"]
+
+[resource]
+script = ExtResource("1_baigi")
+id = "r_dash"
+display_name = "Quick Strike"
+job_id = "rogue"
+skill_type = "dash_melee"
+multiplier = 1.4
+mp_cost = 8
+cooldown = 3.5
+range_m = 4.5
+description = "Menerjang cepat ke target."

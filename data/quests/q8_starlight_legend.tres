@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/QuestData.gd" id="1_xbtga"]
+
+[resource]
+script = ExtResource("1_xbtga")
+id = "q8_starlight_legend"
+display_name = "Penguasa Langit Starlight"
+issuer_type = "guild_government"
+issuer_npc_id = "npc_governor"
+zone_id = "AstralSanctum"
+required_level = 95
+description = "Misi puncak gabungan Guild & Pemerintah: taklukkan Celestial Starlight Dragon (Lv. 100) di AstralSanctum."
+objectives = Array[Dictionary]([{
+"required": 1,
+"target_id": "dragon_boss",
+"type": "kill"
+}])
+reward_exp = 150000
+reward_gold = 15000
+reward_starlight_coins = 200
+reward_items = Array[Dictionary]([{
+"item_id": "starlight_crown",
+"qty": 1
+}])
+reward_guild_rank = "S"
+reward_citizen_title = "Legend of Starlight"

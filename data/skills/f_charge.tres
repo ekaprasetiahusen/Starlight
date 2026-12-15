@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/SkillData.gd" id="1_h136u"]
+
+[resource]
+script = ExtResource("1_h136u")
+id = "f_charge"
+display_name = "Vanguard Charge"
+job_id = "fighter"
+skill_type = "dash_melee"
+multiplier = 1.35
+mp_cost = 10
+cooldown = 5.0
+range_m = 5.0
+aoe_radius = 1.5
+effects = {
+"knockback": 1.8
+}
+description = "Menerjang maju 5m ke target + mini knockback."

@@ -31,24 +31,21 @@ Di sesi mana pun (termasuk sesi baru), user cukup mengetik:
 
 ---
 
-## Phase 1 — Asset Pipeline (Blender 5.3 → GLB) & Base Chibi Rig
+## Phase 1 — Asset Pipeline (VRoid + Blender 5.3 → GLB) & 3D Asset Verification *(SELESAI)*
 - **Baca Sebelum Eksekusi:** `03_ASSET_AND_TOOL_PIPELINE.md`, `02_TECHNICAL_ARCHITECTURE.md` (Bagian 7).
-- **Tujuan:** Mengonversi aset 3D terpilih dari `C:\Users\ADMIN\Documents\Create Game\Ide Game` menjadi `.glb` ringan di `Starlight/assets/models/`, serta menghasilkan base Chibi Player/NPC rig, Pet Egg, Gold Coin, dan material Toon Shading.
-- **Tugas:**
-  1. Tulis `tools/blender_batch_export.py` untuk mengonversi daftar aset prioritas (10 mesh monster/boss dasar, 19 senjata/perisai 4 tier, aset lingkungan kunci untuk 6 map termasuk `StarlightForest` & gedung Guild/Pemerintah, potion, makanan pet) ke format `.glb` (`export_yup=True`, animasi aktif untuk monster).
-  2. Salin langsung file `.gltf`/`.bin`/tekstur pilihan dari `Ultimate Fantasy RTS - Aug 2022\glTF\` untuk kota `SunnyHarbor`.
-  3. Tulis `tools/generate_chibi_rig.py` dan jalankan dengan Blender 5.3 headless untuk menghasilkan:
-     - `assets/models/characters/player_chibi.glb` (rigged + animasi `Idle`, `Run`, `Attack_Melee`, `Attack_Cast`, `Dash`, `Sit_Mount`, `Pose_Fighter/Rogue/Mage`, 4 sub-mesh rambut modular `Hair_Spiky/Bob/Ponytail/Long`, dan material slot terpisah `Mat_Skin/Hair/OutfitPrimary/Eyes`)
-     - `assets/models/characters/npc_base.glb` & aksesoris Store (`hat_wizard_star.glb`, `hat_cat_ears.glb`)
-     - `assets/models/items/pet_egg.glb` & `gold_coin.glb`
-     - Varian evolusi Pet Stage 1–3 (`pet_slime_t1..t3.glb`, `pet_bat_t1..t3.glb`, `pet_dragon_t1..t3.glb`) lengkap dengan `MountSeatSocket` pada Stage 2 & Stage 3.
-  4. Buat `assets/materials/toon_base.gdshader` (cel-shading cerah 2-band + rim light lembut).
+- **Tujuan:** Mengonversi seluruh aset 3D terpilih ke `.glb`/`.gltf` terverifikasi di `Starlight Tales/assets/models/`, membangun 6 karakter VRoid Chibi per-Job (Cowok/Cewek), NPC beranimasi KayKit, evolusi Pet Stage 1–3 + `MountSeatSocket`, item drop, serta shader cel-shading.
+- **Tugas (Seluruhnya Terealisasi):**
+  1. Jalankan `tools/batch_export_quaternius.py` untuk mengekspor monster beranimasi (10 mob + perbaikan material `Principled BSDF`), senjata Quaternius/staff, item potion/makanan, & 26 aset alam (`env_nature/`) ke `.glb`.
+  2. Salin & kurasi aset PBR modern `KayKit_Adventurers_2.0_FREE` (6 NPC + 26 animasi), `KayKit_FantasyWeaponsBits_1.0_FREE` (53 senjata total), `KayKit_Dungeon_Pack_1.1_FREE` (30 `env_ruins/`), `Ultimate Fantasy RTS` (23 `env_town/`), `Fantasy Races` (4 `npcs/`), & `Bestiary` (`imp`, `puglin`).
+  3. Jalankan `tools/build_kaykit_combat_anims.py` (`Rig_Medium_CombatMount.glb` + 4 `hair_*.glb` + 3 `accessories/*.glb`) dan `tools/build_pet_evolutions_and_items.py` (9 `pet_*_t1..t3.glb` + `MountSeatSocket` + `gold_coin`, `pet_egg`, `reset_scroll`, `starlight_gems`).
+  4. Jalankan `tools/chibify_vroid_to_glb.py` untuk mengonversi `AvatarSample_A.vrm` (Cewek/Lyra) & `AvatarSample_C.vrm` (Cowok/Kael) menjadi 6 karakter Chibi 2.85 kepala per-Job (`player_fighter/rogue/mage_m/f.glb` — 91–135 bone, *continuous skinned mesh*, 58 Facial Shape Keys, 4 socket, & 7 animasi termasuk genggaman 5 jari & `Sit_Mount`), plus prototipe opsional `player_starlight_styled.glb` via `tools/style_vrm_anime_hero.py`.
+  5. Buat `assets/materials/toon_base.gdshader` dan verifikasi otomatis lewat `tools/verify_all_assets.py` (21/21 PASS) serta Godot CLI `--headless --import` (`0 errors`).
 - **Verifikasi CLI:**
   ```powershell
-  & "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" --background --python "C:\Users\ADMIN\Documents\Create Game\Ide Game\Starlight Tales\tools\blender_batch_export.py"
+  & "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" --background --python "C:\Users\ADMIN\Documents\Create Game\Ide Game\Starlight Tales\tools\verify_all_assets.py"
   & "C:\Users\ADMIN\Documents\Aplikasi\Godot_v4.7.2-stable_win64_console.exe" --path "C:\Users\ADMIN\Documents\Create Game\Ide Game\Starlight Tales" --headless --import
   ```
-- **Definition of Done:** Seluruh `.glb` terimport bersih oleh Godot tanpa error mesh/skeleton; ukuran repo tetap ringan (< 150 MB); commit `phase-1: export 3D GLB assets via Blender 5.3 and create chibi rig`.
+- **Definition of Done:** 191 model `.glb`/`.gltf` terimpor bersih oleh Godot 4.7.2 (`0 errors`); commit `faaa5a2`.
 
 ---
 
@@ -74,7 +71,7 @@ Di sesi mana pun (termasuk sesi baru), user cukup mengetik:
 - **Tujuan:** Membangun alur masuk game lengkap (**Main Menu → Character Creation + Pilih Base Job → Masuk Gameplay**) serta prototipe *combat real-time* yang responsif.
 - **Tugas:**
   1. Bangun **`MainMenu.tscn`** & `MainMenuController.gd` (latar diorama 3D, tombol **Lanjutkan/Load** dengan preview save otomatis jika ada, **Mulai Baru**, **Store**, **Pengaturan**, **Keluar**), plus **`SettingsModal.tscn`** (Audio/Display/Graphics/Controls → `starlight_settings.json`) dan **`StoreModal.tscn`** (beli & equip kosmetik/bundle dengan Gold/Starlight Coins).
-  2. Bangun **`CharacterCreation.tscn`**, `CharacterCreationController.gd`, & `CharacterAppearanceApplier.gd`: input nama, kustomisasi gaya tubuh/rambut/warna/mata/outfit dengan **preview 3D chibi yang bisa diputar**, dan pemilihan **Base Job Lv. 1 (Fighter / Rogue / Mage)** lengkap dengan preview senjata & **3 skill awal** → klik **Mulai Petualangan** masuk ke `Main.tscn`.
+  2. Bangun **`CharacterCreation.tscn`**, `CharacterCreationController.gd`, & `CharacterAppearanceApplier.gd`: input nama, pilihan **Gender (Cowok/Cewek → `player_*_m/f.glb`)**, aksesoris/rambut modular & tint warna dengan **preview 3D VRoid chibi yang bisa diputar**, dan pemilihan **Base Job Lv. 1 (Fighter / Rogue / Mage)** lengkap dengan preview senjata di `RightHandSocket` & **3 skill awal** → klik **Mulai Petualangan** masuk ke `Main.tscn`.
   3. Bangun `CameraRig.gd` (3rd-person orbit dengan RMB-drag, smooth follow, zoom scroll, SpringArm anti-tembus tembok) dan `Player.tscn` + `PlayerController.gd` (WASD, Dash `Shift`, soft auto-target + klik target + `Tab`, menerapkan `CharacterAppearanceApplier.gd`).
   4. Bangun `TargetRingDecal` merah, `FloatingDamage.tscn`, `SkillExecutor.gd` + VFX dasar (`SlashArc.tscn`, `Projectile.tscn`, `AoERing.tscn`), Basic Hit (`LMB`/`Space`), **6 slot skill (`1–5` + `[R]` Ultimate)**, Potion (`Q`), dan mode **AUTO (`T`)**.
   5. Bangun `Hud.tscn` (Player HP/MP/EXP + nama & job terpilih, Target HP Bar, Hotbar cooldown radial, tombol `AUTO`, Combat Log, dan `PauseModal.tscn` via `Esc`).

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="StoreItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/StoreItemData.gd" id="1_mo4bt"]
+
+[resource]
+script = ExtResource("1_mo4bt")
+id = "store_hat_wizard_star"
+display_name = "Starlight Wizard Hat"
+description = "Topi penyihir bintang pastel untuk HeadAccessorySocket."
+price_starlight_coins = 40
+cosmetic_slot = "head"
+model_path = "res://assets/models/characters/accessories/hat_wizard_star.glb"

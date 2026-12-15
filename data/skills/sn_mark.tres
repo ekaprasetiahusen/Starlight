@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/SkillData.gd" id="1_u37eo"]
+
+[resource]
+script = ExtResource("1_u37eo")
+id = "sn_mark"
+display_name = "Hunter's Mark"
+job_id = "sniper"
+tier = 3
+skill_type = "debuff"
+multiplier = 1.2
+mp_cost = 18
+cooldown = 11.0
+range_m = 12.0
+effects = {
+"crit_dmg_taken_pct": 0.25,
+"duration": 8.0
+}
+description = "Tandai musuh 8s: terima +25% damage kritis dari Player & Pet."

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="JobData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/JobData.gd" id="1_utges"]
+
+[resource]
+script = ExtResource("1_utges")
+id = "mage"
+display_name = "Mage"
+role_summary = "Penyihir pemula dengan serangan elemen jarak jauh dan kontrol area."
+base_job_id = "mage"
+weapon_type = "staff"
+weapon_mesh_path = "res://assets/models/weapons/wooden_staff.glb"
+weapon_patk = 4
+weapon_matk = 14
+armor_def = 5
+bonus_int = 6
+bonus_vit = 2
+passive_id = "arcane_flow"
+passive_name = "Arcane Flow"
+passive_description = "Regen +2 MP/detik, +8% Max MP"
+passive_modifiers = {
+"max_mp_pct": 0.08,
+"mp_regen_per_sec": 2.0
+}
+unlocked_skill_ids = Array[String](["m_bolt", "m_nova", "m_shield"])

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="JobData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/JobData.gd" id="1_430q4"]
+
+[resource]
+script = ExtResource("1_430q4")
+id = "fighter"
+display_name = "Fighter"
+role_summary = "Petarung jarak dekat seimbang, mudah dimainkan untuk pemula. Fokus: STR & VIT."
+weapon_mesh_path = "res://assets/models/weapons/sword_A.gltf"
+offhand_mesh_path = "res://assets/models/weapons/shield_round_color.gltf"
+weapon_patk = 12
+armor_def = 8
+bonus_str = 4
+bonus_vit = 4
+passive_id = "sturdy_body"
+passive_name = "Sturdy Body"
+passive_description = "+10% Max HP"
+passive_modifiers = {
+"max_hp_pct": 0.1
+}
+unlocked_skill_ids = Array[String](["f_slash", "f_guard", "f_charge"])

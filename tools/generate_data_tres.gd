@@ -1,0 +1,682 @@
+extends SceneTree
+
+# Generates all Starlight Tales Phase 2 .tres resources directly via Godot 4.7.2 ResourceSaver
+# Run: Godot_v4.7.2-stable_win64_console.exe --path "<project>" --headless --script "res://tools/generate_data_tres.gd"
+
+const WEAPON_DIR: String = "res://assets/models/weapons/"
+const MONSTER_DIR: String = "res://assets/models/monsters/"
+const PET_DIR: String = "res://assets/models/pets/"
+const ITEM_DIR: String = "res://assets/models/items/"
+const ACC_DIR: String = "res://assets/models/characters/accessories/"
+
+
+func _init() -> void:
+	_ensure_dirs()
+	var counts: Dictionary = {
+		"config": _gen_config(),
+		"jobs": _gen_jobs(),
+		"skills": _gen_skills(),
+		"monsters": _gen_monsters(),
+		"pets": _gen_pets(),
+		"items": _gen_items(),
+		"quests": _gen_quests(),
+		"store": _gen_store(),
+	}
+	print("GENERATED STARLIGHT TALES DATA LAYER: ", JSON.stringify(counts))
+	quit(0)
+
+
+func _ensure_dirs() -> void:
+	for sub: String in ["config", "overrides", "jobs", "skills", "monsters", "pets", "items", "quests", "store"]:
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://data/" + sub))
+
+
+func _save(res: Resource, path: String) -> void:
+	var err: Error = ResourceSaver.save(res, path)
+	if err != OK:
+		push_error("Failed saving %s (err=%d)" % [path, err])
+
+
+func _gen_config() -> int:
+	var ff: FeatureFlags = FeatureFlags.new()
+	ff.enable_auto_battle = true
+	ff.enable_pet_mount = true
+	ff.enable_store = true
+	ff.enable_repeatable_quests = true
+	ff.enable_starlight_styled_model = false
+	ff.enable_debug_overlay = false
+	_save(ff, "res://data/config/feature_flags.tres")
+	return 1
+
+
+func _gen_jobs() -> int:
+	# Exact 21 Jobs across 4 Tiers (01_GAME_DESIGN_AND_SYSTEMS.md Section 4.4)
+	var specs: Array[Dictionary] = [
+		# --- FIGHTER LINE ---
+		{
+			"id": "fighter", "name": "Fighter", "tier": 1, "parent": "", "base": "fighter",
+			"lv": 1, "quest": "", "cost": 0, "wtype": "sword",
+			"wmesh": WEAPON_DIR + "sword_A.gltf", "omesh": WEAPON_DIR + "shield_round_color.gltf", "glow": false,
+			"wpatk": 12, "wmatk": 0, "adef": 8,
+			"str": 4, "agi": 0, "int": 0, "vit": 4,
+			"pid": "sturdy_body", "pname": "Sturdy Body", "pdesc": "+10% Max HP",
+			"pmod": {"max_hp_pct": 0.10},
+			"skills": ["f_slash", "f_guard", "f_charge"],
+			"role": "Petarung jarak dekat seimbang, mudah dimainkan untuk pemula. Fokus: STR & VIT.",
+		},
+		{
+			"id": "knight", "name": "Knight", "tier": 2, "parent": "fighter", "base": "fighter",
+			"lv": 20, "quest": "q3_tier2", "cost": 500, "wtype": "sword",
+			"wmesh": WEAPON_DIR + "sword_C.gltf", "omesh": WEAPON_DIR + "shield_A.gltf", "glow": false,
+			"wpatk": 32, "wmatk": 0, "adef": 28,
+			"str": 6, "agi": 0, "int": 0, "vit": 12,
+			"pid": "shield_wall", "pname": "Shield Wall", "pdesc": "+15% DEF, -10% Damage Diterima",
+			"pmod": {"def_pct": 0.15, "damage_taken_reduction_pct": 0.10},
+			"skills": ["k_bash", "k_taunt"],
+			"role": "Pelindung tangguh bertameng; nyaman tanking gerombolan monster & auto-grinding.",
+		},
+		{
+			"id": "paladin", "name": "Paladin", "tier": 3, "parent": "knight", "base": "fighter",
+			"lv": 50, "quest": "q5_tier3", "cost": 3000, "wtype": "sword",
+			"wmesh": WEAPON_DIR + "sword_golden.glb", "omesh": WEAPON_DIR + "shield_B.gltf", "glow": false,
+			"wpatk": 72, "wmatk": 24, "adef": 64,
+			"str": 10, "agi": 0, "int": 6, "vit": 18,
+			"pid": "holy_vigor", "pname": "Holy Vigor", "pdesc": "Regen +1.5% Max HP tiap 3 detik saat combat",
+			"pmod": {"hp_regen_pct_3s": 0.015},
+			"skills": ["p_holy", "p_lance"],
+			"role": "Ksatria suci yang memadukan pertahanan tebal dengan self-heal & cahaya.",
+		},
+		{
+			"id": "crusader", "name": "Crusader", "tier": 4, "parent": "paladin", "base": "fighter",
+			"lv": 80, "quest": "q7_tier4", "cost": 12000, "wtype": "sword",
+			"wmesh": WEAPON_DIR + "sword_golden.glb", "omesh": WEAPON_DIR + "shield_celtic_golden.glb", "glow": true,
+			"wpatk": 135, "wmatk": 55, "adef": 120,
+			"str": 16, "agi": 0, "int": 10, "vit": 26,
+			"pid": "starlight_bastion", "pname": "Starlight Bastion", "pdesc": "+20% DEF, kebal stun/slow, refleksikan 15% damage fisik",
+			"pmod": {"def_pct": 0.20, "cc_immune": true, "reflect_phys_pct": 0.15},
+			"skills": ["cr_consecrate", "cr_judgment"],
+			"role": "Benteng Cahaya Bintang. Hampir mustahil tumbang saat duel Boss Lv. 100.",
+		},
+		{
+			"id": "warrior", "name": "Warrior", "tier": 2, "parent": "fighter", "base": "fighter",
+			"lv": 20, "quest": "q3_tier2", "cost": 500, "wtype": "greatsword",
+			"wmesh": WEAPON_DIR + "sword_D.gltf", "omesh": "", "glow": false,
+			"wpatk": 44, "wmatk": 0, "adef": 16,
+			"str": 14, "agi": 0, "int": 0, "vit": 4,
+			"pid": "battle_fury", "pname": "Battle Fury", "pdesc": "+12% PATK, +10% Attack Speed",
+			"pmod": {"patk_pct": 0.12, "attack_speed_pct": 0.10},
+			"skills": ["w_spin", "w_warcry"],
+			"role": "Pendekar pedang besar berfokus burst damage dan sapuan area jarak dekat.",
+		},
+		{
+			"id": "gladiator", "name": "Gladiator", "tier": 3, "parent": "warrior", "base": "fighter",
+			"lv": 50, "quest": "q5_tier3", "cost": 3000, "wtype": "greatsword",
+			"wmesh": WEAPON_DIR + "claymore.glb", "omesh": "", "glow": false,
+			"wpatk": 96, "wmatk": 0, "adef": 34,
+			"str": 22, "agi": 6, "int": 0, "vit": 6,
+			"pid": "bloodlust", "pname": "Bloodlust", "pdesc": "Kill pulihkan 6% Max HP & +15% PATK (6s)",
+			"pmod": {"on_kill_heal_pct": 0.06, "on_kill_patk_pct": 0.15},
+			"skills": ["g_cleave", "g_rend"],
+			"role": "Petarung arena agresif, raja farming cepat di kerumunan monster.",
+		},
+		{
+			"id": "destroyer", "name": "Destroyer", "tier": 4, "parent": "gladiator", "base": "fighter",
+			"lv": 80, "quest": "q7_tier4", "cost": 12000, "wtype": "axe",
+			"wmesh": WEAPON_DIR + "axe_double.glb", "omesh": "", "glow": true,
+			"wpatk": 175, "wmatk": 0, "adef": 55,
+			"str": 32, "agi": 10, "int": 0, "vit": 10,
+			"pid": "titan_breaker", "pname": "Titan Breaker", "pdesc": "+20% PATK, serangan abaikan 20% DEF musuh",
+			"pmod": {"patk_pct": 0.20, "armor_penetration_pct": 0.20},
+			"skills": ["ds_quake", "ds_cataclysm"],
+			"role": "Penghancur Garis Depan. Spesialis burst fisik brutal untuk Boss ber-HP tebal.",
+		},
+
+		# --- ROGUE LINE ---
+		{
+			"id": "rogue", "name": "Rogue", "tier": 1, "parent": "", "base": "rogue",
+			"lv": 1, "quest": "", "cost": 0, "wtype": "dagger",
+			"wmesh": WEAPON_DIR + "dagger_A.gltf", "omesh": "", "glow": false,
+			"wpatk": 11, "wmatk": 0, "adef": 5,
+			"str": 3, "agi": 5, "int": 0, "vit": 0,
+			"pid": "nimble_feet", "pname": "Nimble Feet", "pdesc": "+10% Move Speed, +5% Crit Rate",
+			"pmod": {"move_speed_pct": 0.10, "crit_rate": 5.0},
+			"skills": ["r_dash", "r_agility", "r_throw"],
+			"role": "Karakter lincah dengan mobilitas & critical tinggi untuk hit-and-run.",
+		},
+		{
+			"id": "ranger", "name": "Ranger", "tier": 2, "parent": "rogue", "base": "rogue",
+			"lv": 20, "quest": "q3_tier2", "cost": 500, "wtype": "bow",
+			"wmesh": WEAPON_DIR + "bow_A_withString.gltf", "omesh": WEAPON_DIR + "quiver.gltf", "glow": false,
+			"wpatk": 38, "wmatk": 0, "adef": 14,
+			"str": 6, "agi": 12, "int": 0, "vit": 0,
+			"pid": "eagle_eye", "pname": "Eagle Eye", "pdesc": "+2.5m jangkauan panah, +10% Crit Rate",
+			"pmod": {"bow_range_bonus": 2.5, "crit_rate": 10.0},
+			"skills": ["rg_volley", "rg_backflip"],
+			"role": "Pemanah jarak jauh spesialis kiting sambil menghindari serangan monster.",
+		},
+		{
+			"id": "sniper", "name": "Sniper", "tier": 3, "parent": "ranger", "base": "rogue",
+			"lv": 50, "quest": "q5_tier3", "cost": 3000, "wtype": "bow",
+			"wmesh": WEAPON_DIR + "bow_golden.glb", "omesh": WEAPON_DIR + "quiver.gltf", "glow": false,
+			"wpatk": 88, "wmatk": 0, "adef": 28,
+			"str": 10, "agi": 24, "int": 0, "vit": 0,
+			"pid": "lethal_aim", "pname": "Lethal Aim", "pdesc": "+0.35x Crit Multiplier (1.75x -> 2.10x)",
+			"pmod": {"crit_mult": 0.35},
+			"skills": ["sn_pierce", "sn_mark"],
+			"role": "Penembak jitu berdaya kritis ekstrem sebelum musuh mendekat.",
+		},
+		{
+			"id": "hawkeye", "name": "Hawkeye", "tier": 4, "parent": "sniper", "base": "rogue",
+			"lv": 80, "quest": "q7_tier4", "cost": 12000, "wtype": "bow",
+			"wmesh": WEAPON_DIR + "bow_evil.glb", "omesh": WEAPON_DIR + "quiver.gltf", "glow": true,
+			"wpatk": 162, "wmatk": 0, "adef": 46,
+			"str": 16, "agi": 36, "int": 0, "vit": 0,
+			"pid": "starlight_barrage", "pname": "Starlight Barrage", "pdesc": "25% peluang tembakan memicu panah bintang ekstra (0.7x PATK)",
+			"pmod": {"extra_arrow_proc_chance": 0.25, "extra_arrow_mult": 0.70},
+			"skills": ["hk_cyclone", "hk_meteor_bow"],
+			"role": "Pemanah Langit. Hujan proyektil critical non-stop jarak jauh.",
+		},
+		{
+			"id": "assassin", "name": "Assassin", "tier": 2, "parent": "rogue", "base": "rogue",
+			"lv": 20, "quest": "q3_tier2", "cost": 500, "wtype": "dagger",
+			"wmesh": WEAPON_DIR + "dagger_A.gltf", "omesh": WEAPON_DIR + "dagger_B.gltf", "glow": false,
+			"wpatk": 40, "wmatk": 0, "adef": 14,
+			"str": 8, "agi": 10, "int": 0, "vit": 0,
+			"pid": "shadow_step", "pname": "Shadow Step", "pdesc": "+12% Evasion, +15% Attack Speed",
+			"pmod": {"evasion": 12.0, "attack_speed_pct": 0.15},
+			"skills": ["as_venom", "as_smoke"],
+			"role": "Pembunuh bayangan jarak dekat berbasis racun DoT & kombo super cepat.",
+		},
+		{
+			"id": "shadow", "name": "Shadow", "tier": 3, "parent": "assassin", "base": "rogue",
+			"lv": 50, "quest": "q5_tier3", "cost": 3000, "wtype": "dagger",
+			"wmesh": WEAPON_DIR + "dagger_B.gltf", "omesh": WEAPON_DIR + "dagger.gltf", "glow": false,
+			"wpatk": 90, "wmatk": 0, "adef": 30,
+			"str": 14, "agi": 20, "int": 0, "vit": 0,
+			"pid": "venom_mastery", "pname": "Venom Mastery", "pdesc": "Damage racun +40%, serang musuh keracunan +15% Crit Rate",
+			"pmod": {"poison_dmg_pct": 0.40, "crit_vs_poisoned": 15.0},
+			"skills": ["sh_flurry", "sh_blink"],
+			"role": "Penguasa bayangan dengan DPS single-target sangat mematikan.",
+		},
+		{
+			"id": "phantom", "name": "Phantom", "tier": 4, "parent": "shadow", "base": "rogue",
+			"lv": 80, "quest": "q7_tier4", "cost": 12000, "wtype": "dagger",
+			"wmesh": WEAPON_DIR + "scythe.glb", "omesh": WEAPON_DIR + "dagger_B.gltf", "glow": true,
+			"wpatk": 168, "wmatk": 0, "adef": 48,
+			"str": 22, "agi": 30, "int": 0, "vit": 0,
+			"pid": "mirage_dance", "pname": "Mirage Dance", "pdesc": "Setelah Dash, serangan berikutnya 100% CRIT & pulihkan 15 MP",
+			"pmod": {"post_dash_guaranteed_crit": true, "post_dash_mp_restore": 15.0},
+			"skills": ["ph_blades", "ph_eclipse"],
+			"role": "Bayangan Tak Tersentuh. Dash -> Guaranteed Crit Burst -> Poison.",
+		},
+
+		# --- MAGE LINE ---
+		{
+			"id": "mage", "name": "Mage", "tier": 1, "parent": "", "base": "mage",
+			"lv": 1, "quest": "", "cost": 0, "wtype": "staff",
+			"wmesh": WEAPON_DIR + "wooden_staff.glb", "omesh": "", "glow": false,
+			"wpatk": 4, "wmatk": 14, "adef": 5,
+			"str": 0, "agi": 0, "int": 6, "vit": 2,
+			"pid": "arcane_flow", "pname": "Arcane Flow", "pdesc": "Regen +2 MP/detik, +8% Max MP",
+			"pmod": {"mp_regen_per_sec": 2.0, "max_mp_pct": 0.08},
+			"skills": ["m_bolt", "m_nova", "m_shield"],
+			"role": "Penyihir pemula dengan serangan elemen jarak jauh dan kontrol area.",
+		},
+		{
+			"id": "wizard", "name": "Wizard", "tier": 2, "parent": "mage", "base": "mage",
+			"lv": 20, "quest": "q3_tier2", "cost": 500, "wtype": "staff",
+			"wmesh": WEAPON_DIR + "staff_A.gltf", "omesh": WEAPON_DIR + "spellbook_open.gltf", "glow": false,
+			"wpatk": 10, "wmatk": 46, "adef": 12,
+			"str": 0, "agi": 0, "int": 15, "vit": 3,
+			"pid": "elemental_surge", "pname": "Elemental Surge", "pdesc": "+15% MATK, radius skill AoE +15%",
+			"pmod": {"matk_pct": 0.15, "aoe_radius_pct": 0.15},
+			"skills": ["wz_meteor", "wz_chain"],
+			"role": "Penyihir destruktif spesialis menyapu banyak monster sekaligus.",
+		},
+		{
+			"id": "archmage", "name": "Archmage", "tier": 3, "parent": "wizard", "base": "mage",
+			"lv": 50, "quest": "q5_tier3", "cost": 3000, "wtype": "staff",
+			"wmesh": WEAPON_DIR + "ice_staff.glb", "omesh": WEAPON_DIR + "spellbook_open.gltf", "glow": false,
+			"wpatk": 16, "wmatk": 102, "adef": 26,
+			"str": 0, "agi": 0, "int": 28, "vit": 6,
+			"pid": "spell_weaver", "pname": "Spell Weaver", "pdesc": "Cooldown semua skill -12%, biaya MP -10%",
+			"pmod": {"cooldown_reduction_pct": 0.12, "mp_cost_reduction_pct": 0.10},
+			"skills": ["am_supernova", "am_blizzard"],
+			"role": "Penyihir agung yang merangkai combo meteor & badai es terus-menerus.",
+		},
+		{
+			"id": "starweaver", "name": "Starweaver", "tier": 4, "parent": "archmage", "base": "mage",
+			"lv": 80, "quest": "q7_tier4", "cost": 12000, "wtype": "staff",
+			"wmesh": WEAPON_DIR + "ice_staff.glb", "omesh": WEAPON_DIR + "spellbook_open.gltf", "glow": true,
+			"wpatk": 24, "wmatk": 188, "adef": 44,
+			"str": 0, "agi": 0, "int": 42, "vit": 10,
+			"pid": "astral_overload", "pname": "Astral Overload", "pdesc": "+25% MATK, tiap skill ke-3 memicu ledakan bintang bonus (1.2x MATK AoE)",
+			"pmod": {"matk_pct": 0.25, "third_cast_nova_mult": 1.20},
+			"skills": ["sw_blackhole", "sw_galaxy"],
+			"role": "Penenun Bintang. Nuker sihir puncak dengan ledakan kosmik paling masif.",
+		},
+		{
+			"id": "cleric", "name": "Cleric", "tier": 2, "parent": "mage", "base": "mage",
+			"lv": 20, "quest": "q3_tier2", "cost": 500, "wtype": "staff",
+			"wmesh": WEAPON_DIR + "staff_B.gltf", "omesh": WEAPON_DIR + "shield_badge_color.gltf", "glow": false,
+			"wpatk": 12, "wmatk": 38, "adef": 22,
+			"str": 0, "agi": 0, "int": 11, "vit": 7,
+			"pid": "graceful_light", "pname": "Graceful Light", "pdesc": "+20% Heal Power, +10% Max HP",
+			"pmod": {"heal_power_pct": 0.20, "max_hp_pct": 0.10},
+			"skills": ["cl_heal", "cl_smite"],
+			"role": "Pendeta cahaya tahan lama berkat heal mandiri & buff Pet.",
+		},
+		{
+			"id": "bishop", "name": "Bishop", "tier": 3, "parent": "cleric", "base": "mage",
+			"lv": 50, "quest": "q5_tier3", "cost": 3000, "wtype": "staff",
+			"wmesh": WEAPON_DIR + "staff_holy.glb", "omesh": WEAPON_DIR + "shield_C.gltf", "glow": false,
+			"wpatk": 18, "wmatk": 84, "adef": 46,
+			"str": 0, "agi": 0, "int": 22, "vit": 12,
+			"pid": "divine_ward", "pname": "Divine Ward", "pdesc": "Saat HP < 35%, otomatis muncul perisai cahaya 30% Max HP (CD 30s)",
+			"pmod": {"auto_shield_threshold": 0.35, "auto_shield_hp_pct": 0.30, "auto_shield_cd": 30.0},
+			"skills": ["bs_sanctuary", "bs_aegis_buff"],
+			"role": "Penjaga suci dengan sustain tak terbatas + damage sihir Holy solid.",
+		},
+		{
+			"id": "saint", "name": "Saint", "tier": 4, "parent": "bishop", "base": "mage",
+			"lv": 80, "quest": "q7_tier4", "cost": 12000, "wtype": "staff",
+			"wmesh": WEAPON_DIR + "staff_holy.glb", "omesh": WEAPON_DIR + "shield_celtic_golden.glb", "glow": true,
+			"wpatk": 26, "wmatk": 152, "adef": 78,
+			"str": 0, "agi": 0, "int": 32, "vit": 20,
+			"pid": "celestial_blessing", "pname": "Celestial Blessing", "pdesc": "+35% Heal Power, Pet aktif menerima +40% efektivitas buff & damage",
+			"pmod": {"heal_power_pct": 0.35, "pet_effectiveness_pct": 0.40},
+			"skills": ["st_beam", "st_miracle"],
+			"role": "Orang Suci Bintang. Sinergi puncak dengan Pet evolusi tinggi & nyaris kebal mati.",
+		},
+	]
+
+	for s: Dictionary in specs:
+		var jd: JobData = JobData.new()
+		jd.id = s["id"]
+		jd.display_name = s["name"]
+		jd.role_summary = s["role"]
+		jd.tier = s["tier"]
+		jd.parent_job_id = s["parent"]
+		jd.base_job_id = s["base"]
+		jd.required_level = s["lv"]
+		jd.required_quest_id = s["quest"]
+		jd.advancement_cost_gold = s["cost"]
+		jd.weapon_type = s["wtype"]
+		jd.weapon_mesh_path = s["wmesh"]
+		jd.offhand_mesh_path = s["omesh"]
+		jd.weapon_has_starlight_glow = s["glow"]
+		jd.weapon_patk = s["wpatk"]
+		jd.weapon_matk = s["wmatk"]
+		jd.armor_def = s["adef"]
+		jd.bonus_str = s["str"]
+		jd.bonus_agi = s["agi"]
+		jd.bonus_int = s["int"]
+		jd.bonus_vit = s["vit"]
+		jd.passive_id = s["pid"]
+		jd.passive_name = s["pname"]
+		jd.passive_description = s["pdesc"]
+		jd.passive_modifiers = s["pmod"]
+		var sk_arr: Array[String] = []
+		for sid: String in s["skills"]:
+			sk_arr.append(sid)
+		jd.unlocked_skill_ids = sk_arr
+		_save(jd, "res://data/jobs/%s.tres" % jd.id)
+	return specs.size()
+
+
+func _gen_skills() -> int:
+	# Exact 45 Active Skills (01_GAME_DESIGN_AND_SYSTEMS.md Section 4.5)
+	var specs: Array[Dictionary] = [
+		# Fighter (15)
+		{"id": "f_slash", "name": "Power Slash", "job": "fighter", "tier": 1, "ult": false, "type": "melee_single", "magic": false, "mult": 1.5, "mp": 8, "cd": 3.0, "range": 2.6, "aoe": 0.0, "fx": {}, "desc": "Tebasan energi cepat."},
+		{"id": "f_guard", "name": "Iron Stance", "job": "fighter", "tier": 1, "ult": false, "type": "self_buff", "magic": false, "mult": 0.0, "mp": 12, "cd": 12.0, "range": 0.0, "aoe": 0.0, "fx": {"def_pct": 0.30, "duration": 8.0}, "desc": "+30% DEF selama 8s."},
+		{"id": "f_charge", "name": "Vanguard Charge", "job": "fighter", "tier": 1, "ult": false, "type": "dash_melee", "magic": false, "mult": 1.35, "mp": 10, "cd": 5.0, "range": 5.0, "aoe": 1.5, "fx": {"knockback": 1.8}, "desc": "Menerjang maju 5m ke target + mini knockback."},
+		{"id": "k_bash", "name": "Shield Bash", "job": "knight", "tier": 2, "ult": false, "type": "melee_cone", "magic": false, "mult": 1.8, "mp": 14, "cd": 6.0, "range": 2.8, "aoe": 2.5, "fx": {"stun": 1.5}, "desc": "Hantaman perisai stun musuh 1.5s."},
+		{"id": "k_taunt", "name": "Guardian Roar", "job": "knight", "tier": 2, "ult": false, "type": "melee_aoe", "magic": false, "mult": 1.1, "mp": 16, "cd": 10.0, "range": 0.0, "aoe": 5.0, "fx": {"taunt": true, "enemy_atk_pct": -0.15, "duration": 6.0}, "desc": "Tarik aggro 5m + turunkan ATK musuh -15% (6s)."},
+		{"id": "p_holy", "name": "Starlight Aegis", "job": "paladin", "tier": 3, "ult": false, "type": "melee_aoe", "magic": false, "mult": 2.4, "mp": 26, "cd": 10.0, "range": 0.0, "aoe": 4.0, "fx": {"heal_max_hp_pct": 0.25}, "desc": "Damage cahaya 4m + pulihkan 25% Max HP."},
+		{"id": "p_lance", "name": "Radiant Lance", "job": "paladin", "tier": 3, "ult": false, "type": "ranged_line", "magic": false, "mult": 2.5, "mp": 22, "cd": 7.5, "range": 7.0, "aoe": 1.6, "fx": {"self_patk_pct": 0.15, "duration": 6.0}, "desc": "Tombak cahaya menembus 7m + buff +15% PATK (6s)."},
+		{"id": "cr_consecrate", "name": "Starlight Consecration", "job": "crusader", "tier": 4, "ult": false, "type": "ground_aoe", "magic": false, "mult": 0.9, "mp": 34, "cd": 11.0, "range": 0.0, "aoe": 5.5, "fx": {"duration": 5.0, "tick_rate": 1.0, "self_hp_regen_pct_s": 0.03}, "desc": "Zona cahaya 5s membakar musuh + regen 3% HP/s."},
+		{"id": "cr_judgment", "name": "Heaven's Bastion", "job": "crusader", "tier": 4, "ult": true, "type": "melee_aoe", "magic": false, "mult": 3.8, "mp": 45, "cd": 16.0, "range": 0.0, "aoe": 6.0, "fx": {"invulnerable": 2.5, "heal_max_hp_pct": 0.35}, "desc": "Ultimate: Hantaman cahaya 6m + kebal 2.5s + pulihkan 35% HP."},
+		{"id": "w_spin", "name": "Whirlwind Spin", "job": "warrior", "tier": 2, "ult": false, "type": "melee_aoe", "magic": false, "mult": 2.0, "mp": 18, "cd": 6.5, "range": 0.0, "aoe": 3.5, "fx": {}, "desc": "Putaran pedang 3.5m mengenai semua musuh sekitar."},
+		{"id": "w_warcry", "name": "Berserk Roar", "job": "warrior", "tier": 2, "ult": false, "type": "self_buff", "magic": false, "mult": 0.0, "mp": 16, "cd": 14.0, "range": 0.0, "aoe": 0.0, "fx": {"patk_pct": 0.25, "attack_speed_pct": 0.15, "duration": 8.0}, "desc": "+25% PATK & +15% Attack Speed selama 8s."},
+		{"id": "g_cleave", "name": "Titan Cleave", "job": "gladiator", "tier": 3, "ult": false, "type": "melee_cone", "magic": false, "mult": 3.0, "mp": 28, "cd": 9.0, "range": 4.5, "aoe": 4.5, "fx": {"knockback": 3.0, "enemy_def_pct": -0.20, "duration": 5.0}, "desc": "Tebasan berat + knockback & -20% DEF target (5s)."},
+		{"id": "g_rend", "name": "Crimson Rend", "job": "gladiator", "tier": 3, "ult": false, "type": "melee_cone", "magic": false, "mult": 2.2, "mp": 22, "cd": 7.0, "range": 3.2, "aoe": 3.0, "fx": {"bleed_mult": 0.45, "duration": 5.0}, "desc": "Tebasan berdarah (Bleed 0.45x PATK/s selama 5s)."},
+		{"id": "ds_quake", "name": "Astral Shockwave", "job": "destroyer", "tier": 4, "ult": false, "type": "ranged_line", "magic": false, "mult": 3.4, "mp": 36, "cd": 9.5, "range": 8.0, "aoe": 2.4, "fx": {"stun": 1.2}, "desc": "Gelombang retakan 8m menembus depan + Stun 1.2s."},
+		{"id": "ds_cataclysm", "name": "Starbreaker Slam", "job": "destroyer", "tier": 4, "ult": true, "type": "melee_aoe", "magic": false, "mult": 4.8, "mp": 48, "cd": 15.0, "range": 4.0, "aoe": 6.0, "fx": {"waves": 3}, "desc": "Ultimate: Lompat & hantam tanah, 3 gelombang retakan bintang."},
+
+		# Rogue (15)
+		{"id": "r_dash", "name": "Quick Strike", "job": "rogue", "tier": 1, "ult": false, "type": "dash_melee", "magic": false, "mult": 1.4, "mp": 8, "cd": 3.5, "range": 4.5, "aoe": 0.0, "fx": {}, "desc": "Menerjang cepat ke target."},
+		{"id": "r_agility", "name": "Wind Step", "job": "rogue", "tier": 1, "ult": false, "type": "self_buff", "magic": false, "mult": 0.0, "mp": 12, "cd": 14.0, "range": 0.0, "aoe": 0.0, "fx": {"move_speed_pct": 0.25, "crit_rate": 15.0, "duration": 8.0}, "desc": "+25% Move Speed & +15% Crit Rate selama 8s."},
+		{"id": "r_throw", "name": "Star Kunai", "job": "rogue", "tier": 1, "ult": false, "type": "ranged_single", "magic": false, "mult": 1.35, "mp": 9, "cd": 3.0, "range": 8.0, "aoe": 0.0, "fx": {}, "desc": "Lempar belati cepat 8m untuk kiting."},
+		{"id": "rg_volley", "name": "Arrow Rain", "job": "ranger", "tier": 2, "ult": false, "type": "ranged_aoe", "magic": false, "mult": 1.9, "mp": 16, "cd": 6.0, "range": 10.0, "aoe": 4.0, "fx": {}, "desc": "Hujan panah radius 4m di lokasi target."},
+		{"id": "rg_backflip", "name": "Evasive Shot", "job": "ranger", "tier": 2, "ult": false, "type": "backstep_shot", "magic": false, "mult": 1.7, "mp": 14, "cd": 6.5, "range": 9.5, "aoe": 0.0, "fx": {"backstep_m": 4.0, "slow_pct": 0.35, "duration": 3.0}, "desc": "Lompat mundur 4m sambil menembak + Slow 35% (3s)."},
+		{"id": "sn_pierce", "name": "Starlight Snipe", "job": "sniper", "tier": 3, "ult": false, "type": "ranged_line", "magic": false, "mult": 3.1, "mp": 26, "cd": 8.5, "range": 11.0, "aoe": 1.2, "fx": {"extra_crit_rate": 30.0}, "desc": "Tembakan menembus 11m dengan +30% Crit Rate."},
+		{"id": "sn_mark", "name": "Hunter's Mark", "job": "sniper", "tier": 3, "ult": false, "type": "debuff", "magic": false, "mult": 1.2, "mp": 18, "cd": 11.0, "range": 12.0, "aoe": 0.0, "fx": {"crit_dmg_taken_pct": 0.25, "duration": 8.0}, "desc": "Tandai musuh 8s: terima +25% damage kritis dari Player & Pet."},
+		{"id": "hk_cyclone", "name": "Gale Arrow Storm", "job": "hawkeye", "tier": 4, "ult": false, "type": "ranged_aoe", "magic": false, "mult": 3.3, "mp": 35, "cd": 10.0, "range": 11.0, "aoe": 5.0, "fx": {"pull_center": true, "hits": 4}, "desc": "Pusaran panah angin 5m menarik musuh ke tengah + damage beruntun."},
+		{"id": "hk_meteor_bow", "name": "Celestial Volley", "job": "hawkeye", "tier": 4, "ult": true, "type": "ranged_aoe", "magic": false, "mult": 4.5, "mp": 44, "cd": 15.0, "range": 12.0, "aoe": 6.5, "fx": {"arrows": 12, "slow_pct": 0.40, "duration": 4.0}, "desc": "Ultimate: 12 panah bintang jatuh beruntun, pasti slow 40% (4s)."},
+		{"id": "as_venom", "name": "Venom Fang", "job": "assassin", "tier": 2, "ult": false, "type": "melee_single", "magic": false, "mult": 1.8, "mp": 14, "cd": 5.0, "range": 2.4, "aoe": 0.0, "fx": {"poison_mult": 0.40, "duration": 6.0}, "desc": "Racun DoT 0.4x PATK/s selama 6s."},
+		{"id": "as_smoke", "name": "Smoke Veil", "job": "assassin", "tier": 2, "ult": false, "type": "self_buff", "magic": false, "mult": 0.0, "mp": 16, "cd": 12.0, "range": 0.0, "aoe": 3.5, "fx": {"evasion": 35.0, "enemy_acc_pct": -0.25, "duration": 5.0}, "desc": "Kabut asap: +35% Evasion (5s) & turunkan akurasi musuh sekitar."},
+		{"id": "sh_flurry", "name": "Phantom Flurry", "job": "shadow", "tier": 3, "ult": false, "type": "melee_single", "magic": false, "mult": 3.0, "mp": 25, "cd": 8.0, "range": 2.6, "aoe": 0.0, "fx": {"hits": 4}, "desc": "4 tebasan bayangan beruntun sangat cepat."},
+		{"id": "sh_blink", "name": "Shadow Ambush", "job": "shadow", "tier": 3, "ult": false, "type": "blink_burst", "magic": false, "mult": 2.4, "mp": 20, "cd": 7.0, "range": 7.0, "aoe": 0.0, "fx": {"poison_mult": 0.40, "stun": 1.0, "duration": 6.0}, "desc": "Blink 7m ke belakang target, pasti racun + Stun 1.0s."},
+		{"id": "ph_blades", "name": "Spinning Moonblades", "job": "phantom", "tier": 4, "ult": false, "type": "melee_aoe", "magic": false, "mult": 3.5, "mp": 34, "cd": 9.0, "range": 0.0, "aoe": 4.5, "fx": {"orbit_blades": 4, "poison_mult": 0.45, "duration": 6.0}, "desc": "4 belati berputar 4.5m + racuni semua musuh sekitar."},
+		{"id": "ph_eclipse", "name": "Eclipse Assassination", "job": "phantom", "tier": 4, "ult": true, "type": "blink_burst", "magic": false, "mult": 4.9, "mp": 46, "cd": 14.0, "range": 8.5, "aoe": 2.5, "fx": {"hits": 6, "detonate_poison": true}, "desc": "Ultimate: Teleport ke belakang target, 6 tebasan bayangan + ledakkan racun."},
+
+		# Mage (15)
+		{"id": "m_bolt", "name": "Star Bolt", "job": "mage", "tier": 1, "ult": false, "type": "magic_ranged", "magic": true, "mult": 1.6, "mp": 10, "cd": 2.5, "range": 10.0, "aoe": 0.0, "fx": {}, "desc": "Proyektil bintang cepat (MATK)."},
+		{"id": "m_nova", "name": "Frost Ring", "job": "mage", "tier": 1, "ult": false, "type": "magic_aoe", "magic": true, "mult": 1.5, "mp": 16, "cd": 7.0, "range": 0.0, "aoe": 3.5, "fx": {"slow_pct": 0.40, "duration": 3.5}, "desc": "Ledakan es 3.5m + Slow 40% selama 3.5s."},
+		{"id": "m_shield", "name": "Mana Barrier", "job": "mage", "tier": 1, "ult": false, "type": "self_shield", "magic": true, "mult": 1.2, "mp": 15, "cd": 13.0, "range": 0.0, "aoe": 0.0, "fx": {"shield_hp_pct": 0.20, "shield_matk_mult": 1.2, "duration": 6.0}, "desc": "Perisai sihir serap 20% Max HP + 1.2x MATK (6s)."},
+		{"id": "wz_meteor", "name": "Starfall", "job": "wizard", "tier": 2, "ult": false, "type": "magic_aoe", "magic": true, "mult": 2.4, "mp": 22, "cd": 7.5, "range": 10.0, "aoe": 4.5, "fx": {}, "desc": "Meteor cahaya jatuh di area 4.5m."},
+		{"id": "wz_chain", "name": "Starlight Chain", "job": "wizard", "tier": 2, "ult": false, "type": "magic_chain", "magic": true, "mult": 2.1, "mp": 20, "cd": 6.0, "range": 10.0, "aoe": 4.0, "fx": {"bounces": 4}, "desc": "Petir bintang memantul hingga 4 musuh terdekat."},
+		{"id": "am_supernova", "name": "Cosmic Nova", "job": "archmage", "tier": 3, "ult": false, "type": "magic_aoe", "magic": true, "mult": 3.4, "mp": 34, "cd": 10.5, "range": 10.5, "aoe": 5.5, "fx": {}, "desc": "Ledakan magic kosmik area 5.5m."},
+		{"id": "am_blizzard", "name": "Astral Blizzard", "job": "archmage", "tier": 3, "ult": false, "type": "ground_aoe", "magic": true, "mult": 0.95, "mp": 30, "cd": 9.5, "range": 10.5, "aoe": 5.5, "fx": {"duration": 4.0, "tick_rate": 1.0, "slow_pct": 0.50}, "desc": "Badai kristal es 4s + Slow 50% semua musuh di area."},
+		{"id": "sw_blackhole", "name": "Gravity Singularity", "job": "starweaver", "tier": 4, "ult": false, "type": "magic_aoe", "magic": true, "mult": 3.6, "mp": 40, "cd": 11.5, "range": 11.5, "aoe": 6.0, "fx": {"pull_center": true}, "desc": "Lubang bintang menyedot monster radius 6m lalu meledak."},
+		{"id": "sw_galaxy", "name": "Astral Cataclysm", "job": "starweaver", "tier": 4, "ult": true, "type": "magic_aoe", "magic": true, "mult": 5.2, "mp": 55, "cd": 16.0, "range": 12.0, "aoe": 7.5, "fx": {"waves": 3}, "desc": "Ultimate: Rasi bintang jatuh menghujani seluruh area 7.5m."},
+		{"id": "cl_heal", "name": "Blessing Light", "job": "cleric", "tier": 2, "ult": false, "type": "heal", "magic": true, "mult": 2.2, "mp": 20, "cd": 8.0, "range": 0.0, "aoe": 0.0, "fx": {"heal_pet": true}, "desc": "Pulihkan HP Player & Pet sebesar MATK * 2.2."},
+		{"id": "cl_smite", "name": "Holy Smite", "job": "cleric", "tier": 2, "ult": false, "type": "magic_aoe", "magic": true, "mult": 2.0, "mp": 16, "cd": 4.5, "range": 9.5, "aoe": 2.5, "fx": {}, "desc": "Pilar cahaya cepat & hemat MP untuk solo leveling."},
+		{"id": "bs_sanctuary", "name": "Holy Sanctuary", "job": "bishop", "tier": 3, "ult": false, "type": "magic_aoe", "magic": true, "mult": 2.4, "mp": 30, "cd": 11.0, "range": 0.0, "aoe": 4.5, "fx": {"self_hp_regen_pct_s": 0.06, "duration": 6.0}, "desc": "Damage suci 4.5m + regen 6% Max HP/s selama 6s."},
+		{"id": "bs_aegis_buff", "name": "Aura of Dawn", "job": "bishop", "tier": 3, "ult": false, "type": "party_buff", "magic": true, "mult": 0.0, "mp": 24, "cd": 15.0, "range": 0.0, "aoe": 8.0, "fx": {"atk_matk_pct": 0.20, "def_pct": 0.20, "cleanse": true, "duration": 10.0}, "desc": "+20% ATK/MATK, +20% DEF & hapus debuff (10s) untuk Player & Pet."},
+		{"id": "st_beam", "name": "Seraphic Ray", "job": "saint", "tier": 4, "ult": false, "type": "ranged_line", "magic": true, "mult": 3.5, "mp": 38, "cd": 9.5, "range": 10.0, "aoe": 2.2, "fx": {"heal_max_hp_pct": 0.15, "heal_pet": true}, "desc": "Sinar suci lebar 10m + pulihkan 15% HP Player & Pet."},
+		{"id": "st_miracle", "name": "Starlight Miracle", "job": "saint", "tier": 4, "ult": true, "type": "magic_aoe", "magic": true, "mult": 3.9, "mp": 50, "cd": 16.0, "range": 0.0, "aoe": 6.5, "fx": {"heal_max_hp_pct": 0.80, "cleanse": true, "all_stats_pct": 0.25, "duration": 10.0}, "desc": "Ultimate: Pulihkan 80% HP, hapus debuff, +25% semua stat (10s) & ledakan suci 6.5m."},
+	]
+
+	for s: Dictionary in specs:
+		var sd: SkillData = SkillData.new()
+		sd.id = s["id"]
+		sd.display_name = s["name"]
+		sd.job_id = s["job"]
+		sd.tier = s["tier"]
+		sd.is_ultimate = s["ult"]
+		sd.skill_type = s["type"]
+		sd.is_magic = s["magic"]
+		sd.multiplier = s["mult"]
+		sd.mp_cost = s["mp"]
+		sd.cooldown = s["cd"]
+		sd.range_m = s["range"]
+		sd.aoe_radius = s["aoe"]
+		sd.effects = s["fx"]
+		sd.description = s["desc"]
+		_save(sd, "res://data/skills/%s.tres" % sd.id)
+	return specs.size()
+
+
+func _gen_monsters() -> int:
+	# Exact 15 Monsters & Bosses Lv. 2 - Lv. 100 (01_GAME_DESIGN_AND_SYSTEMS.md Section 6.2)
+	var specs: Array[Dictionary] = [
+		{"id": "slime_blue", "name": "Blue Slime", "zone": "StarlightForest", "lv": 2, "mb": false, "boss": false, "hp": 85, "atk": 10, "def": 3, "exp": 42, "gold": 12, "sc": 0, "scc": 0.0, "model": "slime.glb", "scale": 1.0, "respawn": 8.0, "drops": [{"item_id": "food_apple", "chance": 0.25, "min_qty": 1, "max_qty": 1}, {"item_id": "egg_slime", "chance": 0.02, "min_qty": 1, "max_qty": 1}]},
+		{"id": "frog_forest", "name": "Forest Frog", "zone": "StarlightForest", "lv": 6, "mb": false, "boss": false, "hp": 150, "atk": 18, "def": 6, "exp": 95, "gold": 22, "sc": 0, "scc": 0.0, "model": "frog.glb", "scale": 1.0, "respawn": 8.0, "drops": [{"item_id": "food_carrot", "chance": 0.25, "min_qty": 1, "max_qty": 1}, {"item_id": "potion_s", "chance": 0.18, "min_qty": 1, "max_qty": 1}]},
+		{"id": "frog_meadow", "name": "Meadow Frog", "zone": "SunnyMeadow", "lv": 12, "mb": false, "boss": false, "hp": 290, "atk": 30, "def": 11, "exp": 210, "gold": 36, "sc": 0, "scc": 0.0, "model": "frog.glb", "scale": 1.05, "respawn": 8.0, "drops": [{"item_id": "food_carrot", "chance": 0.25, "min_qty": 1, "max_qty": 1}, {"item_id": "potion_s", "chance": 0.20, "min_qty": 1, "max_qty": 1}]},
+		{"id": "rat_field", "name": "Field Rat", "zone": "SunnyMeadow", "lv": 18, "mb": false, "boss": false, "hp": 520, "atk": 48, "def": 18, "exp": 490, "gold": 65, "sc": 0, "scc": 0.0, "model": "rat.glb", "scale": 1.0, "respawn": 8.0, "drops": [{"item_id": "food_berries", "chance": 0.30, "min_qty": 1, "max_qty": 1}, {"item_id": "egg_slime", "chance": 0.03, "min_qty": 1, "max_qty": 1}]},
+		{"id": "slime_king", "name": "King Slime", "zone": "SunnyMeadow", "lv": 22, "mb": true, "boss": false, "hp": 2600, "atk": 76, "def": 26, "exp": 2800, "gold": 350, "sc": 15, "scc": 1.0, "model": "slime.glb", "scale": 2.0, "respawn": 45.0, "drops": [{"item_id": "egg_slime", "chance": 0.35, "min_qty": 1, "max_qty": 1}]},
+		{"id": "snake_green", "name": "Forest Snake", "zone": "ShroomForest", "lv": 28, "mb": false, "boss": false, "hp": 980, "atk": 82, "def": 30, "exp": 1150, "gold": 110, "sc": 0, "scc": 0.0, "model": "snake.glb", "scale": 1.0, "respawn": 8.0, "drops": [{"item_id": "food_berries", "chance": 0.25, "min_qty": 1, "max_qty": 1}, {"item_id": "potion_m", "chance": 0.20, "min_qty": 1, "max_qty": 1}]},
+		{"id": "spider_shroom", "name": "Shroom Spider", "zone": "ShroomForest", "lv": 38, "mb": false, "boss": false, "hp": 1650, "atk": 118, "def": 44, "exp": 2100, "gold": 175, "sc": 0, "scc": 0.0, "model": "spider.glb", "scale": 1.05, "respawn": 8.0, "drops": [{"item_id": "food_pumpkin", "chance": 0.25, "min_qty": 1, "max_qty": 1}, {"item_id": "egg_bat", "chance": 0.025, "min_qty": 1, "max_qty": 1}]},
+		{"id": "wasp_giant", "name": "Giant Wasp", "zone": "ShroomForest", "lv": 46, "mb": false, "boss": false, "hp": 2350, "atk": 148, "def": 54, "exp": 3150, "gold": 240, "sc": 0, "scc": 0.0, "model": "wasp.glb", "scale": 1.1, "respawn": 8.0, "drops": [{"item_id": "potion_m", "chance": 0.25, "min_qty": 1, "max_qty": 1}, {"item_id": "egg_bat", "chance": 0.03, "min_qty": 1, "max_qty": 1}]},
+		{"id": "snake_boss", "name": "Alpha Viper", "zone": "ShroomForest", "lv": 52, "mb": true, "boss": false, "hp": 11500, "atk": 210, "def": 72, "exp": 16000, "gold": 1200, "sc": 35, "scc": 1.0, "model": "snake_boss.glb", "scale": 1.8, "respawn": 45.0, "drops": [{"item_id": "egg_bat", "chance": 0.35, "min_qty": 1, "max_qty": 1}]},
+		{"id": "bat_star", "name": "Starlight Bat", "zone": "StarlightRuins", "lv": 58, "mb": false, "boss": false, "hp": 3600, "atk": 195, "def": 72, "exp": 5200, "gold": 360, "sc": 0, "scc": 0.0, "model": "bat.glb", "scale": 1.0, "respawn": 8.0, "drops": [{"item_id": "food_pumpkin", "chance": 0.30, "min_qty": 1, "max_qty": 1}, {"item_id": "potion_l", "chance": 0.20, "min_qty": 1, "max_qty": 1}]},
+		{"id": "skeleton_guard", "name": "Ruin Skeleton", "zone": "StarlightRuins", "lv": 68, "mb": false, "boss": false, "hp": 5400, "atk": 245, "def": 95, "exp": 7900, "gold": 510, "sc": 0, "scc": 0.0, "model": "skeleton.glb", "scale": 1.05, "respawn": 8.0, "drops": [{"item_id": "potion_l", "chance": 0.25, "min_qty": 1, "max_qty": 1}, {"item_id": "egg_dragon", "chance": 0.02, "min_qty": 1, "max_qty": 1}]},
+		{"id": "drake_boss", "name": "Starlight Drake", "zone": "StarlightRuins", "lv": 80, "mb": false, "boss": true, "hp": 28000, "atk": 340, "def": 125, "exp": 42000, "gold": 3200, "sc": 60, "scc": 1.0, "model": "dragon.glb", "scale": 1.8, "respawn": 90.0, "drops": [{"item_id": "egg_dragon", "chance": 0.40, "min_qty": 1, "max_qty": 1}]},
+		{"id": "bat_astral", "name": "Astral Wraith Bat", "zone": "AstralSanctum", "lv": 86, "mb": false, "boss": false, "hp": 8800, "atk": 335, "def": 132, "exp": 14500, "gold": 850, "sc": 3, "scc": 0.15, "model": "bat.glb", "scale": 1.2, "respawn": 8.0, "drops": [{"item_id": "potion_l", "chance": 0.30, "min_qty": 1, "max_qty": 1}]},
+		{"id": "skeleton_lord", "name": "Ancient Ruin Lord", "zone": "AstralSanctum", "lv": 94, "mb": false, "boss": false, "hp": 13500, "atk": 410, "def": 160, "exp": 21000, "gold": 1250, "sc": 0, "scc": 0.0, "model": "skeleton.glb", "scale": 1.3, "respawn": 8.0, "drops": [{"item_id": "potion_l", "chance": 0.35, "min_qty": 1, "max_qty": 1}, {"item_id": "egg_dragon", "chance": 0.04, "min_qty": 1, "max_qty": 1}]},
+		{"id": "dragon_boss", "name": "Celestial Starlight Dragon", "zone": "AstralSanctum", "lv": 100, "mb": false, "boss": true, "hp": 65000, "atk": 520, "def": 195, "exp": 95000, "gold": 8500, "sc": 150, "scc": 1.0, "model": "dragon.glb", "scale": 2.5, "respawn": 90.0, "drops": [{"item_id": "egg_dragon", "chance": 0.75, "min_qty": 1, "max_qty": 1}, {"item_id": "starlight_crown", "chance": 1.0, "min_qty": 1, "max_qty": 1}]},
+	]
+
+	for s: Dictionary in specs:
+		var md: MonsterData = MonsterData.new()
+		md.id = s["id"]
+		md.display_name = s["name"]
+		md.zone_id = s["zone"]
+		md.level = s["lv"]
+		md.is_mini_boss = s["mb"]
+		md.is_boss = s["boss"]
+		md.max_hp = s["hp"]
+		md.atk = s["atk"]
+		md.def = s["def"]
+		md.exp_reward = s["exp"]
+		md.gold_reward = s["gold"]
+		md.starlight_coins_reward = s["sc"]
+		md.starlight_coins_chance = s["scc"]
+		md.model_path = MONSTER_DIR + s["model"]
+		md.model_scale = s["scale"]
+		md.respawn_time = s["respawn"]
+		var drop_arr: Array[Dictionary] = []
+		for d: Dictionary in s["drops"]:
+			drop_arr.append(d)
+		md.drops = drop_arr
+		_save(md, "res://data/monsters/%s.tres" % md.id)
+	return specs.size()
+
+
+func _gen_pets() -> int:
+	# 3 Universal Pet Lines (01_GAME_DESIGN_AND_SYSTEMS.md Section 5.2)
+	var specs: Array[Dictionary] = [
+		{
+			"id": "pet_slime", "name": "Pudding Slime", "theme": "Tank / Heal",
+			"egg": "egg_slime", "price": 250, "stat": "hp_vit", "base_pct": 0.06, "max_pct": 0.24,
+			"pdesc": "+6% -> +24% Max HP & VIT (Universal semua Job)",
+			"sname": "Bubble Heal", "sdesc": "Pulihkan 12% Max HP Player setiap 10 detik saat combat.",
+			"sfx": {"heal_max_hp_pct": 0.12},
+			"stages": ["Mini Blue Slime", "Crowned Aqua Slime", "Starlight King Slime"],
+			"models": [PET_DIR + "pet_slime_t1.glb", PET_DIR + "pet_slime_t2.glb", PET_DIR + "pet_slime_t3.glb"],
+			"motion": "bounce",
+		},
+		{
+			"id": "pet_bat", "name": "Moon Wing", "theme": "Speed / Crit",
+			"egg": "egg_bat", "price": 1200, "stat": "agi_crit", "base_pct": 0.05, "max_pct": 0.22,
+			"pdesc": "+5% -> +22% AGI & Crit Rate (Universal semua Job)",
+			"sname": "Sonic Spark", "sdesc": "Serangan sihir ringan + Buff Move Speed selama 4 detik.",
+			"sfx": {"magic_mult": 1.1, "move_speed_pct": 0.15, "duration": 4.0},
+			"stages": ["Baby Pastel Bat", "Winged Star Bat", "Radiant Astral Wing"],
+			"models": [PET_DIR + "pet_bat_t1.glb", PET_DIR + "pet_bat_t2.glb", PET_DIR + "pet_bat_t3.glb"],
+			"motion": "hover",
+		},
+		{
+			"id": "pet_dragon", "name": "Luna Drake", "theme": "Offense",
+			"egg": "egg_dragon", "price": 4000, "stat": "patk_matk", "base_pct": 0.06, "max_pct": 0.26,
+			"pdesc": "+6% -> +26% PATK & MATK (Universal semua Job)",
+			"sname": "Star Breath", "sdesc": "Semburan napas bintang AoE di depan Pet.",
+			"sfx": {"aoe_radius": 3.5, "magic_mult": 1.5},
+			"stages": ["Tiny Hatchling Drake", "Sky Wing Drake", "Majestic Starlight Dragon"],
+			"models": [PET_DIR + "pet_dragon_t1.glb", PET_DIR + "pet_dragon_t2.glb", PET_DIR + "pet_dragon_t3.glb"],
+			"motion": "hover",
+		},
+	]
+
+	for s: Dictionary in specs:
+		var pd: PetData = PetData.new()
+		pd.id = s["id"]
+		pd.display_name = s["name"]
+		pd.theme = s["theme"]
+		pd.allowed_jobs = []
+		pd.egg_item_id = s["egg"]
+		pd.shop_price_gold = s["price"]
+		pd.passive_stat_type = s["stat"]
+		pd.passive_base_pct = s["base_pct"]
+		pd.passive_max_pct = s["max_pct"]
+		pd.passive_description = s["pdesc"]
+		pd.active_skill_name = s["sname"]
+		pd.active_skill_description = s["sdesc"]
+		pd.active_skill_effects = s["sfx"]
+		var st_names: Array[String] = []
+		for n: String in s["stages"]:
+			st_names.append(n)
+		pd.stage_names = st_names
+		var st_models: Array[String] = []
+		for m: String in s["models"]:
+			st_models.append(m)
+		pd.stage_model_paths = st_models
+		pd.mount_motion_style = s["motion"]
+		_save(pd, "res://data/pets/%s.tres" % pd.id)
+	return specs.size()
+
+
+func _gen_items() -> int:
+	var specs: Array[Dictionary] = [
+		{"id": "potion_s", "name": "HP Potion (S)", "cat": "potion", "price": 40, "sell": 15, "model": ITEM_DIR + "potion_s.glb", "fx": {"heal_hp": 120, "cooldown": 5.0}, "desc": "Memulihkan 120 HP secara instan."},
+		{"id": "potion_m", "name": "HP Potion (M)", "cat": "potion", "price": 140, "sell": 50, "model": ITEM_DIR + "potion_m.glb", "fx": {"heal_hp": 450, "cooldown": 5.0}, "desc": "Memulihkan 450 HP secara instan."},
+		{"id": "potion_l", "name": "HP Potion (L)", "cat": "potion", "price": 420, "sell": 150, "model": ITEM_DIR + "potion_l.glb", "fx": {"heal_hp": 1600, "cooldown": 5.0}, "desc": "Memulihkan 1.600 HP secara instan."},
+		{"id": "food_apple", "name": "Starlight Apple", "cat": "pet_food", "price": 25, "sell": 10, "model": ITEM_DIR + "food_apple.glb", "fx": {"hunger": 35, "affinity": 5}, "desc": "Makanan Pet manis (+35 Hunger, +5% Affinity)."},
+		{"id": "food_carrot", "name": "Crunchy Carrot", "cat": "pet_food", "price": 30, "sell": 12, "model": ITEM_DIR + "food_carrot.glb", "fx": {"hunger": 35, "affinity": 5}, "desc": "Wortel segar favorit Pet (+35 Hunger, +5% Affinity)."},
+		{"id": "food_berries", "name": "Forest Berries", "cat": "pet_food", "price": 45, "sell": 18, "model": ITEM_DIR + "food_berries.glb", "fx": {"hunger": 40, "affinity": 6}, "desc": "Beri hutan wangi (+40 Hunger, +6% Affinity)."},
+		{"id": "food_pumpkin", "name": "Golden Pumpkin", "cat": "pet_food", "price": 75, "sell": 30, "model": ITEM_DIR + "food_pumpkin.glb", "fx": {"hunger": 50, "affinity": 8}, "desc": "Labu emas spesial (+50 Hunger, +8% Affinity)."},
+		{"id": "egg_slime", "name": "Pudding Slime Egg", "cat": "pet_egg", "price": 250, "sell": 80, "model": ITEM_DIR + "pet_egg.glb", "fx": {"pet_id": "pet_slime"}, "desc": "Telur biru kenyal yang menetas menjadi Pudding Slime."},
+		{"id": "egg_bat", "name": "Moon Wing Egg", "cat": "pet_egg", "price": 1200, "sell": 400, "model": ITEM_DIR + "pet_egg.glb", "fx": {"pet_id": "pet_bat"}, "desc": "Telur ungu berkilau yang menetas menjadi Moon Wing."},
+		{"id": "egg_dragon", "name": "Luna Drake Egg", "cat": "pet_egg", "price": 4000, "sell": 1200, "model": ITEM_DIR + "pet_egg.glb", "fx": {"pet_id": "pet_dragon"}, "desc": "Telur langka cahaya bintang yang menetas menjadi Luna Drake."},
+		{"id": "scroll_stat_reset", "name": "Stat Reset Scroll", "cat": "scroll", "price": 1000, "sell": 250, "model": ITEM_DIR + "reset_scroll.glb", "fx": {"action": "reset_stats"}, "desc": "Mengembalikan seluruh Stat Point bebas untuk dialokasikan ulang."},
+		{"id": "scroll_job_reset", "name": "Job Branch Reset Scroll", "cat": "scroll", "price": 5000, "sell": 1000, "model": ITEM_DIR + "reset_scroll.glb", "fx": {"action": "reset_job_branch"}, "desc": "Berpindah cabang Job dalam Base Job yang sama tanpa kehilangan level."},
+		{"id": "starlight_crown", "name": "Starlight Crown", "cat": "cosmetic", "price": 0, "sell": 5000, "model": ITEM_DIR + "starlight_gems.glb", "fx": {"cosmetic_slot": "head"}, "desc": "Mahkota kehormatan dari Celestial Starlight Dragon (Lv. 100)."},
+	]
+
+	for s: Dictionary in specs:
+		var it: ItemData = ItemData.new()
+		it.id = s["id"]
+		it.display_name = s["name"]
+		it.category = s["cat"]
+		it.price_gold = s["price"]
+		it.sell_gold = s["sell"]
+		it.model_path = s["model"]
+		it.effects = s["fx"]
+		it.description = s["desc"]
+		_save(it, "res://data/items/%s.tres" % it.id)
+	return specs.size()
+
+
+func _gen_quests() -> int:
+	# 8 Main Quests + 2 Repeatable Daily Quests (01_GAME_DESIGN_AND_SYSTEMS.md Section 7.2)
+	var specs: Array[Dictionary] = [
+		{
+			"id": "q1_newcomer_forest", "name": "Pendatang Baru di Dunia Starlight", "issuer": "story",
+			"npc": "npc_forest_guide", "zone": "StarlightForest", "lv": 1, "rep": false,
+			"desc": "Bicara dengan Pemandu Hutan di StarlightForest, kalahkan 3 Blue Slime, lalu berjalan menuju gerbang Kota SunnyHarbor.",
+			"obj": [{"type": "kill", "target_id": "slime_blue", "required": 3}, {"type": "visit", "target_id": "SunnyHarbor", "required": 1}],
+			"exp": 180, "gold": 150, "sc": 0, "items": [{"item_id": "egg_slime", "qty": 1}],
+			"grank": "", "title": "", "unlock": "SunnyHarbor", "tier": 0,
+		},
+		{
+			"id": "q2_citizen_registration", "name": "Registrasi Warga Baru", "issuer": "government",
+			"npc": "npc_governor", "zone": "SunnyHarbor", "lv": 5, "rep": false,
+			"desc": "Lapor ke Pejabat Pemerintah di Balai Kota SunnyHarbor dan daftarkan diri ke Balai Guild.",
+			"obj": [{"type": "talk", "target_id": "npc_governor", "required": 1}, {"type": "talk", "target_id": "npc_guild_receptionist", "required": 1}],
+			"exp": 320, "gold": 200, "sc": 20, "items": [{"item_id": "potion_s", "qty": 3}],
+			"grank": "E", "title": "Citizen", "unlock": "SunnyMeadow", "tier": 0,
+		},
+		{
+			"id": "q3_tier2", "name": "Kontrak Padang Rumput & Ujian Tier 2", "issuer": "guild",
+			"npc": "npc_job_master", "zone": "SunnyMeadow", "lv": 20, "rep": false,
+			"desc": "Capai Lv. 20 lalu kalahkan 5 Field Rat & 1 King Slime di SunnyMeadow untuk lulus ujian Tier 2 Job.",
+			"obj": [{"type": "kill", "target_id": "rat_field", "required": 5}, {"type": "kill", "target_id": "slime_king", "required": 1}],
+			"exp": 4500, "gold": 500, "sc": 15, "items": [],
+			"grank": "D", "title": "", "unlock": "ShroomForest", "tier": 2,
+		},
+		{
+			"id": "q4_shroom_patrol", "name": "Pengamanan Jalur Hutan Jamur", "issuer": "government",
+			"npc": "npc_governor", "zone": "ShroomForest", "lv": 35, "rep": false,
+			"desc": "Misi resmi Pemerintah: kalahkan 8 Shroom Spider di ShroomForest untuk mengamankan jalur perdagangan.",
+			"obj": [{"type": "kill", "target_id": "spider_shroom", "required": 8}],
+			"exp": 12000, "gold": 1500, "sc": 35, "items": [{"item_id": "potion_m", "qty": 3}],
+			"grank": "C", "title": "City Guardian", "unlock": "", "tier": 0,
+		},
+		{
+			"id": "q5_tier3", "name": "Perburuan Alpha Viper & Ujian Tier 3", "issuer": "guild",
+			"npc": "npc_job_master", "zone": "ShroomForest", "lv": 50, "rep": false,
+			"desc": "Capai Lv. 50 lalu kalahkan 10 Giant Wasp & 1 Alpha Viper di ShroomForest untuk naik ke Tier 3 Master Job.",
+			"obj": [{"type": "kill", "target_id": "wasp_giant", "required": 10}, {"type": "kill", "target_id": "snake_boss", "required": 1}],
+			"exp": 26000, "gold": 2500, "sc": 30, "items": [],
+			"grank": "B", "title": "", "unlock": "StarlightRuins", "tier": 3,
+		},
+		{
+			"id": "q6_ruins_expedition", "name": "Ekspedisi Reruntuhan Bintang", "issuer": "government",
+			"npc": "npc_governor", "zone": "StarlightRuins", "lv": 65, "rep": false,
+			"desc": "Misi resmi Pemerintah: kalahkan 10 Starlight Bat di StarlightRuins untuk membuka izin masuk AstralSanctum.",
+			"obj": [{"type": "kill", "target_id": "bat_star", "required": 10}],
+			"exp": 40000, "gold": 4000, "sc": 50, "items": [{"item_id": "potion_l", "qty": 3}],
+			"grank": "", "title": "Royal Protector", "unlock": "AstralSanctum", "tier": 0,
+		},
+		{
+			"id": "q7_tier4", "name": "Ujian Kebangkitan Starlight (Tier 4)", "issuer": "guild",
+			"npc": "npc_job_master", "zone": "StarlightRuins", "lv": 80, "rep": false,
+			"desc": "Capai Lv. 80 lalu kalahkan 15 Ruin Skeleton & 1 Starlight Drake di StarlightRuins untuk naik ke Tier 4 Ascended Job.",
+			"obj": [{"type": "kill", "target_id": "skeleton_guard", "required": 15}, {"type": "kill", "target_id": "drake_boss", "required": 1}],
+			"exp": 75000, "gold": 6000, "sc": 60, "items": [],
+			"grank": "A", "title": "", "unlock": "", "tier": 4,
+		},
+		{
+			"id": "q8_starlight_legend", "name": "Penguasa Langit Starlight", "issuer": "guild_government",
+			"npc": "npc_governor", "zone": "AstralSanctum", "lv": 95, "rep": false,
+			"desc": "Misi puncak gabungan Guild & Pemerintah: taklukkan Celestial Starlight Dragon (Lv. 100) di AstralSanctum.",
+			"obj": [{"type": "kill", "target_id": "dragon_boss", "required": 1}],
+			"exp": 150000, "gold": 15000, "sc": 200, "items": [{"item_id": "starlight_crown", "qty": 1}],
+			"grank": "S", "title": "Legend of Starlight", "unlock": "", "tier": 0,
+		},
+		{
+			"id": "qr_guild_slime_hunt", "name": "[Harian Guild] Kontrak Pembersihan Slime", "issuer": "guild",
+			"npc": "npc_guild_receptionist", "zone": "StarlightForest", "lv": 2, "rep": true,
+			"desc": "Kontrak berulang Balai Guild: kalahkan 5 Blue Slime untuk hadiah EXP & Gold.",
+			"obj": [{"type": "kill", "target_id": "slime_blue", "required": 5}],
+			"exp": 260, "gold": 140, "sc": 5, "items": [],
+			"grank": "", "title": "", "unlock": "", "tier": 0,
+		},
+		{
+			"id": "qr_gov_supply_apples", "name": "[Harian Pemerintah] Pasokan Apel Kota", "issuer": "government",
+			"npc": "npc_governor", "zone": "SunnyHarbor", "lv": 5, "rep": true,
+			"desc": "Misi harian Pemerintah: kirim 3 Starlight Apple ke Balai Kota SunnyHarbor.",
+			"obj": [{"type": "deliver", "target_id": "food_apple", "required": 3}],
+			"exp": 300, "gold": 180, "sc": 10, "items": [],
+			"grank": "", "title": "", "unlock": "", "tier": 0,
+		},
+	]
+
+	for s: Dictionary in specs:
+		var qd: QuestData = QuestData.new()
+		qd.id = s["id"]
+		qd.display_name = s["name"]
+		qd.issuer_type = s["issuer"]
+		qd.issuer_npc_id = s["npc"]
+		qd.zone_id = s["zone"]
+		qd.required_level = s["lv"]
+		qd.is_repeatable = s["rep"]
+		qd.description = s["desc"]
+		var objs: Array[Dictionary] = []
+		for o: Dictionary in s["obj"]:
+			objs.append(o)
+		qd.objectives = objs
+		qd.reward_exp = s["exp"]
+		qd.reward_gold = s["gold"]
+		qd.reward_starlight_coins = s["sc"]
+		var ritems: Array[Dictionary] = []
+		for ri: Dictionary in s["items"]:
+			ritems.append(ri)
+		qd.reward_items = ritems
+		qd.reward_guild_rank = s["grank"]
+		qd.reward_citizen_title = s["title"]
+		qd.unlocks_zone_id = s["unlock"]
+		qd.advances_job_tier = s["tier"]
+		_save(qd, "res://data/quests/%s.tres" % qd.id)
+	return specs.size()
+
+
+func _gen_store() -> int:
+	var specs: Array[Dictionary] = [
+		{"id": "store_hat_wizard_star", "name": "Starlight Wizard Hat", "tab": "cosmetics", "gold": 0, "sc": 40, "slot": "head", "model": ACC_DIR + "hat_wizard_star.glb", "items": [], "once": true, "desc": "Topi penyihir bintang pastel untuk HeadAccessorySocket."},
+		{"id": "store_hat_cat_ears", "name": "Pastel Cat Ears", "tab": "cosmetics", "gold": 0, "sc": 35, "slot": "head", "model": ACC_DIR + "hat_cat_ears.glb", "items": [], "once": true, "desc": "Bando telinga kucing lucu ala Celestia Luna."},
+		{"id": "store_knight_helmet", "name": "Royal Knight Helm", "tab": "cosmetics", "gold": 600, "sc": 25, "slot": "head", "model": ACC_DIR + "knight_helmet.glb", "items": [], "once": true, "desc": "Helm ksatria berkilau untuk aksesoris kepala."},
+		{"id": "store_pet_skin_slime", "name": "Pastel Crowned Slime Skin", "tab": "pet_skins", "gold": 0, "sc": 55, "slot": "pet_slime", "model": PET_DIR + "pet_slime_t2.glb", "items": [], "once": true, "desc": "Skin mahkota pastel berkilau untuk Pudding Slime."},
+		{"id": "store_bundle_reset_pack", "name": "Adventurer Reset Bundle", "tab": "bundles", "gold": 0, "sc": 150, "slot": "", "model": ITEM_DIR + "reset_scroll.glb", "items": [{"item_id": "scroll_stat_reset", "qty": 1}, {"item_id": "scroll_job_reset", "qty": 1}], "once": false, "desc": "Paket hemat: 1 Stat Reset Scroll + 1 Job Branch Reset Scroll."},
+		{"id": "store_bundle_starter_pet", "name": "Starter Pet Care Pack", "tab": "bundles", "gold": 300, "sc": 20, "slot": "", "model": ITEM_DIR + "pet_egg.glb", "items": [{"item_id": "egg_slime", "qty": 1}, {"item_id": "food_apple", "qty": 5}, {"item_id": "potion_s", "qty": 5}], "once": false, "desc": "1 Slime Egg + 5 Starlight Apple + 5 HP Potion (S)."},
+	]
+
+	for s: Dictionary in specs:
+		var st: StoreItemData = StoreItemData.new()
+		st.id = s["id"]
+		st.display_name = s["name"]
+		st.tab = s["tab"]
+		st.price_gold = s["gold"]
+		st.price_starlight_coins = s["sc"]
+		st.cosmetic_slot = s["slot"]
+		st.model_path = s["model"]
+		var g_items: Array[Dictionary] = []
+		for gi: Dictionary in s["items"]:
+			g_items.append(gi)
+		st.grant_items = g_items
+		st.is_one_time = s["once"]
+		st.description = s["desc"]
+		_save(st, "res://data/store/%s.tres" % st.id)
+	return specs.size()

@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="JobData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/JobData.gd" id="1_6syfh"]
+
+[resource]
+script = ExtResource("1_6syfh")
+id = "phantom"
+display_name = "Phantom"
+role_summary = "Bayangan Tak Tersentuh. Dash -> Guaranteed Crit Burst -> Poison."
+tier = 4
+parent_job_id = "shadow"
+base_job_id = "rogue"
+required_level = 80
+required_quest_id = "q7_tier4"
+advancement_cost_gold = 12000
+weapon_type = "dagger"
+weapon_mesh_path = "res://assets/models/weapons/scythe.glb"
+offhand_mesh_path = "res://assets/models/weapons/dagger_B.gltf"
+weapon_has_starlight_glow = true
+weapon_patk = 168
+armor_def = 48
+bonus_str = 22
+bonus_agi = 30
+passive_id = "mirage_dance"
+passive_name = "Mirage Dance"
+passive_description = "Setelah Dash, serangan berikutnya 100% CRIT & pulihkan 15 MP"
+passive_modifiers = {
+"post_dash_guaranteed_crit": true,
+"post_dash_mp_restore": 15.0
+}
+unlocked_skill_ids = Array[String](["ph_blades", "ph_eclipse"])

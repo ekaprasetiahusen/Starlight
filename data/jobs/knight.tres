@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="JobData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/JobData.gd" id="1_f77bo"]
+
+[resource]
+script = ExtResource("1_f77bo")
+id = "knight"
+display_name = "Knight"
+role_summary = "Pelindung tangguh bertameng; nyaman tanking gerombolan monster & auto-grinding."
+tier = 2
+parent_job_id = "fighter"
+required_level = 20
+required_quest_id = "q3_tier2"
+advancement_cost_gold = 500
+weapon_mesh_path = "res://assets/models/weapons/sword_C.gltf"
+offhand_mesh_path = "res://assets/models/weapons/shield_A.gltf"
+weapon_patk = 32
+armor_def = 28
+bonus_str = 6
+bonus_vit = 12
+passive_id = "shield_wall"
+passive_name = "Shield Wall"
+passive_description = "+15% DEF, -10% Damage Diterima"
+passive_modifiers = {
+"damage_taken_reduction_pct": 0.1,
+"def_pct": 0.15
+}
+unlocked_skill_ids = Array[String](["k_bash", "k_taunt"])

@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/MonsterData.gd" id="1_m23q1"]
+
+[resource]
+script = ExtResource("1_m23q1")
+id = "skeleton_lord"
+display_name = "Ancient Ruin Lord"
+zone_id = "AstralSanctum"
+level = 94
+max_hp = 13500
+atk = 410
+def = 160
+exp_reward = 21000
+gold_reward = 1250
+model_path = "res://assets/models/monsters/skeleton.glb"
+model_scale = 1.3
+drops = Array[Dictionary]([{
+"chance": 0.35,
+"item_id": "potion_l",
+"max_qty": 1,
+"min_qty": 1
+}, {
+"chance": 0.04,
+"item_id": "egg_dragon",
+"max_qty": 1,
+"min_qty": 1
+}])

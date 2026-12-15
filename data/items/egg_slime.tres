@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/ItemData.gd" id="1_7omby"]
+
+[resource]
+script = ExtResource("1_7omby")
+id = "egg_slime"
+display_name = "Pudding Slime Egg"
+category = "pet_egg"
+description = "Telur biru kenyal yang menetas menjadi Pudding Slime."
+price_gold = 250
+sell_gold = 80
+model_path = "res://assets/models/items/pet_egg.glb"
+effects = {
+"pet_id": "pet_slime"
+}

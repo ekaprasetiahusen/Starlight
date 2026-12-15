@@ -1,103 +1,129 @@
-# 03 — Asset Inventory & Tool Pipeline Specification
+# 03 — Asset Inventory & Tool Pipeline Specification (**Starlight Tales**)
 
-Dokumen ini mendefinisikan alur kerja otomatis antar aplikasi lokal (**Blender 5.3**, **Godot 4.7.2**, **Figma**, **Audacity**, **Git**) serta pemetaan eksak **9 pack aset 3D Quaternius** yang sudah tersimpan di `C:\Users\ADMIN\Documents\Create Game\Ide Game`.
+> **Terakhir Diperbarui:** 2026-12-15 (Sinkronisasi penuh pasca-Phase 1 dengan inventaris aktual di `Starlight Tales\assets\`)
+
+Dokumen ini mendefinisikan alur kerja otomatis antar aplikasi lokal (**VRoid Studio 2.17.1**, **Blender 5.3.0**, **Godot 4.7.2**, **Figma Desktop + MCP**, **Audacity**, **Git**) serta inventaris eksak **191 model 3D `.glb`/`.gltf` terverifikasi** yang sudah siap pakai di `C:\Users\ADMIN\Documents\Create Game\Ide Game\Starlight Tales\assets\`.
 
 ---
 
-## 1. Referensi Perintah CLI Toolchain Lokal
+## 1. Referensi Perintah CLI Toolchain Lokal & Script Pipeline
 
 > **Catatan Windows PowerShell 5.1:** Selalu kutip path yang mengandung spasi menggunakan `& "path"`. Untuk Blender headless gunakan `blender.exe` di folder yang sama dengan `blender-launcher.exe`.
 
-| Tool | Executable Path | Contoh Penggunaan AI / CLI |
+| Tool | Executable Path | Peran & Contoh Penggunaan AI / CLI |
 | :--- | :--- | :--- |
 | **Godot 4.7.2 CLI (Log Error)** | `C:\Users\ADMIN\Documents\Aplikasi\Godot_v4.7.2-stable_win64_console.exe` *(wrapper: `tools\godot_console.cmd`)* | `& "C:\Users\ADMIN\Documents\Aplikasi\Godot_v4.7.2-stable_win64_console.exe" --path "C:\Users\ADMIN\Documents\Create Game\Ide Game\Starlight Tales" --headless --import` |
 | **Godot Run Game (GUI)** | `C:\Users\ADMIN\Documents\Aplikasi\Godot_v4.7.2-stable_win64.exe` | `& "C:\Users\ADMIN\Documents\Aplikasi\Godot_v4.7.2-stable_win64.exe" --path "C:\Users\ADMIN\Documents\Create Game\Ide Game\Starlight Tales"` |
-| **Blender 5.3 GUI** | `C:\Program Files\Blender Foundation\Blender 5.3\blender-launcher.exe` | Buka manual untuk inspeksi visual / editing mesh 3D |
-| **Blender 5.3 CLI** | `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe` | `& "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" --background --python "tools/blender_batch_export.py"` |
-| **Figma Desktop + MCP** | `C:\Users\ADMIN\AppData\Local\Figma\app-126.8.18\Figma.exe` + **Figma MCP** (`Devi Novita Sari`) | Desain UI 2D (8 frame), baca design context/screenshot/variable lewat Figma MCP, ekspor PNG `@2x` ke `res://assets/ui/` |
-| **Audacity** | `C:\Program Files (x86)\Audacity\audacity.exe` | Trim, normalize `-14 LUFS` (BGM) / `-6 dB` (SFX), ekspor `.ogg` / `.wav` |
-| **Git** | `git` (PATH) | Remote: `https://github.com/ekaprasetiahusen/Starlight.git` |
+| **VRoid Studio 2.17.1** | `C:\Users\ADMIN\AppData\Local\Programs\VRoidStudio\2.17.1\VRoidStudio.exe` | Pembuatan avatar anime organik (1 continuous mesh, 5 jari, mata putih+iris, 58 Shape Keys ekspresi) → ekspor `.vrm` (`AvatarSample_A.vrm`, `AvatarSample_C.vrm`, `Kael.vroid`, `Lyra.vroid`) |
+| **Blender 5.3.0 CLI & GUI** | CLI: `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`<br>GUI: `...\blender-launcher.exe` | Ekspor batch Quaternius, konversi `.vrm` → Chibi/Anime `.glb`, pembuatan evolusi Pet + `MountSeatSocket`, animasi combat KayKit, & verifikasi aset |
+| **Figma Desktop + MCP** | `C:\Users\ADMIN\AppData\Local\Figma\app-126.8.18\Figma.exe` + **Figma MCP** (`Devi Novita Sari`) | Desain UI 2D (8 frame `StarlightTales_UI`), inspeksi konteks/screenshot/variable lewat MCP, ekspor PNG `@2x` ke `res://assets/ui/` |
+| **Audacity** | `C:\Program Files (x86)\Audacity\audacity.exe` | Trim, normalize `-14 LUFS` (BGM `.ogg`) / `-6 dB` (SFX `.wav`) |
+| **Git** | `git` (PATH, `2.50.0.windows.1`) | Remote: `https://github.com/ekaprasetiahusen/Starlight.git` (branch `main`) |
+
+### Script Otomatis Tersedia di `Starlight Tales\tools\`
+| Script | Fungsi |
+| :--- | :--- |
+| `tools/chibify_vroid_to_glb.py` | Mengonversi `AvatarSample_A.vrm` (Cewek/Lyra) & `AvatarSample_C.vrm` (Cowok/Kael) menjadi 6 karakter Chibi 2.85 kepala per-Job (`player_*_m/f.glb`) lengkap dengan 4 socket & 7 animasi |
+| `tools/style_vrm_anime_hero.py` | Transformasi `AvatarSample_C.vrm` menjadi prototipe pahlawan anime ramping (`player_starlight_styled.glb`, ~5.75 kepala, 135 bone, 58 Shape Keys) + render *character sheet* 7 panel |
+| `tools/build_kaykit_combat_anims.py` | Membuat `Rig_Medium_CombatMount.glb` (6 animasi combat/mount) + 4 rambut modular (`hair_*.glb`) & aksesori (`hat_*.glb`) untuk rig KayKit |
+| `tools/build_pet_evolutions_and_items.py` | Membuat 9 model evolusi Pet (`pet_*_t1..t3.glb` + `MountSeatSocket` di T2/T3) + item (`gold_coin`, `pet_egg`, `reset_scroll`, `starlight_gems`) |
+| `tools/batch_export_quaternius.py` | Ekspor batch monster, senjata, item, & alam Quaternius ke `.glb` (termasuk perbaikan material duplikat `Material Output` → single `Principled BSDF`) |
+| `tools/verify_all_assets.py` | Audit otomatis seluruh `.glb` via Blender CLI (cek bone, mesh, material, animasi — 21/21 PASS) |
+| `tools/godot_console.cmd` | Wrapper cepat untuk menjalankan `Godot_v4.7.2-stable_win64_console.exe` |
 
 ---
 
-## 2. Pemetaan Aset Nyata di `C:\Users\ADMIN\Documents\Create Game\Ide Game`
+## 2. Inventaris Aset 3D Terverifikasi di `Starlight Tales\assets\models\` (`191 Model`, `0 Errors` di Godot 4.7.2)
 
-### 2.1 Monster & Boss *(Semua sudah memiliki rig & animasi!)*
-| Sumber Folder di `Ide Game` | File Sumber (`.blend` / `.fbx`) | Target di Godot (`res://assets/models/monsters/`) | Dipakai Sebagai |
+### 2.1 Karakter Player Utama (VRoid Studio → Blender 5.3 Pipeline) — `res://assets/models/characters/`
+| Kategori | File Tersedia (`.glb`) | Spesifikasi Teknis Terverifikasi | Peran di Game |
 | :--- | :--- | :--- | :--- |
-| `Animated Monster Pack by @Quaternius\Blend\` | `Slime.blend` | `slime.glb` | **Blue Slime** (`SunnyMeadow`), **King Slime Mini-Boss** (scale `2.0x`), + base **Pudding Slime Pet** |
-| `Easy Animated Enemy Pack - Jan 2019\Blends\` | `Frog.blend` | `frog.glb` | **Meadow Frog** (`SunnyMeadow`) |
-| `Easy Animated Enemy Pack - Jan 2019\Blends\` | `Rat.blend` | `rat.glb` | **Field Rat** (`SunnyMeadow`) |
-| `Easy Animated Enemy Pack - Jan 2019\Blends\` | `Snake.blend` | `snake.glb` | **Forest Snake** (`ShroomForest`) |
-| `Easy Animated Enemy Pack - Jan 2019\Blends\` | `Snake_Angry.blend` | `snake_boss.glb` | **Alpha Viper Mini-Boss** (`ShroomForest`, scale `1.8x`) |
-| `Easy Animated Enemy Pack - Jan 2019\Blends\` | `Spider.blend` | `spider.glb` | **Shroom Spider** (`ShroomForest`) |
-| `Easy Animated Enemy Pack - Jan 2019\Blends\` | `Wasp.blend` | `wasp.glb` | **Giant Wasp** (`ShroomForest`) |
-| `Animated Monster Pack by @Quaternius\Blend\` | `Bat.blend` | `bat.glb` | **Starlight Bat** (`StarlightRuins`), **Astral Wraith Bat** (`AstralSanctum`), + base **Moon Wing Pet** |
-| `Animated Monster Pack by @Quaternius\Blend\` | `Skeleton.blend` | `skeleton.glb` | **Ruin Skeleton** (`StarlightRuins`) & **Ancient Ruin Lord** (`AstralSanctum`, warna ungu-emas, scale `1.3x`) |
-| `Animated Monster Pack by @Quaternius\Blend\` | `Dragon.blend` | `dragon.glb` | **Starlight Drake Boss T4** (`StarlightRuins`, `1.8x`), **Celestial Starlight Dragon Lv.100** (`AstralSanctum`, `2.5x`), + **Luna Drake Pet** |
+| **Player Chibi Per-Job (Cowok — Kael)** | `player_fighter_m.glb`, `player_rogue_m.glb`, `player_mage_m.glb` | Sumber `AvatarSample_C.vrm`: proporsi **Chibi 2.85 kepala**, **135 bone**, 3 *continuous skinned mesh* (`Body`, `Face`, `Hair`), **58 Facial Shape Keys**, 4 socket (`RightHandSocket`, `LeftHandSocket`, `HeadAccessorySocket`, `BackAccessorySocket`), **7 animasi** (`Idle` genggaman 5 jari, `Run`, `Attack_Melee`, `Attack_Bow`, `Attack_Cast`, `Dash`, `Sit_Mount`) | Karakter utama Cowok untuk seluruh jalur Fighter / Rogue / Mage (Tier 1–4) |
+| **Player Chibi Per-Job (Cewek — Lyra)** | `player_fighter_f.glb`, `player_rogue_f.glb`, `player_mage_f.glb` | Sumber `AvatarSample_A.vrm`: proporsi **Chibi 2.85 kepala**, **91 bone**, 3 *continuous skinned mesh*, **58 Facial Shape Keys**, 4 socket & **7 animasi** identik | Karakter utama Cewek untuk seluruh jalur Fighter / Rogue / Mage (Tier 1–4) |
+| **Prototipe Anime Hero Ramping *(Opsional)*** | `player_starlight_styled.glb` | Sumber `AvatarSample_C.vrm`: proporsi anime ramping (~5.75 kepala), **135 bone**, **58 Shape Keys**, rambut putih salju, mata biru kristal tanpa kacamata, seragam *high-collar* biru dongker + pin emas | Opsi tampilan *Anime Hero* / kostum alternatif *(catatan: perlu penghalusan ujung dagu + penambahan 7 animasi & 4 socket jika dipilih jadi model gameplay utama)* |
+| **Rambut Modular & Aksesoris Store** | `hair_spiky.glb`, `hair_bob.glb`, `hair_ponytail.glb`, `hair_long.glb`<br>`accessories/hat_cat_ears.glb`, `hat_wizard_star.glb`, `knight_helmet.glb` | 7 `.glb` ringan siap tempel ke `HeadAccessorySocket` | Kustomisasi `CharacterCreation` & kosmetik **Starlight Store** |
 
-### 2.2 Karakter Player, NPC & Senjata 4 Tier (Upgrade ke KayKit 2.0 PBR `.glb`/`.gltf`!)
-| Kategori | Sumber Folder di `Ide Game` | File Utama | Dipakai Sebagai |
-| :--- | :--- | :--- | :--- |
-| **Player Base & Job Models** | `KayKit_Adventurers_2.0_FREE\Characters\gltf\` | `Knight.glb`, `Barbarian.glb`, `Ranger.glb`, `Rogue.glb`, `Rogue_Hooded.glb`, `Mage.glb` | 6 model 3D karakter utama untuk seluruh jalur 4-Tier Job (`Rig_Medium`, 23 bone) |
-| **Animasi Bersama** | `KayKit_Adventurers_2.0_FREE\Animations\gltf\Rig_Medium\` | `Rig_Medium_General.glb` (15 anim), `Rig_Medium_MovementBasic.glb` (11 anim), + **`Rig_Medium_CombatMount.glb`** *(dibuat di Phase 1)* | Shared `AnimationLibrary` di Godot 4.7.2 untuk semua karakter Player & NPC KayKit |
-| **NPC & Ras Tambahan** | `Characters - Fantasy Races Kit[Standard]\` *(perlu tambah animasi Idle)* + variasi warna `KayKit_Adventurers` | `Elf_Female.glb`, `Elf_Male.glb`, `Orc_Female.glb`, `Orc_Male.glb` | NPC kota (*Guild Receptionist*, *Governor*, *Pemandu Hutan*, *Pet Shop*) |
-| **Senjata 4-Tier (`.gltf` PBR)** | `KayKit_FantasyWeaponsBits_1.0_FREE\` + `KayKit_Adventurers_2.0_FREE\` + `Medieval Weapons Pack` | `sword_A..E`, `shield_A..C`, `axe_A..C`, `hammer_A..C`, `dagger_A..B`, `bow_A..B`, `arrow_A..B`, `staff_A..B`, `spellbook_open`, `Sword_Golden`, `Shield_Celtic_Golden` | Seluruh senjata 21 Job (Tier 1–3 + *Starlight Glow* shader untuk Tier 4) |
-| **Dungeon & Dekorasi Kota** | `KayKit_Dungeon_Pack_1.1_FREE\` (211 `.gltf`) | `banner_*`, `wall_*`, `pillar_*`, `floor_*`, `chest_*`, `torch_*` | Dekorasi **Balai Guild** & **Kantor Pemerintah**, serta seluruh struktur `StarlightRuins` & `AstralSanctum` |
+### 2.2 NPC Kota, Penjaga & Ras Tambahan — `res://assets/models/characters/` & `npcs/`
+| Kategori | File Tersedia (`.glb`) | Status Animasi | Dipakai Sebagai |
+| :--- | :--- | :---: | :--- |
+| **NPC Beranimasi (KayKit Adventurers 2.0)** | `Knight.glb`, `Barbarian.glb`, `Ranger.glb`, `Rogue.glb`, `Rogue_Hooded.glb`, `Mage.glb` + 3 rig animasi bersama (`Rig_Medium_General.glb`, `Rig_Medium_MovementBasic.glb`, `Rig_Medium_CombatMount.glb`) | ✅ **32 Animasi Siap!** (26 bawaan + 6 combat/mount) | **Job Master**, **Penjaga Gerbang `SunnyHarbor`**, **Guild Master**, **Pemandu Hutan**, **Pet/Potion Shopkeeper**, serta skin NPC armor |
+| **NPC Ras Fantasi (`res://assets/models/npcs/`)** | `Elf_Female.glb`, `Elf_Male.glb`, `Orc_Female.glb`, `Orc_Male.glb` (65 bone + 38 tekstur PBR) | ⚠️ `0 Animasi` | Kandidat *Guild Receptionist* / *Governor* / NPC ras ekspansi *(perlu retarget animasi Idle/Talk via Mixamo/Blender sebelum dipakai aktif)* |
 
-### 2.3 Lingkungan 6 Zona Map
-| Zona | Sumber Folder | Aset Kunci yang Dipakai |
-| :--- | :--- | :--- |
-| **Hutan Starlight (`StarlightForest`)** *(Start, Lv.1–10)* | `Ultimate Nature Pack - Jun 2019\Blends\` + `RPG Asset Pack` (`Gems`) | `CommonTree_*`, `BirchTree_*`, `Flowers_*`, `Grass_*`, `BushBerries_*`, `WoodLog`, batu kristal bintang lembut, jalan setapak menuju gerbang kota |
-| **Sunny Harbor** *(Kota Utama)* | `Ultimate Fantasy RTS - Aug 2022\glTF\` *(langsung pakai `.gltf`!)* + `Modular Medieval Buildings - Jul 2017\Blends\` | **`TownCenter_*`** *(Kantor Pemerintah)*, **`Barracks_*` / `Archery_*`** *(Balai Guild)*, `Market_*` *(Potion & Pet Shop)*, `Houses_*`, `Port_*`, `Dock_*`, `Windmill_*`, `WatchTower_*`, `Wall_*`, `Banner`, `Dummy` |
-| **Sunny Meadow** *(Lv.10–25)* | `Ultimate Nature Pack - Jun 2019\Blends\` + `Ultimate Fantasy RTS - Aug 2022\glTF\` | `CommonTree_*`, `PineTree_*`, `Bush_*`, `Flowers_*`, `Grass_*`, `Rock_*`, `Wall_*` (gerbang kota di kejauhan), `Windmill_*` |
-| **Shroom Forest** *(Lv.25–55)* | `Ultimate Nature Pack - Jun 2019\Blends\` + `Nature Crops Pack - Jan 2020\Blends\` | `BirchTree_*`, `Willow_*`, `WoodLog_Moss`, `TreeStump_*`, `Mushroom_*` (di-scale `3x–5x` menjadi jamur raksasa!) |
-| **Starlight Ruins** *(Lv.55–82)* | `Modular Dungeon Pack - Jan 2018\Blends\` + `RPG Asset Pack - May 2017\Blends\` | `ModularFloor`, `ModularStoneWall_*`, `Column`, `Column_Broken*`, `Entrance*`, `Stairs`, `Torch`, `Chest_gold`, `Gems` |
-| **Astral Sanctum** *(Lv.82–100)* | `Modular Dungeon Pack - Jan 2018\Blends\` + `RPG Asset Pack - May 2017\Blends\` + `Ultimate Fantasy RTS` (`Temple`, `Wonder`) | Arena batu melayang + pilar kristal `Gems.blend` bersinar ungu-emas + `Candelabrum_tall` + langit kosmik |
+### 2.3 Monster & Boss (`12 Model`) — `res://assets/models/monsters/`
+| File Tersedia (`.glb`) | Status Rig & Animasi | Dipakai Sebagai (Zona & Level) |
+| :--- | :---: | :--- |
+| `slime.glb` | ✅ Animated (4 anim, BSDF fixed) | **Blue Slime** (`StarlightForest` & `SunnyMeadow`), **King Slime Mini-Boss** (scale `2.0x`) |
+| `frog.glb` | ✅ Animated (4 anim, BSDF fixed) | **Forest Frog** (`StarlightForest`), **Meadow Frog** (`SunnyMeadow`) |
+| `rat.glb` | ✅ Animated (6 anim, BSDF fixed) | **Field Rat** (`SunnyMeadow`) |
+| `snake.glb` | ✅ Animated (5 anim, BSDF fixed) | **Forest Snake** (`ShroomForest`) |
+| `snake_boss.glb` | ✅ Animated (5 anim, BSDF fixed) | **Alpha Viper Mini-Boss** (`ShroomForest`, scale `1.8x`) |
+| `spider.glb` | ✅ Animated (5 anim, BSDF fixed) | **Shroom Spider** (`ShroomForest`) |
+| `wasp.glb` | ✅ Animated (3 anim, BSDF fixed) | **Giant Wasp** (`ShroomForest`) |
+| `bat.glb` | ✅ Animated (5 anim, BSDF fixed) | **Starlight Bat** (`StarlightRuins`), **Astral Wraith Bat** (`AstralSanctum`) |
+| `skeleton.glb` | ✅ Animated (5 anim, BSDF fixed) | **Ruin Skeleton** (`StarlightRuins`), **Ancient Ruin Lord** (`AstralSanctum`, ungu-emas `1.3x`) |
+| `dragon.glb` | ✅ Animated (5 anim, BSDF fixed) | **Starlight Drake Boss T4** (`StarlightRuins`, `1.8x`), **Celestial Starlight Dragon Lv.100** (`AstralSanctum`, `2.5x`) |
+| `imp.glb`, `puglin.glb` | ⚠️ 55 bone, PBR lengkap, `0 Animasi` | Monster ekspansi / kandidat Pet ke-4 (`Bestiary Kit`) — diaktifkan setelah ditambah animasi |
 
-### 2.4 Item Drop, Potion & Makanan Pet
-| Sumber Folder | File Sumber | Target (`res://assets/models/items/`) | Fungsi di Game |
-| :--- | :--- | :--- | :--- |
-| `Modular Dungeon Pack - Jan 2018\Blends\` | `Potion.blend`, `Potion2.blend`, `Potion3.blend` | `potion_s.glb`, `potion_m.glb`, `potion_l.glb` | HP Potion S / M / L |
-| `Nature Crops Pack - Jan 2020\Blends\` | `Apple_1.blend`, `Carrot_1.blend`, `BushBerries_1.blend`, `Pumpkin_1.blend` | `food_apple.glb`, `food_carrot.glb`, `food_berries.glb`, `food_pumpkin.glb` | Pet Food (`+35 Hunger`, `+5% Affinity`) |
-| `RPG Asset Pack - May 2017\Blends\` | `Gems.blend`, `Scroll.blend`, `KnightHelmet.blend` | `gems.glb`, `scroll.glb`, `knight_helmet.glb` | Drop langka, Job Scroll, aksesori |
+### 2.4 Pet Universal & Tunggangan / Mount (`9 Model`) — `res://assets/models/pets/`
+Semua 3 jalur evolusi Pet sudah selesai dibuat dan diverifikasi dengan `MountSeatSocket` pada Stage 2 & Stage 3:
+- **Pudding Slime:** `pet_slime_t1.glb` *(Lv.1 Companion)* → `pet_slime_t2.glb` *(Lv.25 Mount `+45% Speed` + mahkota & `MountSeatSocket`)* → `pet_slime_t3.glb` *(Lv.60 Awakened Mount `+75% Speed`)*
+- **Moon Wing:** `pet_bat_t1.glb` → `pet_bat_t2.glb` *(Mount)* → `pet_bat_t3.glb` *(Awakened Mount)*
+- **Luna Drake:** `pet_dragon_t1.glb` → `pet_dragon_t2.glb` *(Mount)* → `pet_dragon_t3.glb` *(Awakened Mount)*
 
----
+### 2.5 Senjata & Perisai 4-Tier (`53 Model`) — `res://assets/models/weapons/`
+Seluruh kebutuhan senjata untuk **21 Job (Tier 1–4)** sudah tersedia dalam `.gltf`/`.glb` PBR:
+- **Pedang, Greatsword & Perisai (Fighter/Knight/Paladin/Crusader):** `sword_A..E.gltf`, `sword_golden.glb`, `claymore.glb`, `shield_A..C.gltf`, `shield_badge_color.gltf`, `shield_round_color.gltf`, `shield_square_color.gltf`, `shield_celtic_golden.glb`
+- **Kapak, Palu & Tombak (Warrior/Gladiator/Destroyer):** `axe_A..C.gltf`, `axe_2handed.gltf`, `axe_double.glb`, `hammer_A..C.gltf`, `hammer_double.glb`, `spear_A.gltf`, `halberd.gltf`, `scythe.glb`
+- **Busur, Belati & Fist (Rogue/Ranger/Sniper/Hawkeye/Assassin/Shadow/Phantom):** `bow_A.gltf`, `bow_A_withString.gltf`, `bow_B.gltf`, `bow_B_withString.gltf`, `bow_withString.gltf`, `bow_golden.glb`, `bow_evil.glb`, `crossbow_2handed.gltf`, `arrow_A..B.gltf`, `quiver.gltf`, `dagger.gltf`, `dagger_A..B.gltf`, `fistweapon_A..B.gltf`
+- **Tongkat & Buku Sihir (Mage/Wizard/Archmage/Starweaver/Cleric/Bishop/Saint):** `staff.gltf`, `staff_A..B.gltf`, `wooden_staff.glb`, `ice_staff.glb`, `staff_holy.glb`, `wand.gltf`, `wand_A.gltf`, `spellbook_open.gltf`
 
-## 3. Daftar Gap Aset & Solusi Otomatis (Phase 1 & Phase 7)
-1. **Animasi Combat & Mount untuk `KayKit_Adventurers` *(Satu-satunya gap animasi utama)*:**
-   - Model 3D karakter utama kini **langsung memakai `KayKit_Adventurers_2.0_FREE` (`Knight`, `Barbarian`, `Ranger`, `Rogue`, `Rogue_Hooded`, `Mage`)** yang sudah punya 26 animasi gerak/idle/hit/death pada rig 23-bone `Rig_Medium`.
-   - Di Phase 1, script Blender 5.3 (`tools/generate_kaykit_combat_anims.py`) membuatkan **6 animasi tambahan** (`Attack_Melee`, `Attack_Heavy`, `Attack_Bow`, `Attack_Cast`, `Dash`, `Sit_Mount`) menjadi `Rig_Medium_CombatMount.glb` (+ 4 opsi rambut modular opsional saat helm disembunyikan).
-   - Model tambahan `Elf`/`Orc` & `Imp`/`Puglin` (`Acts=0`) diberi animasi *Idle/Walk/Attack* di Blender/Mixamo bila diaktifkan pada fase ekspansi.
-2. **Model Pet Egg & Gold Coin:** Dibuat instan via Blender CLI (`pet_egg.glb` telur pastel berkilau, `gold_coin.glb` koin emas berputar) di Phase 1.
-3. **Model Evolusi Pet Stage 1–3 (+ Mount Seat):** Dibuat dari `Slime.blend`, `Bat.blend`, `Dragon.blend` melalui script Blender (variasi skala, warna pastel/emas, tambahan mahkota kecil/sayap cahaya untuk Stage 2 & Stage 3, serta node `MountSeatSocket` pada punggung Stage 2 & Stage 3 agar dapat ditunggangi).
-4. **Audio BGM & SFX *(Belum ada di folder `Ide Game`)*:** Di Phase 7, unduh aset CC0 (Pixabay/Freesound) atau hasilkan placeholder SFX ringan, lalu rapikan di **Audacity** dan simpan ke `res://assets/audio/`.
+### 2.6 Lingkungan 6 Zona Map (`79 Model`)
+| Folder (`res://assets/models/`) | Jumlah | File Kunci yang Sudah Siap | Dipakai pada Zona |
+| :--- | :---: | :--- | :--- |
+| **`env_nature/`** | 26 `.glb` | `commontree_1..3`, `birchtree_1..3`, `pinetree_1..3`, `willow_1..2`, `bush_1..2`, `bushberries_1`, `flowers`, `grass`, `grass_2`, `mushroom_1..4`, `rock_1..3`, `treestump`, `woodlog_moss` | `StarlightForest` (Start), `SunnyMeadow`, `ShroomForest` (jamur scale `3x–5x`) |
+| **`env_town/`** | 23 `.gltf` | `TownCenter_FirstAge_Level1/2`, `TownCenter_SecondAge_Level2` (**Kantor Pemerintah**), `Barracks_FirstAge_Level1/2` & `Archery_FirstAge_Level1` (**Balai Guild**), `Market_FirstAge_Level1/2` (**Toko Potion & Pet**), `Houses_FirstAge_1..3`, `Port_*`, `Dock_*`, `Windmill_*`, `WatchTower_*`, `Wall*`, `Temple_*`, `Wonder_*`, `Barrel`, `Crate*` | `SunnyHarbor` (Kota Utama), gerbang `SunnyMeadow`, & kuil `AstralSanctum` |
+| **`env_ruins/`** | 30 `.gltf` | `floor_tile_*`, `floor_dirt_large`, `wall*` (`arched`, `broken`, `corner`, `cracked`, `doorway`), `pillar*`, `stairs*`, `rubble_*`, `torch*`, `chest`, `chest_gold`, `banner_*` (`blue/green/red/yellow`), `table_long`, `chair`, `barrel_large`, `crates_stacked` | `StarlightRuins`, `AstralSanctum`, & interior/banner **Balai Guild** + **Kantor Pemerintah** |
 
----
-
-## 4. Pipeline Blender 5.3 → Godot 4.7.2 (`.glb`)
-Godot 4 bekerja paling cepat dan stabil dengan format **glTF 2.0 Binary (`.glb`)** (bukan `.blend` mentah di repo GitHub yang besar):
-- **Aturan Export `.glb` di `tools/blender_batch_export.py`:**
-  - `export_format='GLB'`
-  - `export_yup=True` *(Godot memakai +Y Up)*
-  - `export_apply=True` *(apply modifiers & scale untuk static mesh; matikan apply armature untuk karakter/monster beranimasi)*
-  - `export_animations=True`, `export_nla_strips=True` *(untuk monster & karakter beranimasi)*
-  - `export_materials='EXPORT'`
-- **Aturan Repository:** File `.zip` dan `.blend` sumber tetap di `C:\Users\ADMIN\Documents\Create Game\Ide Game` (TIDAK di-copy seluruhnya ke repo Git). Hanya `.glb` terpilih yang benar-benar dipakai game yang disimpan ke `Starlight/assets/models/`.
+### 2.7 Item Drop, Shader & Aset Sumber Cadangan (`Ide Game\`)
+- **Item 3D (`res://assets/models/items/`, `11 .glb`):** `potion_s.glb`, `potion_m.glb`, `potion_l.glb`, `food_apple.glb`, `food_berries.glb`, `food_carrot.glb`, `food_pumpkin.glb`, `gold_coin.glb`, `pet_egg.glb`, `reset_scroll.glb`, `starlight_gems.glb`.
+- **Material & Shader (`res://assets/materials/`):** `toon_base.gdshader` sudah dibuat & siap dikembangkan (tambah *Starlight Glow* untuk senjata Tier 4).
+- **Aset Sumber Tambahan di Root `C:\Users\ADMIN\Documents\Create Game\Ide Game\` *(Belum diimpor ke Godot — opsional)*:**
+  - `Starlight.svg` *(11.8 MB vector logo/artwork — siap dirasterisasi ke `res://assets/ui/` untuk logo Main Menu!)*
+  - `Kael.vroid`, `Lyra.vroid`, `Kael.xwear`, `AvatarSample_A.vrm`, `AvatarSample_C.vrm` *(sumber VRoid Studio untuk iterasi kostum/rambut masa depan)*
+  - `frieren model.blend` / `.fbx` & `stark.blend` / `.fbx` *(model anime referensi/cameo opsional — perhatikan hak cipta bila dirilis komersial; gunakan hanya sebagai referensi atau pengujian lokal)*
+  - `craftpix-781618-free-tree-3d-low-poly-pack.zip` *(variasi pohon cadangan)*
 
 ---
 
-## 5. Pipeline Figma → Godot UI (`res://assets/ui/`)
-- **Ukuran Canvas Acuan:** `1280 x 720` (Desktop 16:9).
-- **Ekspor:** Semua frame panel (9-slice), tombol (`normal`, `hover`, `pressed`), bar HP/MP/EXP, dan icon skill (`64x64` → ekspor `@2x` menjadi `128x128 PNG`) disimpan ke `res://assets/ui/`.
-- **Integrasi Godot:**
-  - Panel bingkai memakai `NinePatchRect` / `StyleBoxTexture` agar tajam di berbagai rasio layar.
-  - Apabila pada fase awal (Phase 2–6) aset Figma belum diekspor, Godot menggunakan `StyleBoxFlat` pastel biru-krem-emas sesuai palet di `04_UI_UX_AND_FIGMA_SPEC.md`, lalu diganti tekstur PNG Figma di Phase 7 tanpa ubah logika skrip.
+## 3. Daftar Gap Aset yang Tersisa (Pasca-Phase 1)
+
+Seluruh kebutuhan **aset 3D inti sudah ~99% selesai** (`191` model terimpor bersih di Godot 4.7.2). Sisa gap yang benar-benar belum ada hanyalah:
+1. **UI 2D & Ikon (`res://assets/ui/` — saat ini masih `.gitkeep`):**
+   - Ekspor logo dari `Starlight.svg` + buat/ekspor 8 frame UI Figma (`StarlightTales_UI`), 21 ikon Job, & 45 ikon Skill (di Phase 2–6 memakai fallback `StyleBoxFlat` pastel Godot; dipoles penuh di Phase 7).
+2. **Audio BGM & SFX (`res://assets/audio/bgm/` & `sfx/` — saat ini masih `.gitkeep`):**
+   - Siapkan 5 BGM loop (`.ogg`, `-14 LUFS`) + 10+ SFX (`.wav` 16-bit PCM, `-6 dB`) dari sumber CC0 (Pixabay/Freesound), lalu proses di **Audacity** pada Phase 7.
+3. **VFX 3D In-Engine (Godot 4.7.2, Phase 3–6):**
+   - `SlashArc.tscn`, `Projectile.tscn`, `AoETelegraph.tscn`, `TargetRingDecal`, `LevelUpFx`, `EvolutionFx`, dan shader *WeaponGlowT4*.
+4. **Opsional / Ekspansi:**
+   - Retarget animasi `Idle/Walk/Attack` untuk `Elf/Orc` (`npcs/`) dan `Imp/Puglin` (`monsters/`) jika ingin diaktifkan.
+   - Jika `player_starlight_styled.glb` ingin dijadikan model gameplay aktif, haluskan ujung dagu dan tambahkan 7 klip animasi + 4 socket yang sama seperti `chibify_vroid_to_glb.py`.
 
 ---
 
-## 6. Pipeline Audacity → Godot Audio (`res://assets/audio/`)
-- **BGM (`town.ogg`, `meadow.ogg`, `forest.ogg`, `ruins_boss.ogg`):**
-  - Stereo `44100 Hz`, normalize puncak ke `-3 dB` (atau loudness `-14 LUFS`), aktifkan loop di Godot (`loop = true`), format **Ogg Vorbis** (kualitas `5`).
-- **SFX (`slash.wav`, `hit.wav`, `crit.wav`, `coin.wav`, `levelup.wav`, `potion.wav`, `evolve.wav`, `ui_click.wav`):**
-  - Mono `44100 Hz`, potong *silence* di awal & akhir (< 5ms lead-in), normalize ke `-6 dB`, ekspor **WAV 16-bit PCM** untuk SFX pendek (< 2 detik) agar zero-latency.
+## 4. Aturan Teknis Pipeline Blender 5.3 → Godot 4.7.2 (`.glb`)
+- **Format Wajib:** **glTF 2.0 Binary (`.glb`)** atau `.gltf` PBR (`export_yup=True`, `export_animations=True`, `export_morph=True`, `export_materials='EXPORT'`).
+- **Aturan Khusus VRoid `.vrm`:**
+  - Salin sementara `.vrm` → `.glb` untuk diimpor ke Blender 5.3.
+  - Material VRoid memakai `KHR_materials_unlit` (`ShaderNodeEmission` + `TEX_IMAGE`); recolor wajib langsung pada `img.pixels` (via `numpy`) lalu `img.pack()` agar warna tampil 100% identik di Godot 4.7.2.
+  - **Jangan** terapkan `SOLIDIFY` outline pada mesh `Hair` (pita terbuka) maupun `Face` (dekat bola mata / Z-fighting).
+  - Gunakan *continuous piecewise warp* identik pada `Basis` + semua 58 `Shape Keys` + `edit_bones` agar skin weights & kedip mata 100% utuh.
+- **Aturan Khusus Quaternius `.blend` Lama:** Bangun ulang material menjadi 1 `Principled BSDF -> Material Output` agar tidak terekspor putih `(1,1,1)`.
+- **Aturan Repository:** File `.zip`, `.blend`, `.vroid`, dan `.vrm` mentah tetap di `Ide Game\` (TIDAK masuk repo Git); hanya `.glb`/`.gltf` terpilih yang masuk `Starlight Tales\assets\models\`.
+
+---
+
+## 5. Pipeline Figma → Godot UI (`res://assets/ui/`) & Audacity → Audio (`res://assets/audio/`)
+- **Figma (`1280 × 720`):** Panel 9-slice (`NinePatchRect` / `StyleBoxTexture`), tombol (`normal`/`hover`/`pressed`), bar HP/MP/EXP, ikon skill/job `128×128 PNG (@2x)`. Selama Phase 2–6 gunakan `StyleBoxFlat` pastel sesuai `04_UI_UX_AND_FIGMA_SPEC.md`, lalu ganti aset PNG di Phase 7 tanpa mengubah kode logika.
+- **Audacity:**
+  - **BGM (`town.ogg`, `forest_start.ogg`, `meadow.ogg`, `shroom.ogg`, `ruins_boss.ogg`):** Stereo `44100 Hz`, `-14 LUFS`, Ogg Vorbis kualitas `5`, `loop = true`.
+  - **SFX (`slash.wav`, `arrow.wav`, `magic.wav`, `hit.wav`, `crit.wav`, `coin.wav`, `levelup.wav`, `potion.wav`, `evolve.wav`, `mount.wav`, `ui_click.wav`):** Mono `44100 Hz`, trim silence (< 5ms), `-6 dB`, WAV 16-bit PCM.

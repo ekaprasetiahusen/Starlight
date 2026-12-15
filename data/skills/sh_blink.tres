@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/SkillData.gd" id="1_6o0uh"]
+
+[resource]
+script = ExtResource("1_6o0uh")
+id = "sh_blink"
+display_name = "Shadow Ambush"
+job_id = "shadow"
+tier = 3
+skill_type = "blink_burst"
+multiplier = 2.4
+mp_cost = 20
+cooldown = 7.0
+range_m = 7.0
+effects = {
+"duration": 6.0,
+"poison_mult": 0.4,
+"stun": 1.0
+}
+description = "Blink 7m ke belakang target, pasti racun + Stun 1.0s."

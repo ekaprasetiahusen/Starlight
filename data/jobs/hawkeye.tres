@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="JobData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/JobData.gd" id="1_qmced"]
+
+[resource]
+script = ExtResource("1_qmced")
+id = "hawkeye"
+display_name = "Hawkeye"
+role_summary = "Pemanah Langit. Hujan proyektil critical non-stop jarak jauh."
+tier = 4
+parent_job_id = "sniper"
+base_job_id = "rogue"
+required_level = 80
+required_quest_id = "q7_tier4"
+advancement_cost_gold = 12000
+weapon_type = "bow"
+weapon_mesh_path = "res://assets/models/weapons/bow_evil.glb"
+offhand_mesh_path = "res://assets/models/weapons/quiver.gltf"
+weapon_has_starlight_glow = true
+weapon_patk = 162
+armor_def = 46
+bonus_str = 16
+bonus_agi = 36
+passive_id = "starlight_barrage"
+passive_name = "Starlight Barrage"
+passive_description = "25% peluang tembakan memicu panah bintang ekstra (0.7x PATK)"
+passive_modifiers = {
+"extra_arrow_mult": 0.7,
+"extra_arrow_proc_chance": 0.25
+}
+unlocked_skill_ids = Array[String](["hk_cyclone", "hk_meteor_bow"])

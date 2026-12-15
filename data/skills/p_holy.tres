@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/SkillData.gd" id="1_ofp50"]
+
+[resource]
+script = ExtResource("1_ofp50")
+id = "p_holy"
+display_name = "Starlight Aegis"
+job_id = "paladin"
+tier = 3
+skill_type = "melee_aoe"
+multiplier = 2.4
+mp_cost = 26
+cooldown = 10.0
+range_m = 0.0
+aoe_radius = 4.0
+effects = {
+"heal_max_hp_pct": 0.25
+}
+description = "Damage cahaya 4m + pulihkan 25% Max HP."

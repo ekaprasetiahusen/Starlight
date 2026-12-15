@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/SkillData.gd" id="1_qr0do"]
+
+[resource]
+script = ExtResource("1_qr0do")
+id = "bs_aegis_buff"
+display_name = "Aura of Dawn"
+job_id = "bishop"
+tier = 3
+skill_type = "party_buff"
+is_magic = true
+multiplier = 0.0
+mp_cost = 24
+cooldown = 15.0
+range_m = 0.0
+aoe_radius = 8.0
+effects = {
+"atk_matk_pct": 0.2,
+"cleanse": true,
+"def_pct": 0.2,
+"duration": 10.0
+}
+description = "+20% ATK/MATK, +20% DEF & hapus debuff (10s) untuk Player & Pet."

@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="JobData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/JobData.gd" id="1_8f22s"]
+
+[resource]
+script = ExtResource("1_8f22s")
+id = "archmage"
+display_name = "Archmage"
+role_summary = "Penyihir agung yang merangkai combo meteor & badai es terus-menerus."
+tier = 3
+parent_job_id = "wizard"
+base_job_id = "mage"
+required_level = 50
+required_quest_id = "q5_tier3"
+advancement_cost_gold = 3000
+weapon_type = "staff"
+weapon_mesh_path = "res://assets/models/weapons/ice_staff.glb"
+offhand_mesh_path = "res://assets/models/weapons/spellbook_open.gltf"
+weapon_patk = 16
+weapon_matk = 102
+armor_def = 26
+bonus_int = 28
+bonus_vit = 6
+passive_id = "spell_weaver"
+passive_name = "Spell Weaver"
+passive_description = "Cooldown semua skill -12%, biaya MP -10%"
+passive_modifiers = {
+"cooldown_reduction_pct": 0.12,
+"mp_cost_reduction_pct": 0.1
+}
+unlocked_skill_ids = Array[String](["am_supernova", "am_blizzard"])

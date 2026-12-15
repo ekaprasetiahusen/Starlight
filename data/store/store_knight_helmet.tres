@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StoreItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/StoreItemData.gd" id="1_u15ud"]
+
+[resource]
+script = ExtResource("1_u15ud")
+id = "store_knight_helmet"
+display_name = "Royal Knight Helm"
+description = "Helm ksatria berkilau untuk aksesoris kepala."
+price_gold = 600
+price_starlight_coins = 25
+cosmetic_slot = "head"
+model_path = "res://assets/models/characters/accessories/knight_helmet.glb"

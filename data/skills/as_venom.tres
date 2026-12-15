@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/SkillData.gd" id="1_fey6w"]
+
+[resource]
+script = ExtResource("1_fey6w")
+id = "as_venom"
+display_name = "Venom Fang"
+job_id = "assassin"
+tier = 2
+multiplier = 1.8
+mp_cost = 14
+cooldown = 5.0
+range_m = 2.4
+effects = {
+"duration": 6.0,
+"poison_mult": 0.4
+}
+description = "Racun DoT 0.4x PATK/s selama 6s."

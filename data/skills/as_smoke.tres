@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/SkillData.gd" id="1_ctfnh"]
+
+[resource]
+script = ExtResource("1_ctfnh")
+id = "as_smoke"
+display_name = "Smoke Veil"
+job_id = "assassin"
+tier = 2
+skill_type = "self_buff"
+multiplier = 0.0
+mp_cost = 16
+cooldown = 12.0
+range_m = 0.0
+aoe_radius = 3.5
+effects = {
+"duration": 5.0,
+"enemy_acc_pct": -0.25,
+"evasion": 35.0
+}
+description = "Kabut asap: +35% Evasion (5s) & turunkan akurasi musuh sekitar."

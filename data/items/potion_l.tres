@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/ItemData.gd" id="1_5qmd4"]
+
+[resource]
+script = ExtResource("1_5qmd4")
+id = "potion_l"
+display_name = "HP Potion (L)"
+description = "Memulihkan 1.600 HP secara instan."
+price_gold = 420
+sell_gold = 150
+model_path = "res://assets/models/items/potion_l.glb"
+effects = {
+"cooldown": 5.0,
+"heal_hp": 1600
+}

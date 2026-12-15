@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="StoreItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/StoreItemData.gd" id="1_xg7e1"]
+
+[resource]
+script = ExtResource("1_xg7e1")
+id = "store_bundle_reset_pack"
+display_name = "Adventurer Reset Bundle"
+tab = "bundles"
+description = "Paket hemat: 1 Stat Reset Scroll + 1 Job Branch Reset Scroll."
+price_starlight_coins = 150
+model_path = "res://assets/models/items/reset_scroll.glb"
+grant_items = Array[Dictionary]([{
+"item_id": "scroll_stat_reset",
+"qty": 1
+}, {
+"item_id": "scroll_job_reset",
+"qty": 1
+}])
+is_one_time = false

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/SkillData.gd" id="1_2nqhv"]
+
+[resource]
+script = ExtResource("1_2nqhv")
+id = "am_blizzard"
+display_name = "Astral Blizzard"
+job_id = "archmage"
+tier = 3
+skill_type = "ground_aoe"
+is_magic = true
+multiplier = 0.95
+mp_cost = 30
+cooldown = 9.5
+range_m = 10.5
+aoe_radius = 5.5
+effects = {
+"duration": 4.0,
+"slow_pct": 0.5,
+"tick_rate": 1.0
+}
+description = "Badai kristal es 4s + Slow 50% semua musuh di area."

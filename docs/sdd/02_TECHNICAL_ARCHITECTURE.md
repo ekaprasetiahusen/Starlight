@@ -21,18 +21,25 @@ Starlight/
 ├── docs/
 │   └── sdd/                      # Salinan SDD ini + PROGRESS.md
 ├── tools/
-│   └── blender_batch_export.py   # Script Blender 5.3 headless → .glb
+│   ├── chibify_vroid_to_glb.py            # Konversi .vrm VRoid → 6 karakter Chibi 2.85 kepala per-Job (.glb)
+│   ├── style_vrm_anime_hero.py            # Prototipe anime hero ramping (.glb) + render sheet 7 panel
+│   ├── build_kaykit_combat_anims.py       # Animasi combat/mount KayKit + rambut & aksesori modular
+│   ├── build_pet_evolutions_and_items.py  # Evolusi Pet Stage 1–3 (+MountSeatSocket) & item 3D
+│   ├── batch_export_quaternius.py         # Ekspor batch monster, senjata, item & alam Quaternius
+│   ├── verify_all_assets.py               # Audit otomatis seluruh .glb via Blender CLI
+│   └── godot_console.cmd                  # Wrapper Godot 4.7.2 console CLI
 ├── assets/
 │   ├── models/
-│   │   ├── characters/           # player_chibi.glb, npc_base.glb
-│   │   ├── monsters/             # slime.glb, frog.glb, rat.glb, snake.glb, spider.glb, wasp.glb, bat.glb, skeleton.glb, dragon.glb
-│   │   ├── pets/                 # pet_slime_t1..t3.glb, pet_bat_t1..t3.glb, pet_dragon_t1..t3.glb
-│   │   ├── weapons/              # sword.glb, shield_heater.glb, claymore.glb, bow_wooden.glb, dagger.glb, staff.glb, ...
-│   │   ├── env_town/             # Houses, Market, Dock, Port, Fountain, Windmill
-│   │   ├── env_nature/           # Trees, Bushes, Grass, Rocks, Mushrooms, Flowers
-│   │   ├── env_ruins/            # ModularFloor, Columns, StoneWalls, Torches, Chests
-│   │   └── items/                # apple.glb, carrot.glb, berries.glb, potion.glb, egg.glb, coin.glb
-│   ├── materials/                # toon_base.gdshader, toon_outline.gdshader
+│   │   ├── characters/           # player_fighter/rogue/mage_m/f.glb (VRoid Chibi 91–135 bone), player_starlight_styled.glb, 6 KayKit NPC + 3 Rig_Medium anims, hair_*.glb, accessories/hat_*.glb
+│   │   ├── npcs/                 # Elf_Female/Male.glb, Orc_Female/Male.glb (ekspansi, 0 anim)
+│   │   ├── monsters/             # 10 animated Quaternius (slime, frog, rat, snake, snake_boss, spider, wasp, bat, skeleton, dragon) + imp/puglin (ekspansi)
+│   │   ├── pets/                 # pet_slime_t1..t3.glb, pet_bat_t1..t3.glb, pet_dragon_t1..t3.glb (+MountSeatSocket)
+│   │   ├── weapons/              # 53 senjata & perisai 4-tier (sword_A..E, sword_golden, claymore, shield_*, axe_*, hammer_*, dagger_*, bow_*, staff_*, ice_staff, staff_holy, spellbook_open, ...)
+│   │   ├── env_town/             # 23 glTF RTS (TownCenter, Barracks, Archery, Market, Houses, Port, Dock, Windmill, Temple, Wonder)
+│   │   ├── env_nature/           # 26 glb (Common/Birch/Pine/Willow Trees, Bushes, Grass, Rocks, Mushrooms 1–4, Flowers)
+│   │   ├── env_ruins/            # 30 glTF KayKit Dungeon 1.1 (Floors, Walls, Pillars, Stairs, Torches, Chests, Banners, Rubble)
+│   │   └── items/                # 11 glb (potion_s/m/l, food_apple/berries/carrot/pumpkin, gold_coin, pet_egg, reset_scroll, starlight_gems)
+│   ├── materials/                # toon_base.gdshader (+ WeaponGlowT4 di Phase 5)
 │   ├── ui/                       # PNG hasil ekspor Figma (@2x) & Godot Theme (.tres)
 │   └── audio/
 │       ├── bgm/                  # town.ogg, meadow.ogg, forest.ogg, ruins_boss.ogg
@@ -158,11 +165,11 @@ class_name JobData extends Resource
 Player (CharacterBody3D — PlayerController.gd)
 ├── CollisionShape3D (CapsuleShape3D, r=0.45, h=1.5)
 ├── VisualRoot (Node3D — diputar halus mengikuti arah gerak/target)
-│   ├── ModelRig (instance player_chibi.glb + AnimationPlayer + CharacterAppearanceApplier.gd)
-│   ├── HeadAccessorySocket (BoneAttachment3D / Marker3D — topi/aksesoris Store)
-│   ├── BackAccessorySocket (BoneAttachment3D / Marker3D — slot sayap/jubah masa depan)
-│   ├── RightHandSocket (BoneAttachment3D / Marker3D — senjata utama)
-│   ├── LeftHandSocket (BoneAttachment3D / Marker3D — shield / dagger kedua)
+│   ├── ModelRig (instance player_{job}_{m|f}.glb [VRoid Chibi 91–135 bone, 58 ShapeKeys, 7 anims] + AnimationPlayer + CharacterAppearanceApplier.gd)
+│   ├── HeadAccessorySocket (node bawaan di dalam .glb / BoneAttachment3D — topi & aksesoris Store)
+│   ├── BackAccessorySocket (node bawaan di dalam .glb — slot sayap/jubah masa depan)
+│   ├── RightHandSocket (node bawaan di telapak kanan .glb — senjata utama, sinkron genggaman 5 jari)
+│   ├── LeftHandSocket (node bawaan di telapak kiri .glb — shield / dagger kedua / spellbook)
 │   └── LevelUpAnchor (Marker3D)
 ├── MountController (Node — MountController.gd: kelola naik/turun Pet Stage 2+, pindah VisualRoot ke MountSeatSocket & bonus speed)
 ├── CameraRig (Node3D — CameraRig.gd)
@@ -209,6 +216,8 @@ Untuk mendapatkan tampilan 3D cerah *stylized anime* seperti mockup:
     "citizen_title": "Newcomer",
     "gov_reputation": 0,
     "appearance": {
+      "gender": "male",
+      "model_variant": "chibi_vroid",
       "body_style": "style_a",
       "hair_style": "hair_spiky",
       "hair_color": "#5AB2E8",

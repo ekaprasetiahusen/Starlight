@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="PetData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/PetData.gd" id="1_lyhl7"]
+
+[resource]
+script = ExtResource("1_lyhl7")
+id = "pet_dragon"
+display_name = "Luna Drake"
+theme = "Offense"
+egg_item_id = "egg_dragon"
+shop_price_gold = 4000
+passive_stat_type = "patk_matk"
+passive_max_pct = 0.26
+passive_description = "+6% -> +26% PATK & MATK (Universal semua Job)"
+active_skill_name = "Star Breath"
+active_skill_description = "Semburan napas bintang AoE di depan Pet."
+active_skill_effects = {
+"aoe_radius": 3.5,
+"magic_mult": 1.5
+}
+stage_names = Array[String](["Tiny Hatchling Drake", "Sky Wing Drake", "Majestic Starlight Dragon"])
+stage_model_paths = Array[String](["res://assets/models/pets/pet_dragon_t1.glb", "res://assets/models/pets/pet_dragon_t2.glb", "res://assets/models/pets/pet_dragon_t3.glb"])
+mount_motion_style = "hover"

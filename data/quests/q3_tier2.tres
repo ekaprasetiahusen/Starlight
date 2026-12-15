@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/QuestData.gd" id="1_y6yyr"]
+
+[resource]
+script = ExtResource("1_y6yyr")
+id = "q3_tier2"
+display_name = "Kontrak Padang Rumput & Ujian Tier 2"
+issuer_type = "guild"
+issuer_npc_id = "npc_job_master"
+zone_id = "SunnyMeadow"
+required_level = 20
+description = "Capai Lv. 20 lalu kalahkan 5 Field Rat & 1 King Slime di SunnyMeadow untuk lulus ujian Tier 2 Job."
+objectives = Array[Dictionary]([{
+"required": 5,
+"target_id": "rat_field",
+"type": "kill"
+}, {
+"required": 1,
+"target_id": "slime_king",
+"type": "kill"
+}])
+reward_exp = 4500
+reward_gold = 500
+reward_starlight_coins = 15
+reward_guild_rank = "D"
+unlocks_zone_id = "ShroomForest"
+advances_job_tier = 2

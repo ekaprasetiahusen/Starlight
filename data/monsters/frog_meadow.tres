@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/MonsterData.gd" id="1_1msg3"]
+
+[resource]
+script = ExtResource("1_1msg3")
+id = "frog_meadow"
+display_name = "Meadow Frog"
+zone_id = "SunnyMeadow"
+level = 12
+max_hp = 290
+atk = 30
+def = 11
+exp_reward = 210
+gold_reward = 36
+model_path = "res://assets/models/monsters/frog.glb"
+model_scale = 1.05
+drops = Array[Dictionary]([{
+"chance": 0.25,
+"item_id": "food_carrot",
+"max_qty": 1,
+"min_qty": 1
+}, {
+"chance": 0.2,
+"item_id": "potion_s",
+"max_qty": 1,
+"min_qty": 1
+}])

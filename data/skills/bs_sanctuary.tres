@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/SkillData.gd" id="1_7j7q0"]
+
+[resource]
+script = ExtResource("1_7j7q0")
+id = "bs_sanctuary"
+display_name = "Holy Sanctuary"
+job_id = "bishop"
+tier = 3
+skill_type = "magic_aoe"
+is_magic = true
+multiplier = 2.4
+mp_cost = 30
+cooldown = 11.0
+range_m = 0.0
+aoe_radius = 4.5
+effects = {
+"duration": 6.0,
+"self_hp_regen_pct_s": 0.06
+}
+description = "Damage suci 4.5m + regen 6% Max HP/s selama 6s."

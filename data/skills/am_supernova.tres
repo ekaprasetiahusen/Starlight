@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/SkillData.gd" id="1_nnvcg"]
+
+[resource]
+script = ExtResource("1_nnvcg")
+id = "am_supernova"
+display_name = "Cosmic Nova"
+job_id = "archmage"
+tier = 3
+skill_type = "magic_aoe"
+is_magic = true
+multiplier = 3.4
+mp_cost = 34
+cooldown = 10.5
+range_m = 10.5
+aoe_radius = 5.5
+description = "Ledakan magic kosmik area 5.5m."
