@@ -318,3 +318,30 @@ Setiap upgrade level skill (`Lv. 1` → `Lv. 10`) menaikkan `Multiplier` sebesar
 8. **Q8 [Guild + Government — Misi Puncak] — Penguasa Langit Starlight (Lv. 95–100):** Misi gabungan Pemerintah & Guild: kalahkan **Celestial Starlight Dragon (Lv. 100)** di `AstralSanctum` → Hadiah: **Guild Rank S**, Gelar *Legend of Starlight*, `15.000 Gold`, & `200 Starlight Coins`.
 
 *Selain 8 quest utama di atas, **Papan Quest Guild** & **Loket Pemerintah** masing-masing menyediakan **Quest Harian / Repeatable** (berburu monster zona aktif atau kirim buah/drop) agar grinding Lv. 1–100 terasa variatif dan selalu memberi bonus EXP, Gold, dan Starlight Coins.*
+
+---
+
+## 8. Ekspansi Konten Berbasis Aset Lokal (SDD v2.0 — Modular `scripts/extensions/`)
+
+Berdasarkan audit 750+ aset mentah yang sudah tersedia di `C:\Users\ADMIN\Documents\Create Game\Ide Game\`, fitur-fitur berikut resmi masuk ke rancangan **Starlight Tales v2.0** (dibangun bertahap pada Phase 4–7 untuk elemen kota & Phase 8 untuk modul ekspansi tanpa memutus jadwal MVP):
+
+### 8.1 Sistem 3 Ras Karakter & 15 Model Humanoid (`Fantasy Races` + `KayKit` + `Low-Poly Anime`)
+- **3 Ras Playable (ala Celestia Luna — Phase 8A):**
+  1. **Starlight Human** (`player_*_m/f.glb` VRoid Chibi): Seimbang, bonus ras **`+5% EXP Gain`**.
+  2. **Starlight Elf** (`Elf_Female/Male.glb` setelah retarget animasi): Lincah & magis, bonus ras **`+5% MATK & +5% Move Speed`**. Juga bertugas sebagai NPC **Pejabat Pemerintah (`Governor`)** & **Guild Receptionist**.
+  3. **Iron Orc** (`Orc_Female/Male.glb` setelah retarget animasi): Tangguh, bonus ras **`+8% Max HP & +5% PATK`**. Juga bertugas sebagai NPC **Blacksmith / Weapon Transmog** & **Arena Master**.
+- **6 Mentor Cabang Job di Balai Guild (`KayKit Adventurers` — 32 animasi siap pakai di Phase 4–5):** `Knight`, `Barbarian`, `Ranger`, `Rogue`, `Rogue_Hooded`, `Mage` berdiri di Balai Guild sebagai mentor cabang + penjaga gerbang `SunnyHarbor` + opsi *Armor Costume* di Store.
+- **2 Legendary Guild NPC / Preset Hero Orisinal (`stark.blend` & `frieren model.blend` — Phase 8A):** Setelah *chibify* 2.85 kepala + **recolor palet orisinal (`128×128`)** + 7 animasi + 4 socket, menjadi *Crimson Vanguard* & *Silver Sage*.
+
+### 8.2 Pet Universal ke-4 & Monster Ekspansi (`Bestiary Kit`)
+- **`Starlight Puglin` (`pet_puglin`, Phase 8B):** Pet ke-4 universal semua Job bertema **Luck / Gold / Drop Rate (`+10% → +35%`)**, skill aktif *Lucky Sniff*, dengan 3 tahap evolusi (`pet_puglin_t1..t3.glb` + `MountSeatSocket` di Stage 2/3).
+- **2 Monster Baru:** `Wild Puglin` (Lv. 16) & `Fire Imp` (Lv. 62) setelah penambahan animasi rig 55-bone.
+
+### 8.3 Fitur Kota Hidup, Farming/Cooking & 3 Bioma Ekspansi
+- **Training Ground & Interactive Chests (Phase 4):** `Dummy` (uji DPS real-time!), `TargetWithArrows`, `Bridge`, `Well` (`Modular Medieval 2017` pasca-fix BSDF) + `AnimatedChest` & `key/keyring` (`KayKit Dungeon`).
+- **Progresi Visual Kota `SunnyHarbor` (Phase 8C):** Bangunan Balai Guild & Balai Kota berevolusi visual dari `FirstAge Level 1 → Level 2 → SecondAge Level 3` (`Ultimate Fantasy RTS`) mengikuti **Guild Rank (`E → S`)** & **Reputasi Pemerintah**.
+- **Starlight Farm & Cooking (`extensions/farming/`, Phase 8C):** Memanfaatkan 16 tanaman `Nature Crops Pack` (`Wheat`, `Corn`, `Rice`, `Tomato`, `Watermelon`, `Beet`, `Lettuce`, `Orange`, `Coconut`, `Bamboo`) + `Farm`/`Mine`/`Storage` untuk memasak **Gourmet Pet Food (`2x Affinity`)**, **Combat Buff Food**, & suplai **Misi Logistik Pemerintah**.
+- **3 Zona Bioma Ekspansi (`Ultimate Nature Pack`, Phase 8D):**
+  1. `SuncoastOasis` *(Pantai & Gurun Tropis, Lv. 15–22 — `PalmTree`, `Cactus`, `Coconut`, `Port`)*
+  2. `AmberGrove` *(Hutan Musim Gugur, Lv. 35–48 — `*_Autumn` trees + `Fire Imp`)*
+  3. `FrostpeakPass` *(Dataran Salju, Lv. 68–80 — `*_Snow` trees/rocks/stumps)*

@@ -137,3 +137,15 @@ Di sesi mana pun (termasuk sesi baru), user cukup mengetik:
   4. **End-to-End Save/Load & Settings QA:** Uji alur penuh dari `MainMenu` (**Starlight Tales**) → `CharacterCreation` → prolog `StarlightForest` → pindah ke `SunnyHarbor` (ambil Guild & Government Quest) → grinding hingga Lv. 100 → naik Job hingga Tier 4 → evolusi pet → beli kosmetik di `Store` → ubah `Settings` → tutup game → buka ulang & klik `Lanjutkan (Load)`.
   5. **Release Export:** Ekspor build Windows 64-bit (`builds/StarlightTales.exe`) menggunakan Godot 4.7.2, pastikan berjalan stabil di luar editor, lalu commit & buat git tag `v0.1.0-mvp`.
 - **Definition of Done:** Game **Starlight Tales** dapat dimainkan penuh dari pendatang baru di `StarlightForest` (Lv. 1) hingga Lv. 100 mengalahkan Boss `Celestial Starlight Dragon`, audio & UI rapi, Save/Load utuh, dan tag `v0.1.0-mvp` ter-push ke `https://github.com/ekaprasetiahusen/Starlight.git`.
+
+---
+
+## Phase 8 — Asset-Driven Expansion Pack (SDD v2.0 — Modular `scripts/extensions/`)
+- **Baca Sebelum Eksekusi:** `01_GAME_DESIGN_AND_SYSTEMS.md` (Bagian 8), `03_ASSET_AND_TOOL_PIPELINE.md` (Bagian 3.2).
+- **Tujuan:** Memanfaatkan ~75% aset kaya yang sudah dimiliki di `Ide Game\` secara modular tanpa mengganggu stabilitas MVP v0.1.
+- **Sub-Milestone Modular:**
+  1. **8A — Multi-Race (`Human / Elf / Orc`) & 2 Legendary Chibi Heroes:** Tambah animasi & 4 socket untuk `Elf/Orc` (65 bone) dan *chibify* + *recolor* orisinal + animasi `stark.blend` & `frieren model.blend` (60–61 bone); tambahkan pemilih Ras & bonus ras ke `CharacterCreation` & `StatCalculator`.
+  2. **8B — Pet ke-4 (`Starlight Puglin`) & Monster `Imp`/`Puglin`:** Tambah animasi 55-bone untuk `imp.glb` & `puglin.glb`, bangun `pet_puglin_t1..t3.glb` (+`MountSeatSocket`), daftarkan ke `res://data/pets/` & `res://data/monsters/` (auto-scan `DataRegistry`!).
+  3. **8C — Starlight Farm, Cooking & Upgrade Visual Kota:** Ekspor 16 tanaman `Nature Crops` + `Farm`/`Mine`/`Storage` + bangunan `RTS Level 2–3`; bangun modul `scripts/extensions/farming/` (Gourmet Pet Food, Buff Food, Misi Logistik Pemerintah) & upgrade visual `SunnyHarbor`.
+  4. **8D — 3 Zona Bioma Ekspansi & Mini-Dungeon Interior:** Ekspor aset `Ultimate Nature` (`_Autumn`, `_Snow`, `Desert/Palm`) & `KayKit Dungeon` interior untuk `SuncoastOasis`, `AmberGrove`, `FrostpeakPass`, serta interior Balai Guild & Balai Kota.
+- **Definition of Done:** Seluruh fitur ekspansi aktif lewat `FeatureFlags`, save lama tetap kompatibel 100% lewat `SaveManager.migrate_save()`, dan seluruh aset baru lulus `Godot --headless --import` (`0 errors`); tag `v0.2.0-expanded`.

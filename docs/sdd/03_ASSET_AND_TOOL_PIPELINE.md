@@ -95,18 +95,24 @@ Seluruh kebutuhan senjata untuk **21 Job (Tier 1–4)** sudah tersedia dalam `.g
 
 ---
 
-## 3. Daftar Gap Aset yang Tersisa (Pasca-Phase 1)
+## 3. Audit Ulang Status Aset: Siap vs Perlu Update vs Belum Ada (SDD v2.0)
 
-Seluruh kebutuhan **aset 3D inti sudah ~99% selesai** (`191` model terimpor bersih di Godot 4.7.2). Sisa gap yang benar-benar belum ada hanyalah:
-1. **UI 2D & Ikon (`res://assets/ui/` — saat ini masih `.gitkeep`):**
-   - Ekspor logo dari `Starlight.svg` + buat/ekspor 8 frame UI Figma (`StarlightTales_UI`), 21 ikon Job, & 45 ikon Skill (di Phase 2–6 memakai fallback `StyleBoxFlat` pastel Godot; dipoles penuh di Phase 7).
-2. **Audio BGM & SFX (`res://assets/audio/bgm/` & `sfx/` — saat ini masih `.gitkeep`):**
-   - Siapkan 5 BGM loop (`.ogg`, `-14 LUFS`) + 10+ SFX (`.wav` 16-bit PCM, `-6 dB`) dari sumber CC0 (Pixabay/Freesound), lalu proses di **Audacity** pada Phase 7.
-3. **VFX 3D In-Engine (Godot 4.7.2, Phase 3–6):**
-   - `SlashArc.tscn`, `Projectile.tscn`, `AoETelegraph.tscn`, `TargetRingDecal`, `LevelUpFx`, `EvolutionFx`, dan shader *WeaponGlowT4*.
-4. **Opsional / Ekspansi:**
-   - Retarget animasi `Idle/Walk/Attack` untuk `Elf/Orc` (`npcs/`) dan `Imp/Puglin` (`monsters/`) jika ingin diaktifkan.
-   - Jika `player_starlight_styled.glb` ingin dijadikan model gameplay aktif, haluskan ujung dagu dan tambahkan 7 klip animasi + 4 socket yang sama seperti `chibify_vroid_to_glb.py`.
+### 3.1 ✅ Sudah Ada & Siap Pakai Langsung (`191 Model` di `Starlight Tales\assets\models\`)
+- 6 karakter VRoid Chibi (`player_*_m/f.glb`, 7 anims + 4 sockets), 6 KayKit NPC (`32 anims`), 10 monster Quaternius beranimasi, 9 evolusi Pet + Mount, 53 senjata PBR, 11 item 3D, 79 aset lingkungan (`env_nature`, `env_town`, `env_ruins`), & `toon_base.gdshader`.
+
+### 3.2 🔧 Sudah Ada di Lokal, Perlu Di-Update / Upgrade Sebelum Masuk Gameplay
+1. **`Elf_Female/Male` & `Orc_Female/Male` (`npcs/`, 65 bone):** Tambah animasi (`Idle`, `Talk`, `Run`, `Attack`, `Sit_Mount`) & 4 socket untuk Sistem 3 Ras & NPC Kota.
+2. **`Imp` & `Puglin` (`monsters/`, 55 bone):** Tambah animasi (`Idle`, `Walk`, `Attack`, `Death`) + bangun `pet_puglin_t1..t3.glb` (+`MountSeatSocket`) untuk Pet ke-4.
+3. **`stark.blend` & `frieren model.blend` (`Ide Game\`, 3.7k–4.5k poly, 60–61 bone, 16 ShapeKeys):** Pack tekstur `128×128`, **recolor palet orisinal**, pisah senjata, *chibify* ke 2.85 kepala + 7 animasi & 4 socket.
+4. **`player_starlight_styled.glb` (`characters/`):** Haluskan ujung dagu + pasang 7 animasi & 4 socket bila diaktifkan sebagai preset/kostum.
+5. **Props 2017 (`Dummy`, `Target`, `Bridge`, `Well`, `AnimatedChest`):** Konversi material lama ke single `Principled BSDF` via Blender CLI (masuk Phase 4).
+6. **Ekspansi Bioma & Crops (`Ultimate Nature` Autumn/Snow/Desert, 16 tanaman `Nature Crops`, `RTS` Lv.2–3, `KayKit Dungeon` interior):** Ekspor `.glb` selektif saat masuk Phase 4 & Phase 8.
+7. **`Starlight.svg` (`Ide Game\`, 11.8 MB):** Rasterisasi menjadi `res://assets/ui/logo_starlight.png` (`1024px`) untuk `MainMenu.tscn`.
+
+### 3.3 ❌ Belum Ada di Lokal (Masih Harus Dibuat / Diunduh)
+1. **UI 2D & Ikon (`res://assets/ui/`):** 8 frame Figma (`StarlightTales_UI`), 21 ikon Job, & 45+ ikon Skill *(fallback `StyleBoxFlat` pastel dipakai di Phase 2–6; dipoles Figma di Phase 7)*.
+2. **Audio BGM & SFX (`res://assets/audio/bgm/` & `sfx/`):** 5–8 BGM loop (`.ogg`, `-14 LUFS`) + 12+ SFX (`.wav`, `-6 dB`) CC0 dari Pixabay/Freesound → dirapikan di **Audacity** pada Phase 7.
+3. **VFX 3D Lanjutan (Godot 4.7.2, Phase 4–6):** `AoETelegraph.tscn`, `LevelUpFx.tscn`, `EvolutionFx.tscn`, `StarlightAuraFx`, & shader `WeaponGlowT4` *(4 VFX dasar `SlashArc`, `Projectile`, `AoERing`, `FloatingDamage` sudah selesai di Phase 3)*.
 
 ---
 
