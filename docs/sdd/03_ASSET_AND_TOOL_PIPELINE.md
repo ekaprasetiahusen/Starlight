@@ -95,24 +95,31 @@ Seluruh kebutuhan senjata untuk **21 Job (Tier 1–4)** sudah tersedia dalam `.g
 
 ---
 
-## 3. Audit Ulang Status Aset: Siap vs Perlu Update vs Belum Ada (SDD v2.0)
+## 3. Audit Ulang Status Aset SDD v3.0: Siap vs Perlu Update vs Belum Ada
 
-### 3.1 ✅ Sudah Ada & Siap Pakai Langsung (`191 Model` di `Starlight Tales\assets\models\`)
-- 6 karakter VRoid Chibi (`player_*_m/f.glb`, 7 anims + 4 sockets), 6 KayKit NPC (`32 anims`), 10 monster Quaternius beranimasi, 9 evolusi Pet + Mount, 53 senjata PBR, 11 item 3D, 79 aset lingkungan (`env_nature`, `env_town`, `env_ruins`), & `toon_base.gdshader`.
+### 3.1 ✅ A — Sudah Ada & Siap Pakai Langsung (`191 Model` di `Starlight Tales\assets\models\`)
+- **Player Chibi VRoid (6 `.glb`):** `player_fighter/rogue/mage_m/f.glb` (91–135 bone, 58 ShapeKeys, 4 socket, 7 animasi, slot material terpisah `Tops`, `Bottoms`, `Shoes`, `Body_SKIN` siap untuk Kostum Set Opsi 1!).
+- **NPC Beranimasi KayKit (6 `.glb` + 32 animasi):** Siap langsung untuk 6 Mentor Cabang Job di Balai Guild & penjaga kota.
+- **Monster & Boss Beranimasi (10 `.glb`):** Seluruh mob inti (`slime`, `frog`, `rat`, `snake`, `snake_boss`, `spider`, `wasp`, `bat`, `skeleton`, `dragon`) beranimasi & material BSDF utuh.
+- **Pet & Mount (9 `.glb`):** `pet_slime/bat/dragon_t1..t3.glb` + `MountSeatSocket`.
+- **Senjata 4-Tier (53 model PBR)**, **Item Drop (11 `.glb`)**, **Lingkungan 6 Zona (79 model)**, **`toon_base.gdshader`**, & **4 VFX Dasar Phase 3** (`SlashArc`, `Projectile`, `AoERing`, `FloatingDamage`).
 
-### 3.2 🔧 Sudah Ada di Lokal, Perlu Di-Update / Upgrade Sebelum Masuk Gameplay
-1. **`Elf_Female/Male` & `Orc_Female/Male` (`npcs/`, 65 bone):** Tambah animasi (`Idle`, `Talk`, `Run`, `Attack`, `Sit_Mount`) & 4 socket untuk Sistem 3 Ras & NPC Kota.
-2. **`Imp` & `Puglin` (`monsters/`, 55 bone):** Tambah animasi (`Idle`, `Walk`, `Attack`, `Death`) + bangun `pet_puglin_t1..t3.glb` (+`MountSeatSocket`) untuk Pet ke-4.
-3. **`stark.blend` & `frieren model.blend` (`Ide Game\`, 3.7k–4.5k poly, 60–61 bone, 16 ShapeKeys):** Pack tekstur `128×128`, **recolor palet orisinal**, pisah senjata, *chibify* ke 2.85 kepala + 7 animasi & 4 socket.
-4. **`player_starlight_styled.glb` (`characters/`):** Haluskan ujung dagu + pasang 7 animasi & 4 socket bila diaktifkan sebagai preset/kostum.
-5. **Props 2017 (`Dummy`, `Target`, `Bridge`, `Well`, `AnimatedChest`):** Konversi material lama ke single `Principled BSDF` via Blender CLI (masuk Phase 4).
-6. **Ekspansi Bioma & Crops (`Ultimate Nature` Autumn/Snow/Desert, 16 tanaman `Nature Crops`, `RTS` Lv.2–3, `KayKit Dungeon` interior):** Ekspor `.glb` selektif saat masuk Phase 4 & Phase 8.
+### 3.2 🔧 B — Sudah Ada di Lokal, WAJIB Di-Update / Upgrade Sebelum Masuk Gameplay
+1. **`Elf_Female/Male` & `Orc_Female/Male` (`npcs/`, 65 bone):** Tambah animasi (`Idle`, `Talk`, `Run`, `Attack_Melee`, `Attack_Cast`, `Dash`, `Sit_Mount`) & 4 socket untuk **Sistem 3 Ras** (Cowok/Cewek) + NPC Governor/Blacksmith.
+2. **`Imp` & `Puglin` (`monsters/`, 55 bone):** Tambah animasi (`Idle`, `Walk`, `Attack`, `Death`) + bangun `pet_puglin_t1..t3.glb` (+`MountSeatSocket`) untuk **Pet ke-4 (`Starlight Puglin`)**.
+3. **`stark.blend` & `frieren model.blend` (`Ide Game\`, 3.7k–4.5k poly, 60–61 bone, 16 ShapeKeys):** Pack tekstur `128×128`, **recolor palet orisinal**, pisah senjata, *chibify* ke 2.85 kepala + 7 animasi & 4 socket → 2 preset karakter Cowok/Cewek tambahan (*Crimson Vanguard* & *Silver Sage*).
+4. **`player_starlight_styled.glb` (`characters/`):** Haluskan ujung dagu + pasang 7 animasi & 4 socket bila diaktifkan sebagai preset/kostum *Awakened Hero*.
+5. **Props 2017 (`Dummy`, `Target`, `TargetWithArrows`, `Bridge`, `Well`, `AnimatedChest`):** Konversi material Blender 2017 lama ke single `Principled BSDF` via Blender CLI untuk **Training Ground & Treasure Chest** (Phase 4).
+6. **Ekspansi Bioma, Crops, Kota & Dungeon (`Ide Game\` mentah):** Ekspor `.glb` selektif untuk 16 tanaman `Nature Crops` (`Wheat`–`Watermelon`), bangunan `RTS Level 2–3` & `Farm/Mine/Storage`, 3 bioma `Ultimate Nature` (`Autumn`, `Snow`, `Desert/Palm`), & prop interior `KayKit Dungeon` (`bed`, `table`, `shelves`, `keg`, `key`, `bottle`).
 7. **`Starlight.svg` (`Ide Game\`, 11.8 MB):** Rasterisasi menjadi `res://assets/ui/logo_starlight.png` (`1024px`) untuk `MainMenu.tscn`.
 
-### 3.3 ❌ Belum Ada di Lokal (Masih Harus Dibuat / Diunduh)
-1. **UI 2D & Ikon (`res://assets/ui/`):** 8 frame Figma (`StarlightTales_UI`), 21 ikon Job, & 45+ ikon Skill *(fallback `StyleBoxFlat` pastel dipakai di Phase 2–6; dipoles Figma di Phase 7)*.
-2. **Audio BGM & SFX (`res://assets/audio/bgm/` & `sfx/`):** 5–8 BGM loop (`.ogg`, `-14 LUFS`) + 12+ SFX (`.wav`, `-6 dB`) CC0 dari Pixabay/Freesound → dirapikan di **Audacity** pada Phase 7.
-3. **VFX 3D Lanjutan (Godot 4.7.2, Phase 4–6):** `AoETelegraph.tscn`, `LevelUpFx.tscn`, `EvolutionFx.tscn`, `StarlightAuraFx`, & shader `WeaponGlowT4` *(4 VFX dasar `SlashArc`, `Projectile`, `AoERing`, `FloatingDamage` sudah selesai di Phase 3)*.
+### 3.3 ❌ C — Belum Ada di Lokal (Wajib Dibuat / Diunduh)
+1. **Shader & VFX Sistem Tempa & Loot (Godot 4.7.2 — Phase 4–5):**
+   - `assets/materials/weapon_enhance_aura.gdshader` + `EnhanceAuraFx.tscn` (efek senjata menyala bertahap `+1`–`+3` putih-biru, `+4` Biru Kristal, `+5` Ungu Astral, `+6` Emas, `+7` Merah-Emas Kosmik + cincin rune).
+   - `LootBeam.tscn` (pilar cahaya drop 6 Rarity), `AoETelegraph.tscn`, `LevelUpFx.tscn`, `EvolutionFx.tscn`, & `StarlightAuraFx`.
+2. **UI 2D & Ikon (`res://assets/ui/` — Phase 7):** 12 frame Figma (`StarlightTales_UI`), 21 ikon Job, 45+ ikon Skill, ikon 11-slot Equipment/Costume, ikon Gem/Material Tempa, & ikon Rarity frame *(Phase 2–6 aman memakai `StyleBoxFlat` pastel)*.
+3. **Audio BGM & SFX (`res://assets/audio/` — Phase 7):** 7 BGM loop (`.ogg`, `-14 LUFS` — termasuk Dungeon & Tower) + 15+ SFX (`.wav`, `-6 dB` — termasuk *enhance success/fail*, *legendary loot chime*, *anvil hammer*) diolah via **Audacity**.
+4. **Kostum Set 3D Modular Per-Part *(Opsional Tahap 2 / Opsi 2)*:** Bila kelak ingin menaikkan Kostum Set dari Opsi 1 (swap material/tekstur per slot + mesh `Head/Back/Weapon`) menjadi Opsi 2 (siluet 3D baju/celana/gloves/sepatu berbeda bentuk), ekspor pakaian terpisah dari **VRoid Studio (`.vrm`/`.xwear`)** atau **Blender** yang ter-skinning pada skeleton yang sama.
 
 ---
 

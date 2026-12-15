@@ -9,7 +9,8 @@
 | :--- | :--- |
 | **Judul Resmi Game** | **Starlight Tales** *(terkunci)* |
 | **Konsep Cerita** | Pendatang baru tiba di Dunia Starlight — mulai di **Hutan Starlight (`StarlightForest`)**, lalu masuk ke **Kota `SunnyHarbor`** (Balai Guild & Kantor Pemerintah) |
-| **Genre** | 3D Stylized Chibi Fantasy Action RPG (Real-Time Open-Field, Non Turn-Based) |
+| **Genre** | **Full-Scale 3D Stylized Fantasy Open-Field Action RPG** (Real-Time Non Turn-Based, MMORPG-Grade Systems ala Celestia Luna) |
+| **Skala Game (SDD v3.0)** | **Multi-Preset Gender & 3 Ras**, **11-Slot Gear + 6-Slot Kostum Set Modular**, **4-Tier Job (21 Job, 45 Skill)**, **Hunting Loot 6 Rarity + Random Affixes**, **Tempa Senjata/Armor `+1`–`+7` (`+10`) Menyala + Gem Socket**, **Crafting/Farming/Cooking**, **4 Pet Universal + Mount**, **9 Zona Open-Field + 3 Instanced Dungeon + World Boss + Starlight Tower (50 Lantai)** |
 | **Inspirasi Utama** | Celestia Luna (progresi Job bercabang, Pet pendamping + Auto-Loot + Evolusi, dunia cerah) |
 | **Target Platform** | Windows PC (MVP utama, kontrol WASD + Mouse + Hotkey `1–5`, `R` Ult, `Q`, `Space`, `AUTO`) |
 | **Repository GitHub** | https://github.com/ekaprasetiahusen/Starlight.git |
@@ -64,4 +65,4 @@ Setiap kali pengguna meminta AI melanjutkan pembangunan game (misalnya: *"Lanjut
 - **Strict Real-Time Open-Field Action:** Tidak ada transisi layar battle, tidak ada *turn order*, tidak ada grid taktis. Pemain bebas bergerak dan langsung memukul monster yang ditemui di map.
 - **Auto-Battle adalah Opsional:** Manual control (WASD + klik/tombol skill + Dash) harus terasa responsif terlebih dahulu; tombol `AUTO` hanyalah AI pembantu *grinding* santai.
 - **Data-Driven & Change-Ready:** Semua angka Job, Skill, Monster, Pet, dan Item disimpan sebagai Godot `Resource` (`.tres`) yang dimuat otomatis via folder scan di `DataRegistry` — bukan *hardcode*. Fitur tambahan di tengah jalan ditempatkan di `res://scripts/extensions/`, dikontrol via `FeatureFlags`, dan dijamin aman bagi save lama lewat `SaveManager.merge_defaults()`.
-- **Scope Terkendali (MVP First):** Prioritaskan **6 Zona** (`StarlightForest` awal Lv. 1–10 → `SunnyHarbor` Kota Utama dengan **Balai Guild** & **Kantor Pemerintah** → 4 Zona Combat hingga Lv. 100: `SunnyMeadow`, `ShroomForest`, `StarlightRuins`, `AstralSanctum`), **4 Tier Job (21 Job, 45 Skill)**, dan **Pet Universal (semua Job)** dengan 3 tahap evolusi (Lv. 1 → 25 → 60, max Lv. 100) yang **dapat ditunggangi (*Mount*) mulai Stage 2**.
+- **Scope Besar Bertahap (Modular Phase 0–10, Zero Breaking Change):** Phase 0–3 fondasi sudah selesai; **Phase 4–7** menuntaskan Core Playable RPG (6 Zona, Hunting Loot 6 Rarity, Tempa `+1`–`+7` Menyala, 4-Tier Job, Pet Mount, Figma UI & Audacity Audio); **Phase 8–10** menuntaskan ekspansi besar (*Multi-Race 8 Preset Karakter, 11-Slot Equipment & Kostum Set Modular, Crafting/Farming/Warehouse, 3 Bioma Baru, 3 Instanced Dungeon, World Boss, Monster Codex, & Starlight Tower 50 Lantai*).

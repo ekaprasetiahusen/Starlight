@@ -6,13 +6,13 @@
 
 ## Status Global
 - **Terakhir Diperbarui:** `2026-12-15`
-- **Fase Aktif:** `Phase 4 — World Zones (6 Maps Lv.1–100), Guild & Government Quests, Loot & Minimap`
+- **Fase Aktif:** `Phase 4 — World Zones (6 Maps), 6-Rarity Hunting Loot, 11-Slot Gear/Costume, Quests & Training Ground (SDD v3.0)`
 - **Last Completed Phase:** `Phase 3 — Main Menu, 3D Character Creation, Settings/Store Modals, Player Movement, Real-Time Combat & HUD (Verified 0 Errors in Godot 4.7.2)`
 - **Target Repo:** `https://github.com/ekaprasetiahusen/Starlight.git`
 - **Godot Project Path:** `C:\Users\ADMIN\Documents\Create Game\Ide Game\Starlight Tales`
 - **Godot Console CLI:** `C:\Users\ADMIN\Documents\Aplikasi\Godot_v4.7.2-stable_win64_console.exe` (`4.7.2.stable.official.ed1daf0bf`, wrapper `tools\godot_console.cmd`)
 - **Figma MCP:** Aktif (`Devi Novita Sari`, Starter plan)
-- **Last Verified Commit:** `phase-3 (local main)`
+- **Last Verified Commit:** `866acf9` (Phase 3) / SDD v3.0 Full-Scale Edition
 
 ---
 
@@ -23,11 +23,14 @@
 | **Phase 0** | Repo, Workspace & Godot 4.7.2 Bootstrap | `[x] Done` | `20f8a81` | Repo Git `Starlight` (`main`), `.gitignore`, `docs/sdd/`, `project.godot` (3D, 7 Collision Layer, full InputMap), `MainMenu.tscn`, `Main.tscn`, `toon_base.gdshader`, Godot import 0 error |
 | **Phase 1** | Asset Pipeline (VRoid + Blender 5.3 → GLB) | `[x] Done` | `faaa5a2` | **191 model `.glb`/`.gltf` terverifikasi (`0 errors` di Godot 4.7.2):** 6 VRoid Chibi per-Job (`player_fighter/rogue/mage_m/f.glb`, 91–135 bone, 58 ShapeKeys, 4 socket, 7 anims) + prototipe `player_starlight_styled.glb` + 6 KayKit NPC (32 anims) + 12 monster + 9 evolusi Pet (+`MountSeatSocket`) + 53 senjata + 11 item + 79 aset dunia (`env_nature`, `env_town`, `env_ruins`) |
 | **Phase 2** | Core Architecture & Data Layer (Change-Ready) | `[x] Done` | `e4e0df0` | 8 `Resource` schemas, 5 Autoloads (`EventBus`, `DataRegistry` auto-scan+overrides, `GameState`, `AudioManager`, `SaveManager` merge/migrate), `StatCalculator` & `DamageSystem`, **114 `.tres`** (21 Jobs, 45 Skills, 15 Monsters, 3 Universal Pets, 13 Items, 10 Quests, 6 Store, FeatureFlags) + `verify_data_layer.gd` **100% PASS** (`0 errors`) |
-| **Phase 3** | Main Menu, Character Creation & Real-Time Combat | `[x] Done` | `phase-3` | `MainMenu` (diorama 3D + Continue/Load preview + New/Store/Settings/Exit), `CharacterCreation` (3 kolom + turntable 3D VRoid Chibi 360° + Gender & Base Job), `SettingsModal`, `StoreModal`, `Player` + `CameraRig` + `SkillExecutor` + 4 VFX (`SlashArc`, `Projectile`, `AoERing`, `FloatingDamage`), `Hud`, `PauseModal`, & arena playable `Main.tscn` (5 mob) — `verify_phase3.gd` **100% PASS (`0 errors`)** |
-| **Phase 4** | World Maps (6 Zona Lv.1–100), Guild & Gov Quests | `[ ] Pending` | - | Bangun 6 scene (`StarlightForest` start → `SunnyHarbor` Guild & Gov → `SunnyMeadow` → `ShroomForest` → `StarlightRuins` → `AstralSanctum`) |
-| **Phase 5** | 4-Tier Job Advancement (21 Jobs), Passives & 45 Skills | `[ ] Pending` | - | NPC Job Master (Lv.20/50/80), pohon Job 4-Tier, bonus stat & Passive Trait, weapon swap (+glow T4), 6-slot loadout |
-| **Phase 6** | Universal Pet System (Evolution Lv.25/60 & Mount) | `[ ] Pending` | - | Pet bebas semua Job, Hatch Egg, Auto-Loot, Feed, Evolusi Lv.25/60 (Lv.100), **Mount (`M`) +45%/+75% speed & Quick Dismount** |
-| **Phase 7** | Figma UI Polish, Audacity Audio, Boss Lv.100 & Export | `[ ] Pending` | - | Integrasi `Starlight.svg` + 8 frame Figma, SFX/BGM Audacity `.ogg`/`.wav`, Final Boss Celestial Starlight Dragon, Save/Load QA, export `.exe` |
+| **Phase 3** | Main Menu, Character Creation & Real-Time Combat | `[x] Done` | `866acf9` | `MainMenu` (diorama 3D + Continue/Load preview + New/Store/Settings/Exit), `CharacterCreation` (3 kolom + turntable 3D VRoid Chibi 360° + Gender & Base Job), `SettingsModal`, `StoreModal`, `Player` + `CameraRig` + `SkillExecutor` + 4 VFX (`SlashArc`, `Projectile`, `AoERing`, `FloatingDamage`), `Hud`, `PauseModal`, & arena playable `Main.tscn` (5 mob) — `verify_phase3.gd` **100% PASS (`0 errors`)** |
+| **Phase 4** | World Maps (6 Zona), 6-Rarity Hunting Loot & Quests | `[ ] Pending` | - | 6 Zona (`StarlightForest` → `SunnyHarbor` [Guild + Gov + Blacksmith + Training Dummy] → `AstralSanctum`), `LootGenerator` (6 Rarity + Affixes + `LootBeam`), 11-Slot Gear & 6-Slot Costume UI, `TreasureChest`, Quest Board & Minimap |
+| **Phase 5** | 4-Tier Jobs (21 Jobs, 45 Skills) & Blacksmith Tempa (`+1..+7`) | `[ ] Pending` | - | Job Master (Lv.20/50/80), 45 skill VFX, **`UpgradeSystem` (`+1..+7/+10` Menyala `weapon_enhance_aura.gdshader`)**, Gem Socket, Salvage & Transmog |
+| **Phase 6** | Universal Pet System (Evolution Lv.25/60 & Mount) | `[ ] Pending` | - | Pet bebas semua Job, Hatch Egg, Auto-Loot 12m, Feed, Evolusi Lv.25/60 (Lv.100), **Mount (`M`) +45%/+75% speed & Quick Dismount** |
+| **Phase 7** | Figma UI (12 Frames), Audacity Audio, Boss & MVP `.exe` | `[ ] Pending` | - | Integrasi `Starlight.svg` + 12 frame Figma, 7 BGM & 15+ SFX Audacity, Final Boss Celestial Starlight Dragon, QA & export `v0.1.0-mvp` |
+| **Phase 8** | Multi-Race (3 Ras), 8 Preset Cowok/Cewek & Pet ke-4 (`Puglin`) | `[ ] Pending` | - | Animasi `Elf/Orc` (65b) & `Imp/Puglin` (55b), *chibify/recolor* orisinal `stark`/`frieren`, Pet ke-4 `Starlight Puglin`, & Save v2 |
+| **Phase 9** | Crafting, Starlight Farm, Cooking, Warehouse & 3 Bioma Baru | `[ ] Pending` | - | Blacksmith Craft, 16 Crops Farm & Cooking, Warehouse 120 slot, Upgrade Visual `SunnyHarbor` (`RTS Lv.1→3`), `SuncoastOasis`/`AmberGrove`/`FrostpeakPass` |
+| **Phase 10** | 3 Instanced Dungeons, World Boss, Codex & Starlight Tower | `[ ] Pending` | - | `Slime Cavern`, `Viper Crypt`, `Celestial Citadel`, World Boss timer, Monster Codex, Titles, & Endless Tower (50 Lantai) → `v1.0.0-full` |
 
 ---
 

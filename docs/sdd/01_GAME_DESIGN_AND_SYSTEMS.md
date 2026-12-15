@@ -1,6 +1,6 @@
-# 01 — Game Design & Systems Specification (**Starlight Tales**)
+# 01 — Game Design & Systems Specification (**Starlight Tales** — SDD v3.0 Full-Scale Edition)
 
-Dokumen ini berisi seluruh konsep cerita, aturan gameplay, formula matematika (**Max Level 100**), pohon **4-Tier Job (21 Job, 45 Skill Aktif, 21 Passive Trait)**, sistem **Pet**, sistem **Guild & Pemerintah**, daftar **Monster & Boss Lv. 1–100**, loot, dan ekonomi untuk **Starlight Tales**.
+Dokumen ini berisi seluruh spesifikasi lengkap **Starlight Tales v3.0** sebagai **Full-Scale 3D Open-Field Action RPG** ala *Celestia Luna*: alur prolog, **Multi-Preset Karakter Cowok/Cewek & 3 Ras**, **11-Slot Gear & 6-Slot Kostum Set Modular**, formula **Max Level 100**, pohon **4-Tier Job (21 Job, 45 Skill, 21 Passive)**, sistem **Hunting Loot 6 Rarity + Affixes**, **Blacksmith Upgrade `+1`–`+7` (`+10`) Menyala + Gem Socket**, **Crafting/Cooking/Farming/Warehouse**, **4 Pet Universal + Mount**, **Guild & Pemerintah**, **9 Zona + 3 Instanced Dungeon + World Boss + Endless Starlight Tower (50 Lantai)**, serta **Monster Codex & Title System**.
 
 ---
 
@@ -23,11 +23,13 @@ Saat game pertama kali dibuka, pemain melewati alur berikut:
    - **Pengaturan (*Settings*):** Audio (Master, BGM, SFX), Layar (Fullscreen/Windowed, Resolusi, VSync), Grafis (Shadow/Bloom), dan Sensitivitas Kamera.
    - **Keluar (*Exit*):** Menutup aplikasi dengan aman.
 
-2. **Layar Pembuatan Karakter & Pilih Base Job (`CharacterCreation`):**
-   - **Nama Karakter:** Input 3–16 karakter + tombol *Acak Nama*.
-   - **Kustomisasi Tampilan Chibi 3D (Preview 3D berputar `360°`):**
-     - Gaya Karakter (`Style A / Style B`), 4 Gaya Rambut (*Spiky, Bob, Ponytail, Long*), 8 Warna Rambut, 4 Warna Kulit, 3 Gaya Mata, 6 Warna Aksen Outfit.
-   - **Pilih Base Job Awal (Lv. 1):** Pilih **Fighter**, **Rogue**, atau **Mage** (karakter di pedestal otomatis berganti senjata & melakukan animasi pose).
+2. **Layar Pembuatan Karakter Multi-Preset & Pilih Base Job (`CharacterCreation`):**
+   - **Langkah 1 — Pilih Gender:** `Laki-laki` atau `Perempuan`.
+   - **Langkah 2 — Pilih Preset Karakter / Ras (4 Karakter Cowok & 4 Karakter Cewek, Preview 3D berputar `360°`):**
+     * **Laki-laki:** `Kael` (*Starlight Human* — VRoid Chibi, `+5% EXP Gain`), `Crimson Vanguard` (*Anime Chibi* — recolor orisinal `stark`, `+5% Crit DMG`), `Starlight Elf Male` (`+5% MATK & +5% Move Speed`), `Iron Orc Male` (`+8% Max HP & +5% PATK`) *(+ opsi preset *Awakened Hero* `player_starlight_styled.glb`)*.
+     * **Perempuan:** `Lyra` (*Starlight Human* — VRoid Chibi, `+5% EXP Gain`), `Silver Sage` (*Anime Chibi* — recolor orisinal `frieren`, `+5% MP Regen & MATK`), `Starlight Elf Female` (`+5% MATK & +5% Move Speed`), `Iron Orc Female` (`+8% Max HP & +5% PATK`).
+   - **Langkah 3 — Edit Tampilan:** Nama Karakter (3–16 huruf + *Acak Nama*), Gaya Rambut (*Spiky, Bob, Ponytail, Long*), 8 Warna Rambut, 4 Warna Kulit, 3 Gaya Mata, & pratinjau **Set Kostum Awal** (Baju, Celana, Tangan, Sepatu, Topi).
+   - **Langkah 4 — Pilih Base Job Awal (Lv. 1):** Pilih **Fighter**, **Rogue**, atau **Mage** (karakter di pedestal otomatis berganti senjata & melakukan animasi pose).
    - Klik **Mulai Petualangan** → tampilkan prolog singkat (*"Kamu baru saja tiba di Dunia Starlight..."*) → pemain muncul di zona awal **`StarlightForest` (Hutan Starlight)**.
 
 ### 1.2 Core Gameplay Loop (Real-Time Open-Field Action)
@@ -321,27 +323,90 @@ Setiap upgrade level skill (`Lv. 1` → `Lv. 10`) menaikkan `Multiplier` sebesar
 
 ---
 
-## 8. Ekspansi Konten Berbasis Aset Lokal (SDD v2.0 — Modular `scripts/extensions/`)
+## 8. Sistem RPG Kompleks Skala Besar (SDD v3.0 — Full-Scale MMORPG Depth)
 
-Berdasarkan audit 750+ aset mentah yang sudah tersedia di `C:\Users\ADMIN\Documents\Create Game\Ide Game\`, fitur-fitur berikut resmi masuk ke rancangan **Starlight Tales v2.0** (dibangun bertahap pada Phase 4–7 untuk elemen kota & Phase 8 untuk modul ekspansi tanpa memutus jadwal MVP):
+### 8.1 Sistem 11-Slot Equipment & 6-Slot Kostum Set Modular (Cowok & Cewek)
+Karakter memiliki **2 Tab Gear Terpisah** agar pemain bebas mengejar stat tinggi tanpa mengorbankan gaya fashion:
+- **Tab 1 — Combat Equipment (11 Slot Stat):**
+  1. `weapon` (Senjata Utama — mendukung Tempa `+1..+10` & Gem Socket)
+  2. `offhand` (Perisai / Belati ke-2 / Quiver / Spellbook)
+  3. `head` (Helm / Mahkota / Topi Stat)
+  4. `top` (Baju / Zirah Dada)
+  5. `bottom` (Celana / Rok Zirah)
+  6. `gloves` (Sarung Tangan / Bracer — *Attack Speed / Crit*)
+  7. `boots` (Sepatu / Greaves — *Move Speed / Evasion*)
+  8. `back` (Jubah / Sayap Stat)
+  9. `ring` (Cincin — *Crit / PATK / MATK*)
+  10. `necklace` (Kalung — *Max HP / Regen*)
+  11. `earring` (Anting — *MP / Skill DMG*)
+- **Tab 2 — Fashion Costume Set (6 Slot Visual Override untuk Cowok & Cewek):**
+  - `top` (Baju Kostum), `bottom` (Celana/Rok Kostum), `gloves` (Sarung Tangan Kostum), `boots` (Sepatu Kostum), `head` (Topi/Bando/Rambut Aksesoris), `back` (Sayap Bintang / Jubah).
+  - **Set Bonus (`2-Piece`, `4-Piece`, `6-Piece`):** Contoh *Starlight Royal Set*: 2-Pc `+8% Max HP`, 4-Pc `+10% PATK/MATK`, 6-Pc `+15% EXP & Aura Bintang`.
+  - **Arsitektur Visual Modular 2 Tahap:** Tahap 1 memanfaatkan slot material terpisah bawaan VRoid (`Tops_01_CLOTH`, `Bottoms_01_CLOTH`, `Shoes_01_CLOTH`, `Body_00_SKIN`) + swap mesh 3D nyata pada `HeadAccessorySocket`, `BackAccessorySocket`, `RightHandSocket`, `LeftHandSocket`; Tahap 2 (*change-ready*) mendukung swap mesh 3D ter-skinning penuh per-bagian dari `.vrm`/`.xwear`/Blender.
 
-### 8.1 Sistem 3 Ras Karakter & 15 Model Humanoid (`Fantasy Races` + `KayKit` + `Low-Poly Anime`)
-- **3 Ras Playable (ala Celestia Luna — Phase 8A):**
-  1. **Starlight Human** (`player_*_m/f.glb` VRoid Chibi): Seimbang, bonus ras **`+5% EXP Gain`**.
-  2. **Starlight Elf** (`Elf_Female/Male.glb` setelah retarget animasi): Lincah & magis, bonus ras **`+5% MATK & +5% Move Speed`**. Juga bertugas sebagai NPC **Pejabat Pemerintah (`Governor`)** & **Guild Receptionist**.
-  3. **Iron Orc** (`Orc_Female/Male.glb` setelah retarget animasi): Tangguh, bonus ras **`+8% Max HP & +5% PATK`**. Juga bertugas sebagai NPC **Blacksmith / Weapon Transmog** & **Arena Master**.
-- **6 Mentor Cabang Job di Balai Guild (`KayKit Adventurers` — 32 animasi siap pakai di Phase 4–5):** `Knight`, `Barbarian`, `Ranger`, `Rogue`, `Rogue_Hooded`, `Mage` berdiri di Balai Guild sebagai mentor cabang + penjaga gerbang `SunnyHarbor` + opsi *Armor Costume* di Store.
-- **2 Legendary Guild NPC / Preset Hero Orisinal (`stark.blend` & `frieren model.blend` — Phase 8A):** Setelah *chibify* 2.85 kepala + **recolor palet orisinal (`128×128`)** + 7 animasi + 4 socket, menjadi *Crimson Vanguard* & *Silver Sage*.
+---
 
-### 8.2 Pet Universal ke-4 & Monster Ekspansi (`Bestiary Kit`)
-- **`Starlight Puglin` (`pet_puglin`, Phase 8B):** Pet ke-4 universal semua Job bertema **Luck / Gold / Drop Rate (`+10% → +35%`)**, skill aktif *Lucky Sniff*, dengan 3 tahap evolusi (`pet_puglin_t1..t3.glb` + `MountSeatSocket` di Stage 2/3).
-- **2 Monster Baru:** `Wild Puglin` (Lv. 16) & `Fire Imp` (Lv. 62) setelah penambahan animasi rig 55-bone.
+### 8.2 Sistem Hunting Monster, Drop Item Kompleks, 6 Rarity & Random Affixes
+Berburu monster di lapangan terbuka dan dungeon adalah inti progresi gear **Starlight Tales**:
+- **6 Tingkat Rarity Gear & Visual Loot Beam:**
 
-### 8.3 Fitur Kota Hidup, Farming/Cooking & 3 Bioma Ekspansi
-- **Training Ground & Interactive Chests (Phase 4):** `Dummy` (uji DPS real-time!), `TargetWithArrows`, `Bridge`, `Well` (`Modular Medieval 2017` pasca-fix BSDF) + `AnimatedChest` & `key/keyring` (`KayKit Dungeon`).
-- **Progresi Visual Kota `SunnyHarbor` (Phase 8C):** Bangunan Balai Guild & Balai Kota berevolusi visual dari `FirstAge Level 1 → Level 2 → SecondAge Level 3` (`Ultimate Fantasy RTS`) mengikuti **Guild Rank (`E → S`)** & **Reputasi Pemerintah**.
-- **Starlight Farm & Cooking (`extensions/farming/`, Phase 8C):** Memanfaatkan 16 tanaman `Nature Crops Pack` (`Wheat`, `Corn`, `Rice`, `Tomato`, `Watermelon`, `Beet`, `Lettuce`, `Orange`, `Coconut`, `Bamboo`) + `Farm`/`Mine`/`Storage` untuk memasak **Gourmet Pet Food (`2x Affinity`)**, **Combat Buff Food**, & suplai **Misi Logistik Pemerintah**.
-- **3 Zona Bioma Ekspansi (`Ultimate Nature Pack`, Phase 8D):**
-  1. `SuncoastOasis` *(Pantai & Gurun Tropis, Lv. 15–22 — `PalmTree`, `Cactus`, `Coconut`, `Port`)*
-  2. `AmberGrove` *(Hutan Musim Gugur, Lv. 35–48 — `*_Autumn` trees + `Fire Imp`)*
-  3. `FrostpeakPass` *(Dataran Salju, Lv. 68–80 — `*_Snow` trees/rocks/stumps)*
+| Rarity | Warna & Pilar Cahaya (`LootBeam`) | Jumlah Sub-Stat Acak (*Affixes*) | Pengali Stat Dasar | Peluang Drop Relatif |
+| :--- | :--- | :---: | :---: | :---: |
+| **Common** | Putih (`#E2E8F0`) — tanpa pilar tinggi | `0` | `1.00x` | Tinggi (Mob Biasa) |
+| **Uncommon** | Hijau (`#4EC96B`) — pilar lembut | `1` | `1.15x` | Sedang (Mob Biasa) |
+| **Rare** | Biru (`#3B9EFF`) — pilar biru + kilau | `2` (+1 Gem Slot) | `1.35x` | Mob Biasa / Mini-Boss |
+| **Epic** | Ungu (`#9B5DE5`) — pilar ungu + partikel | `3` (+2 Gem Slot) | `1.65x` | Mini-Boss / Dungeon / Craft |
+| **Legendary** | Emas (`#FFD859`) — pilar emas + suara lonceng | `4` (+3 Gem Slot) | `2.05x` | Boss / Raid / Craft |
+| **Starlight Mythic** | Pelangi Bintang (`#FF85F3→#5AB2E8`) — pilar kosmik | `4` + 1 Efek Unik (+3 Gem Slot) | `2.50x` | Final Boss Lv.100 / Tower Lantai 50 |
+
+- **Pool Random Affixes (Sub-Stat):** `+STR`, `+AGI`, `+INT`, `+VIT`, `+Crit Rate%`, `+Crit DMG%`, `+Max HP%`, `+Skill DMG%`, `+Lifesteal%`, `+Attack Speed%`, `+EXP Gain%`, `+Gold/Drop Rate%`.
+- **Kategori Drop Monster Lengkap:** Gear & Senjata (6 Rarity), **Starlight Stone** (batu tempa), **Blessed Protection Scroll**, **Starlight Gems** (`Ruby`, `Sapphire`, `Emerald`, `Topaz`), **Monster Essence**, **Ore & Herb**, **Dungeon Key**, **Costume Blueprint**, **Pet Egg**, dan **Gold / Starlight Coins**.
+
+---
+
+### 8.3 Sistem Tempa / Upgrade Senjata & Armor (`+1` s/d `+7` hingga `+10`) + Efek Menyala & Gem Socket
+Dikelola oleh **NPC Blacksmith (`Iron Orc`)** di `SunnyHarbor`:
+
+| Level Tempa | Bonus Stat Senjata / Armor | Peluang Sukses | Biaya Material | Risiko Jika Gagal *(Tanpa Protection Scroll)* | Efek Visual Menyala (`WeaponEnhanceAura`) |
+| :---: | :---: | :---: | :--- | :--- | :--- |
+| **`+1`** | `+10%` | `100%` | `1 Starlight Stone` + `150 G` | Aman | Kilau logam halus |
+| **`+2`** | `+22%` | `92%` | `1 Starlight Stone` + `300 G` | Aman | Kilau putih tipis |
+| **`+3`** | `+36%` | `82%` | `2 Starlight Stone` + `600 G` | Aman | Cahaya putih-biru lembut di bilah |
+| **`+4`** | **`+52%`** | `65%` | `3 Starlight Stone` + `1.200 G` | Turun ke `+3` | **Menyala Biru Kristal (*Starlight Blue Glow*)** |
+| **`+5`** | **`+72%`** | `50%` | `4 Starlight Stone` + `2.500 G` | Turun ke `+4` | **Menyala Ungu Astral (*Violet Flame* + partikel bintang)** |
+| **`+6`** | **`+95%`** | `35%` | `6 Starlight Stone` + `5.000 G` | Turun ke `+5` | **Menyala Emas Terang (*Golden Radiance* + trail tebasan emas)** |
+| **`+7`** | **`+125%`** | `22%` | `8 Starlight Stone` + `10.000 G` | Turun ke `+6` | **Menyala Merah-Emas Kosmik (*Celestial Aura* + cincin rune + burst trail!)** |
+| **`+8`–`+10`** *(Endgame)* | `+160% / +200% / +250%` | `14% / 9% / 5%` | `Starlight Core` + `25k–80k G` | Turun `-1` *(tidak pernah hancur)* | **Aura Pelangi Bintang Penuh + Sayap Energi saat Skill** |
+
+- **Blessed Protection Scroll:** Mencegah penurunan level `-1` saat gagal tempa `+4` ke atas (tidak ada mekanik *gear pecah permanen* yang membuat pemain frustrasi — cukup turun level atau aman dengan scroll!).
+- **Gem Socketing (1–3 Slot pada Gear `Rare+`):**
+  - `Ruby Gem`: `+PATK` | `Sapphire Gem`: `+MATK` | `Emerald Gem`: `+AGI & Crit Rate` | `Topaz Gem`: `+Max HP & DEF` | `Starlight Diamond`: `+All Stats & EXP%`.
+- **Dismantle / Salvage:** Hancurkan gear berlebih hasil *hunting* menjadi `Starlight Dust` → gabung jadi `Starlight Stone`!
+- **Weapon Transmog:** Ubah model visual senjata ke model lain yang sudah pernah didapatkan tanpa mengubah stat maupun aura tempa `+1..+7`.
+
+---
+
+### 8.4 Crafting, Alkimia, Starlight Farm, Cooking & Warehouse Bank
+- **Blacksmith Crafting:** Tempa senjata & set armor **Epic / Legendary** dari resep + *Monster Essence* + *Ore* (memanfaatkan koleksi lengkap 53 senjata PBR & set kostum).
+- **Starlight Farm & Cooking (`Nature Crops Pack` — 20 Tanaman + `Farm`/`Mine`/`Storage`):**
+  - Kebun di pinggir `SunnyHarbor` dengan 16 tanaman tambahan (`Wheat`, `Corn`, `Rice`, `Tomato`, `Watermelon`, `Beet`, `Lettuce`, `Orange`, `Coconut`, `Bamboo`, dll.).
+  - **Cooking & Alchemy:** Masak **Combat Buff Food** (`+15% PATK/MATK` atau `+20% EXP` selama 30 menit), **Gourmet Pet Food** (`+60 Hunger & 2x Affinity`), **Super Elixir**, dan **Protection Scroll**; sekaligus menyuplai **Misi Logistik Kantor Pemerintah**.
+- **Warehouse / Storage Bank:** Brankas penyimpanan berkapasitas **120 slot** di `SunnyHarbor` untuk menyimpan koleksi gear, material tempa, telur pet, dan kostum set.
+
+---
+
+### 8.5 Dunia Luas (9 Zona + 3 Instanced Dungeon + World Boss + Endgame Tower & Codex)
+- **9 Zona Open-Field:**
+  - **6 Zona Utama (Phase 4):** `StarlightForest` (Lv.1–10), `SunnyHarbor` (Kota Utama + **Training Ground `Dummy` DPS Meter** + **6 Mentor Job KayKit** + **Blacksmith** + **Warehouse** + **Interior Guild/Pemerintah**), `SunnyMeadow` (Lv.10–25), `ShroomForest` (Lv.25–55), `StarlightRuins` (Lv.55–82), `AstralSanctum` (Lv.82–100).
+  - **3 Bioma Ekspansi Penuh (`Ultimate Nature Pack`, Phase 9):** `SuncoastOasis` *(Pantai/Gurun Tropis, Lv.15–22)*, `AmberGrove` *(Hutan Musim Gugur, Lv.35–48 + Fire Imp)*, `FrostpeakPass` *(Dataran Salju, Lv.68–80)*.
+- **Progresi Visual Kota `SunnyHarbor`:** Bangunan Balai Guild & Balai Kota berevolusi dari `FirstAge Lv.1 → Lv.2 → SecondAge Lv.3` (`Ultimate Fantasy RTS`) mengikuti kenaikan **Guild Rank (`E→S`)** & **Reputasi Pemerintah**.
+- **3 Instanced Dungeon (`Dungeon Key` + `AnimatedChest`):**
+  1. **Slime Cavern (Lv. 25)** — Drop Set Armor *Aqua Knight/Scout/Sage* (`Rare/Epic`) & `Starlight Stone`.
+  2. **Viper Crypt (Lv. 55)** — Drop Set Armor *Venom/Twilight* (`Epic`) & `Starlight Gems`.
+  3. **Celestial Citadel Raid (Lv. 90)** — Drop Set *Celestial* (`Legendary/Mythic`) & `Starlight Core`.
+- **World Boss Terjadwal:** Muncul setiap 15 menit waktu bermain di zona acak dengan pengumuman banner + drop peti `Legendary` & `Starlight Coins`.
+- **Endgame Jangka Panjang (Phase 10):**
+  - **Endless Starlight Tower (Lantai 1–50):** Tantangan gelombang monster & boss berjenjang dengan hadiah permanen tiap 5 lantai.
+  - **Monster Codex / Bestiary:** Rekam jumlah kill tiap monster (`10 / 50 / 200 kill`) → buka **Bonus Stat Permanen** (`+HP`, `+ATK`, `+DEF`, `+Drop Rate`).
+  - **Achievement & Title System:** Gelar dari Guild, Pemerintah, Tempa `+7`, & Boss yang memberikan **Bonus Stat Pasif & Aktif**.
+  - **4 Garis Pet Universal + Mount:** `Pudding Slime` (Tank/Heal), `Moon Wing` (Speed/Crit), `Luna Drake` (Offense), dan **`Starlight Puglin` (`pet_puglin`, Luck/Gold/Drop Rate `+10%→+35%`, Mount Stage 2/3)** + **2 Legendary Guild NPC** (*recolor* orisinal `stark` & `frieren`).

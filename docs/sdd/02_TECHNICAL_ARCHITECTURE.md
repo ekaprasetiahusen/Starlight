@@ -39,37 +39,44 @@ Starlight/
 │   │   ├── env_nature/           # 26 glb (Common/Birch/Pine/Willow Trees, Bushes, Grass, Rocks, Mushrooms 1–4, Flowers)
 │   │   ├── env_ruins/            # 30 glTF KayKit Dungeon 1.1 (Floors, Walls, Pillars, Stairs, Torches, Chests, Banners, Rubble)
 │   │   └── items/                # 11 glb (potion_s/m/l, food_apple/berries/carrot/pumpkin, gold_coin, pet_egg, reset_scroll, starlight_gems)
-│   ├── materials/                # toon_base.gdshader (+ WeaponGlowT4 di Phase 5)
-│   ├── ui/                       # PNG hasil ekspor Figma (@2x) & Godot Theme (.tres)
+│   ├── materials/                # toon_base.gdshader, weapon_enhance_aura.gdshader (+1..+7/+10 glow!)
+│   ├── ui/                       # logo_starlight.png (dari Starlight.svg), PNG Figma (@2x) & Theme (.tres)
 │   └── audio/
-│       ├── bgm/                  # town.ogg, meadow.ogg, forest.ogg, ruins_boss.ogg
-│       └── sfx/                  # slash.wav, arrow.wav, magic.wav, hit.wav, crit.wav, coin.wav, levelup.wav, evolve.wav
+│       ├── bgm/                  # town.ogg, forest_start.ogg, meadow.ogg, shroom.ogg, ruins_boss.ogg, dungeon.ogg, tower.ogg
+│       └── sfx/                  # slash.wav, arrow.wav, magic.wav, hit.wav, crit.wav, coin.wav, loot_legendary.wav, enhance_ok.wav, enhance_fail.wav, levelup.wav, evolve.wav
 ├── data/
 │   ├── config/                   # feature_flags.tres, game_balance.tres (toggle & tuning cepat)
 │   ├── overrides/                # override balancing opsional untuk eksperimen tengah jalan
 │   ├── jobs/                     # fighter.tres .. saint.tres (21 file, auto-scan oleh DataRegistry)
 │   ├── skills/                   # f_slash.tres .. st_miracle.tres (45 file, auto-scan)
-│   ├── monsters/                 # slime_blue.tres .. dragon_boss.tres (15 file, Lv. 2–100, auto-scan)
-│   ├── pets/                     # pet_slime.tres, pet_bat.tres, pet_dragon.tres (auto-scan, universal semua Job)
-│   ├── items/                    # potion_s.tres, food_apple.tres, egg_slime.tres, scroll_stat_reset.tres, scroll_job_reset.tres, ...
+│   ├── monsters/                 # slime_blue.tres .. dragon_boss.tres + imp/puglin (17+ file, Lv. 2–100)
+│   ├── pets/                     # pet_slime, pet_bat, pet_dragon, pet_puglin (universal semua Job)
+│   ├── items/                    # potion, food, eggs, Starlight Stone, Protection Scroll, Ore, Essence, Dungeon Key
+│   ├── equipment/                # EquipmentData .tres (senjata & 11-slot gear 6 Rarity)
+│   ├── costumes/                 # CostumeSetData .tres (6-slot set kostum Cowok/Cewek + 2/4/6-Pc Set Bonus)
+│   ├── gems/                     # GemData .tres (Ruby, Sapphire, Emerald, Topaz, Starlight Diamond)
+│   ├── recipes/                  # RecipeData .tres (Blacksmith Craft, Cooking Buff Food, Gourmet Pet Food, Alchemy)
+│   ├── dungeons/                 # DungeonData .tres (Slime Cavern, Viper Crypt, Celestial Citadel Raid)
+│   ├── titles/                   # TitleData .tres (Gelar Guild, Pemerintah, Tempa +7, Boss & Tower)
 │   ├── store/                    # katalog kosmetik, skin pet, bundle Store
-│   └── quests/                   # q1_newcomer_forest.tres .. q8_starlight_legend.tres + quest repeatable Guild/Gov
+│   └── quests/                   # q1_newcomer_forest .. q8_starlight_legend + repeatable Guild/Gov/Logistik
 ├── scenes/
 │   ├── main/                     # Main.tscn (Gameplay world container + persistent HUD + Player)
 │   ├── menus/                    # MainMenu.tscn (run/main_scene), CharacterCreation.tscn
-│   ├── world/                    # StarlightForest.tscn (Start), SunnyHarbor.tscn, SunnyMeadow.tscn, ShroomForest.tscn, StarlightRuins.tscn, AstralSanctum.tscn
-│   ├── entities/                 # Player.tscn, MonsterBase.tscn, BossBase.tscn, Pet.tscn, Npc.tscn, LootDrop.tscn
-│   ├── vfx/                      # SlashArc.tscn, Projectile.tscn, AoETelegraph.tscn, FloatingDamage.tscn, LevelUpFx.tscn
-│   └── ui/                       # Hud.tscn, TargetBar.tscn, BossBar.tscn, Minimap.tscn, StatsModal.tscn, JobTreeModal.tscn, PetModal.tscn, BagShopModal.tscn, QuestBoardModal.tscn, SettingsModal.tscn, StoreModal.tscn, PauseModal.tscn, DialogBox.tscn
+│   ├── world/                    # 9 Zona Open-Field (6 Utama + SuncoastOasis, AmberGrove, FrostpeakPass) + Interior Guild/Gov + 3 Instanced Dungeon + StarlightTower.tscn
+│   ├── entities/                 # Player.tscn, MonsterBase.tscn, BossBase.tscn, Pet.tscn, Npc.tscn, LootDrop.tscn (+LootBeam), TrainingDummy.tscn, TreasureChest.tscn
+│   ├── vfx/                      # SlashArc.tscn, Projectile.tscn, AoERing.tscn, AoETelegraph.tscn, FloatingDamage.tscn, LootBeam.tscn, EnhanceAuraFx.tscn, LevelUpFx.tscn
+│   └── ui/                       # Hud.tscn, TargetBar.tscn, BossBar.tscn, Minimap.tscn, StatsEquipmentModal.tscn, BlacksmithModal.tscn, CraftingFarmModal.tscn, WarehouseModal.tscn, CodexTitleModal.tscn, DungeonTowerModal.tscn, JobTreeModal.tscn, PetModal.tscn, BagShopModal.tscn, QuestBoardModal.tscn, SettingsModal.tscn, StoreModal.tscn, PauseModal.tscn, DialogBox.tscn
 └── scripts/
     ├── autoload/                 # EventBus.gd, GameState.gd, DataRegistry.gd, AudioManager.gd, SaveManager.gd
-    ├── resources/                # JobData.gd, SkillData.gd, MonsterData.gd, PetData.gd, ItemData.gd, QuestData.gd, StoreItemData.gd, FeatureFlags.gd
+    ├── resources/                # JobData, SkillData, MonsterData, PetData, ItemData, QuestData, StoreItemData, FeatureFlags + v3.0: EquipmentData, CostumeSetData, GemData, RecipeData, DungeonData, TitleData
     ├── combat/                   # StatCalculator.gd, DamageSystem.gd, Hitbox3D.gd, Hurtbox3D.gd, SkillExecutor.gd
-    ├── entities/                 # PlayerController.gd, CharacterAppearanceApplier.gd, MountController.gd, CameraRig.gd, MonsterAI.gd, BossAI.gd, PetAI.gd, NpcInteractable.gd, LootDrop.gd
+    ├── systems/                  # LootGenerator.gd (6 Rarity + Affixes), UpgradeSystem.gd (Tempa +1..+10 & Gem Socket), CraftingSystem.gd, CodexTitleSystem.gd
+    ├── entities/                 # PlayerController.gd, CharacterAppearanceApplier.gd (Multi-Preset + 6-Slot Modular Costume + Weapon Aura), MountController.gd, CameraRig.gd, MonsterAI.gd, BossAI.gd, PetAI.gd, NpcInteractable.gd, LootDrop.gd
     ├── menus/                    # MainMenuController.gd, CharacterCreationController.gd
-    ├── world/                    # ZonePortal.gd, MobSpawner.gd
-    ├── ui/                       # HudController.gd, JobTreeController.gd, PetModalController.gd, SettingsController.gd, StoreController.gd, ...
-    └── extensions/               # Slot modul tambahan tengah jalan (Crafting, Dungeon, Party, dll.) tanpa menyentuh core!
+    ├── world/                    # ZonePortal.gd, MobSpawner.gd, WorldBossScheduler.gd, DungeonInstanceController.gd, TowerController.gd
+    ├── ui/                       # HudController.gd, EquipmentModalController.gd, BlacksmithController.gd, CraftingController.gd, JobTreeController.gd, PetModalController.gd, SettingsController.gd, StoreController.gd, ...
+    └── extensions/               # Slot modul ekspansi tengah jalan (farming/, housing/, multiplayer/, dll.) tanpa menyentuh core!
 ```
 
 ---
@@ -154,7 +161,54 @@ class_name JobData extends Resource
 @export var unlocked_skill_ids: Array[String] = []
 @export var icon: Texture2D
 ```
-*Skema serupa (`class_name SkillData`, `MonsterData`, `PetData`, `ItemData`, `QuestData`) mengikuti tabel di `01_GAME_DESIGN_AND_SYSTEMS.md`.*
+*Skema serupa (`class_name SkillData`, `MonsterData`, `PetData`, `ItemData`, `QuestData`, `StoreItemData`, `FeatureFlags`) sudah selesai di Phase 2. Pada **SDD v3.0**, ditambahkan 6 skema `Resource` baru untuk sistem RPG skala besar:*
+
+```gdscript
+# EquipmentData.gd (Senjata & 11-Slot Gear + Tempa +1..+10)
+class_name EquipmentData extends Resource
+@export var id: String
+@export var display_name: String
+@export var slot: String = "weapon"           # weapon, offhand, head, top, bottom, gloves, boots, back, ring, necklace, earring
+@export var set_id: String = ""               # opsional: tautan ke CostumeSetData untuk 2/4/6-Pc Set Bonus
+@export var allowed_base_jobs: Array[String] = [] # kosong = semua Job
+@export var required_level: int = 1
+@export var base_patk: int = 0
+@export var base_matk: int = 0
+@export var base_def: int = 0
+@export var base_hp: int = 0
+@export var mesh_path_male: String = ""
+@export var mesh_path_female: String = ""
+@export var material_override_path: String = "" # untuk Opsi 1 swap material per-slot (Tops/Bottoms/Gloves/Shoes)
+@export var icon: Texture2D
+
+# CostumeSetData.gd (Set Bonus 2/4/6-Pc + Palet Modular Cowok/Cewek)
+class_name CostumeSetData extends Resource
+@export var id: String
+@export var display_name: String
+@export var is_fashion_only: bool = false
+@export var part_colors: Dictionary = {}      # {"top": "#...", "bottom": "#...", "gloves": "#...", "boots": "#..."}
+@export var head_mesh_path: String = ""
+@export var back_mesh_path: String = ""
+@export var bonus_2pc: Dictionary = {}
+@export var bonus_4pc: Dictionary = {}
+@export var bonus_6pc: Dictionary = {}
+
+# GemData.gd, RecipeData.gd, DungeonData.gd, TitleData.gd
+# - GemData: id, gem_type (ruby/sapphire/emerald/topaz/diamond), tier (1..5), stat_modifiers: Dictionary
+# - RecipeData: id, station (blacksmith/cooking/alchemy), ingredients: Array[Dictionary], result_item_id, gold_cost
+# - DungeonData: id, display_name, required_level, key_item_id, scene_path, boss_id, reward_table
+# - TitleData: id, display_name, unlock_condition: Dictionary, passive_bonuses: Dictionary
+```
+
+### 5.2 Arsitektur Sistem Tempa Menyala (`UpgradeSystem.gd` & `weapon_enhance_aura.gdshader`)
+- **`UpgradeSystem.gd`:** Mengelola probabilitas sukses `+1..+10`, konsumsi `Starlight Stone` / `Starlight Core` + Gold, proteksi penurunan level lewat `Blessed Protection Scroll`, kalkulasi pengali stat tempa (`+10%` di `+1` hingga `+125%` di `+7` dan `+250%` di `+10`), *Gem Socketing*, dan *Dismantle/Salvage* gear ke `Starlight Dust`.
+- **`weapon_enhance_aura.gdshader` + `EnhanceAuraFx.tscn`:** Dipasang secara dinamis oleh `CharacterAppearanceApplier.gd` pada mesh di `RightHandSocket` berdasarkan `enhance_level`:
+  - `+1..+3`: Fresnel sheen putih-biru lembut (`emission_energy = 0.6..1.0`).
+  - `+4`: **Starlight Blue Glow** (`#38D4FF`, `energy = 1.8`).
+  - `+5`: **Violet Astral Flame** (`#A855F7`, `energy = 2.4` + `GPUParticles3D` bintang).
+  - `+6`: **Golden Radiance** (`#FFD859`, `energy = 3.0` + warna trail tebasan emas).
+  - `+7+`: **Celestial Crimson-Gold / Rainbow Aura** (`energy = 3.8` + cincin rune berputar + burst trail).
+- **`LootGenerator.gd`:** Memutar roll rarity (`Common → Starlight Mythic`), men-generate `0–4` *Random Affixes* sesuai level monster, membuka `0–3` Gem Slot, dan men-spawn `LootDrop.tscn` + `LootBeam.tscn` berwarna sesuai rarity.
 
 ---
 
@@ -203,27 +257,33 @@ Untuk mendapatkan tampilan 3D cerah *stylized anime* seperti mockup:
 
 ---
 
-## 8. Skema Save File (`user://starlight_save.json`) & Settings (`user://starlight_settings.json`)
+## 8. Skema Save File v2 (`user://starlight_save.json` — Backward-Compatible v1 → v2) & Settings
+> **Aturan Migrasi:** `SaveManager.migrate_save()` otomatis meningkatkan save `version: 1` (Phase 2–3) ke `version: 2` melalui `merge_defaults()` sehingga save lama pemain **tidak pernah hilang atau error** saat sistem v3.0 aktif.
+
 ```json
 {
-  "version": 1,
-  "saved_at": "2026-12-14T21:20:00",
+  "version": 2,
+  "saved_at": "2026-12-15T21:10:00",
   "zone": "StarlightForest",
+  "unlocked_zones": ["StarlightForest", "SunnyHarbor", "SunnyMeadow"],
+  "city_upgrade_level": 1,
   "player": {
-    "name": "StarlightHero",
+    "name": "Kael",
+    "race_id": "human",
+    "character_preset_id": "kael_vroid",
     "guild_rank": "E",
     "guild_exp": 0,
     "citizen_title": "Newcomer",
+    "active_title_id": "title_newcomer",
+    "unlocked_titles": ["title_newcomer"],
     "gov_reputation": 0,
     "appearance": {
       "gender": "male",
       "model_variant": "chibi_vroid",
-      "body_style": "style_a",
       "hair_style": "hair_spiky",
       "hair_color": "#5AB2E8",
       "skin_color": "#FFE0C2",
       "eye_style": "eye_bright",
-      "outfit_color": "#3B82F6",
       "head_accessory": ""
     },
     "level": 12,
@@ -239,30 +299,30 @@ Untuk mendapatkan tampilan 3D cerah *stylized anime* seperti mockup:
     "hp": 390,
     "mp": 146
   },
-  "store": {
-    "unlocked_cosmetics": ["hat_wizard_star", "outfit_pastel_pink"]
+  "equipment": {
+    "weapon": { "eq_id": "eq_sword_starlight", "rarity": "epic", "enhance": 5, "affixes": {"str": 6, "crit_rate": 4.5}, "gems": ["gem_ruby_t2"], "transmog_id": "" },
+    "offhand": {}, "head": {}, "top": {}, "bottom": {}, "gloves": {}, "boots": {}, "back": {}, "ring": {}, "necklace": {}, "earring": {}
   },
+  "costume": { "head": "", "top": "set_adventurer_top", "bottom": "set_adventurer_bottom", "gloves": "", "boots": "", "back": "" },
+  "store": { "unlocked_cosmetics": ["store_hat_wizard_star"] },
   "inventory": [
     { "item_id": "potion_s", "qty": 5 },
-    { "item_id": "food_apple", "qty": 4 }
+    { "item_id": "starlight_stone", "qty": 12 }
   ],
+  "gear_bag": [],
+  "warehouse": [],
+  "codex": { "slime_blue": { "kills": 24, "tier_claimed": 1 } },
+  "farm": { "plots": [] },
+  "tower": { "highest_floor": 0 },
   "pets": {
     "active_index": 0,
+    "auto_loot": true,
     "owned": [
-      {
-        "pet_id": "pet_slime",
-        "nickname": "Mochi",
-        "level": 15,
-        "exp": 120,
-        "stage": 2,
-        "affinity": 90,
-        "hunger": 100
-      }
+      { "pet_id": "pet_slime", "nickname": "Mochi", "level": 15, "exp": 120, "stage": 2, "affinity": 90, "hunger": 100 }
     ]
   },
   "quests": {
-    "q1_welcome": { "status": "completed", "progress": 1 },
-    "q2_meadow_hunt": { "status": "active", "progress": 3 }
+    "q1_newcomer_forest": { "status": "completed", "progress": 1 }
   }
 }
 ```

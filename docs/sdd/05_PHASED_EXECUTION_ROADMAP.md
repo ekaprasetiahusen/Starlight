@@ -1,6 +1,6 @@
-# 05 — Phased AI Execution Roadmap (Phase 0 – Phase 7)
+# 05 — Phased AI Execution Roadmap (Phase 0 – Phase 10, SDD v3.0 Full-Scale Edition)
 
-Dokumen ini adalah **playbook eksekusi bertahap** untuk AI. Setiap fase bersifat mandiri, memiliki syarat selesai (*Definition of Done*), perintah verifikasi CLI lokal, dan aturan commit ke GitHub (`https://github.com/ekaprasetiahusen/Starlight.git`).
+Dokumen ini adalah **playbook eksekusi bertahap** untuk AI. Setiap fase bersifat mandiri, memiliki syarat selesai (*Definition of Done*), perintah verifikasi CLI lokal, dan aturan commit ke GitHub (`https://github.com/ekaprasetiahusen/Starlight.git`). **Phase 0–3 sudah selesai**; **Phase 4–7** menyelesaikan *Core Playable RPG* (`v0.1.0-mvp`, sudah termasuk Hunting Loot 6 Rarity & Blacksmith Tempa `+1..+7` Menyala!); **Phase 8–10** menuntaskan ekspansi besar (*Multi-Race 8 Preset Karakter, 11-Slot Modular Costume, Crafting/Farming/Warehouse, 3 Bioma Baru, 3 Dungeon, World Boss, Monster Codex, & Starlight Tower 50 Lantai* → `v1.0.0-full`).
 
 ---
 
@@ -82,34 +82,33 @@ Di sesi mana pun (termasuk sesi baru), user cukup mengetik:
 
 ---
 
-## Phase 4 — World Zones, Monsters, Leveling & Loot Drops
-- **Baca Sebelum Eksekusi:** `01_GAME_DESIGN_AND_SYSTEMS.md` (Bagian 3, 6, 7), `02_TECHNICAL_ARCHITECTURE.md` (Bagian 6.2).
-- **Tujuan:** Menyusun 4 peta 3D lengkap dengan monster berkeliaran bebas, transisi zona, leveling, alokasi stat, loot drop, dan quest dasar.
+## Phase 4 — World Zones (6 Maps), Hunting Loot (6 Rarity + Loot Beams), Quests & Training Ground
+- **Baca Sebelum Eksekusi:** `01_GAME_DESIGN_AND_SYSTEMS.md` (Bagian 3, 6, 7, 8.1–8.2), `02_TECHNICAL_ARCHITECTURE.md` (Bagian 5–6).
+- **Tujuan:** Menyusun 6 peta 3D lengkap, sistem *hunting* monster ber-drop item 6 Rarity + *Random Affixes* + pilar cahaya `LootBeam`, 11-Slot Equipment & 6-Slot Costume Paperdoll, Training Ground (`Dummy` DPS), peti harta karun, dan Quest Guild & Pemerintah.
 - **Tugas:**
-  1. Bangun `MonsterBase.tscn` + `MonsterAI.gd` (Wander, Aggro, Chase, Attack, Leash, Death + overhead `[Lv. X] Nama` & HP bar).
-  2. Bangun `MobSpawner.gd`, `LootDrop.tscn` (koin & item melayang bisa dipungut manual `E` atau sentuh), dan `ZonePortal.gd`.
-  3. Susun **6 scene dunia 3D** dengan `NavigationRegion3D` & pencahayaan cel-shaded cerah:
-     - `StarlightForest.tscn` (**Zona Awal Prolog**, Lv. 1–10: NPC *Pemandu Hutan*, Blue Slime, Forest Frog, gerbang jalan setapak menuju kota `SunnyHarbor`)
-     - `SunnyHarbor.tscn` (Kota Utama: **Balai Guild** [*Guild Receptionist* + *Job Master*], **Kantor Pemerintah** [*Governor*], **Potion Shop**, **Pet Shop**, dermaga & portal zona)
-     - `SunnyMeadow.tscn` (Lv. 10–25: Meadow Frog, Field Rat, Mini-Boss King Slime + portal balik Harbor & lanjut Forest)
-     - `ShroomForest.tscn` (Lv. 25–55: Snake, Spider, Wasp, Mini-Boss Alpha Viper + portal ke Ruins)
-     - `StarlightRuins.tscn` (Lv. 55–82: Bat, Skeleton, Boss Starlight Drake T4 + portal ke Sanctum)
-     - `AstralSanctum.tscn` (Lv. 82–100: Astral Bat, Ancient Ruin Lord + Final Boss Celestial Starlight Dragon Lv. 100)
-  4. Bangun `StatsModal.tscn` (alokasi `STR/AGI/INT/VIT`, lencana **Guild Rank** & **Gelar Pemerintah**, Stat Reset Scroll), `QuestBoardModal.tscn` (papan **Guild Quest** & loket **Government Quest** termasuk quest repeatable), `BagShopModal.tscn`, `Minimap.tscn`, dan pelacak Quest di HUD.
-- **Verifikasi:** Uji perjalanan penuh: buat karakter → terbangun di `StarlightForest` → kalahkan Blue Slime & bicara Pemandu → masuk portal ke Kota `SunnyHarbor` → ambil **Government Quest** di Kantor Pemerintah & **Guild Quest** di Balai Guild → lanjut `SunnyMeadow` → `AstralSanctum`.
-- **Definition of Done:** Semua 6 zona terhubung tanpa fall-through; prolog `StarlightForest`, sistem Quest Guild & Pemerintah, leveling Lv. 1–100, dan toko berfungsi; commit `phase-4: build 6 world zones (StarlightForest start + Guild/Gov town), spawners, and quest boards`.
+  1. Tambahkan `EquipmentData.gd`, `CostumeSetData.gd`, `LootGenerator.gd` (6 Rarity + Random Affixes), `LootDrop.tscn` + `LootBeam.tscn`, `TreasureChest.tscn` (`AnimatedChest` pasca-fix BSDF), & `TrainingDummy.tscn` (`Dummy` + `TargetWithArrows` pasca-fix BSDF).
+  2. Bangun `MonsterBase.tscn` + `MonsterAI.gd` (Wander, Aggro, Chase, Attack, Leash, Death + drop loot 6 Rarity + overhead HP bar), `MobSpawner.gd`, `ZonePortal.gd`, & `NpcInteractable.gd`.
+  3. Susun **6 scene dunia 3D** dengan pencahayaan cel-shaded cerah:
+     - `StarlightForest.tscn` (**Zona Awal Prolog**, Lv. 1–10: NPC *Pemandu Hutan*, Blue Slime, Forest Frog, portal ke `SunnyHarbor`)
+     - `SunnyHarbor.tscn` (Kota Utama: **Balai Guild** [*Guild Receptionist* + *Job Master* + **6 Mentor Job KayKit**], **Kantor Pemerintah** [*Governor*], **Blacksmith**, **Potion & Pet Shop**, **Training Ground `Dummy`**, dermaga & portal zona)
+     - `SunnyMeadow.tscn` (Lv. 10–25: Meadow Frog, Field Rat, Mini-Boss King Slime)
+     - `ShroomForest.tscn` (Lv. 25–55: Snake, Spider, Wasp, Mini-Boss Alpha Viper)
+     - `StarlightRuins.tscn` (Lv. 55–82: Bat, Skeleton, Boss Starlight Drake T4)
+     - `AstralSanctum.tscn` (Lv. 82–100: Astral Bat, Ancient Ruin Lord, Final Boss Celestial Starlight Dragon Lv. 100)
+  4. Bangun `StatsEquipmentModal.tscn` (alokasi stat + **11-Slot Equipment & 6-Slot Fashion Costume Tab** + Set Bonus), `QuestBoardModal.tscn` (Guild & Pemerintah + Repeatable), `BagShopModal.tscn`, & `Minimap.tscn`.
+- **Definition of Done:** Semua 6 zona terhubung, hunting monster menjatuhkan gear 6 Rarity + Loot Beam + Affixes yang bisa dipakai di 11 slot, Training Dummy & Quest Guild/Pemerintah aktif, lolos headless check `0 errors`; commit `phase-4: build 6 zones, 6-rarity hunting loot, 11-slot equipment/costume UI, and quest boards`.
 
 ---
 
-## Phase 5 — 4-Tier Job Advancement (21 Jobs), Passives, Weapon Swap & 45 Skill VFX
-- **Baca Sebelum Eksekusi:** `01_GAME_DESIGN_AND_SYSTEMS.md` (Bagian 4), `04_UI_UX_AND_FIGMA_SPEC.md` (Bagian 4.1).
-- **Tujuan:** Menghidupkan identitas khas Celestia Luna: pohon Job **4-Tier (21 Job)** bercabang dengan *Passive Trait* kumulatif, pergantian senjata 3D otomatis (+ aura bintang T4), reset cabang, loadout 6 slot dari 9 skill, dan **45 skill aktif**.
+## Phase 5 — 4-Tier Job Advancement (21 Jobs, 45 Skills) & Blacksmith Tempa (`+1..+7/+10` Menyala + Gem Socket)
+- **Baca Sebelum Eksekusi:** `01_GAME_DESIGN_AND_SYSTEMS.md` (Bagian 4 & 8.3), `02_TECHNICAL_ARCHITECTURE.md` (Bagian 5.2), `04_UI_UX_AND_FIGMA_SPEC.md` (Bagian 2 & 4.1).
+- **Tujuan:** Menghidupkan pohon Job **4-Tier (21 Job, 45 Skill)** sekaligus sistem **Tempa Senjata & Armor (`+1` s/d `+7` hingga `+10`) yang menyala sesuai level tempa**, Gem Socketing, Dismantle/Salvage, dan Transmog!
 - **Tugas:**
-  1. Bangun `JobTreeModal.tscn` & `JobTreeController.gd` menampilkan **21 job dalam 4 baris** (3 Base Lv.1 → 6 T2 Lv.20 → 6 T3 Lv.50 → 6 T4 Ascended Lv.80) beserta konektor, highlight jalur aktif, preview bonus stat eksak, kotak **Passive Trait**, syarat ujian, tombol `ADVANCE JOB`, tombol `Reset Cabang (Scroll)`, dan **panel Skill Loadout** (pasang 6 dari 9 skill ke slot `[1]–[5]` + `[R]`).
-  2. Hubungkan NPC **Job Master** di `SunnyHarbor` dengan dialog ujian Q3 (Lv.20), Q5 (Lv.50), Q7 (Lv.80) dan pengecekan biaya Gold (`500G / 3.000G / 12.000G`).
-  3. Implementasikan *Dynamic Weapon Swap* pada `RightHandSocket` & `LeftHandSocket` sesuai `JobData` (termasuk efek *Starlight Glow* untuk senjata Tier 4) serta akumulasi semua `passive_modifiers` aktif di `StatCalculator.gd` & `DamageSystem.gd`.
-  4. Lengkapi eksekusi & VFX seluruh **45 skill** (3 Base + 2 T2 + 2 T3 + 2 T4 per cabang, termasuk 6 Ultimate Tier 4 pada slot `[R]`: `Heaven's Bastion`, `Starbreaker Slam`, `Celestial Volley`, `Eclipse Assassination`, `Astral Cataclysm`, `Starlight Miracle`) + warisan skill tier sebelumnya.
-- **Definition of Done:** Seluruh 6 jalur Job hingga Tier 4 (Lv. 80) dapat diakses, menumpuk bonus stat & passive trait, mengganti model senjata 3D, mendukung Reset Cabang & Skill Loadout 6-slot, dan menjalankan 45 skill tanpa error; commit `phase-5: implement 4-tier job tree (21 jobs), passives, weapon swap, and 45 skills`.
+  1. Bangun `JobTreeModal.tscn` & `JobTreeController.gd` (21 job dalam 4 baris, ujian Job Master Lv.20/50/80, Reset Cabang Scroll, Skill Loadout 6 slot dari 9 skill) + lengkapi VFX **45 skill aktif** termasuk 6 Ultimate `[R]`.
+  2. Tambahkan `GemData.gd`, `UpgradeSystem.gd`, `weapon_enhance_aura.gdshader`, & `EnhanceAuraFx.tscn` (`+1..+3` putih-biru, `+4` Biru Kristal, `+5` Ungu Astral + partikel, `+6` Emas + trail emas, `+7` Merah-Emas Kosmik + cincin rune + burst trail!).
+  3. Bangun `BlacksmithModal.tscn` & `BlacksmithController.gd` (NPC Blacksmith di `SunnyHarbor`): Tab **Tempa (`+1..+10` + `Starlight Stone` + `Blessed Protection Scroll`)**, Tab **Gem Socket (`1–3 slot`)**, Tab **Dismantle/Salvage**, & Tab **Weapon Transmog**.
+  4. Hubungkan `CharacterAppearanceApplier.gd` agar otomatis menampilkan aura tempa senjata `+1..+10` dan menerapkan bonus stat tempa & gem di `StatCalculator.gd`.
+- **Definition of Done:** Seluruh 6 jalur Job hingga Tier 4, 45 skill, tempa `+1..+7` dengan efek menyala visual nyata, Gem Socket, dan Salvage lulus uji headless & visual; commit `phase-5: implement 4-tier job tree (21 jobs, 45 skills) and glowing blacksmith upgrade (+1..+7) + gem socketing`.
 
 ---
 
@@ -140,12 +139,33 @@ Di sesi mana pun (termasuk sesi baru), user cukup mengetik:
 
 ---
 
-## Phase 8 — Asset-Driven Expansion Pack (SDD v2.0 — Modular `scripts/extensions/`)
-- **Baca Sebelum Eksekusi:** `01_GAME_DESIGN_AND_SYSTEMS.md` (Bagian 8), `03_ASSET_AND_TOOL_PIPELINE.md` (Bagian 3.2).
-- **Tujuan:** Memanfaatkan ~75% aset kaya yang sudah dimiliki di `Ide Game\` secara modular tanpa mengganggu stabilitas MVP v0.1.
-- **Sub-Milestone Modular:**
-  1. **8A — Multi-Race (`Human / Elf / Orc`) & 2 Legendary Chibi Heroes:** Tambah animasi & 4 socket untuk `Elf/Orc` (65 bone) dan *chibify* + *recolor* orisinal + animasi `stark.blend` & `frieren model.blend` (60–61 bone); tambahkan pemilih Ras & bonus ras ke `CharacterCreation` & `StatCalculator`.
-  2. **8B — Pet ke-4 (`Starlight Puglin`) & Monster `Imp`/`Puglin`:** Tambah animasi 55-bone untuk `imp.glb` & `puglin.glb`, bangun `pet_puglin_t1..t3.glb` (+`MountSeatSocket`), daftarkan ke `res://data/pets/` & `res://data/monsters/` (auto-scan `DataRegistry`!).
-  3. **8C — Starlight Farm, Cooking & Upgrade Visual Kota:** Ekspor 16 tanaman `Nature Crops` + `Farm`/`Mine`/`Storage` + bangunan `RTS Level 2–3`; bangun modul `scripts/extensions/farming/` (Gourmet Pet Food, Buff Food, Misi Logistik Pemerintah) & upgrade visual `SunnyHarbor`.
-  4. **8D — 3 Zona Bioma Ekspansi & Mini-Dungeon Interior:** Ekspor aset `Ultimate Nature` (`_Autumn`, `_Snow`, `Desert/Palm`) & `KayKit Dungeon` interior untuk `SuncoastOasis`, `AmberGrove`, `FrostpeakPass`, serta interior Balai Guild & Balai Kota.
-- **Definition of Done:** Seluruh fitur ekspansi aktif lewat `FeatureFlags`, save lama tetap kompatibel 100% lewat `SaveManager.migrate_save()`, dan seluruh aset baru lulus `Godot --headless --import` (`0 errors`); tag `v0.2.0-expanded`.
+## Phase 8 — Multi-Race (`Human / Elf / Orc`), 8 Preset Karakter Cowok/Cewek & Pet ke-4 (`Starlight Puglin`)
+- **Baca Sebelum Eksekusi:** `01_GAME_DESIGN_AND_SYSTEMS.md` (Bagian 1.1 & 8.1), `03_ASSET_AND_TOOL_PIPELINE.md` (Bagian 3.2).
+- **Tujuan:** Menghidupkan seluruh 15 karakter humanoid lokal menjadi sistem **Multi-Preset Karakter & 3 Ras** (4 Cowok + 4 Cewek) serta mengaktifkan monster `Imp`/`Puglin` dan **Pet Universal ke-4 (`Starlight Puglin`)**.
+- **Tugas:**
+  1. Jalankan script Blender CLI untuk menambah 7 animasi & 4 socket pada `Elf_Female/Male` & `Orc_Female/Male` (65 bone) serta *chibify* 2.85 kepala + **recolor palet orisinal** + 7 animasi & 4 socket untuk `stark.blend` (*Crimson Vanguard*) & `frieren model.blend` (*Silver Sage*) + polesan dagu/animasi opsional `player_starlight_styled.glb`.
+  2. Tambah animasi 55-bone untuk `imp.glb` & `puglin.glb`, bangun `pet_puglin_t1..t3.glb` (+`MountSeatSocket`), lalu tambahkan `.tres` ke `res://data/pets/` & `res://data/monsters/`.
+  3. Perbarui `CharacterCreation.tscn` & `CharacterAppearanceApplier.gd` mendukung alur lengkap **Gender → 4 Preset Cowok / 4 Preset Cewek + Bonus Ras → Edit Rambut/Wajah/Set Kostum → Pilih Base Job**.
+- **Definition of Done:** 8 Preset Karakter (Cowok/Cewek), 3 Ras, 6-Slot Costume Set, & Pet ke-4 `Starlight Puglin` berfungsi penuh + save lama v1 bermigrasi mulus ke v2 (`0 errors`); commit `phase-8: add 3 races, 8 character presets, modular costume sets, and 4th pet Puglin`.
+
+---
+
+## Phase 9 — Crafting, Starlight Farm, Cooking, Warehouse Bank, Upgrade Kota & 3 Bioma Ekspansi
+- **Baca Sebelum Eksekusi:** `01_GAME_DESIGN_AND_SYSTEMS.md` (Bagian 8.4–8.5), `02_TECHNICAL_ARCHITECTURE.md` (Bagian 5 & 8).
+- **Tujuan:** Memanfaatkan 20 tanaman `Nature Crops`, bangunan `RTS Lv.1–3`, dan 3 bioma penuh `Ultimate Nature` menjadi sistem ekonomi & eksplorasi kelas MMORPG.
+- **Tugas:**
+  1. Tambahkan `RecipeData.gd`, `CraftingSystem.gd`, `CraftingFarmModal.tscn` (Blacksmith Craft Epic/Legendary, Cooking Buff Food 30m, Gourmet Pet Food 2x Affinity, Alchemy Elixir/Protection Scroll), & `WarehouseModal.tscn` (Bank 120 slot).
+  2. Bangun modul `scripts/extensions/farming/` di pinggir `SunnyHarbor` menggunakan 16 tanaman tambahan `Nature Crops Pack` + `Farm`/`Mine`/`Storage` & hubungkan ke Misi Logistik Kantor Pemerintah.
+  3. Aktifkan **Progresi Visual Kota `SunnyHarbor`** (Balai Guild & Balai Kota berevolusi `RTS Lv.1 → Lv.2 → Lv.3` sesuai Guild Rank & Reputasi) + bangun **3 Zona Bioma Baru**: `SuncoastOasis` (Lv.15–22), `AmberGrove` (Lv.35–48 + Fire Imp), & `FrostpeakPass` (Lv.68–80).
+- **Definition of Done:** Crafting, Farming/Cooking, Warehouse 120 slot, Upgrade Kota visual, dan 9 Zona Open-Field berjalan mulus tanpa error; commit `phase-9: implement crafting, farming/cooking, 120-slot warehouse, town upgrades, and 3 expansion biomes`.
+
+---
+
+## Phase 10 — Instanced Dungeons (3), World Boss, Monster Codex, Titles & Endless Starlight Tower (`v1.0.0-full`)
+- **Baca Sebelum Eksekusi:** `01_GAME_DESIGN_AND_SYSTEMS.md` (Bagian 8.5), `04_UI_UX_AND_FIGMA_SPEC.md` (Frame 12).
+- **Tujuan:** Menghadirkan konten endgame jangka panjang sehingga pemain Lv. 25–100+ selalu punya target berburu baru.
+- **Tugas:**
+  1. Tambahkan `DungeonData.gd`, `TitleData.gd`, `DungeonInstanceController.gd`, & `WorldBossScheduler.gd`; bangun **3 Instanced Dungeon** (`Slime Cavern Lv.25`, `Viper Crypt Lv.55`, `Celestial Citadel Raid Lv.90`) menggunakan interior `KayKit Dungeon 1.1` + `Dungeon Key` + peti `Legendary`.
+  2. Bangun **Endless Starlight Tower (Lantai 1–50)** (`StarlightTower.tscn` + `TowerController.gd`) dengan eskalasi gelombang & Boss tiap 5 lantai.
+  3. Bangun `CodexTitleModal.tscn` (**Monster Codex** bonus stat permanen `10/50/200 kill` + **Title & Achievement System**) dan lakukan QA penuh hingga export build rilis **`v1.0.0-full`**.
+- **Definition of Done:** 3 Instanced Dungeon, World Boss timer, Starlight Tower 50 Lantai, Monster Codex & Title System lulus uji headless & QA end-to-end; tag `v1.0.0-full`.
