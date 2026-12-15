@@ -1,0 +1,21 @@
+# Godot 4 ignores
+.godot/
+*.translation
+export_presets.cfg
+builds/
+
+# Blender & temporary backups
+*.blend1
+*.blend2
+*.tmp_import.glb
+
+# Raw downloaded archives (kept outside repo in Ide Game)
+*.zip
+*.rar
+*.7z
+
+# OS & Editor junk
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log

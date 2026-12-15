@@ -1,0 +1,35 @@
+# Starlight Tales — Living Change Log & Future Extension Slots
+
+> **Fungsi File Ini:** Mencatat setiap perubahan desain, penambahan fitur, atau revisi di tengah pengembangan agar AI di sesi berikutnya selalu mengikuti keputusan terbaru tanpa konflik dengan fase yang sudah berjalan.
+
+---
+
+## Aturan Perubahan Tengah Jalan (Mid-Dev Change Protocol)
+1. **Catat Dulu di Sini:** Setiap perubahan mekanik/konten dicatat pada tabel **Change Log** beserta tanggal dan file SDD yang terdampak.
+2. **Tambah Data Tanpa Ubah Kode Inti:** Penambahan Job, Skill, Pet, Monster, Item, Store, atau Quest cukup menambah file `.tres` baru di `res://data/<kategori>/` — `DataRegistry` memuatnya otomatis saat startup.
+3. **Jaga Kompatibilitas Save:** Setiap penambahan field baru di `GameState` wajib diberi nilai default di `SaveManager.merge_defaults()` agar file save lama tidak error.
+4. **Gunakan Slot Ekstensi:** Sistem baru yang muncul di tengah jalan (misal *Crafting*, *Housing*, *Party/Multiplayer*, *Dungeon Raid*, *Guild War*, *Fishing*) ditempatkan sebagai modul terpisah di `res://scripts/extensions/<nama_fitur>/` dan dihubungkan lewat `EventBus` + `FeatureFlags`.
+
+---
+
+## Slot Ekstensi yang Sudah Disiapkan di Arsitektur
+| Slot / Direktori | Fungsi untuk Perubahan Masa Depan |
+| :--- | :--- |
+| `res://data/config/feature_flags.tres` | Menyalakan/mematikan fitur eksperimental atau WIP dengan aman |
+| `res://data/overrides/` | Menimpa angka balancing (EXP, drop rate, damage) tanpa mengedit `.tres` utama |
+| `res://scripts/extensions/` | Rumah modul fitur tambahan di tengah jalan (Crafting, Mount Skin, Dungeon, Multiplayer, dll.) |
+| `Player` Sockets (`Head`, `Back`, `RightHand`, `LeftHand`) | Tempat instan pasang aksesoris/sayap/senjata baru tanpa ubah rig |
+| `Pet` Socket (`MountSeatSocket`) | Tempat duduk karakter saat menunggangi Pet Stage 2 / Stage 3 |
+
+---
+
+## Riwayat Perubahan (Change Log)
+| Tanggal | ID | Perubahan | Dokumen Terdampak |
+| :--- | :---: | :--- | :--- |
+| 2026-12-14 | `CHG-001` | Penetapan sistem combat **Real-Time Open-Field Action** (non *turn-based*). | `00`, `01`, `02`, `04`, `05` |
+| 2026-12-14 | `CHG-002` | Penambahan alur awal **Main Menu** (Mulai Baru, Lanjutkan/Load, Pengaturan, Store, Keluar) + **Character Creation & Pilih Base Job**. | `01`, `02`, `03`, `04`, `05` |
+| 2026-12-14 | `CHG-003` | Peningkatan **Max Level → 100**, perluasan menjadi **4 Tier Job (21 Job, 45 Skill Aktif, 21 Passive Trait)**, hotbar **6 slot (`[1]–[5]` + `[R]`)**, dan zona endgame `AstralSanctum`. | `00`, `01`, `02`, `03`, `04`, `05` |
+| 2026-12-14 | `CHG-004` | Kunci judul resmi **`Starlight Tales`**, prolog pendatang baru di **Hutan Starlight (`StarlightForest`)**, serta Kota `SunnyHarbor` dengan **Balai Guild** & **Kantor Pemerintah** (*Guild Quest* + *Government Quest*). | `00`, `01`, `02`, `03`, `04`, `05` |
+| 2026-12-14 | `CHG-005` | Menambahkan arsitektur **Change-Ready** (`CHANGE_LOG.md`, `extensions/`, `FeatureFlags`, auto-scan `DataRegistry`, `SaveManager` migration) + aturan **Pet Universal untuk semua Job** & **Pet Mount (dapat ditunggangi mulai Evolusi Stage 2 / Lv. 25)**. | `00`, `01`, `02`, `03`, `04`, `05`, `CHANGE_LOG` |
+| 2026-12-14 | `CHG-006` | Penetapan folder proyek resmi di `C:\Users\ADMIN\Documents\Create Game\Ide Game\Starlight Tales`, verifikasi penuh **3D** (Godot 4.7.2 `_console.exe` + `tools\godot_console.cmd`), dan integrasi **Figma MCP** (`Devi Novita Sari`). | `00`, `03`, `05`, `PROGRESS`, `PRE_PRODUCTION_AUDIT` |
+| 2026-12-14 | `CHG-007` | Adopsi aset baru **`KayKit_Adventurers_2.0_FREE`** (6 karakter `.glb` + 26 animasi), **`KayKit_FantasyWeaponsBits_1.0_FREE`** (31 senjata `.gltf`), **`KayKit_Dungeon_Pack_1.1_FREE`** (211 dungeon `.gltf`), plus katalog `Characters - Fantasy Races Kit` & `Bestiary` (catatan: butuh tambah animasi). | `03`, `PRE_PRODUCTION_AUDIT`, `CHANGE_LOG` |

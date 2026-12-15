@@ -1,0 +1,122 @@
+# 04 — UI/UX & Figma Design Specification
+
+Dokumen ini menjadi acuan desain visual di **Figma** (`C:\Users\ADMIN\AppData\Local\Figma\app-126.8.18\Figma.exe`) sekaligus spesifikasi implementasi `Control` scene di **Godot 4.7.2** agar selaras dengan konsep tampilan **Starlight Tales**.
+
+---
+
+## 1. Design Tokens (Palet Warna & Tipografi)
+
+### 1.1 Warna Utama (Nuansa Pastel Cerah ala Celestia Luna)
+| Token | Hex | Penggunaan |
+| :--- | :---: | :--- |
+| `sky_primary` | `#5AB2E8` | Header banner modal, aksen UI utama, tombol sekunder |
+| `sky_dark` | `#2B6EA3` | Border dalam, shadow tombol biru, teks label badge |
+| `cream_surface` | `#FDF6E3` | Background panel modal (Stats, Job Tree, Pet, Shop) |
+| `cream_card` | `#F4E8CC` | Kartu sub-bagian, slot item kosong |
+| `gold_border` | `#D4A54A` | Bingkai luar panel, highlight job terpilih, ikon bintang |
+| `gold_bright` | `#FFD859` | Tombol `AUTO` aktif, efek `CRIT!`, EXP bar |
+| `ink_dark` | `#3A2E25` | Teks utama di atas panel krem |
+| `hp_red` | `#E64C4C` | HP bar Player & Monster |
+| `mp_blue` | `#3B9EFF` | MP bar Player |
+| `exp_gold` | `#F2B830` | EXP bar Player |
+| `affinity_pink` | `#F06A9B` | Bar Affinity Pet |
+| `hunger_orange` | `#F29938` | Bar Mood/Hunger Pet |
+| `cta_green` | `#4EC96B` | Tombol aksi utama (`ADVANCE JOB`, `EVOLVE`, `BUY`) |
+| `boss_purple` | `#6F42C1` | Bingkai Boss HP Bar (`Starlight Dragon`) |
+
+### 1.2 Tipografi & Ukuran
+- **Font Heading / Judul Banner:** Rounded Fantasy Sans (contoh gratis Google Fonts: `Fredoka` Bold / `Nunito` ExtraBold)
+- **Font Body / Angka Stat:** `Nunito` SemiBold / Bold (angka jelas terbaca saat combat)
+- **Skala Ukuran (pada 1280×720):**
+  - Modal Title: `26px` (dengan outline gelap `2px`)
+  - Section Header: `16px`
+  - HUD Label / Stat: `14px`
+  - Keybind Badge (`[1]`, `[Q]`): `11px`
+  - Floating Damage: `20px` biasa (putih + outline gelap), `28px` untuk `CRIT!` (kuning-oranye + outline merah tua)
+
+---
+
+## 2. Daftar Frame Figma (`StarlightTales_UI.fig`)
+Buat 1 file Figma bernama `StarlightTales_UI` dengan **8 frame** ukuran `1280×720` (plus halaman `Components` untuk 9-slice & icon):
+
+1. **Frame 01 — `Screen_MainMenu`:** Layar utama saat masuk game (Logo **Starlight Tales**, tombol **Mulai Baru**, **Lanjutkan / Load** + kartu preview save jika ada, **Pengaturan**, **Store**, **Keluar** di atas latar 3D `StarlightForest` / `SunnyHarbor`).
+2. **Frame 02 — `Screen_CharacterCreation`:** Layar pembuatan karakter 3D (*pedestal preview* tengah yang bisa diputar, panel kiri kustomisasi nama/gaya/rambut/warna/wajah, panel kanan pemilihan **Base Job Lv. 1**: Fighter / Rogue / Mage + tombol **Mulai Petualangan** menuju *Hutan Starlight*).
+3. **Frame 03 — `HUD_OpenField`:** Overlay layar gameplay *real-time* (digunakan di semua zona).
+4. **Frame 04 — `Modal_Stats_Inventory`:** Panel alokasi 4 stat (`STR/AGI/INT/VIT`), lencana **Guild Rank** & **Gelar Pemerintah**, plus tas item & equip.
+5. **Frame 05 — `Modal_JobTree`:** Pohon Job **4-Tier (21 node: Lv.1 → Lv.20 → Lv.50 → Lv.80)**, panel *preview* job terpilih, angka bonus stat, kotak **Passive Trait**, preview skill & Skill Loadout 6-slot, tombol `ADVANCE JOB` & `RESET BRANCH`.
+6. **Frame 06 — `Modal_PetSanctuary`:** Panel Pet aktif (nama, Lv. 1–100, Affinity, Hunger, `FEED`, `HATCH EGG`, `EVOLVE`), jalur evolusi 3 tahap (`Lv.1 → Lv.25 → Lv.60`), status `Auto-Loot` & Passive/Active Skill.
+7. **Frame 07 — `Modal_Npc_Guild_Gov_Shop`:** Dialog box NPC (*Pemandu Hutan*, *Job Master*, *Potion Shop*, *Pet Shop*) + **Papan Quest Guild** (*Guild Rank E–S*) & **Loket Misi Pemerintah** (*Gelar Resmi & Izin Zona*).
+8. **Frame 08 — `Modals_Settings_Store_Pause`:** Overlay **Pengaturan** (Audio, Display, Graphics, Controls), **Starlight Store** (tab Kosmetik/Topi, Pet Skin, Bundle + saldo Gold/Starlight Coins), dan **Pause Menu (`Esc`)**.
+
+---
+
+## 3. Spesifikasi Layout HUD Real-Time (`scenes/ui/Hud.tscn`)
+
+| Posisi Anchor | Elemen | Detail & Binding |
+| :--- | :--- | :--- |
+| **Top-Left** | Player Status Frame (`280×96`) | Portrait bulat (56×56), `Lv. X <Job>`, `HPBar`, `MPBar`, `EXPBar`. Tepat di bawahnya: mini portrait Pet aktif + HP/Hunger dot + ikon `Auto-Loot` + tombol kecil **Mount (`[M]`)** *(aktif saat Pet Stage 2+)* |
+| **Top-Center** | Target / Boss HP Bar (`360×44` / `480×64`) | Tersembunyi saat tidak ada target. Menampilkan `[Lv. X] Nama Monster` + bar merah. Berubah jadi bingkai ungu-emas saat Boss terdeteksi (`boss_engaged`) |
+| **Top-Right** | Circular Minimap (`156×156`) + Quest Tracker | Nama zona di pita atas (`Sunny Meadow`), titik hijau (Player), titik merah (Monster), titik kuning (NPC/Portal). Di bawah minimap: kartu quest aktif (`Defeat Blue Slimes 3/5`) |
+| **Bottom-Left** | Compact Combat/System Log (`300×90`) | Transparan gelap lembut, 4 baris terakhir (`+38 EXP`, `Loot: Apple x1`, `Pet collected 12 Gold`) |
+| **Bottom-Center** | Real-Time Action Hotbar | Slot berurutan: `[LMB] Hit` \| `[1]` `[2]` `[3]` `[4]` `[5]` \| **`[R] Ult`** *(6 slot skill loadout dari 9 skill terbuka; bingkai emas khusus Ultimate Tier 4; masing-masing dengan `TextureProgressBar` radial cooldown + angka detik)* \| `[Q] Potion (qty)` \| tombol `[AUTO]` menyala emas saat aktif |
+| **Bottom-Right** | Quick Menu Buttons | 4 tombol kecil (`44×44`): **Stats (`C`)**, **Job (`J`)**, **Pet (`P`)**, **Bag (`I`)** + indikator titik merah jika ada Stat Point / Job siap naik / Pet siap evolusi |
+
+---
+
+## 4. Spesifikasi Modal Utama
+
+### 4.1 `JobTreeModal.tscn` (Buka via NPC *Job Master* atau tombol `J`)
+- **Bagian Kiri (64% lebar):** **4 baris horizontal** dihubungkan garis panah emas:
+  - Baris 1 (`Tier 1 — Lv. 1`): `Fighter`, `Rogue`, `Mage`
+  - Baris 2 (`Tier 2 — Lv. 20`): `Knight`, `Warrior`, `Ranger`, `Assassin`, `Wizard`, `Cleric`
+  - Baris 3 (`Tier 3 — Lv. 50`): `Paladin`, `Gladiator`, `Sniper`, `Shadow`, `Archmage`, `Bishop`
+  - Baris 4 (`Tier 4 Ascended — Lv. 80`): `Crusader`, `Destroyer`, `Hawkeye`, `Phantom`, `Starweaver`, `Saint` *(bingkai bintang emas)*
+  - *State visual node:* Locked (abu redup), Available (pinggir emas berkedip), Current/Completed (cahaya biru-emas).
+- **Bagian Kanan (36% lebar):** Nama Job + deskripsi peran singkat, 3D/2D Preview, angka eksak bonus stat (`+42 INT, +10 VIT`), kotak **Passive Trait Unik**, ikon & detail skill baru, syarat ujian (Level, Quest, Gold), tombol `ADVANCE JOB`, dan tombol kecil `Reset Cabang (Scroll)`.
+
+### 4.2 `PetModal.tscn` (Buka via tombol `P` atau *Pet Shop*)
+- **Bagian Kiri (42% lebar):** Pedestal preview Pet (`SubViewport` 3D berputar pelan), nama + level (`Mochi — Lv. 25 / 100`), bar **Affinity (`%`)**, bar **Mood/Hunger**, tombol **FEED** (pilih makanan dari tas) dan **HATCH EGG** (tetaskan telur dari tas).
+- **Bagian Kanan Atas:** **Evolution Path** — 3 kotak berpanah (`Lv. 1 Companion → Lv. 25 Mount (+45% Speed) → Lv. 60 Awakened Mount (+75% Speed)`) dengan tahap aktif menyala emas, badge `All Jobs`, tombol **EVOLVE** saat level mencapai 25/60 (+ badge *Starlight Aura* di Lv. 90), dan tombol **Naik / Turun Mount (`M`)**.
+- **Bagian Kanan Bawah:** **Pet Abilities** — Toggle `Auto-Loot: ON/OFF`, teks Passive Buff (termasuk bonus `+20%` jika Affinity ≥ 80%), dan ikon Active Pet Skill.
+
+### 4.3 `MainMenu.tscn` (Layar Awal Saat Masuk Game)
+- **Latar Belakang:** Mini diorama 3D `StarlightForest` / `SunnyHarbor` hidup dengan kamera *slow pan*, cahaya bintang lembut, dan slime memantul.
+- **Atas-Tengah / Kiri:** Logo besar **Starlight Tales** (gaya bulan sabit & bintang pastel emas-biru).
+- **Menu Vertikal Kiri/Tengah (5 Tombol):**
+  1. **Lanjutkan (*Continue / Load*)** — Muncul paling atas & menyala hijau/emas **hanya jika `SaveManager.has_save_file()` bernilai `true`** (dilengkapi badge kecil: `StarlightHero • Lv. 12 Fighter • Sunny Harbor`). Jika belum ada save, tombol dalam status nonaktif (*disabled*) atau disembunyikan.
+  2. **Mulai Baru (*New Game*)** — Masuk ke `CharacterCreation.tscn` (tampilkan konfirmasi pop-up jika sudah ada save).
+  3. **Store (*Starlight Store*)** — Buka `StoreModal.tscn`.
+  4. **Pengaturan (*Settings*)** — Buka `SettingsModal.tscn`.
+  5. **Keluar (*Exit*)** — Tutup game.
+
+### 4.4 `CharacterCreation.tscn` (Buat Karakter & Pilih Base Job)
+Layout 3 kolom responsif:
+- **Kolom Kiri (30% — Kustomisasi Karakter):**
+  - Field **Nama Karakter** + tombol dadu *Acak Nama*.
+  - Pemilih **Gaya Tubuh** (`Style A` / `Style B`).
+  - Pemilih **Gaya Rambut** (`Spiky`, `Bob`, `Ponytail`, `Long`) + grid 8 swatch **Warna Rambut**.
+  - Grid 4 swatch **Warna Kulit**, 3 tombol **Gaya Mata**, dan 6 swatch **Warna Outfit**.
+- **Kolom Tengah (38% — 3D Chibi Preview Stage):**
+  - Karakter 3D berdiri di atas pedestal bintang berputar (*drag* mouse untuk memutar `360°`, tombol zoom wajah/badan).
+  - Otomatis mengganti senjata & melakukan animasi pose saat pemain mengklik salah satu Base Job.
+- **Kolom Kanan (32% — Pilih Base Job Lv. 1):**
+  - 3 kartu besar dapat diklik: **Fighter**, **Rogue**, **Mage** (dengan ikon senjata & deskripsi singkat gaya main).
+  - Bar ringkasan kekuatan Job (*HP/DEF*, *ATK*, *Speed/Crit*, *Magic/AoE*) + preview **3 skill awal Lv. 1** + preview cabang Tier 2 yang akan terbuka nanti.
+  - Tombol besar hijau di bawah: **MULAI PETUALANGAN** (plus tombol **Kembali ke Menu** di kiri bawah).
+
+### 4.5 `SettingsModal.tscn`, `StoreModal.tscn` & `QuestBoardModal.tscn`
+- **SettingsModal:** Tab/bagian *Audio* (Slider Master/BGM/SFX), *Display* (Toggle Fullscreen, Dropdown Resolusi, VSync), *Graphics* (Shadows, Glow), *Controls* (Sensitivitas Kamera) + tombol **Simpan & Tutup** (langsung diterapkan dan disimpan ke `user://starlight_settings.json`).
+- **StoreModal:** Header menampilkan saldo **Gold** & **Starlight Coins**; 3 tab (*Kosmetik & Topi*, *Skin Pet*, *Item Bundle*), grid kartu barang lengkap dengan preview, harga, status `Dimiliki / Dipakai`, dan tombol **Beli** / **Pakai**.
+- **QuestBoardModal:** Dipakai baik oleh **Balai Guild** (tema papan kayu + emblem pedang, tampilkan **Guild Rank E–S** & tab *Quest Utama / Kontrak Harian*) maupun **Kantor Pemerintah** (tema bingkai biru-emas resmi, tampilkan **Gelar Warga** & tab *Misi Resmi / Patroli Harian*) lengkap dengan tombol **Ambil Quest** dan **Klaim Hadiah**.
+
+---
+
+## 5. Daftar Aset PNG untuk Ekspor dari Figma ke `res://assets/ui/`
+Gunakan penamaan seragam berikut agar Godot langsung dapat menimpa placeholder `StyleBoxFlat` di Phase 7:
+- `panel_cream_9slice.png` *(border 24px untuk `NinePatchRect`)*
+- `banner_sky_title.png`
+- `btn_green_normal.png`, `btn_green_hover.png`, `btn_gold_auto.png`
+- `hud_frame_player.png`, `hud_frame_boss.png`, `hud_minimap_ring.png`, `hud_slot_frame.png`
+- `icons/icon_stats.png`, `icon_job.png`, `icon_pet.png`, `icon_bag.png`, `icon_potion.png`, `icon_auto.png`
+- `icons/skills/<skill_id>.png` *(45 ikon 128×128)*
+- `icons/jobs/<job_id>.png` *(21 ikon 128×128)*
