@@ -1,0 +1,360 @@
+extends Control
+class_name HudController
+
+var _name_job_lbl: Label
+var _hp_bar: ProgressBar
+var _hp_lbl: Label
+var _mp_bar: ProgressBar
+var _mp_lbl: Label
+var _exp_bar: ProgressBar
+var _exp_lbl: Label
+var _gold_lbl: Label
+
+var _target_panel: PanelContainer
+var _target_name_lbl: Label
+var _target_hp_bar: ProgressBar
+
+var _zone_lbl: Label
+var _log_lbl: Label
+var _log_lines: Array[String] = []
+
+var _skill_buttons: Array[Button] = []
+var _potion_btn: Button
+var _auto_btn: Button
+
+var _player_ref: PlayerController
+var _active_target: Node3D
+
+
+func _ready() -> void:
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_build_hud()
+	_connect_events()
+	_refresh_player_panel()
+	_push_log("Selamat datang di Hutan Starlight! WASD gerak, LMB/1-5 serang, T Auto-Battle.")
+
+
+func bind_player(p: PlayerController) -> void:
+	_player_ref = p
+
+
+func _connect_events() -> void:
+	EventBus.player_stats_changed.connect(_refresh_player_panel)
+	EventBus.player_hp_mp_changed.connect(func(_hp: int, _mhp: int, _mp: int, _mmp: int) -> void: _refresh_player_panel())
+	EventBus.player_exp_changed.connect(func(_e: int, _req: int, _lv: int) -> void: _refresh_player_panel())
+	EventBus.player_leveled_up.connect(func(lv: int) -> void: _push_log("LEVEL UP! Sekarang Lv. %d (+3 Stat, +1 Skill)!" % lv))
+	EventBus.target_changed.connect(_on_target_changed)
+	EventBus.damage_dealt.connect(_on_damage_dealt)
+	EventBus.monster_killed.connect(func(mid: String, exp_r: int, gold_r: int) -> void:
+		var md: MonsterData = DataRegistry.get_monster(mid)
+		var mname: String = md.display_name if md != null else mid
+		_push_log("Kalahkan %s (+%d EXP, +%d Gold)" % [mname, exp_r, gold_r])
+		_refresh_player_panel()
+	)
+	EventBus.ui_toast_requested.connect(func(msg: String) -> void: _push_log(msg))
+	EventBus.inventory_changed.connect(_refresh_hotbar)
+
+
+func _build_hud() -> void:
+	# --- TOP-LEFT: Player Status Frame ---
+	var tl: PanelContainer = PanelContainer.new()
+	tl.position = Vector2(16, 16)
+	tl.custom_minimum_size = Vector2(300, 126)
+	tl.add_theme_stylebox_override("panel", StarlightThemeHelper.make_panel_style(StarlightThemeHelper.DARK_GLASS, StarlightThemeHelper.GOLD_BORDER, 12, 2, 10))
+	add_child(tl)
+
+	var tlv: VBoxContainer = VBoxContainer.new()
+	tlv.add_theme_constant_override("separation", 4)
+	tl.add_child(tlv)
+
+	_name_job_lbl = Label.new()
+	_name_job_lbl.add_theme_font_size_override("font_size", 15)
+	_name_job_lbl.add_theme_color_override("font_color", StarlightThemeHelper.GOLD_BRIGHT)
+	tlv.add_child(_name_job_lbl)
+
+	_hp_bar = ProgressBar.new()
+	_hp_bar.custom_minimum_size = Vector2(0, 18)
+	StarlightThemeHelper.style_progress_bar(_hp_bar, StarlightThemeHelper.HP_RED)
+	tlv.add_child(_hp_bar)
+	_hp_lbl = _overlay_bar_label(_hp_bar)
+
+	_mp_bar = ProgressBar.new()
+	_mp_bar.custom_minimum_size = Vector2(0, 16)
+	StarlightThemeHelper.style_progress_bar(_mp_bar, StarlightThemeHelper.MP_BLUE)
+	tlv.add_child(_mp_bar)
+	_mp_lbl = _overlay_bar_label(_mp_bar)
+
+	_exp_bar = ProgressBar.new()
+	_exp_bar.custom_minimum_size = Vector2(0, 14)
+	StarlightThemeHelper.style_progress_bar(_exp_bar, StarlightThemeHelper.EXP_GOLD)
+	tlv.add_child(_exp_bar)
+	_exp_lbl = _overlay_bar_label(_exp_bar)
+
+	_gold_lbl = Label.new()
+	_gold_lbl.add_theme_font_size_override("font_size", 12)
+	_gold_lbl.add_theme_color_override("font_color", Color("#E9F4FF"))
+	tlv.add_child(_gold_lbl)
+
+	# --- TOP-CENTER: Target HP Bar ---
+	_target_panel = PanelContainer.new()
+	_target_panel.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_target_panel.offset_left = -180
+	_target_panel.offset_right = 180
+	_target_panel.offset_top = 16
+	_target_panel.offset_bottom = 70
+	_target_panel.add_theme_stylebox_override("panel", StarlightThemeHelper.make_panel_style(StarlightThemeHelper.DARK_GLASS, StarlightThemeHelper.HP_RED, 10, 2, 8))
+	_target_panel.visible = false
+	add_child(_target_panel)
+
+	var tv: VBoxContainer = VBoxContainer.new()
+	tv.add_theme_constant_override("separation", 4)
+	_target_panel.add_child(tv)
+
+	_target_name_lbl = Label.new()
+	_target_name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_target_name_lbl.add_theme_font_size_override("font_size", 14)
+	_target_name_lbl.add_theme_color_override("font_color", Color.WHITE)
+	tv.add_child(_target_name_lbl)
+
+	_target_hp_bar = ProgressBar.new()
+	_target_hp_bar.custom_minimum_size = Vector2(0, 16)
+	StarlightThemeHelper.style_progress_bar(_target_hp_bar, StarlightThemeHelper.HP_RED)
+	tv.add_child(_target_hp_bar)
+
+	# --- TOP-RIGHT: Zone & Quest Tracker ---
+	var tr: PanelContainer = PanelContainer.new()
+	tr.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	tr.offset_left = -250
+	tr.offset_right = -16
+	tr.offset_top = 16
+	tr.offset_bottom = 112
+	tr.add_theme_stylebox_override("panel", StarlightThemeHelper.make_panel_style(StarlightThemeHelper.DARK_GLASS, StarlightThemeHelper.SKY_PRIMARY, 12, 2, 10))
+	add_child(tr)
+
+	var trv: VBoxContainer = VBoxContainer.new()
+	tr.add_child(trv)
+
+	_zone_lbl = Label.new()
+	_zone_lbl.text = "Hutan Starlight (Lv. 1–10)"
+	_zone_lbl.add_theme_font_size_override("font_size", 14)
+	_zone_lbl.add_theme_color_override("font_color", StarlightThemeHelper.GOLD_BRIGHT)
+	trv.add_child(_zone_lbl)
+
+	var q_lbl: Label = Label.new()
+	q_lbl.text = "Misi Prolog:\n• Uji combat real-time vs Blue Slime & Frog\n• Tekan [Esc] untuk Save & Menu"
+	q_lbl.add_theme_font_size_override("font_size", 11)
+	q_lbl.add_theme_color_override("font_color", Color("#E4F4FF"))
+	trv.add_child(q_lbl)
+
+	# --- BOTTOM-LEFT: Compact Combat Log ---
+	var bl: PanelContainer = PanelContainer.new()
+	bl.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	bl.offset_left = 16
+	bl.offset_right = 330
+	bl.offset_top = -112
+	bl.offset_bottom = -16
+	bl.add_theme_stylebox_override("panel", StarlightThemeHelper.make_panel_style(Color(0.06, 0.09, 0.14, 0.72), StarlightThemeHelper.SKY_DARK, 10, 1, 8))
+	add_child(bl)
+
+	_log_lbl = Label.new()
+	_log_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_log_lbl.add_theme_font_size_override("font_size", 11)
+	_log_lbl.add_theme_color_override("font_color", Color("#E6F2FF"))
+	bl.add_child(_log_lbl)
+
+	# --- BOTTOM-CENTER: Action Hotbar ---
+	var bc: PanelContainer = PanelContainer.new()
+	bc.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	bc.offset_left = -335
+	bc.offset_right = 335
+	bc.offset_top = -76
+	bc.offset_bottom = -14
+	bc.add_theme_stylebox_override("panel", StarlightThemeHelper.make_panel_style(StarlightThemeHelper.DARK_GLASS, StarlightThemeHelper.GOLD_BORDER, 12, 2, 8))
+	add_child(bc)
+
+	var hb: HBoxContainer = HBoxContainer.new()
+	hb.alignment = BoxContainer.ALIGNMENT_CENTER
+	hb.add_theme_constant_override("separation", 6)
+	bc.add_child(hb)
+
+	var hit_btn: Button = Button.new()
+	hit_btn.text = "[LMB]\nHit"
+	hit_btn.custom_minimum_size = Vector2(64, 46)
+	StarlightThemeHelper.style_button(hit_btn, StarlightThemeHelper.SKY_DARK, StarlightThemeHelper.SKY_PRIMARY, StarlightThemeHelper.GOLD_BORDER, Color.WHITE, 8)
+	hit_btn.pressed.connect(func() -> void:
+		if _player_ref != null:
+			_player_ref.call("_try_basic_attack")
+	)
+	hb.add_child(hit_btn)
+
+	var key_tags: Array[String] = ["1", "2", "3", "4", "5", "R"]
+	for i: int in range(6):
+		var sb: Button = Button.new()
+		sb.custom_minimum_size = Vector2(74, 46)
+		sb.text = "[%s]\n-" % key_tags[i]
+		var is_ult: bool = (i == 5)
+		StarlightThemeHelper.style_button(
+			sb,
+			Color("#5A3E85") if is_ult else Color("#284B70"),
+			Color("#7B55B5") if is_ult else StarlightThemeHelper.SKY_PRIMARY,
+			StarlightThemeHelper.GOLD_BRIGHT if is_ult else StarlightThemeHelper.SKY_PRIMARY,
+			Color.WHITE,
+			8
+		)
+		sb.pressed.connect(func() -> void:
+			if _player_ref != null:
+				_player_ref.call("_try_skill_slot", i)
+		)
+		hb.add_child(sb)
+		_skill_buttons.append(sb)
+
+	_potion_btn = Button.new()
+	_potion_btn.custom_minimum_size = Vector2(66, 46)
+	StarlightThemeHelper.style_button(_potion_btn, Color("#B83B3B"), Color("#D95353"), StarlightThemeHelper.GOLD_BORDER, Color.WHITE, 8)
+	_potion_btn.pressed.connect(func() -> void:
+		if _player_ref != null:
+			_player_ref.skill_executor.use_best_potion(_player_ref.global_position)
+	)
+	hb.add_child(_potion_btn)
+
+	_auto_btn = Button.new()
+	_auto_btn.custom_minimum_size = Vector2(66, 46)
+	_auto_btn.text = "[T]\nAUTO"
+	_auto_btn.pressed.connect(func() -> void:
+		GameState.auto_battle_enabled = not GameState.auto_battle_enabled
+		EventBus.ui_toast_requested.emit("Auto-Battle: %s" % ("AKTIF" if GameState.auto_battle_enabled else "NONAKTIF"))
+	)
+	hb.add_child(_auto_btn)
+
+	# --- BOTTOM-RIGHT: Save & Menu ---
+	var br: HBoxContainer = HBoxContainer.new()
+	br.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	br.offset_left = -210
+	br.offset_right = -16
+	br.offset_top = -58
+	br.offset_bottom = -16
+	br.add_theme_constant_override("separation", 8)
+	add_child(br)
+
+	var save_btn: Button = Button.new()
+	save_btn.text = "Simpan"
+	save_btn.custom_minimum_size = Vector2(90, 40)
+	StarlightThemeHelper.style_button(save_btn, StarlightThemeHelper.CTA_GREEN, StarlightThemeHelper.CTA_GREEN_HOVER, Color("#2E8B45"))
+	save_btn.pressed.connect(func() -> void:
+		if SaveManager.save_game():
+			_push_log("Game tersimpan!")
+	)
+	br.add_child(save_btn)
+
+	var esc_btn: Button = Button.new()
+	esc_btn.text = "Menu [Esc]"
+	esc_btn.custom_minimum_size = Vector2(96, 40)
+	StarlightThemeHelper.style_button(esc_btn, StarlightThemeHelper.SKY_PRIMARY, Color("#72C4F5"), StarlightThemeHelper.SKY_DARK)
+	esc_btn.pressed.connect(func() -> void:
+		var ev: InputEventKey = InputEventKey.new()
+		ev.keycode = KEY_ESCAPE
+		ev.pressed = true
+		Input.parse_input_event(ev)
+	)
+	br.add_child(esc_btn)
+
+
+func _overlay_bar_label(bar: ProgressBar) -> Label:
+	var l: Label = Label.new()
+	l.set_anchors_preset(Control.PRESET_FULL_RECT)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.add_theme_font_size_override("font_size", 11)
+	l.add_theme_color_override("font_color", Color.WHITE)
+	bar.add_child(l)
+	return l
+
+
+func _process(_delta: float) -> void:
+	_refresh_hotbar()
+	_refresh_target_bar()
+
+
+func _refresh_player_panel() -> void:
+	var p: Dictionary = GameState.player
+	var stats: Dictionary = GameState.get_computed_stats()
+	var jd: JobData = DataRegistry.get_job(String(p.get("job_id", "fighter")))
+	var jname: String = jd.display_name if jd != null else "Fighter"
+	var lv: int = int(p.get("level", 1))
+	_name_job_lbl.text = "%s  •  Lv.%d %s" % [String(p.get("name", "Hero")), lv, jname]
+
+	var hp: int = int(p.get("hp", 100))
+	var mhp: int = int(stats["max_hp"])
+	_hp_bar.max_value = mhp
+	_hp_bar.value = hp
+	_hp_lbl.text = "HP %d / %d" % [hp, mhp]
+
+	var mp: int = int(p.get("mp", 60))
+	var mmp: int = int(stats["max_mp"])
+	_mp_bar.max_value = mmp
+	_mp_bar.value = mp
+	_mp_lbl.text = "MP %d / %d" % [mp, mmp]
+
+	var exp_v: int = int(p.get("exp", 0))
+	var exp_req: int = StatCalculator.exp_required(lv)
+	_exp_bar.max_value = exp_req
+	_exp_bar.value = exp_v
+	_exp_lbl.text = "EXP %d / %d" % [exp_v, exp_req]
+
+	_gold_lbl.text = "Gold: %d G  |  SC: %d  |  Rank %s" % [int(p.get("gold", 0)), int(p.get("starlight_coins", 0)), String(p.get("guild_rank", "E"))]
+
+
+func _refresh_hotbar() -> void:
+	var hotbar: Array = GameState.player.get("hotbar", [])
+	var key_tags: Array[String] = ["1", "2", "3", "4", "5", "R"]
+	for i: int in range(mini(6, _skill_buttons.size())):
+		var sid: String = String(hotbar[i]) if i < hotbar.size() else ""
+		var sd: SkillData = DataRegistry.get_skill(sid)
+		if sd != null:
+			var cd: float = _player_ref.skill_executor.get_cooldown_remaining(sid) if _player_ref != null else 0.0
+			var short_name: String = sd.display_name.left(9)
+			_skill_buttons[i].text = "[%s] %.1fs\n%s" % [key_tags[i], cd, short_name] if cd > 0.0 else "[%s]\n%s" % [key_tags[i], short_name]
+		else:
+			_skill_buttons[i].text = "[%s]\n-" % key_tags[i]
+
+	var pots: int = GameState.get_item_qty("potion_s") + GameState.get_item_qty("potion_m") + GameState.get_item_qty("potion_l")
+	_potion_btn.text = "[Q]\nPot x%d" % pots
+
+	if GameState.auto_battle_enabled:
+		StarlightThemeHelper.style_button(_auto_btn, StarlightThemeHelper.GOLD_BRIGHT, Color("#FFE78A"), StarlightThemeHelper.INK_DARK, StarlightThemeHelper.INK_DARK, 8)
+	else:
+		StarlightThemeHelper.style_button(_auto_btn, Color("#3B4759"), Color("#516178"), StarlightThemeHelper.GOLD_BORDER, Color.WHITE, 8)
+
+
+func _on_target_changed(mob: Node3D) -> void:
+	_active_target = mob
+	_refresh_target_bar()
+
+
+func _refresh_target_bar() -> void:
+	if is_instance_valid(_active_target) and bool(_active_target.get("is_alive")):
+		_target_panel.visible = true
+		var md: MonsterData = _active_target.get("monster_data") as MonsterData
+		var cur_hp: int = int(_active_target.get("current_hp"))
+		var max_hp: int = md.max_hp if md != null else 100
+		_target_name_lbl.text = "[Lv.%d] %s  (%d/%d)" % [md.level if md != null else 1, md.display_name if md != null else "Monster", cur_hp, max_hp]
+		_target_hp_bar.max_value = max_hp
+		_target_hp_bar.value = cur_hp
+	else:
+		_target_panel.visible = false
+
+
+func _on_damage_dealt(_pos: Vector3, amount: int, is_crit: bool, is_heal: bool) -> void:
+	if is_heal:
+		_push_log("Pulih +%d HP" % amount)
+	elif is_crit:
+		_push_log("CRIT! %d damage!" % amount)
+
+
+func _push_log(line: String) -> void:
+	_log_lines.append(line)
+	while _log_lines.size() > 4:
+		_log_lines.pop_front()
+	if _log_lbl != null:
+		_log_lbl.text = "\n".join(_log_lines)
