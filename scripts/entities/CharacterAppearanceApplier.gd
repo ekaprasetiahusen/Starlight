@@ -1,9 +1,34 @@
 class_name CharacterAppearanceApplier
 extends Node
 
+const PRESET_PATHS: Dictionary = {
+	"vanguard_m": "res://assets/models/characters/player_vanguard_m.glb",
+	"sage_f": "res://assets/models/characters/player_sage_f.glb",
+	"styled_hero": "res://assets/models/characters/player_starlight_styled.glb",
+	"elf_m": "res://assets/models/characters/player_elf_m.glb",
+	"elf_f": "res://assets/models/characters/player_elf_f.glb",
+	"orc_m": "res://assets/models/characters/player_orc_m.glb",
+	"orc_f": "res://assets/models/characters/player_orc_f.glb",
+}
+
 var _model_instance: Node3D
 var _anim_player: AnimationPlayer
 var _current_model_path: String = ""
+
+
+static func resolve_model_path(base_job: String, appearance: Dictionary) -> String:
+	var preset_id: String = String(appearance.get("preset_id", "vroid_chibi"))
+	if PRESET_PATHS.has(preset_id):
+		var direct_path: String = String(PRESET_PATHS[preset_id])
+		if ResourceLoader.exists(direct_path):
+			return direct_path
+	var safe_job: String = base_job if not base_job.is_empty() else "fighter"
+	var gender: String = String(appearance.get("gender", "male"))
+	var suffix: String = "f" if gender == "female" else "m"
+	var model_path: String = "res://assets/models/characters/player_%s_%s.glb" % [safe_job, suffix]
+	if not ResourceLoader.exists(model_path):
+		model_path = "res://assets/models/characters/player_fighter_m.glb"
+	return model_path
 
 
 func apply_to_root(visual_root: Node3D, job_id: String, appearance: Dictionary) -> void:
@@ -11,11 +36,7 @@ func apply_to_root(visual_root: Node3D, job_id: String, appearance: Dictionary) 
 		return
 	var jd: JobData = DataRegistry.get_job(job_id)
 	var base_job: String = jd.base_job_id if jd != null else "fighter"
-	var gender: String = String(appearance.get("gender", "male"))
-	var suffix: String = "f" if gender == "female" else "m"
-	var model_path: String = "res://assets/models/characters/player_%s_%s.glb" % [base_job, suffix]
-	if not ResourceLoader.exists(model_path):
-		model_path = "res://assets/models/characters/player_fighter_m.glb"
+	var model_path: String = resolve_model_path(base_job, appearance)
 
 	if _model_instance == null or _current_model_path != model_path:
 		if _model_instance != null:
@@ -34,17 +55,20 @@ func apply_to_root(visual_root: Node3D, job_id: String, appearance: Dictionary) 
 
 	# Equip primary weapon on RightHandSocket & offhand on LeftHandSocket
 	if jd != null:
-		_attach_to_socket("RightHandSocket", jd.weapon_mesh_path, Vector3.ONE * 0.55)
-		_attach_to_socket("LeftHandSocket", jd.offhand_mesh_path, Vector3.ONE * 0.55)
+		_attach_to_socket("RightHandSocket", jd.weapon_mesh_path, Vector3.ONE * 0.52)
+		_attach_to_socket("LeftHandSocket", jd.offhand_mesh_path, Vector3.ONE * 0.52)
 
-	# Equip Head Accessory (Store / Character Creation)
+	# Equip normalized Head Accessory (0.38-0.45m) & Back Accessory (0.85-1.15m)
 	var head_acc: String = String(appearance.get("head_accessory", ""))
-	_attach_to_socket("HeadAccessorySocket", head_acc, Vector3.ONE * 0.65)
+	_attach_to_socket("HeadAccessorySocket", head_acc, Vector3.ONE)
 
-	# Apply optional hair/outfit color tint
+	var back_acc: String = String(appearance.get("back_accessory", ""))
+	_attach_to_socket("BackAccessorySocket", back_acc, Vector3.ONE)
+
+	# Apply optional hair tint across VRoid, Elf, Orc, Vanguard, & Sage hair meshes
 	var hair_hex: String = String(appearance.get("hair_color", ""))
 	if not hair_hex.is_empty() and hair_hex != "default":
-		_tint_mesh_by_name("Hair", Color(hair_hex))
+		_tint_hair_meshes(Color(hair_hex))
 
 
 func _attach_to_socket(socket_name: String, mesh_path: String, item_scale: Vector3) -> void:
@@ -65,18 +89,26 @@ func _attach_to_socket(socket_name: String, mesh_path: String, item_scale: Vecto
 			socket.add_child(inst)
 
 
-func _tint_mesh_by_name(mesh_node_name: String, tint: Color) -> void:
+func _tint_hair_meshes(tint: Color) -> void:
 	if _model_instance == null:
 		return
-	var mi: MeshInstance3D = _model_instance.find_child(mesh_node_name, true, false) as MeshInstance3D
-	if mi == null or mi.mesh == null:
-		return
-	for idx: int in range(mi.mesh.get_surface_count()):
-		var mat: Material = mi.get_active_material(idx)
-		if mat is StandardMaterial3D:
-			var dup: StandardMaterial3D = (mat as StandardMaterial3D).duplicate() as StandardMaterial3D
-			dup.albedo_color = Color.WHITE.lerp(tint, 0.55)
-			mi.set_surface_override_material(idx, dup)
+	var stack: Array[Node] = [_model_instance]
+	while not stack.is_empty():
+		var cur: Node = stack.pop_back()
+		for ch: Node in cur.get_children():
+			stack.append(ch)
+		if cur is MeshInstance3D:
+			var mi: MeshInstance3D = cur as MeshInstance3D
+			if mi.mesh == null:
+				continue
+			var name_has_hair: bool = mi.name.to_lower().contains("hair")
+			for idx: int in range(mi.mesh.get_surface_count()):
+				var mat: Material = mi.get_active_material(idx)
+				var mat_has_hair: bool = mat != null and mat.resource_name.to_lower().contains("hair")
+				if (name_has_hair or mat_has_hair) and mat is StandardMaterial3D:
+					var dup: StandardMaterial3D = (mat as StandardMaterial3D).duplicate() as StandardMaterial3D
+					dup.albedo_color = Color.WHITE.lerp(tint, 0.58)
+					mi.set_surface_override_material(idx, dup)
 
 
 func play_animation(anim_name: String, loop: bool = true, speed: float = 1.0) -> void:
@@ -91,7 +123,7 @@ func play_animation(anim_name: String, loop: bool = true, speed: float = 1.0) ->
 	var anim: Animation = _anim_player.get_animation(resolved)
 	anim.loop_mode = Animation.LOOP_LINEAR if loop else Animation.LOOP_NONE
 	if _anim_player.current_animation != resolved or not loop:
-		_anim_player.play(resolved, 0.15, speed)
+		_anim_player.play(resolved, 0.14, speed)
 
 
 func get_animation_player() -> AnimationPlayer:

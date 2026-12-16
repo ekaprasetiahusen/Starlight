@@ -16,7 +16,7 @@ from mathutils import Euler, Matrix, Quaternion, Vector
 IDE_GAME_DIR = r"C:\Users\ADMIN\Documents\Create Game\Ide Game"
 ST_DIR = os.path.join(IDE_GAME_DIR, "Starlight Tales")
 OUT_GLB = os.path.join(ST_DIR, "assets", "models", "characters", "player_starlight_styled.glb")
-SCRATCH = r"C:\Users\ADMIN\.gemini\antigravity\brain\f1836dfd-7f3d-4570-bc1d-fee5e704b983\scratch"
+SCRATCH = r"C:\Users\ADMIN\.gemini\antigravity\brain\c8ebae8f-a587-4490-8603-fb2dfc257ab9\scratch"
 os.makedirs(SCRATCH, exist_ok=True)
 
 
@@ -524,6 +524,9 @@ if __name__ == "__main__":
         export_morph=True,
         export_materials='EXPORT',
     )
+    print(f"EXPORTED STYLED HERO: {OUT_GLB} | Bones:{len(arm.data.bones)} | Anims:{len(bpy.data.actions)}")
+    if "--skip-sheet" in sys.argv:
+        sys.exit(0)
     face_obj = bpy.data.objects.get("Face")
     sk_count = len(face_obj.data.shape_keys.key_blocks) if (face_obj and face_obj.data.shape_keys) else 0
     print(f"EXPORTED STYLED GLB: {OUT_GLB} | Bones:{len(arm.data.bones)} | ShapeKeys:{sk_count} | Anims:{len(bpy.data.actions)}")

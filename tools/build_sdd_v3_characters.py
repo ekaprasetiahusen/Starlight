@@ -196,6 +196,80 @@ def build_7_gameplay_animations(arm, bmap, side_r_tokens, side_l_tokens, arm_dro
         (30, sit_pose, (0, 0, -0.10), 0.85, 0.85),
     ])
 
+    # 8. Walk
+    walk_a = [
+        ("spine", (4, 0, 4)), ("head", (-2, 0, -2)),
+        ("uleg_l", (-18, 0, 0)), ("lleg_l", (14, 0, 0)),
+        ("uleg_r", (16, 0, 0)),  ("lleg_r", (8, 0, 0)),
+        ("uarm_r", (0, -d, -16)), ("larm_r", (0, 0, -18)),
+        ("uarm_l", (0,  d, -14)), ("larm_l", (0, 0,  18)),
+    ]
+    walk_b = [
+        ("spine", (4, 0, -4)), ("head", (-2, 0, 2)),
+        ("uleg_r", (-18, 0, 0)), ("lleg_r", (14, 0, 0)),
+        ("uleg_l", (16, 0, 0)),  ("lleg_l", (8, 0, 0)),
+        ("uarm_l", (0,  d,  16)), ("larm_l", (0, 0,  18)),
+        ("uarm_r", (0, -d,  14)), ("larm_r", (0, 0, -18)),
+    ]
+    make_clip("Walk", [
+        (1, walk_a, (0, 0, 0.01), 0.85, 0.65),
+        (14, walk_b, (0, 0, 0.01), 0.85, 0.65),
+        (28, walk_a, (0, 0, 0.01), 0.85, 0.65),
+    ])
+
+    # 9. Jump
+    jump_crouch = [
+        ("spine", (14, 0, 0)), ("head", (-8, 0, 0)),
+        ("uleg_l", (-26, 4, 0)), ("lleg_l", (44, 0, 0)),
+        ("uleg_r", (-26, -4, 0)), ("lleg_r", (44, 0, 0)),
+        ("uarm_r", (0, -(d - 10), 20)), ("uarm_l", (0, (d - 10), -20)),
+    ]
+    jump_air = [
+        ("spine", (-6, 0, 0)), ("head", (-6, 0, 0)),
+        ("uleg_l", (-22, 4, 0)), ("lleg_l", (34, 0, 0)),
+        ("uleg_r", (10, -4, 0)), ("lleg_r", (16, 0, 0)),
+        ("uarm_r", (0, 28, -14)), ("uarm_l", (0, -28, 14)),
+    ]
+    make_clip("Jump", [
+        (1, jump_crouch, (0, 0, -0.07), 0.85, 0.75),
+        (8, jump_air, (0, 0, 0.22), 0.8, 0.7),
+        (16, jump_crouch, (0, 0, -0.04), 0.85, 0.75),
+        (22, idle_base, (0, 0, 0), 0.9, 0.55),
+    ])
+
+    # 10. Hit_React
+    hit_p = [
+        ("spine", (-18, 0, 0)), ("head", (-12, 0, 0)),
+        ("uarm_r", (0, -(d - 22), 24)), ("uarm_l", (0, (d - 22), -24)),
+        ("uleg_l", (-10, 4, 0)), ("uleg_r", (-10, -4, 0)),
+    ]
+    make_clip("Hit_React", [
+        (1, idle_base, (0, 0, 0), 0.9, 0.6),
+        (5, hit_p, (0, 0.07, -0.02), 0.7, 0.6),
+        (14, idle_base, (0, 0, 0), 0.9, 0.55),
+    ])
+
+    # 11. Death
+    make_clip("Death", [
+        (1, idle_base, (0, 0, 0), 0.8, 0.6),
+        (10, [("hips", (-40, 0, 0)), ("spine", (-16, 0, 0)), ("uarm_r", (0, -16, 22)), ("uarm_l", (0, 16, -22))], (0, 0.14, -0.18), 0.4, 0.4),
+        (22, [("hips", (-88, 0, 0)), ("spine", (-8, 0, 0)), ("uarm_r", (0, -10, 28)), ("uarm_l", (0, 10, -28))], (0, 0.30, -0.44), 0.2, 0.2),
+    ])
+
+    # 12. Victory
+    vic_p = [
+        ("spine", (-6, 0, 0)), ("head", (-6, 0, 0)),
+        ("uarm_r", (0, 62, -14)), ("larm_r", (0, 10, -16)),
+        ("uarm_l", (0, -62, 14)), ("larm_l", (0, -10, 16)),
+        ("uleg_l", (-6, 4, 0)), ("uleg_r", (-6, -4, 0)),
+    ]
+    make_clip("Victory", [
+        (1, idle_base, (0, 0, 0), 0.9, 0.55),
+        (10, vic_p, (0, 0, 0.10), 1.0, 1.0),
+        (22, vic_p, (0, 0, 0.02), 1.0, 1.0),
+        (32, idle_base, (0, 0, 0), 0.9, 0.55),
+    ])
+
     apply_logical_pose(idle_base, (0, 0, 0), 0.9, 0.55)
 
 
@@ -244,8 +318,90 @@ def scale_character_to_height(arm, target_h):
     bpy.ops.object.mode_set(mode='OBJECT')
 
 
+def add_skinned_fantasy_outfit(arm, race_tag):
+    """Creates tailored, 100%-skinned fantasy tunic, belt, trousers, boots, & bracers over Elf/Orc body mesh so they are fully clothed heroes!"""
+    body = next((o for o in bpy.data.objects if o.type == 'MESH' and "Body" in o.name), None)
+    if not body:
+        return
+
+    # Palette by race: Elf = Emerald-Royal & Gold Trim; Orc = Crimson-Iron & Bronze Trim
+    if "elf" in race_tag.lower():
+        m_tunic = make_mat(f"{race_tag}_Tunic",   (0.16, 0.52, 0.36, 1.0), 0.12, 0.48)
+        m_pants = make_mat(f"{race_tag}_Pants",   (0.14, 0.20, 0.32, 1.0), 0.08, 0.62)
+        m_boots = make_mat(f"{race_tag}_Boots",   (0.32, 0.22, 0.14, 1.0), 0.18, 0.45)
+        m_belt  = make_mat(f"{race_tag}_Belt",    (0.95, 0.78, 0.26, 1.0), 0.72, 0.25)
+    else:
+        m_tunic = make_mat(f"{race_tag}_Armor",   (0.58, 0.18, 0.16, 1.0), 0.35, 0.42)
+        m_pants = make_mat(f"{race_tag}_Pants",   (0.24, 0.19, 0.15, 1.0), 0.10, 0.65)
+        m_boots = make_mat(f"{race_tag}_Boots",   (0.20, 0.16, 0.14, 1.0), 0.42, 0.40)
+        m_belt  = make_mat(f"{race_tag}_Belt",    (0.84, 0.62, 0.24, 1.0), 0.70, 0.28)
+
+    pelvis_b = arm.data.bones.get("pelvis")
+    neck_b   = arm.data.bones.get("neck_01")
+    calf_b   = arm.data.bones.get("calf_l")
+    z_pelvis = pelvis_b.head_local.z if pelvis_b else 0.74
+    z_neck   = neck_b.head_local.z   if neck_b   else 1.24
+    z_knee   = calf_b.head_local.z   if calf_b   else 0.40
+    z_waist_low = z_pelvis - 0.05
+    z_waist_hi  = z_pelvis + 0.06
+    z_collar    = z_neck - 0.035
+
+    # Duplicate rigged Body mesh -> retains ALL 65 vertex groups & exact weights!
+    outfit = body.copy()
+    outfit.data = body.data.copy()
+    outfit.name = f"{race_tag}_FantasyOutfit"
+    bpy.context.scene.collection.objects.link(outfit)
+    outfit.data.materials.clear()
+    outfit.data.materials.append(m_tunic)  # 0
+    outfit.data.materials.append(m_pants)  # 1
+    outfit.data.materials.append(m_boots)  # 2
+    outfit.data.materials.append(m_belt)   # 3
+
+    # Remove skin/head/hand faces from outfit mesh; keep Tunic (chest+upper arms), Belt, Trousers, & Boots!
+    uarm_l = arm.data.bones.get("upperarm_l")
+    larm_l = arm.data.bones.get("lowerarm_l")
+    x_sleeve = abs(larm_l.head_local.x) * 0.82 if larm_l else 0.30
+
+    import bmesh
+    bm = bmesh.new()
+    bm.from_mesh(outfit.data)
+    bm.verts.ensure_lookup_table()
+    bm.faces.ensure_lookup_table()
+
+    # Push vertices slightly outward along normal so clothing wraps cleanly outside skin without z-fighting
+    for v in bm.verts:
+        z = v.co.z
+        inflate = 0.015 if (z_waist_low <= z <= z_waist_hi) else (0.013 if z < z_knee * 0.72 else 0.010)
+        v.co += v.normal * inflate
+
+    faces_to_del = []
+    for f in bm.faces:
+        c = f.calc_center_median()
+        ax = abs(c.x)
+        if c.z > z_collar:
+            faces_to_del.append(f)  # keep head/neck bare
+        elif c.z > z_waist_hi and ax > x_sleeve:
+            faces_to_del.append(f)  # keep forearms/hands bare (short-sleeve adventurer tunic)
+        else:
+            if z_waist_low <= c.z <= z_waist_hi:
+                f.material_index = 3  # golden/bronze belt
+            elif c.z > z_waist_hi:
+                f.material_index = 0  # tunic / chest armor
+            elif c.z <= z_knee * 0.68:
+                f.material_index = 2  # leather/iron boots
+            else:
+                f.material_index = 1  # trousers
+
+    bmesh.ops.delete(bm, geom=faces_to_del, context='FACES')
+    for f in bm.faces:
+        f.smooth = True
+    bm.to_mesh(outfit.data)
+    bm.free()
+    outfit.data.update()
+
+
 def upgrade_fantasy_races():
-    """Upgrade Elf_Male/Female & Orc_Male/Female (65 bones): normalize height, add 7 anims & 4 sockets."""
+    """Upgrade Elf_Male/Female & Orc_Male/Female (65 bones): normalize to ~1.50-1.55m, add full fantasy clothing, 12 anims & 4 sockets."""
     ue_map = {
         "hips": "pelvis", "spine": "spine_02", "head": "Head",
         "uarm_r": "upperarm_r", "larm_r": "lowerarm_r",
@@ -254,10 +410,10 @@ def upgrade_fantasy_races():
         "uleg_l": "thigh_l", "lleg_l": "calf_l",
     }
     specs = [
-        ("Elf_Male.glb", "player_elf_m.glb", 1.62),
-        ("Elf_Female.glb", "player_elf_f.glb", 1.56),
-        ("Orc_Male.glb", "player_orc_m.glb", 1.72),
-        ("Orc_Female.glb", "player_orc_f.glb", 1.62),
+        ("Elf_Male.glb", "player_elf_m.glb", 1.52),
+        ("Elf_Female.glb", "player_elf_f.glb", 1.48),
+        ("Orc_Male.glb", "player_orc_m.glb", 1.55),
+        ("Orc_Female.glb", "player_orc_f.glb", 1.50),
     ]
     for npc_fn, player_fn, target_h in specs:
         src = os.path.join(NPC_DIR, npc_fn)
@@ -270,7 +426,10 @@ def upgrade_fantasy_races():
         arm = next((o for o in bpy.data.objects if o.type == 'ARMATURE'), None)
         if not arm:
             continue
-        # Apply object transforms cleanly before scaling
+        # Remove any previous outfit duplicate if re-running idempotently
+        for o in list(bpy.data.objects):
+            if o.type == 'MESH' and "FantasyOutfit" in o.name:
+                bpy.data.objects.remove(o, do_unlink=True)
         for o in bpy.data.objects:
             if o.type in ('MESH', 'ARMATURE'):
                 o.select_set(True)
@@ -278,10 +437,16 @@ def upgrade_fantasy_races():
         bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
 
         scale_character_to_height(arm, target_h)
-        add_socket(arm, "RightHandSocket", "hand_r", (-0.04, -0.02, -0.02))
-        add_socket(arm, "LeftHandSocket",  "hand_l", (0.04,  -0.02, -0.02))
-        add_socket(arm, "HeadAccessorySocket", "Head", (0.0, 0.0, 0.22))
-        add_socket(arm, "BackAccessorySocket", "spine_03", (0.0, 0.14, 0.04))
+        add_skinned_fantasy_outfit(arm, player_fn.replace(".glb", ""))
+
+        # Remove old sockets before adding cleanly calibrated 4 sockets
+        for o in list(bpy.data.objects):
+            if o.type == 'EMPTY' and "Socket" in o.name:
+                bpy.data.objects.remove(o, do_unlink=True)
+        add_socket(arm, "RightHandSocket", "hand_r", (-0.04, -0.02, -0.015))
+        add_socket(arm, "LeftHandSocket",  "hand_l", (0.04,  -0.02, -0.015))
+        add_socket(arm, "HeadAccessorySocket", "Head", (0.0, 0.0, 0.21))
+        add_socket(arm, "BackAccessorySocket", "spine_03", (0.0, 0.13, 0.03))
 
         build_7_gameplay_animations(arm, ue_map, ["_r"], ["_l"], arm_drop_deg=54.0)
 
@@ -290,7 +455,7 @@ def upgrade_fantasy_races():
             filepath=out_p, export_format='GLB', export_yup=True,
             export_animations=True, export_nla_strips=True, export_morph=True, export_materials='EXPORT'
         )
-        # Also update animated NPC version in npcs/
+        # Also update animated & clothed NPC version in npcs/
         shutil.copy2(out_p, src)
         print(f"UPGRADED RACE: {player_fn} & npcs/{npc_fn} | Bones:{len(arm.data.bones)} | Anims:{len(bpy.data.actions)}")
 
@@ -607,15 +772,17 @@ if __name__ == "__main__":
     import sys
     if "--skip-races" not in sys.argv:
         upgrade_fantasy_races()
-    chibify_lowpoly_anime(
-        os.path.join(IDE_DIR, "stark.blend"),
-        os.path.join(IDE_DIR, "Textures", "stark tx.png"),
-        "player_vanguard_m.glb", "axe", "vanguard"
-    )
-    chibify_lowpoly_anime(
-        os.path.join(IDE_DIR, "frieren model.blend"),
-        os.path.join(IDE_DIR, "friren.png"),
-        "player_sage_f.glb", "staff", "sage"
-    )
-    build_modular_accessories()
+    if "--skip-anime" not in sys.argv:
+        chibify_lowpoly_anime(
+            os.path.join(IDE_DIR, "stark.blend"),
+            os.path.join(IDE_DIR, "Textures", "stark tx.png"),
+            "player_vanguard_m.glb", "axe", "vanguard"
+        )
+        chibify_lowpoly_anime(
+            os.path.join(IDE_DIR, "frieren model.blend"),
+            os.path.join(IDE_DIR, "friren.png"),
+            "player_sage_f.glb", "staff", "sage"
+        )
+    if "--skip-acc" not in sys.argv:
+        build_modular_accessories()
     print("ALL SDD V3 CHARACTERS & ACCESSORIES COMPLETE!")

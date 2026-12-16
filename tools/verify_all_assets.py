@@ -1,62 +1,76 @@
 import bpy
 import os
+from mathutils import Vector
 
 ROOT = r"C:\Users\ADMIN\Documents\Create Game\Ide Game\Starlight Tales\assets\models"
 
-# Tuple: (rel_path, min_anims, expect_mount_socket, expect_4_char_sockets)
+# Tuple: (rel_path, min_anims, expect_mount_socket, expect_4_char_sockets, max_dim_range_or_None)
 checks = [
-    # Characters (VRoid Chibi + Fantasy Races + Original Low-Poly Chibi + Styled Anime Hero)
-    ("characters/player_fighter_m.glb", 7, False, True),
-    ("characters/player_mage_f.glb", 7, False, True),
-    ("characters/player_elf_m.glb", 7, False, True),
-    ("characters/player_elf_f.glb", 7, False, True),
-    ("characters/player_orc_m.glb", 7, False, True),
-    ("characters/player_orc_f.glb", 7, False, True),
-    ("characters/player_vanguard_m.glb", 7, False, True),
-    ("characters/player_sage_f.glb", 7, False, True),
-    ("characters/player_starlight_styled.glb", 7, False, True),
-    ("characters/Rig_Medium_CombatMount.glb", 6, False, False),
-    # 6-Slot Modular Accessories
-    ("characters/accessories/wing_starlight.glb", 0, False, False),
-    ("characters/accessories/wing_angel.glb", 0, False, False),
-    ("characters/accessories/cape_royal.glb", 0, False, False),
-    ("characters/accessories/crown_starlight.glb", 0, False, False),
-    ("characters/accessories/bandana_rogue.glb", 0, False, False),
-    # Animated NPCs & Monsters
-    ("npcs/Elf_Female.glb", 7, False, True),
-    ("npcs/Orc_Male.glb", 7, False, True),
-    ("monsters/imp.glb", 4, False, False),
-    ("monsters/puglin.glb", 4, False, False),
-    ("monsters/slime.glb", 4, False, False),
-    ("monsters/dragon.glb", 4, False, False),
+    # All 13 Player Characters (12 animations, 4 sockets, normal 1.35m-1.85m height!)
+    ("characters/player_fighter_m.glb",        12, False, True, (1.35, 1.65)),
+    ("characters/player_rogue_m.glb",          12, False, True, (1.35, 1.65)),
+    ("characters/player_mage_m.glb",           12, False, True, (1.35, 1.65)),
+    ("characters/player_fighter_f.glb",        12, False, True, (1.35, 1.65)),
+    ("characters/player_rogue_f.glb",          12, False, True, (1.35, 1.65)),
+    ("characters/player_mage_f.glb",           12, False, True, (1.35, 1.65)),
+    ("characters/player_elf_m.glb",            12, False, True, (1.35, 1.68)),
+    ("characters/player_elf_f.glb",            12, False, True, (1.35, 1.68)),
+    ("characters/player_orc_m.glb",            12, False, True, (1.35, 1.72)),
+    ("characters/player_orc_f.glb",            12, False, True, (1.35, 1.68)),
+    ("characters/player_vanguard_m.glb",       12, False, True, (1.25, 1.65)),
+    ("characters/player_sage_f.glb",           12, False, True, (1.25, 1.65)),
+    ("characters/player_starlight_styled.glb", 12, False, True, (1.60, 1.88)),
+    ("characters/Rig_Medium_CombatMount.glb",   6, False, False, None),
+    # 5 Head Accessories (uniform ~0.22-0.55m max dimension)
+    ("characters/accessories/hat_cat_ears.glb",    0, False, False, (0.25, 0.55)),
+    ("characters/accessories/hat_wizard_star.glb", 0, False, False, (0.30, 0.55)),
+    ("characters/accessories/knight_helmet.glb",   0, False, False, (0.30, 0.55)),
+    ("characters/accessories/crown_starlight.glb", 0, False, False, (0.25, 0.55)),
+    ("characters/accessories/bandana_rogue.glb",   0, False, False, (0.30, 0.65)),
+    # 3 Back Accessories (uniform ~0.75-1.30m span/height)
+    ("characters/accessories/wing_starlight.glb",  0, False, False, (0.80, 1.35)),
+    ("characters/accessories/wing_angel.glb",      0, False, False, (0.80, 1.35)),
+    ("characters/accessories/cape_royal.glb",      0, False, False, (0.75, 1.15)),
+    # 4 Modular Anime Hairs
+    ("characters/hair_spiky.glb",    0, False, False, (0.35, 0.78)),
+    ("characters/hair_bob.glb",      0, False, False, (0.35, 0.75)),
+    ("characters/hair_ponytail.glb", 0, False, False, (0.35, 0.75)),
+    ("characters/hair_long.glb",     0, False, False, (0.35, 0.78)),
+    # Animated Clothed NPCs & Monsters
+    ("npcs/Elf_Female.glb", 12, False, True, (1.35, 1.68)),
+    ("npcs/Orc_Male.glb",   12, False, True, (1.35, 1.72)),
+    ("monsters/imp.glb",     4, False, False, None),
+    ("monsters/puglin.glb",  4, False, False, None),
+    ("monsters/slime.glb",   4, False, False, None),
+    ("monsters/dragon.glb",  4, False, False, None),
     # 4 Universal Pets & Mounts
-    ("pets/pet_slime_t2.glb", 3, True, False),
-    ("pets/pet_bat_t2.glb", 3, True, False),
-    ("pets/pet_dragon_t3.glb", 3, True, False),
-    ("pets/pet_puglin_t1.glb", 4, False, False),
-    ("pets/pet_puglin_t2.glb", 4, True, False),
-    ("pets/pet_puglin_t3.glb", 4, True, False),
+    ("pets/pet_slime_t2.glb",  3, True,  False, None),
+    ("pets/pet_bat_t2.glb",    3, True,  False, None),
+    ("pets/pet_dragon_t3.glb", 3, True,  False, None),
+    ("pets/pet_puglin_t1.glb", 4, False, False, None),
+    ("pets/pet_puglin_t2.glb", 4, True,  False, None),
+    ("pets/pet_puglin_t3.glb", 4, True,  False, None),
     # Upgrade, Gem & Key Items
-    ("items/starlight_stone.glb", 0, False, False),
-    ("items/starlight_core.glb", 0, False, False),
-    ("items/protection_scroll.glb", 0, False, False),
-    ("items/dungeon_key.glb", 0, False, False),
-    ("items/monster_essence.glb", 0, False, False),
-    ("items/gem_ruby.glb", 0, False, False),
-    ("items/gem_diamond.glb", 0, False, False),
+    ("items/starlight_stone.glb",    0, False, False, None),
+    ("items/starlight_core.glb",     0, False, False, None),
+    ("items/protection_scroll.glb",  0, False, False, None),
+    ("items/dungeon_key.glb",        0, False, False, None),
+    ("items/monster_essence.glb",    0, False, False, None),
+    ("items/gem_ruby.glb",           0, False, False, None),
+    ("items/gem_diamond.glb",        0, False, False, None),
     # 2017 Fixed Props, Crops & 3 Biomes
-    ("env_town/training_dummy.glb", 0, False, False),
-    ("env_town/town_bridge.glb", 0, False, False),
-    ("env_ruins/animated_chest.glb", 0, False, False),
-    ("env_crops/wheat_3.glb", 0, False, False),
-    ("env_crops/watermelon_3.glb", 0, False, False),
-    ("env_biomes/autumn/commontree_autumn_1.glb", 0, False, False),
-    ("env_biomes/snow/pinetree_snow_1.glb", 0, False, False),
-    ("env_biomes/desert/palmtree_1.glb", 0, False, False),
+    ("env_town/training_dummy.glb",               0, False, False, None),
+    ("env_town/town_bridge.glb",                  0, False, False, None),
+    ("env_ruins/animated_chest.glb",              0, False, False, None),
+    ("env_crops/wheat_3.glb",                     0, False, False, None),
+    ("env_crops/watermelon_3.glb",                0, False, False, None),
+    ("env_biomes/autumn/commontree_autumn_1.glb", 0, False, False, None),
+    ("env_biomes/snow/pinetree_snow_1.glb",       0, False, False, None),
+    ("env_biomes/desert/palmtree_1.glb",          0, False, False, None),
 ]
 
 failures = 0
-for rel, min_anims, expect_mount, expect_4sock in checks:
+for rel, min_anims, expect_mount, expect_4sock, dim_rng in checks:
     full = os.path.join(ROOT, rel)
     if not os.path.exists(full):
         print(f"FAIL | MISSING: {rel}")
@@ -64,10 +78,22 @@ for rel, min_anims, expect_mount, expect_4sock in checks:
         continue
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=full)
+    for o in list(bpy.data.objects):
+        if o.type == 'MESH' and o.name.startswith("Icosphere") and o.parent is None and len(bpy.data.objects) > 2:
+            bpy.data.objects.remove(o, do_unlink=True)
     acts = sorted([a.name for a in bpy.data.actions])
     objs = [o.name for o in bpy.data.objects]
     has_mount = any("MountSeatSocket" in n for n in objs)
     has_4sock = all(any(sk in n for n in objs) for sk in ("RightHandSocket", "LeftHandSocket", "HeadAccessorySocket", "BackAccessorySocket"))
+
+    meshes = [o for o in bpy.data.objects if o.type == 'MESH']
+    pts = [o.matrix_world @ Vector(c) for o in meshes for c in o.bound_box]
+    max_d = 0.0
+    if pts:
+        dx = max(p.x for p in pts) - min(p.x for p in pts)
+        dy = max(p.y for p in pts) - min(p.y for p in pts)
+        dz = max(p.z for p in pts) - min(p.z for p in pts)
+        max_d = max(dx, dy, dz)
 
     ok = True
     if len(acts) < min_anims:
@@ -76,10 +102,12 @@ for rel, min_anims, expect_mount, expect_4sock in checks:
         ok = False
     if expect_4sock and not has_4sock:
         ok = False
+    if dim_rng and not (dim_rng[0] <= max_d <= dim_rng[1]):
+        ok = False
     status = "PASS" if ok else "FAIL"
     if not ok:
         failures += 1
-    print(f"{status} | {rel} | Acts({len(acts)}) | Mount:{has_mount} | 4Sock:{has_4sock}")
+    print(f"{status} | {rel:44s} | Acts({len(acts):2d}) | MaxD:{max_d:.2f}m | Mount:{has_mount} | 4Sock:{has_4sock}")
 
 print(f"\nSUMMARY: {len(checks) - failures}/{len(checks)} PASSED, {failures} FAILED")
 if failures > 0:

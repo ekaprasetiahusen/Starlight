@@ -35,9 +35,45 @@ func _run() -> void:
 		var packed: Resource = load(path)
 		_assert(packed is PackedScene, "Failed to load PackedScene: " + path)
 
-	# Simulate New Game (Female Mage) and mount Main.tscn cleanly in the live tree
+	# Verify all 13 player models, 8 accessories, 6 BGM .ogg tracks, & 24 SFX .wav files exist
+	var applier_script: GDScript = load("res://scripts/entities/CharacterAppearanceApplier.gd") as GDScript
+	_assert(applier_script != null, "Failed to load CharacterAppearanceApplier.gd")
+	for preset_key: String in ["vanguard_m", "sage_f", "styled_hero", "elf_m", "elf_f", "orc_m", "orc_f"]:
+		var resolved: String = String(applier_script.call("resolve_model_path", "fighter", {"preset_id": preset_key}))
+		_assert(ResourceLoader.exists(resolved), "Missing preset model: " + resolved)
+	for base_j: String in ["fighter", "rogue", "mage"]:
+		for g: String in ["male", "female"]:
+			var r: String = String(applier_script.call("resolve_model_path", base_j, {"preset_id": "vroid_chibi", "gender": g}))
+			_assert(ResourceLoader.exists(r), "Missing VRoid model: " + r)
+	for acc_p: String in [
+		"res://assets/models/characters/accessories/hat_cat_ears.glb",
+		"res://assets/models/characters/accessories/hat_wizard_star.glb",
+		"res://assets/models/characters/accessories/knight_helmet.glb",
+		"res://assets/models/characters/accessories/crown_starlight.glb",
+		"res://assets/models/characters/accessories/bandana_rogue.glb",
+		"res://assets/models/characters/accessories/wing_starlight.glb",
+		"res://assets/models/characters/accessories/wing_angel.glb",
+		"res://assets/models/characters/accessories/cape_royal.glb",
+	]:
+		_assert(ResourceLoader.exists(acc_p), "Missing accessory: " + acc_p)
+	for bgm_id: String in ["main_menu", "town", "forest_start", "meadow_field", "dungeon", "ruins_boss"]:
+		_assert(ResourceLoader.exists("res://assets/audio/bgm/%s.ogg" % bgm_id), "Missing BGM .ogg: " + bgm_id)
+	for sfx_id: String in [
+		"slash", "arrow", "magic", "hit", "crit", "coin", "loot_legendary",
+		"enhance_ok", "enhance_fail", "anvil", "levelup", "potion", "evolve",
+		"mount", "ui_click", "ui_panel", "dash", "footstep_grass", "footstep_stone",
+		"jump", "player_hurt", "chest_open", "portal_warp", "quest_complete"
+	]:
+		_assert(ResourceLoader.exists("res://assets/audio/sfx/%s.wav" % sfx_id), "Missing SFX .wav: " + sfx_id)
+
+	# Simulate New Game (Female Mage with head + back accessory) and mount Main.tscn cleanly in the live tree
 	var gs: Node = root.get_node("GameState")
-	gs.new_game("Lyra", "mage", {"gender": "female", "head_accessory": "res://assets/models/characters/accessories/hat_wizard_star.glb"})
+	gs.new_game("Lyra", "mage", {
+		"gender": "female",
+		"preset_id": "vroid_chibi",
+		"head_accessory": "res://assets/models/characters/accessories/crown_starlight.glb",
+		"back_accessory": "res://assets/models/characters/accessories/wing_starlight.glb",
+	})
 
 	var main_inst: Node = (load("res://scenes/main/Main.tscn") as PackedScene).instantiate()
 	root.add_child(main_inst)

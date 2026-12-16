@@ -15,17 +15,39 @@ const HAIR_SWATCHES: Array[Dictionary] = [
 	{"name": "Sakura", "hex": "#F28CB1", "col": Color("#F28CB1")},
 	{"name": "Ungu Astral", "hex": "#9B72F2", "col": Color("#9B72F2")},
 ]
+const CHARACTER_PRESETS: Array[Dictionary] = [
+	{"id": "vroid_chibi_m", "preset_id": "vroid_chibi", "gender": "male",   "label": "Kael (VRoid M)"},
+	{"id": "vroid_chibi_f", "preset_id": "vroid_chibi", "gender": "female", "label": "Lyra (VRoid F)"},
+	{"id": "vanguard_m",    "preset_id": "vanguard_m",  "gender": "male",   "label": "Vanguard M"},
+	{"id": "sage_f",        "preset_id": "sage_f",      "gender": "female", "label": "Sage F"},
+	{"id": "styled_hero",   "preset_id": "styled_hero", "gender": "male",   "label": "Styled Hero"},
+	{"id": "elf_m",         "preset_id": "elf_m",       "gender": "male",   "label": "Elf Cowok"},
+	{"id": "elf_f",         "preset_id": "elf_f",       "gender": "female", "label": "Elf Cewek"},
+	{"id": "orc_m",         "preset_id": "orc_m",       "gender": "male",   "label": "Orc Cowok"},
+	{"id": "orc_f",         "preset_id": "orc_f",       "gender": "female", "label": "Orc Cewek"},
+]
 const HEAD_ACCESSORIES: Array[Dictionary] = [
 	{"label": "Tanpa Topi", "path": ""},
 	{"label": "Wizard Star", "path": "res://assets/models/characters/accessories/hat_wizard_star.glb"},
 	{"label": "Cat Ears", "path": "res://assets/models/characters/accessories/hat_cat_ears.glb"},
 	{"label": "Knight Helm", "path": "res://assets/models/characters/accessories/knight_helmet.glb"},
+	{"label": "Crown Star", "path": "res://assets/models/characters/accessories/crown_starlight.glb"},
+	{"label": "Bandana", "path": "res://assets/models/characters/accessories/bandana_rogue.glb"},
+]
+const BACK_ACCESSORIES: Array[Dictionary] = [
+	{"label": "Tanpa Sayap", "path": ""},
+	{"label": "Starlight Wing", "path": "res://assets/models/characters/accessories/wing_starlight.glb"},
+	{"label": "Angel Wing", "path": "res://assets/models/characters/accessories/wing_angel.glb"},
+	{"label": "Royal Cape", "path": "res://assets/models/characters/accessories/cape_royal.glb"},
 ]
 
+var _selected_preset_key: String = "vroid_chibi_m"
+var _selected_preset_id: String = "vroid_chibi"
 var _selected_gender: String = "male"
 var _selected_job: String = "fighter"
 var _selected_hair_hex: String = "default"
 var _selected_head_acc: String = ""
+var _selected_back_acc: String = ""
 
 var _name_input: LineEdit
 var _job_title_lbl: Label
@@ -92,9 +114,15 @@ func _build_ui() -> void:
 	left_panel.add_theme_stylebox_override("panel", StarlightThemeHelper.make_panel_style())
 	cols.add_child(left_panel)
 
+	var left_scroll: ScrollContainer = ScrollContainer.new()
+	left_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	left_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	left_panel.add_child(left_scroll)
+
 	var lv: VBoxContainer = VBoxContainer.new()
-	lv.add_theme_constant_override("separation", 10)
-	left_panel.add_child(lv)
+	lv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lv.add_theme_constant_override("separation", 8)
+	left_scroll.add_child(lv)
 
 	lv.add_child(_section_label("1. Nama Petualang"))
 	var name_row: HBoxContainer = HBoxContainer.new()
@@ -114,50 +142,72 @@ func _build_ui() -> void:
 	dice_btn.pressed.connect(_on_random_name)
 	name_row.add_child(dice_btn)
 
-	lv.add_child(_section_label("2. Gender Karakter (VRoid Chibi)"))
-	var g_row: HBoxContainer = HBoxContainer.new()
-	g_row.add_theme_constant_override("separation", 8)
-	lv.add_child(g_row)
+	lv.add_child(_section_label("2. Karakter & Ras (9 Preset / 13 Model)"))
+	var p_grid: GridContainer = GridContainer.new()
+	p_grid.columns = 3
+	p_grid.add_theme_constant_override("h_separation", 5)
+	p_grid.add_theme_constant_override("v_separation", 5)
+	lv.add_child(p_grid)
 
-	for gd: Dictionary in [{"id": "male", "label": "Cowok (Kael)"}, {"id": "female", "label": "Cewek (Lyra)"}]:
-		var gb: Button = Button.new()
-		gb.text = gd["label"]
-		gb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		gb.pressed.connect(_on_gender_selected.bind(gd["id"]))
-		g_row.add_child(gb)
-		_gender_buttons[gd["id"]] = gb
+	for pr: Dictionary in CHARACTER_PRESETS:
+		var pb: Button = Button.new()
+		pb.text = String(pr["label"])
+		pb.custom_minimum_size = Vector2(0, 30)
+		pb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		pb.add_theme_font_size_override("font_size", 11)
+		pb.pressed.connect(_on_preset_selected.bind(pr))
+		p_grid.add_child(pb)
+		_gender_buttons[String(pr["id"])] = pb
 
 	lv.add_child(_section_label("3. Warna Rambut"))
 	var h_grid: GridContainer = GridContainer.new()
 	h_grid.columns = 3
-	h_grid.add_theme_constant_override("h_separation", 6)
-	h_grid.add_theme_constant_override("v_separation", 6)
+	h_grid.add_theme_constant_override("h_separation", 5)
+	h_grid.add_theme_constant_override("v_separation", 5)
 	lv.add_child(h_grid)
 
 	for sw: Dictionary in HAIR_SWATCHES:
 		var sb: Button = Button.new()
 		sb.text = sw["name"]
-		sb.custom_minimum_size = Vector2(0, 32)
+		sb.custom_minimum_size = Vector2(0, 28)
 		sb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		StarlightThemeHelper.style_button(sb, sw["col"], (sw["col"] as Color).lightened(0.15), StarlightThemeHelper.INK_DARK, StarlightThemeHelper.INK_DARK, 6)
 		sb.pressed.connect(_on_hair_selected.bind(sw["hex"]))
 		h_grid.add_child(sb)
 
-	lv.add_child(_section_label("4. Aksesoris Kepala"))
+	lv.add_child(_section_label("4. Aksesoris Kepala (5 Model)"))
 	var a_grid: GridContainer = GridContainer.new()
-	a_grid.columns = 2
-	a_grid.add_theme_constant_override("h_separation", 6)
-	a_grid.add_theme_constant_override("v_separation", 6)
+	a_grid.columns = 3
+	a_grid.add_theme_constant_override("h_separation", 5)
+	a_grid.add_theme_constant_override("v_separation", 5)
 	lv.add_child(a_grid)
 
 	for acc: Dictionary in HEAD_ACCESSORIES:
 		var ab: Button = Button.new()
 		ab.text = acc["label"]
-		ab.custom_minimum_size = Vector2(0, 34)
+		ab.custom_minimum_size = Vector2(0, 28)
 		ab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		StarlightThemeHelper.style_button(ab, StarlightThemeHelper.CREAM_CARD, StarlightThemeHelper.GOLD_BRIGHT, StarlightThemeHelper.GOLD_BORDER, StarlightThemeHelper.INK_DARK, 8)
+		ab.add_theme_font_size_override("font_size", 11)
+		StarlightThemeHelper.style_button(ab, StarlightThemeHelper.CREAM_CARD, StarlightThemeHelper.GOLD_BRIGHT, StarlightThemeHelper.GOLD_BORDER, StarlightThemeHelper.INK_DARK, 6)
 		ab.pressed.connect(_on_head_acc_selected.bind(acc["path"]))
 		a_grid.add_child(ab)
+
+	lv.add_child(_section_label("5. Sayap & Jubah Punggung"))
+	var b_grid: GridContainer = GridContainer.new()
+	b_grid.columns = 2
+	b_grid.add_theme_constant_override("h_separation", 5)
+	b_grid.add_theme_constant_override("v_separation", 5)
+	lv.add_child(b_grid)
+
+	for bacc: Dictionary in BACK_ACCESSORIES:
+		var bb: Button = Button.new()
+		bb.text = bacc["label"]
+		bb.custom_minimum_size = Vector2(0, 28)
+		bb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		bb.add_theme_font_size_override("font_size", 11)
+		StarlightThemeHelper.style_button(bb, StarlightThemeHelper.CREAM_CARD, StarlightThemeHelper.GOLD_BRIGHT, StarlightThemeHelper.GOLD_BORDER, StarlightThemeHelper.INK_DARK, 6)
+		bb.pressed.connect(_on_back_acc_selected.bind(bacc["path"]))
+		b_grid.add_child(bb)
 
 	var left_spacer: Control = Control.new()
 	left_spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -342,23 +392,35 @@ func _on_toggle_zoom() -> void:
 
 
 func _on_random_name() -> void:
+	AudioManager.play_sfx_id("ui_click")
 	_name_input.text = RANDOM_NAMES[randi() % RANDOM_NAMES.size()]
 
 
-func _on_gender_selected(g: String) -> void:
-	_selected_gender = g
+func _on_preset_selected(pr: Dictionary) -> void:
+	AudioManager.play_sfx_id("ui_click")
+	_selected_preset_key = String(pr["id"])
+	_selected_preset_id = String(pr["preset_id"])
+	_selected_gender = String(pr["gender"])
 	if _name_input.text in ["Kael", "Lyra"]:
-		_name_input.text = "Lyra" if g == "female" else "Kael"
+		_name_input.text = "Lyra" if _selected_gender == "female" else "Kael"
 	_refresh_preview(false)
 
 
 func _on_hair_selected(hex_val: String) -> void:
+	AudioManager.play_sfx_id("ui_click")
 	_selected_hair_hex = hex_val
 	_refresh_preview(false)
 
 
 func _on_head_acc_selected(path: String) -> void:
+	AudioManager.play_sfx_id("ui_click")
 	_selected_head_acc = path
+	_refresh_preview(false)
+
+
+func _on_back_acc_selected(path: String) -> void:
+	AudioManager.play_sfx_id("ui_click")
+	_selected_back_acc = path
 	_refresh_preview(false)
 
 
@@ -369,17 +431,19 @@ func _on_job_selected(jid: String) -> void:
 
 
 func _refresh_preview(play_pose: bool) -> void:
-	for gid: String in _gender_buttons.keys():
-		var b: Button = _gender_buttons[gid] as Button
-		if gid == _selected_gender:
+	for pid: String in _gender_buttons.keys():
+		var b: Button = _gender_buttons[pid] as Button
+		if pid == _selected_preset_key:
 			StarlightThemeHelper.style_button(b, StarlightThemeHelper.GOLD_BORDER, StarlightThemeHelper.GOLD_BRIGHT, StarlightThemeHelper.INK_DARK)
 		else:
 			StarlightThemeHelper.style_button(b, StarlightThemeHelper.SKY_PRIMARY, Color("#72C4F5"), StarlightThemeHelper.SKY_DARK)
 
 	var app: Dictionary = {
 		"gender": _selected_gender,
+		"preset_id": _selected_preset_id,
 		"hair_color": _selected_hair_hex,
 		"head_accessory": _selected_head_acc,
+		"back_accessory": _selected_back_acc,
 	}
 	_applier.apply_to_root(_preview_stage, _selected_job, app)
 	if play_pose:
@@ -442,8 +506,10 @@ func _on_start_adventure() -> void:
 		cname = "Kael" if _selected_gender == "male" else "Lyra"
 	GameState.new_game(cname, _selected_job, {
 		"gender": _selected_gender,
+		"preset_id": _selected_preset_id,
 		"hair_color": _selected_hair_hex,
 		"head_accessory": _selected_head_acc,
+		"back_accessory": _selected_back_acc,
 	})
 	SaveManager.save_game()
 	get_tree().change_scene_to_file(MAIN_GAME_SCENE)

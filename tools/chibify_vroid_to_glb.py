@@ -219,19 +219,26 @@ def apply_continuous_chibi_warp(arm):
     bpy.ops.object.mode_set(mode='OBJECT')
 
 
-def _recolor_image_pixels(img, tint_rgb, strength=0.68):
-    """Recolor packed VRM texture pixels directly in-place (numpy + img.pack) so glTF 2.0 exports exact colors to Godot!"""
+def _recolor_image_pixels(img, tint_rgb, strength=0.74):
+    """Recolor packed VRM texture pixels directly in-place (numpy + img.pack) so BOTH bright & dark VRoid coats show distinct job hues in Godot!"""
     if not img or img.size[0] == 0:
         return
     px = np.array(img.pixels[:], dtype=np.float32).reshape(-1, 4)
     rgb = px[:, :3]
     lum = 0.299 * rgb[:, 0] + 0.587 * rgb[:, 1] + 0.114 * rgb[:, 2]
+    sat = np.max(rgb, axis=1) - np.min(rgb, axis=1)
     t = np.array(tint_rgb[:3], dtype=np.float32)
-    # Apply rich multiply + slight luminance-preserving colorize on visible pixels
-    tinted = rgb * (1.0 - strength) + (rgb * t * 1.15) * strength
-    # For bright cream/white cloth, shift toward rich pastel/saturated job hue while preserving folds & dark lace
+
+    # Preserve metallic gold embroidery / skin tones if any, recolor bright & dark cloth zones cleanly
     bright_mask = (lum > 0.35).astype(np.float32)[:, None]
-    out_rgb = tinted * (1.0 - 0.35 * bright_mask) + (lum[:, None] * t * 1.08) * (0.35 * bright_mask)
+    dark_cloth_mask = ((lum > 0.025) & (lum <= 0.35) & (sat < 0.28)).astype(np.float32)[:, None]
+
+    # Bright cloth (e.g. female cream cardigan): rich pastel-vivid job hue preserving folds
+    bright_col = rgb * (1.0 - strength) + (lum[:, None] * t * 1.12) * strength
+    # Dark cloth (e.g. male dark noble jacket): lift slightly and infuse rich job color so Fighter/Rogue/Mage are unmistakable!
+    dark_col = rgb * 0.45 + (np.maximum(lum[:, None], 0.14) * t * 1.35) * 0.65
+
+    out_rgb = rgb * (1.0 - bright_mask) * (1.0 - dark_cloth_mask) + bright_col * bright_mask + dark_col * dark_cloth_mask
     px[:, :3] = np.clip(out_rgb, 0.0, 1.0)
     img.pixels.foreach_set(px.ravel())
     img.update()
@@ -393,17 +400,16 @@ def add_animations_and_sockets(arm, job_id):
     for act in list(bpy.data.actions):
         bpy.data.actions.remove(act, do_unlink=True)
 
-    # 4 Standardized Sockets
-    # Palm center is ~4.5cm further outward from wrist along -X (R) / +X (L) and 1.5cm palm-down (-Z)
-    r_sock = add_socket_on_bone(arm, "RightHandSocket", "J_Bip_R_Hand", (-0.048, -0.012, -0.018))
-    l_sock = add_socket_on_bone(arm, "LeftHandSocket",  "J_Bip_L_Hand", (0.048,  -0.012, -0.018))
-    h_sock = add_socket_on_bone(arm, "HeadAccessorySocket", "J_Bip_C_Head", (0.0, 0.02, 0.40))
-    b_sock = add_socket_on_bone(arm, "BackAccessorySocket", "J_Bip_C_UpperChest", (0.0, 0.14, 0.02))
-    # Orient HeadAccessorySocket so +Z points cleanly UP in world space (compensating glTF bone local orientation)
-    if h_sock:
-        hb = arm.data.bones.get("J_Bip_C_Head")
-        if hb:
-            h_sock.rotation_euler = hb.matrix_local.to_3x3().inverted().to_euler()
+    # Calibrated 4 sockets (oriented in world-up so accessories/weapons align identically across all 6 VRoid characters)
+    r_sock = add_socket_on_bone(arm, "RightHandSocket", "J_Bip_R_Hand", (-0.044, -0.012, -0.016))
+    l_sock = add_socket_on_bone(arm, "LeftHandSocket",  "J_Bip_L_Hand", (0.044,  -0.012, -0.016))
+    h_sock = add_socket_on_bone(arm, "HeadAccessorySocket", "J_Bip_C_Head", (0.0, 0.01, 0.37))
+    b_sock = add_socket_on_bone(arm, "BackAccessorySocket", "J_Bip_C_UpperChest", (0.0, 0.13, 0.02))
+    for sock, bname in [(h_sock, "J_Bip_C_Head"), (b_sock, "J_Bip_C_UpperChest")]:
+        if sock:
+            bn = arm.data.bones.get(bname)
+            if bn:
+                sock.rotation_euler = bn.matrix_local.to_3x3().inverted().to_euler()
 
     # World-space rotation convention for VRM facing -Y:
     # Lower Right Arm (-X) down toward -Z -> rotate around +Y by NEGATIVE angle (e.g. -62°)
@@ -513,6 +519,91 @@ def add_animations_and_sockets(arm, job_id):
         (30, sit_1, (0, 0, -0.14), 0.9, 0.9),
     ])
 
+    # 8. Walk (jalan santai di kota)
+    walk_1 = [
+        ("J_Bip_C_Spine", (4, 0, 4)), ("J_Bip_C_Head", (-3, 0, -3)),
+        ("J_Bip_R_UpperArm", (0, -62, -16)), ("J_Bip_R_LowerArm", (0, -6, -18)),
+        ("J_Bip_L_UpperArm", (0, 62, -14)),  ("J_Bip_L_LowerArm", (0, 6, 18)),
+        ("J_Bip_L_UpperLeg", (-18, 0, 0)), ("J_Bip_L_LowerLeg", (16, 0, 0)),
+        ("J_Bip_R_UpperLeg", (16, 0, 0)),  ("J_Bip_R_LowerLeg", (10, 0, 0)),
+    ]
+    walk_2 = [
+        ("J_Bip_C_Spine", (4, 0, -4)), ("J_Bip_C_Head", (-3, 0, 3)),
+        ("J_Bip_R_UpperArm", (0, -62, 14)),  ("J_Bip_R_LowerArm", (0, -6, -18)),
+        ("J_Bip_L_UpperArm", (0, 62, 16)),   ("J_Bip_L_LowerArm", (0, 6, 18)),
+        ("J_Bip_L_UpperLeg", (16, 0, 0)),  ("J_Bip_L_LowerLeg", (10, 0, 0)),
+        ("J_Bip_R_UpperLeg", (-18, 0, 0)), ("J_Bip_R_LowerLeg", (16, 0, 0)),
+    ]
+    build_nla_action(arm, "Walk", [
+        (1,  walk_1, (0, 0, 0.01), 0.9, 0.7),
+        (14, walk_2, (0, 0, 0.01), 0.9, 0.7),
+        (28, walk_1, (0, 0, 0.01), 0.9, 0.7),
+    ])
+
+    # 9. Jump (crouch -> leap -> land)
+    jump_crouch = [
+        ("J_Bip_C_Spine", (14, 0, 0)), ("J_Bip_C_Head", (-10, 0, 0)),
+        ("J_Bip_L_UpperLeg", (-28, 4, 0)), ("J_Bip_L_LowerLeg", (48, 0, 0)),
+        ("J_Bip_R_UpperLeg", (-28, -4, 0)), ("J_Bip_R_LowerLeg", (48, 0, 0)),
+        ("J_Bip_R_UpperArm", (0, -48, 22)), ("J_Bip_L_UpperArm", (0, 48, -22)),
+    ]
+    jump_air = [
+        ("J_Bip_C_Spine", (-6, 0, 0)), ("J_Bip_C_Head", (-6, 0, 0)),
+        ("J_Bip_L_UpperLeg", (-24, 5, 0)), ("J_Bip_L_LowerLeg", (36, 0, 0)),
+        ("J_Bip_R_UpperLeg", (10, -5, 0)), ("J_Bip_R_LowerLeg", (18, 0, 0)),
+        ("J_Bip_R_UpperArm", (0, 32, -16)), ("J_Bip_L_UpperArm", (0, -32, 16)),
+    ]
+    build_nla_action(arm, "Jump", [
+        (1,  jump_crouch, (0, 0, -0.08), 0.9, 0.8),
+        (8,  jump_air,    (0, 0,  0.22), 0.8, 0.7),
+        (16, jump_crouch, (0, 0, -0.05), 0.9, 0.8),
+        (22, idle_a,      (0, 0,  0.00), 1.0, 0.85),
+    ])
+
+    # 10. Hit_React (flinch backward when taking damage)
+    hit_peak = [
+        ("J_Bip_C_Spine", (-18, 0, 0)), ("J_Bip_C_Chest", (-12, 0, 0)), ("J_Bip_C_Head", (-14, 0, 0)),
+        ("J_Bip_R_UpperArm", (0, -32, 26)), ("J_Bip_L_UpperArm", (0, 32, -26)),
+        ("J_Bip_L_UpperLeg", (-12, 4, 0)), ("J_Bip_R_UpperLeg", (-12, -4, 0)),
+    ]
+    build_nla_action(arm, "Hit_React", [
+        (1,  idle_a,   (0, 0, 0.0), 0.9, 0.8),
+        (5,  hit_peak, (0, 0.08, -0.02), 0.7, 0.7),
+        (14, idle_a,   (0, 0, 0.0), 1.0, 0.85),
+    ])
+
+    # 11. Death (KO fall backward)
+    death_mid = [
+        ("J_Bip_C_Hips", (-40, 0, 0)), ("J_Bip_C_Spine", (-18, 0, 0)),
+        ("J_Bip_R_UpperArm", (0, -18, 22)), ("J_Bip_L_UpperArm", (0, 18, -22)),
+    ]
+    death_end = [
+        ("J_Bip_C_Hips", (-88, 0, 0)), ("J_Bip_C_Spine", (-8, 0, 0)),
+        ("J_Bip_R_UpperArm", (0, -12, 30)), ("J_Bip_L_UpperArm", (0, 12, -30)),
+        ("J_Bip_L_UpperLeg", (0, 8, 0)), ("J_Bip_R_UpperLeg", (0, -8, 0)),
+    ]
+    build_nla_action(arm, "Death", [
+        (1,  idle_a,    (0, 0, 0.0), 0.8, 0.8),
+        (10, death_mid, (0, 0.16, -0.18), 0.4, 0.4),
+        (22, death_end, (0, 0.34, -0.44), 0.2, 0.2),
+    ])
+
+    # 12. Victory (cheerful level-up celebration!)
+    vic_up = [
+        ("J_Bip_C_Spine", (-6, 0, 0)), ("J_Bip_C_Head", (-8, 0, 0)),
+        ("J_Bip_R_UpperArm", (0, 68, -14)), ("J_Bip_R_LowerArm", (0, 12, -16)),
+        ("J_Bip_L_UpperArm", (0, -68, 14)), ("J_Bip_L_LowerArm", (0, -12, 16)),
+        ("J_Bip_L_UpperLeg", (-6, 5, 0)), ("J_Bip_R_UpperLeg", (-6, -5, 0)),
+    ]
+    build_nla_action(arm, "Victory", [
+        (1,  idle_a, (0, 0, 0.0), 1.0, 0.85),
+        (10, vic_up, (0, 0, 0.10), 1.0, 1.0),
+        (22, vic_up, (0, 0, 0.02), 1.0, 1.0),
+        (32, idle_a, (0, 0, 0.0), 1.0, 0.85),
+    ])
+
+    # Reset to clean Idle frame 1
+    apply_world_pose(arm, idle_a, (0, 0, 0), 1.0, 0.85)
     return r_sock, l_sock, h_sock, b_sock
 
 
@@ -589,7 +680,7 @@ def build_all_6_per_job_characters(only_female=False):
         meshes = [o for o in bpy.data.objects if o.type == 'MESH']
         skinned = [o for o in meshes if any(m.type == 'ARMATURE' for m in o.modifiers)]
         sk = [o.name for o in meshes if o.data.shape_keys]
-        print(f"  PASS | {out_fn} | Bones:{len(arm.data.bones)} | Meshes:{len(meshes)} | Skinned:{len(skinned)} | ShapeKeys:{sk} | Anims:7")
+        print(f"  PASS | {out_fn} | Bones:{len(arm.data.bones)} | Meshes:{len(meshes)} | Skinned:{len(skinned)} | ShapeKeys:{sk} | Anims:{len(bpy.data.actions)}")
 
 
 def render_female_comparison_studio():
@@ -686,9 +777,7 @@ def render_female_comparison_studio():
 
 if __name__ == "__main__":
     only_f = "--only-female" in sys.argv
+    no_render = "--no-render" in sys.argv
     build_all_6_per_job_characters(only_female=only_f)
-    if only_f:
-        render_female_comparison_studio()
-    else:
-        render_perjob_showcase()
+    if not no_render:
         render_female_comparison_studio()

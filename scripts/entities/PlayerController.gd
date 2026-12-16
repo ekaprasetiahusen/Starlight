@@ -18,6 +18,8 @@ var _dash_cd: float = 0.0
 var _dash_dir: Vector3 = Vector3.FORWARD
 var _regen_timer: float = 0.0
 var _anim_lock_timer: float = 0.0
+var _footstep_timer: float = 0.0
+var _is_dead_respawning: bool = false
 
 
 func _ready() -> void:
@@ -54,6 +56,7 @@ func _ready() -> void:
 
 	EventBus.player_job_changed.connect(func(_jid: String) -> void: _refresh_appearance())
 	EventBus.player_stats_changed.connect(_on_stats_changed)
+	EventBus.player_leveled_up.connect(_on_leveled_up)
 
 
 func _build_target_ring() -> void:
@@ -86,6 +89,11 @@ func _on_stats_changed() -> void:
 	_refresh_appearance()
 
 
+func _on_leveled_up(_new_level: int) -> void:
+	_anim_lock_timer = 1.05
+	appearance_applier.play_animation("Victory", false)
+
+
 func _physics_process(delta: float) -> void:
 	if _attack_timer > 0.0:
 		_attack_timer -= delta
@@ -104,28 +112,54 @@ func _physics_process(delta: float) -> void:
 	var move_speed: float = float(stats.get("move_speed", 6.0))
 	var input_dir: Vector3 = _get_manual_move_dir()
 
+	if _is_dead_respawning:
+		return
+
 	# Manual movement cancels Auto-Battle movement smoothly
+	var is_moving: bool = false
+	var walk_mod: bool = Input.is_key_pressed(KEY_ALT)
 	if _dash_timer > 0.0:
 		velocity.x = _dash_dir.x * move_speed * 2.5
 		velocity.z = _dash_dir.z * move_speed * 2.5
 	elif input_dir.length() > 0.05:
-		velocity.x = input_dir.x * move_speed
-		velocity.z = input_dir.z * move_speed
+		var spd: float = move_speed * (0.48 if walk_mod else 1.0)
+		velocity.x = input_dir.x * spd
+		velocity.z = input_dir.z * spd
 		_face_direction(input_dir, delta)
+		is_moving = true
 		if _anim_lock_timer <= 0.0:
-			appearance_applier.play_animation("Run", true)
+			if GameState.is_mounted:
+				appearance_applier.play_animation("Sit_Mount", true)
+			else:
+				appearance_applier.play_animation("Walk" if walk_mod else "Run", true)
 	elif GameState.auto_battle_enabled:
 		_run_auto_battle(delta, move_speed)
+		is_moving = Vector2(velocity.x, velocity.z).length() > 0.5
 	else:
 		velocity.x = move_toward(velocity.x, 0.0, move_speed * 10.0 * delta)
 		velocity.z = move_toward(velocity.z, 0.0, move_speed * 10.0 * delta)
 		if _anim_lock_timer <= 0.0:
-			appearance_applier.play_animation("Idle", true)
+			appearance_applier.play_animation("Sit_Mount" if GameState.is_mounted else "Idle", true)
+
+	if is_moving and is_on_floor() and _dash_timer <= 0.0 and not GameState.is_mounted:
+		_footstep_timer -= delta
+		if _footstep_timer <= 0.0:
+			_footstep_timer = 0.52 if walk_mod else 0.34
+			var step_sfx: String = "footstep_stone" if GameState.current_zone in ["SunnyHarbor", "StarlightRuins", "AstralSanctum"] else "footstep_grass"
+			AudioManager.play_sfx_id(step_sfx)
+	else:
+		_footstep_timer = minf(_footstep_timer, 0.08)
 
 	if not is_on_floor():
 		velocity.y -= GRAVITY * delta
 	else:
 		velocity.y = 0.0
+		var want_jump: bool = Input.is_action_just_pressed("jump") if InputMap.has_action("jump") else Input.is_key_pressed(KEY_V)
+		if want_jump and _anim_lock_timer <= 0.0 and not GameState.is_mounted:
+			velocity.y = 8.4
+			_anim_lock_timer = 0.55
+			appearance_applier.play_animation("Jump", false)
+			AudioManager.play_sfx_id("jump")
 
 	move_and_slide()
 	_handle_combat_inputs()
@@ -368,7 +402,7 @@ func _handle_passive_regen(delta: float) -> void:
 
 
 func take_damage(amount: int) -> void:
-	if _dash_timer > 0.0:
+	if _dash_timer > 0.0 or _is_dead_respawning:
 		return # Dash i-frames!
 	var stats: Dictionary = GameState.get_computed_stats()
 	var dmg_red: float = clampf(float(stats.get("passives", {}).get("damage_taken_reduction_pct", 0.0)), 0.0, 0.5)
@@ -376,11 +410,24 @@ func take_damage(amount: int) -> void:
 	GameState.player["hp"] = maxi(0, int(GameState.player["hp"]) - final_dmg)
 	EventBus.player_hp_mp_changed.emit(int(GameState.player["hp"]), int(stats["max_hp"]), int(GameState.player["mp"]), int(stats["max_mp"]))
 	EventBus.damage_dealt.emit(global_position, final_dmg, false, false)
+	AudioManager.play_sfx_id("player_hurt")
 
 	if int(GameState.player["hp"]) <= 0:
-		# Gentle respawn at forest center with full HP
-		global_position = Vector3(0.0, 0.2, 0.0)
-		GameState.player["hp"] = int(stats["max_hp"])
-		GameState.player["mp"] = int(stats["max_mp"])
-		EventBus.player_hp_mp_changed.emit(int(GameState.player["hp"]), int(stats["max_hp"]), int(GameState.player["mp"]), int(stats["max_mp"]))
-		EventBus.ui_toast_requested.emit("Pulih kembali di titik aman Hutan Starlight!")
+		_is_dead_respawning = true
+		_anim_lock_timer = 1.2
+		appearance_applier.play_animation("Death", false)
+		var t: SceneTreeTimer = get_tree().create_timer(1.1)
+		t.timeout.connect(func() -> void:
+			if not is_instance_valid(self):
+				return
+			_is_dead_respawning = false
+			global_position = Vector3(0.0, 0.2, 0.0)
+			GameState.player["hp"] = int(stats["max_hp"])
+			GameState.player["mp"] = int(stats["max_mp"])
+			EventBus.player_hp_mp_changed.emit(int(GameState.player["hp"]), int(stats["max_hp"]), int(GameState.player["mp"]), int(stats["max_mp"]))
+			appearance_applier.play_animation("Idle", true)
+			EventBus.ui_toast_requested.emit("Pulih kembali di titik aman Hutan Starlight!")
+		)
+	else:
+		_anim_lock_timer = 0.35
+		appearance_applier.play_animation("Hit_React", false)

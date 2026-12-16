@@ -58,12 +58,12 @@ Seluruh aset di bawah ini **sudah dikonversi/dikurasi, diverifikasi via `tools/v
   - **12 Evolusi Pet & Mount** (termasuk Pet #4 **`pet_puglin_t1/t2/t3.glb`** + `MountSeatSocket`).
   - **53 Senjata PBR**, **21 Item 3D** (termasuk 5 material tempa/kunci + 5 gem socket), **49 aset Kota** (termasuk props 2017 BSDF-fixed & RTS Lv.2–3), **33 Ruins** (termasuk `animated_chest`), **26 Nature**, **20 Crops**, **28 Bioma (`autumn`, `snow`, `desert`)**, & **23 Interior KayKit**.
 - **2 Shader & 9 VFX Scene:** `toon_base.gdshader`, **`weapon_enhance_aura.gdshader` (`+1..+10`)**, `EnhanceAuraFx`, `LootBeam` (6 Rarity), `AoETelegraph`, `LevelUpFx`, `EvolutionFx`, + 4 VFX Phase 3.
-- **Audio Dasar:** **15 SFX `.wav`** (`assets/audio/sfx/`) & **3 loop BGM `.wav`** (`assets/audio/bgm/`).
+- **Audio CC0 Asli (30 File — `0 Missing`):** **6 BGM `.ogg` (`-14 LUFS`)** (`main_menu`, `town`, `forest_start`, `meadow_field`, `dungeon`, `ruins_boss`) & **24 SFX `.wav` (`-6 dB` mono)** — ter-wire penuh ke `AudioManager` & diverifikasi di `verify_phase3.gd`.
+- **Master Monitoring Checklist:** `ASSET_CHECKLIST.md` aktif & tersinkron ke `docs/sdd/ASSET_CHECKLIST.md`.
 
-### 🔧 B — Tersisa untuk Integrasi Gameplay & Poles Phase 7 (Non-Blocker)
-1. **Wiring Audio & Animasi Tambahan:** Sambungkan panggilan `AudioManager.play_sfx()` / `play_bgm()` ke skrip gameplay (combat, UI, menu, level-up, tempa), tambah 4 BGM ekspansi (`.ogg` di Audacity), serta opsional tambah animasi ekstra karakter (`Jump`, `Hit_React`, `Death`, `Victory`, `Walk`).
-2. **UI 2D Figma (`res://assets/ui/` — Phase 7):** 12 frame Figma + ikon 21 Job, 45 Skill, 11-slot Equipment/Costume, Gem & Material Tempa.
-3. **Full 3D Skinned Costume Parts *(Opsional Opsi 2)*:** Bila ingin baju/celana/gloves/sepatu berganti siluet 3D penuh di atas Opsi 1, ekspor pakaian modular tambahan dari VRoid Studio (`.vrm`/`.xwear`) atau Blender.
+### 🔧 B — Tersisa untuk Integrasi Poles Phase 7 & Ekspansi (Non-Blocker)
+1. **UI 2D Figma (`res://assets/ui/` — Phase 7):** 12 frame Figma + ikon 21 Job, 45 Skill, 11-slot Equipment/Costume, Gem & Material Tempa.
+2. **Voice Karakter & Full 3D Skinned Costume Parts *(Opsional Opsi 2)*:** Bila ingin voice karakter atau baju/celana/gloves/sepatu berganti siluet 3D penuh di atas Opsi 1, ekspor pakaian modular tambahan dari VRoid Studio (`.vrm`/`.xwear`) atau Blender.
 
 ---
 
