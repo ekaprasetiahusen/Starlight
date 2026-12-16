@@ -1,8 +1,8 @@
 # Asset & Toolchain Audit — Post-Phase 1 Status (**Starlight Tales**)
 
 > **Tanggal Audit Awal:** 2026-12-14  
-> **Pembaruan Terakhir:** 2026-12-15 *(Pasca-Phase 1 — Verifikasi 191 Model 3D `.glb`/`.gltf` di Godot 4.7.2)*  
-> **Lingkup:** Verifikasi seluruh toolchain lokal + audit inventaris aktual aset 3D di `C:\Users\ADMIN\Documents\Create Game\Ide Game\Starlight Tales\assets\` dan folder mentah `Ide Game\`.
+> **Pembaruan Terakhir:** 2026-12-16 *(Pasca-SDD v3.0 Asset Upgrade Pack — Verifikasi **315 Model 3D**, 2 Shader, 9 VFX, Logo PNG, & 18 Audio dengan `0 errors` di Godot 4.7.2)*  
+> **Lingkup:** Verifikasi seluruh toolchain lokal + audit inventaris aktual aset 3D, VFX, UI, & audio di `C:\Users\ADMIN\Documents\Create Game\Ide Game\Starlight Tales\assets\` dan folder mentah `Ide Game\`.
 
 ---
 
@@ -47,28 +47,26 @@ Seluruh aset di bawah ini **sudah dikonversi/dikurasi, diverifikasi via `tools/v
 
 ---
 
-## 3. Daftar Gap & Upgrade Aset — Audit SDD v3.0 (Full-Scale MMORPG)
+## 3. Daftar Status Aset SDD v3.0 (Pasca-Eksekusi Paket Upgrade Aset)
 
-### ✅ A — Sudah Ada & Siap Pakai Langsung (`191+ Model` + Logo Resmi + `Phase 0–3`)
+### ✅ A — Sudah Selesai, Terverifikasi (`42/42 PASS` Blender + `0 Errors` Godot 4.7.2) & Siap Pakai
 - **Logo & Ikon Resmi (`res://assets/ui/logo/` + `res://icon.png`):** `starlight_tales_logo.png` (`929×593` transparan), `starlight_tales_icon.png` (`512×512`) + `res://icon.png` (`config/icon`), & `logo_starlight.png` (`1024×260`).
-- **6 Karakter Player VRoid Chibi (`player_*_m/f.glb`)** (punya slot material terpisah `Tops`, `Bottoms`, `Shoes`, `Body_SKIN` + 4 socket + 7 animasi — langsung mendukung Kostum Set Opsi 1!), **6 NPC KayKit (32 animasi)**, **10 Monster/Boss Quaternius**, **9 Evolusi Pet + Mount**, **53 Senjata PBR**, **11 Item 3D**, **79 Aset Lingkungan**, **`toon_base.gdshader`**, & **4 VFX Combat Dasar**.
+- **315 Model 3D `.glb`/`.gltf`** lengkap di `assets/models/`:
+  - **13 Karakter Player beranimasi penuh** (`player_fighter/rogue/mage_m/f`, `player_elf_m/f`, `player_orc_m/f`, `player_vanguard_m`, `player_sage_f`, `player_starlight_styled`) — seluruhnya punya **7 animasi gameplay & 4 socket standar**.
+  - **8 Aksesoris 6-slot** (`hat_*`, `wing_starlight`, `wing_angel`, `cape_royal`, `crown_starlight`, `bandana_rogue`), **6 NPC KayKit (32 anim)**, & **4 NPC Elf/Orc beranimasi**.
+  - **12 Monster & Boss beranimasi** (termasuk `imp.glb` & `puglin.glb` 55 bone, 4 animasi combat).
+  - **12 Evolusi Pet & Mount** (termasuk Pet #4 **`pet_puglin_t1/t2/t3.glb`** + `MountSeatSocket`).
+  - **53 Senjata PBR**, **21 Item 3D** (termasuk 5 material tempa/kunci + 5 gem socket), **49 aset Kota** (termasuk props 2017 BSDF-fixed & RTS Lv.2–3), **33 Ruins** (termasuk `animated_chest`), **26 Nature**, **20 Crops**, **28 Bioma (`autumn`, `snow`, `desert`)**, & **23 Interior KayKit**.
+- **2 Shader & 9 VFX Scene:** `toon_base.gdshader`, **`weapon_enhance_aura.gdshader` (`+1..+10`)**, `EnhanceAuraFx`, `LootBeam` (6 Rarity), `AoETelegraph`, `LevelUpFx`, `EvolutionFx`, + 4 VFX Phase 3.
+- **Audio Dasar:** **15 SFX `.wav`** (`assets/audio/sfx/`) & **3 loop BGM `.wav`** (`assets/audio/bgm/`).
 
-### 🔧 B — Sudah Ada di Lokal, Wajib Di-Update / Upgrade
-1. **`Elf/Orc` (4 model, 65 bone) & `Imp/Puglin` (2 model, 55 bone):** Tambah klip animasi via Blender/Mixamo + bangun `pet_puglin_t1..t3.glb` (+`MountSeatSocket`).
-2. **`stark.blend` & `frieren model.blend` (60–61 bone, 16 ShapeKeys):** Pack `128×128`, **recolor palet orisinal**, pisah senjata, *chibify* 2.85 kepala + 7 animasi & 4 socket.
-3. **`player_starlight_styled.glb`:** Haluskan ujung dagu + tambah 7 animasi & 4 socket jika diaktifkan sebagai preset *Awakened Hero*.
-4. **Props 2017 (`Dummy`, `Target`, `Bridge`, `Well`, `AnimatedChest`):** Upgrade material ke `Principled BSDF` untuk Training Ground & Peti Harta Karun.
-5. **Ekspansi 750+ Aset Mentah:** Ekspor selektif 16 tanaman `Nature Crops`, bangunan `RTS Lv.2–3` + `Farm/Mine/Storage`, 3 bioma `Ultimate Nature` (`Autumn`, `Snow`, `Desert`), & interior `KayKit Dungeon`.
-*(Status Logo: `starlight_tales_logo.png`, `starlight_tales_icon.png`, `logo_starlight.png`, dan `res://icon.png` sudah ✅ SELESAI dibuat & dipindahkan ke Kategori A!)*
-
-### ❌ C — Belum Ada (Wajib Dibuat / Diunduh)
-7. **Shader & VFX Tempa/Loot (Godot 4.7.2):** `weapon_enhance_aura.gdshader` (`+1..+7/+10` glow & trail), `LootBeam.tscn` (6 Rarity), `AoETelegraph.tscn`, `LevelUpFx.tscn`, `EvolutionFx.tscn`.
-8. **UI 2D Figma (`res://assets/ui/`):** 12 frame Figma + ikon 21 Job, 45 Skill, 11-slot Equipment/Costume, Gem & Material Tempa.
-9. **Audio Audacity (`res://assets/audio/`):** 7 BGM `.ogg` + 15+ SFX `.wav` (termasuk tempa sukses/gagal & *legendary drop chime*).
-10. **Full 3D Skinned Costume Parts *(Opsional Opsi 2)*:** Bila ingin baju/celana/gloves/sepatu berganti siluet 3D penuh di atas Opsi 1, ekspor pakaian modular tambahan dari VRoid Studio (`.vrm`/`.xwear`) atau Blender.
+### 🔧 B — Tersisa untuk Integrasi Gameplay & Poles Phase 7 (Non-Blocker)
+1. **Wiring Audio & Animasi Tambahan:** Sambungkan panggilan `AudioManager.play_sfx()` / `play_bgm()` ke skrip gameplay (combat, UI, menu, level-up, tempa), tambah 4 BGM ekspansi (`.ogg` di Audacity), serta opsional tambah animasi ekstra karakter (`Jump`, `Hit_React`, `Death`, `Victory`, `Walk`).
+2. **UI 2D Figma (`res://assets/ui/` — Phase 7):** 12 frame Figma + ikon 21 Job, 45 Skill, 11-slot Equipment/Costume, Gem & Material Tempa.
+3. **Full 3D Skinned Costume Parts *(Opsional Opsi 2)*:** Bila ingin baju/celana/gloves/sepatu berganti siluet 3D penuh di atas Opsi 1, ekspor pakaian modular tambahan dari VRoid Studio (`.vrm`/`.xwear`) atau Blender.
 
 ---
 
 ## 4. Kesimpulan Kesiapan SDD v3.0
-- **Core MVP (Phase 4–7):** **~99% aset 3D sudah siap** — langsung lanjut membangun 6 Zona, Hunting Loot 6 Rarity, Blacksmith Tempa `+1..+7` Menyala, 4-Tier Job, & Pet Mount.
-- **Full-Scale Expansion (Phase 8–10):** **~80% aset 3D mentah sudah dimiliki lokal** — tinggal ekspor & tambah animasi lewat Blender CLI tanpa perlu membeli pack 3D baru!
+- **Core MVP (Phase 4–7):** **100% aset 3D, shader tempa, VFX, logo, & audio dasar sudah siap di proyek** — langsung lanjut membangun Phase 4 (6 Zona, Hunting Loot 6 Rarity, Blacksmith, Quest) dan wiring audio!
+- **Full-Scale Expansion (Phase 8–10):** **~95% aset 3D ekspansi sudah siap** (3 ras, 8 preset, Pet #4 Puglin, 20 crops, 3 bioma baru, bangunan RTS Lv.2–3, & interior dungeon).

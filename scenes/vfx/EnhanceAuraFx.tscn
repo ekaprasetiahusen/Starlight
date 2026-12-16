@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/vfx/EnhanceAuraFx.gd" id="1_eaf"]
+
+[node name="EnhanceAuraFx" type="Node3D"]
+script = ExtResource("1_eaf")

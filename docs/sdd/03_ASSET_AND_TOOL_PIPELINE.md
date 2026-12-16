@@ -1,8 +1,8 @@
 # 03 — Asset Inventory & Tool Pipeline Specification (**Starlight Tales**)
 
-> **Terakhir Diperbarui:** 2026-12-15 (Sinkronisasi penuh pasca-Phase 1 dengan inventaris aktual di `Starlight Tales\assets\`)
+> **Terakhir Diperbarui:** 2026-12-16 (Sinkronisasi penuh pasca-SDD v3.0 Asset Upgrade Pack — **315 model 3D `.glb`/`.gltf`**, 2 shader, 9 VFX, logo PNG, & 18 file audio terverifikasi `0 errors` di Godot 4.7.2)
 
-Dokumen ini mendefinisikan alur kerja otomatis antar aplikasi lokal (**VRoid Studio 2.17.1**, **Blender 5.3.0**, **Godot 4.7.2**, **Figma Desktop + MCP**, **Audacity**, **Git**) serta inventaris eksak **191 model 3D `.glb`/`.gltf` terverifikasi** yang sudah siap pakai di `C:\Users\ADMIN\Documents\Create Game\Ide Game\Starlight Tales\assets\`.
+Dokumen ini mendefinisikan alur kerja otomatis antar aplikasi lokal (**VRoid Studio 2.17.1**, **Blender 5.3.0**, **Godot 4.7.2**, **Figma Desktop + MCP**, **Audacity**, **Git**) serta inventaris eksak **315 model 3D `.glb`/`.gltf` terverifikasi**, **2 shader**, **9 VFX scene**, **logo transparan**, dan **18 file audio** yang sudah siap pakai di `C:\Users\ADMIN\Documents\Create Game\Ide Game\Starlight Tales\assets\`.
 
 ---
 
@@ -99,32 +99,30 @@ Seluruh kebutuhan senjata untuk **21 Job (Tier 1–4)** sudah tersedia dalam `.g
 
 ---
 
-## 3. Audit Ulang Status Aset SDD v3.0: Siap vs Perlu Update vs Belum Ada
+## 3. Audit Ulang Status Aset SDD v3.0: Siap vs Tersisa (Pasca-Asset Upgrade Pack)
 
-### 3.1 ✅ A — Sudah Ada & Siap Pakai Langsung (`191 Model` di `Starlight Tales\assets\models\`)
-- **Player Chibi VRoid (6 `.glb`):** `player_fighter/rogue/mage_m/f.glb` (91–135 bone, 58 ShapeKeys, 4 socket, 7 animasi, slot material terpisah `Tops`, `Bottoms`, `Shoes`, `Body_SKIN` siap untuk Kostum Set Opsi 1!).
-- **NPC Beranimasi KayKit (6 `.glb` + 32 animasi):** Siap langsung untuk 6 Mentor Cabang Job di Balai Guild & penjaga kota.
-- **Monster & Boss Beranimasi (10 `.glb`):** Seluruh mob inti (`slime`, `frog`, `rat`, `snake`, `snake_boss`, `spider`, `wasp`, `bat`, `skeleton`, `dragon`) beranimasi & material BSDF utuh.
-- **Pet & Mount (9 `.glb`):** `pet_slime/bat/dragon_t1..t3.glb` + `MountSeatSocket`.
+### 3.1 ✅ A — Sudah Ada, Terverifikasi (`42/42 PASS` Blender + `0 Errors` Godot 4.7.2) & Siap Pakai Langsung
+- **Total Model 3D di `Starlight Tales\assets\models\` (`315 Model`):**
+  - **Karakter Player & Aksesoris (`34 .glb`):** 6 VRoid Chibi (`player_fighter/rogue/mage_m/f.glb`), 4 Ras Fantasi beranimasi (`player_elf_m/f.glb`, `player_orc_m/f.glb`, 65 bone), 2 Stylized Anime Chibi orisinal (`player_vanguard_m.glb`, `player_sage_f.glb`, 60–61 bone, 16 ShapeKeys), `player_starlight_styled.glb` (135 bone, ujung dagu diperhalus), 6 KayKit NPC + 3 rig animasi (32 anims), 4 rambut modular, & **8 aksesori 6-slot** (`hat_cat_ears`, `hat_wizard_star`, `knight_helmet`, `wing_starlight`, `wing_angel`, `cape_royal`, `crown_starlight`, `bandana_rogue`). Seluruh 13 model karakter Player sudah punya **7 animasi gameplay** (`Idle`, `Run`, `Attack_Melee`, `Attack_Bow`, `Attack_Cast`, `Dash`, `Sit_Mount`) & **4 socket standar**.
+  - **NPC Ras Fantasi (`4 .glb` di `npcs/`):** `Elf_Male/Female`, `Orc_Male/Female` — kini sudah beranimasi penuh (7 klip & 4 socket).
+  - **Monster & Boss (`12 .glb` di `monsters/`):** 10 Quaternius + **`imp.glb` & `puglin.glb` (55 bone, kini beranimasi 4 klip combat: `Idle`, `Walk`, `Attack`, `Death`)**.
+  - **Pet Universal & Mount (`12 .glb` di `pets/`):** 4 lini Pet lengkap (`pet_slime`, `pet_bat`, `pet_dragon`, & **`pet_puglin_t1..t3.glb`** dengan mahkota, pelana, sayap, & `MountSeatSocket` di T2/T3).
+  - **Senjata 4-Tier (`53 model` di `weapons/`):** Mencakup seluruh 21 Job Tier 1–4.
+  - **Item Drop, Tempa, Gem & Kunci (`21 .glb` di `items/`):** 11 item dasar + **10 item SDD v3.0** (`starlight_stone`, `starlight_core`, `protection_scroll`, `dungeon_key`, `monster_essence`, `gem_ruby`, `gem_sapphire`, `gem_emerald`, `gem_topaz`, `gem_diamond`).
+  - **Dunia, Kota, Bioma, Crops & Interior (`179 model`):** `env_nature` (26), `env_town` (49 — termasuk props 2017 BSDF-fixed `training_dummy`, `archery_target*`, `town_bridge`, `town_well`, `town_banner_2017` + 20 bangunan RTS Lv.2–3), `env_ruins` (33 — termasuk `animated_chest`, `book_open`, `candelabrum_tall`), **`env_crops` (20 tanaman Starlight Farm)**, **`env_biomes` (28 model Autumn/Snow/Desert)**, & **`env_interior` (23 prop KayKit Dungeon 1.1)**.
 - **Logo & Ikon Resmi (`res://assets/ui/logo/` + `res://icon.png`):** `starlight_tales_logo.png` (`929×593` transparan untuk Main Menu), `starlight_tales_icon.png` (`512×512`) & `res://icon.png` (terdaftar di `project.godot`), plus banner `logo_starlight.png` (`1024×260`).
-- **Senjata 4-Tier (53 model PBR)**, **Item Drop (11 `.glb`)**, **Lingkungan 6 Zona (79 model)**, **`toon_base.gdshader`**, & **4 VFX Dasar Phase 3** (`SlashArc`, `Projectile`, `AoERing`, `FloatingDamage`).
+- **Shader & VFX (`2 Shader` + `9 VFX Scene`):**
+  - `assets/materials/toon_base.gdshader` & **`weapon_enhance_aura.gdshader`** (`+1..+3` putih-biru, `+4` Biru Kristal, `+5` Ungu Astral, `+6` Emas, `+7..+10` Merah-Emas Kosmik/Pelangi).
+  - 4 VFX Phase 3 (`SlashArc`, `Projectile`, `AoERing`, `FloatingDamage`) + **5 VFX baru SDD v3.0** (`EnhanceAuraFx`, `LootBeam` 6 Rarity, `AoETelegraph`, `LevelUpFx`, `EvolutionFx`).
+- **Audio Dasar (`res://assets/audio/`):**
+  - **15 SFX `.wav`** (16-bit PCM mono `-6 dB`: `slash`, `arrow`, `magic`, `hit`, `crit`, `coin`, `loot_legendary`, `enhance_ok`, `enhance_fail`, `anvil`, `levelup`, `potion`, `evolve`, `mount`, `ui_click`) & **3 BGM loop `.wav`** (`town`, `forest_start`, `ruins_boss`) — file sudah terimpor di Godot 4.7.2 dan siap dipanggil oleh `AudioManager`.
 
-### 3.2 🔧 B — Sudah Ada di Lokal, WAJIB Di-Update / Upgrade Sebelum Masuk Gameplay
-1. **`Elf_Female/Male` & `Orc_Female/Male` (`npcs/`, 65 bone):** Tambah animasi (`Idle`, `Talk`, `Run`, `Attack_Melee`, `Attack_Cast`, `Dash`, `Sit_Mount`) & 4 socket untuk **Sistem 3 Ras** (Cowok/Cewek) + NPC Governor/Blacksmith.
-2. **`Imp` & `Puglin` (`monsters/`, 55 bone):** Tambah animasi (`Idle`, `Walk`, `Attack`, `Death`) + bangun `pet_puglin_t1..t3.glb` (+`MountSeatSocket`) untuk **Pet ke-4 (`Starlight Puglin`)**.
-3. **`stark.blend` & `frieren model.blend` (`Ide Game\`, 3.7k–4.5k poly, 60–61 bone, 16 ShapeKeys):** Pack tekstur `128×128`, **recolor palet orisinal**, pisah senjata, *chibify* ke 2.85 kepala + 7 animasi & 4 socket → 2 preset karakter Cowok/Cewek tambahan (*Crimson Vanguard* & *Silver Sage*).
-4. **`player_starlight_styled.glb` (`characters/`):** Haluskan ujung dagu + pasang 7 animasi & 4 socket bila diaktifkan sebagai preset/kostum *Awakened Hero*.
-5. **Props 2017 (`Dummy`, `Target`, `TargetWithArrows`, `Bridge`, `Well`, `AnimatedChest`):** Konversi material Blender 2017 lama ke single `Principled BSDF` via Blender CLI untuk **Training Ground & Treasure Chest** (Phase 4).
-6. **Ekspansi Bioma, Crops, Kota & Dungeon (`Ide Game\` mentah):** Ekspor `.glb` selektif untuk 16 tanaman `Nature Crops` (`Wheat`–`Watermelon`), bangunan `RTS Level 2–3` & `Farm/Mine/Storage`, 3 bioma `Ultimate Nature` (`Autumn`, `Snow`, `Desert/Palm`), & prop interior `KayKit Dungeon` (`bed`, `table`, `shelves`, `keg`, `key`, `bottle`).
-*(Catatan: Logo resmi `starlight_tales_logo.png`, `starlight_tales_icon.png`, `logo_starlight.png`, & `res://icon.png` sudah selesai dibuat dan dipindahkan ke Kategori 3.1 Siap Pakai!)*
-
-### 3.3 ❌ C — Belum Ada di Lokal (Wajib Dibuat / Diunduh)
-1. **Shader & VFX Sistem Tempa & Loot (Godot 4.7.2 — Phase 4–5):**
-   - `assets/materials/weapon_enhance_aura.gdshader` + `EnhanceAuraFx.tscn` (efek senjata menyala bertahap `+1`–`+3` putih-biru, `+4` Biru Kristal, `+5` Ungu Astral, `+6` Emas, `+7` Merah-Emas Kosmik + cincin rune).
-   - `LootBeam.tscn` (pilar cahaya drop 6 Rarity), `AoETelegraph.tscn`, `LevelUpFx.tscn`, `EvolutionFx.tscn`, & `StarlightAuraFx`.
-2. **UI 2D & Ikon (`res://assets/ui/` — Phase 7):** 12 frame Figma (`StarlightTales_UI`), 21 ikon Job, 45+ ikon Skill, ikon 11-slot Equipment/Costume, ikon Gem/Material Tempa, & ikon Rarity frame *(Phase 2–6 aman memakai `StyleBoxFlat` pastel)*.
-3. **Audio BGM & SFX (`res://assets/audio/` — Phase 7):** 7 BGM loop (`.ogg`, `-14 LUFS` — termasuk Dungeon & Tower) + 15+ SFX (`.wav`, `-6 dB` — termasuk *enhance success/fail*, *legendary loot chime*, *anvil hammer*) diolah via **Audacity**.
-4. **Kostum Set 3D Modular Per-Part *(Opsional Tahap 2 / Opsi 2)*:** Bila kelak ingin menaikkan Kostum Set dari Opsi 1 (swap material/tekstur per slot + mesh `Head/Back/Weapon`) menjadi Opsi 2 (siluet 3D baju/celana/gloves/sepatu berbeda bentuk), ekspor pakaian terpisah dari **VRoid Studio (`.vrm`/`.xwear`)** atau **Blender** yang ter-skinning pada skeleton yang sama.
+### 3.2 🔧 B — Tersisa untuk Tahap Poles & Ekspansi (Non-Blocker untuk Phase 4–6)
+1. **Wiring Audio & Animasi Ekstra di Gameplay (Phase 4–7):**
+   - Menghubungkan panggilan `AudioManager.play_sfx()` & `AudioManager.play_bgm()` ke `MainMenu`, `Main`, `PlayerController`, `SkillExecutor`, & modal UI, serta menambah 4 BGM zona tambahan (`meadow`, `shroom`, `dungeon`, `tower`) + voice/hit-react jika diinginkan.
+   - Menambah animasi ekstra opsional pada karakter Player (`Jump`, `Hit_React`, `Death`, `Victory/Emote`, `Walk` pelan) bila diperlukan di atas 7 animasi gameplay inti yang sudah aktif.
+2. **UI 2D & Ikon Figma (`res://assets/ui/` — Phase 7):** 12 frame Figma (`StarlightTales_UI`), 21 ikon Job, 45+ ikon Skill, ikon 11-slot Equipment/Costume, ikon Gem/Material Tempa, & ikon Rarity frame *(Phase 2–6 aman memakai `StyleBoxFlat` pastel)*.
+3. **Kostum Set 3D Modular Per-Part *(Opsional Tahap 2 / Opsi 2)*:** Bila kelak ingin menaikkan Kostum Set dari Opsi 1 (swap material/tekstur per slot + mesh `Head/Back/Weapon`) menjadi Opsi 2 (siluet 3D baju/celana/gloves/sepatu berbeda bentuk), ekspor pakaian terpisah dari **VRoid Studio (`.vrm`/`.xwear`)** atau **Blender** yang ter-skinning pada skeleton yang sama.
 
 ---
 

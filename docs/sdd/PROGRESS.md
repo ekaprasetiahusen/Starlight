@@ -7,7 +7,7 @@
 ## Status Global
 - **Terakhir Diperbarui:** `2026-12-16`
 - **Fase Aktif:** `Phase 4 — World Zones (6 Maps), 6-Rarity Hunting Loot, 11-Slot Gear/Costume, Quests & Training Ground (SDD v3.0)`
-- **Last Completed Phase:** `Phase 3 — Main Menu, 3D Character Creation, Settings/Store Modals, Player Movement, Real-Time Combat & HUD (Verified 0 Errors in Godot 4.7.2)`
+- **Last Completed Phase:** `Phase 3 + SDD v3.0 Asset Upgrade Pack (315 Model 3D, Shader Tempa +1..+10, 9 VFX, Logo/Icon Resmi, 18 Audio — Verified 42/42 PASS Blender & 0 Errors Godot 4.7.2)`
 - **Target Repo:** `https://github.com/ekaprasetiahusen/Starlight.git`
 - **Godot Project Path:** `C:\Users\ADMIN\Documents\Create Game\Ide Game\Starlight Tales`
 - **Godot Console CLI:** `C:\Users\ADMIN\Documents\Aplikasi\Godot_v4.7.2-stable_win64_console.exe` (`4.7.2.stable.official.ed1daf0bf`, wrapper `tools\godot_console.cmd`)
@@ -68,8 +68,8 @@
 - `2026-12-14`: SDD modular selesai dibuat & Phase 0 ter-commit (`20f8a81`).
 - `2026-12-15`: Prototipe karakter prosedural Blender lama dihapus; diganti permanen dengan pipeline **VRoid Studio 2.17.1** (`player_fighter/rogue/mage_m/f.glb`, commit `faaa5a2`). Kesiapan aset 3D kini **~99%**.
 - `2026-12-16`: **Logo & Ikon Resmi Starlight Tales** (`assets/ui/logo/starlight_tales_logo.png` `929×593`, `starlight_tales_icon.png` `512×512`, `res://icon.png`, & `logo_starlight.png`) terintegrasi ke SDD, `project.godot`, dan `MainMenuController.gd`.
-- **Catatan Prototipe `player_starlight_styled.glb`:** Sudah terimpor di Godot (`0 errors`), namun jika ingin dijadikan model playable (bukan sekadar prototipe), ujung dagu perlu dihaluskan agar tidak terlalu lancip ke bawah + perlu ditambah 7 klip animasi gameplay & 4 socket.
-- **Gap Tersisa (Non-Blocker untuk Phase 2–6):**
-  1. **UI 2D (`res://assets/ui/`):** Masih kosong (ada `Starlight.svg` di root `Ide Game\` untuk logo); Phase 2–6 memakai fallback `StyleBoxFlat` pastel, dipoles Figma di Phase 7.
-  2. **Audio BGM/SFX (`res://assets/audio/`):** Masih kosong; siapkan aset CC0 & olah di Audacity pada Phase 7.
-  3. **Animasi Ekspansi *(Opsional)*:** `Elf/Orc` (`npcs/`) dan `Imp/Puglin` (`monsters/`) belum memiliki klip animasi (`0 anims`).
+- `2026-12-16`: **SDD v3.0 Asset Upgrade Pack selesai 100%** — total **315 model 3D** (termasuk `player_elf/orc_m/f`, `player_vanguard_m`, `player_sage_f`, `player_starlight_styled` dagu halus + 7 anims + 4 sockets, 5 aksesori punggung/kepala, `imp/puglin` beranimasi, Pet #4 `pet_puglin_t1..t3`, 10 item tempa/gem/kunci, props 2017 BSDF-fixed, 20 crops, 28 bioma, 20 RTS Lv.2–3, 23 interior), `weapon_enhance_aura.gdshader`, 5 VFX baru, serta **15 SFX & 3 BGM** (`.wav`) lulus audit Blender **42/42 PASS** dan Godot 4.7.2 `--headless --import` + `verify_phase3.gd` (**0 errors**).
+- **Gap Tersisa (Non-Blocker untuk Phase 4–6):**
+  1. **Wiring Audio di Gameplay:** File 15 SFX + 3 BGM sudah ada & terimpor di `res://assets/audio/`, namun panggilan `AudioManager.play_sfx()` / `play_bgm()` belum dihubungkan ke skrip menu/combat/UI (siap disambungkan kapan saja).
+  2. **Animasi Ekstra Opsional:** 13 karakter Player sudah punya **7 animasi gameplay inti** (`Idle`, `Run`, `Attack_Melee`, `Attack_Bow`, `Attack_Cast`, `Dash`, `Sit_Mount`); animasi ekstra (`Jump`, `Hit_React`, `Death`, `Victory/Emote`, `Walk` pelan) dapat ditambahkan bila diinginkan.
+  3. **UI 2D Figma (`res://assets/ui/`):** Logo & ikon resmi sudah terpasang; 12 frame Figma + ikon skill/job/gear/gem dipoles di Phase 7.
