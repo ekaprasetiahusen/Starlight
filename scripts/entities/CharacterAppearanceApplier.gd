@@ -1,12 +1,16 @@
 class_name CharacterAppearanceApplier
 extends Node
 
+const ENHANCE_AURA_SCENE: PackedScene = preload("res://scenes/vfx/EnhanceAuraFx.tscn")
+
 const PRESET_PATHS: Dictionary = {
 	"vanguard_m": "res://assets/models/characters/player_vanguard_m.glb",
 	"sage_f": "res://assets/models/characters/player_sage_f.glb",
 	"styled_hero": "res://assets/models/characters/player_starlight_styled.glb",
 	"elf_m": "res://assets/models/characters/player_elf_m.glb",
 	"elf_f": "res://assets/models/characters/player_elf_f.glb",
+	"orc_m": "res://assets/models/npcs/Orc_Male.glb",
+	"orc_f": "res://assets/models/npcs/Orc_Female.glb",
 }
 
 var _model_instance: Node3D
@@ -51,10 +55,14 @@ func apply_to_root(visual_root: Node3D, job_id: String, appearance: Dictionary) 
 	if _model_instance == null:
 		return
 
-	# Equip primary weapon on RightHandSocket & offhand on LeftHandSocket
+	# Equip primary weapon on RightHandSocket & offhand on LeftHandSocket (+ EnhanceAuraFx if +4..+10!)
 	if jd != null:
 		_attach_to_socket("RightHandSocket", jd.weapon_mesh_path, Vector3.ONE * 0.52)
 		_attach_to_socket("LeftHandSocket", jd.offhand_mesh_path, Vector3.ONE * 0.52)
+		var enh_lv: int = int(appearance.get("weapon_enhance", 0))
+		if enh_lv < 4 and jd.weapon_has_starlight_glow:
+			enh_lv = 7
+		_apply_weapon_enhance_fx(enh_lv)
 
 	# Equip normalized Head Accessory (0.38-0.45m) & Back Accessory (0.85-1.15m)
 	var head_acc: String = String(appearance.get("head_accessory", ""))
@@ -85,6 +93,24 @@ func _attach_to_socket(socket_name: String, mesh_path: String, item_scale: Vecto
 		if inst != null:
 			inst.scale = item_scale
 			socket.add_child(inst)
+
+
+func _apply_weapon_enhance_fx(enhance_level: int) -> void:
+	if _model_instance == null:
+		return
+	var socket: Node3D = _model_instance.find_child("RightHandSocket", true, false) as Node3D
+	if socket == null:
+		return
+	var old_fx: Node = socket.get_node_or_null("EnhanceAuraFx")
+	if old_fx != null:
+		old_fx.queue_free()
+	if enhance_level < 4:
+		return
+	var fx: EnhanceAuraFx = ENHANCE_AURA_SCENE.instantiate() as EnhanceAuraFx
+	if fx != null:
+		fx.name = "EnhanceAuraFx"
+		fx.enhance_level = enhance_level
+		socket.add_child(fx)
 
 
 func _tint_hair_meshes(tint: Color) -> void:

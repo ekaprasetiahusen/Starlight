@@ -42,6 +42,7 @@ static func create_default_save_dict() -> Dictionary:
 				"outfit_color": "#3B82F6",
 				"head_accessory": "",
 				"back_accessory": "",
+				"weapon_enhance": 0,
 			},
 			"level": 1,
 			"exp": 0,

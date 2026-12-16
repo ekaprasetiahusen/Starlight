@@ -338,7 +338,9 @@ func _refresh_target_bar() -> void:
 		var md: MonsterData = _active_target.get("monster_data") as MonsterData
 		var cur_hp: int = int(_active_target.get("current_hp"))
 		var max_hp: int = md.max_hp if md != null else 100
-		_target_name_lbl.text = "[Lv.%d] %s  (%d/%d)" % [md.level if md != null else 1, md.display_name if md != null else "Monster", cur_hp, max_hp]
+		var ov_name: String = String(_active_target.get("display_name_override"))
+		var shown_name: String = ov_name if not ov_name.is_empty() else (md.display_name if md != null else "Monster")
+		_target_name_lbl.text = "[Lv.%d] %s  (%d/%d)" % [md.level if md != null else 1, shown_name, cur_hp, max_hp]
 		_target_hp_bar.max_value = max_hp
 		_target_hp_bar.value = cur_hp
 	else:

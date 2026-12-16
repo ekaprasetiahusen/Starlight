@@ -79,5 +79,8 @@ func _add_btn(parent: VBoxContainer, txt: String, bg: Color, hov: Color, cb: Cal
 	b.text = txt
 	b.custom_minimum_size = Vector2(0, 42)
 	StarlightThemeHelper.style_button(b, bg, hov, StarlightThemeHelper.INK_DARK)
-	b.pressed.connect(cb)
+	b.pressed.connect(func() -> void:
+		AudioManager.play_ui_click()
+		cb.call()
+	)
 	parent.add_child(b)

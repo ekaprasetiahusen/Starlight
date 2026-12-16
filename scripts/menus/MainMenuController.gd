@@ -79,18 +79,24 @@ func _build_3d_diorama() -> void:
 	ground.mesh = plane
 	world_root.add_child(ground)
 
-	# Spawn curated 3D town & forest diorama props
+	# Spawn curated 3D town & forest diorama props (upgraded with ready v3.0 assets!)
 	_spawn_model(world_root, "res://assets/models/env_town/Houses_FirstAge_1_Level1.gltf", Vector3(-3.5, 0.0, -3.0), Vector3(0.0, 35.0, 0.0), 1.4)
 	_spawn_model(world_root, "res://assets/models/env_town/Windmill_FirstAge.gltf", Vector3(4.2, 0.0, -4.2), Vector3(0.0, -25.0, 0.0), 1.35)
+	_spawn_model(world_root, "res://assets/models/env_town/town_well.glb", Vector3(-2.8, 0.0, 1.8), Vector3.ZERO, 0.85)
+	_spawn_model(world_root, "res://assets/models/env_town/town_banner_2017.glb", Vector3(2.8, 0.0, -2.0), Vector3(0.0, -20.0, 0.0), 1.1)
+	_spawn_model(world_root, "res://assets/models/env_town/training_dummy.glb", Vector3(-4.6, 0.0, 0.4), Vector3(0.0, 50.0, 0.0), 1.0)
+	_spawn_model(world_root, "res://assets/models/env_ruins/animated_chest.glb", Vector3(-1.4, 0.0, -0.9), Vector3(0.0, 28.0, 0.0), 0.8)
 	_spawn_model(world_root, "res://assets/models/env_nature/commontree_1.glb", Vector3(-6.2, 0.0, 1.5), Vector3.ZERO, 1.2)
 	_spawn_model(world_root, "res://assets/models/env_nature/birchtree_1.glb", Vector3(6.0, 0.0, 2.0), Vector3.ZERO, 1.25)
 	_spawn_model(world_root, "res://assets/models/env_nature/flowers.glb", Vector3(-1.2, 0.0, 2.2), Vector3.ZERO, 1.3)
 	_spawn_model(world_root, "res://assets/models/env_nature/flowers.glb", Vector3(2.1, 0.0, 1.8), Vector3(0.0, 90.0, 0.0), 1.2)
 
-	# Hero + bouncing Slime in the diorama!
+	# Hero + Pet Puglin + Pet Slime T2 + bouncing Slime in the diorama!
 	var hero: Node3D = _spawn_model(world_root, "res://assets/models/characters/player_fighter_m.glb", Vector3(0.0, 0.0, 0.5), Vector3(0.0, 15.0, 0.0), 1.0)
 	_play_first_anim(hero, "Idle")
-	var slime: Node3D = _spawn_model(world_root, "res://assets/models/monsters/slime.glb", Vector3(2.2, 0.0, 0.9), Vector3(0.0, -35.0, 0.0), 1.0)
+	var pug: Node3D = _spawn_model(world_root, "res://assets/models/pets/pet_puglin_t1.glb", Vector3(-1.2, 0.0, 1.1), Vector3(0.0, 28.0, 0.0), 0.72)
+	_play_first_anim(pug, "Idle")
+	var slime: Node3D = _spawn_model(world_root, "res://assets/models/pets/pet_slime_t2.glb", Vector3(2.1, 0.0, 0.9), Vector3(0.0, -35.0, 0.0), 0.95)
 	_play_first_anim(slime, "Slime_Idle")
 
 	_diorama_cam = Camera3D.new()

@@ -1,7 +1,11 @@
 extends CharacterBody3D
 class_name TrainingMonster
 
+signal died_at(world_pos: Vector3, mdata: MonsterData)
+
 var monster_data: MonsterData
+var model_override_path: String = ""
+var display_name_override: String = ""
 var current_hp: int = 85
 var defense_value: float = 3.0
 var is_alive: bool = true
@@ -17,8 +21,10 @@ var _wander_timer: float = 0.0
 var _wander_dir: Vector3 = Vector3.ZERO
 
 
-func setup(mdata: MonsterData, spawn_at: Vector3) -> void:
+func setup(mdata: MonsterData, spawn_at: Vector3, model_override: String = "", name_override: String = "") -> void:
 	monster_data = mdata
+	model_override_path = model_override
+	display_name_override = name_override
 	_spawn_pos = spawn_at
 	position = spawn_at
 	current_hp = mdata.max_hp
@@ -42,11 +48,13 @@ func _ready() -> void:
 	_model_root = Node3D.new()
 	add_child(_model_root)
 
-	if monster_data != null and ResourceLoader.exists(monster_data.model_path):
-		var packed: Resource = load(monster_data.model_path)
+	var resolved_model: String = model_override_path if not model_override_path.is_empty() else (monster_data.model_path if monster_data != null else "")
+	if not resolved_model.is_empty() and ResourceLoader.exists(resolved_model):
+		var packed: Resource = load(resolved_model)
 		if packed is PackedScene:
 			var inst: Node3D = (packed as PackedScene).instantiate() as Node3D
-			inst.scale = Vector3.ONE * monster_data.model_scale
+			var sc: float = monster_data.model_scale if monster_data != null else 1.0
+			inst.scale = Vector3.ONE * sc
 			_model_root.add_child(inst)
 			_anim_player = inst.find_child("AnimationPlayer", true, false) as AnimationPlayer
 			_play_anim_matching("Idle")
@@ -153,6 +161,7 @@ func _die() -> void:
 		GameState.player["gold"] = int(GameState.player.get("gold", 0)) + monster_data.gold_reward
 		AudioManager.play_sfx_id("monster_slime" if "slime" in monster_data.id else "monster_beast")
 		AudioManager.play_sfx_id("coin")
+		died_at.emit(global_position, monster_data)
 		EventBus.monster_killed.emit(monster_data.id, monster_data.exp_reward, monster_data.gold_reward)
 
 
@@ -169,7 +178,8 @@ func _respawn() -> void:
 func _update_nameplate() -> void:
 	if _nameplate == null or monster_data == null:
 		return
-	_nameplate.text = "[Lv.%d] %s\n%d / %d" % [monster_data.level, monster_data.display_name, current_hp, monster_data.max_hp]
+	var shown_name: String = display_name_override if not display_name_override.is_empty() else monster_data.display_name
+	_nameplate.text = "[Lv.%d] %s\n%d / %d" % [monster_data.level, shown_name, current_hp, monster_data.max_hp]
 
 
 func _play_anim_matching(keyword: String, loop: bool = true) -> void:

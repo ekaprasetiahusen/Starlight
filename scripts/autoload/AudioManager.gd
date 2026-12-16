@@ -90,6 +90,10 @@ func play_bgm(resource_path: String) -> void:
 			(stream as AudioStreamOggVorbis).loop = true
 		elif stream is AudioStreamMP3:
 			(stream as AudioStreamMP3).loop = true
+		elif stream is AudioStreamWAV:
+			var wav: AudioStreamWAV = (stream as AudioStreamWAV).duplicate() as AudioStreamWAV
+			wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+			stream = wav
 		_current_bgm_path = resource_path
 		_bgm_player.stream = stream as AudioStream
 		if DisplayServer.get_name() != "headless":
@@ -140,6 +144,10 @@ func play_zone_bgm(zone_id: String) -> void:
 
 func play_sfx_id(sfx_id: String) -> void:
 	play_sfx("res://assets/audio/sfx/%s.wav" % sfx_id)
+
+
+func play_ui_click() -> void:
+	play_sfx_id("ui_click")
 
 
 func _resolve_audio_path(path: String) -> String:

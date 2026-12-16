@@ -152,6 +152,7 @@ func _load_into_ui() -> void:
 
 
 func _on_save_pressed() -> void:
+	AudioManager.play_ui_click()
 	var res_str: String = RESOLUTIONS[_res_option.selected] if _res_option.selected >= 0 else "1280x720"
 	var new_settings: Dictionary = {
 		"audio": {"master": _master_slider.value, "bgm": _bgm_slider.value, "sfx": _sfx_slider.value},
@@ -175,5 +176,6 @@ func _apply_display(settings: Dictionary) -> void:
 
 
 func _on_cancel_pressed() -> void:
+	AudioManager.play_ui_click()
 	closed.emit()
 	queue_free()

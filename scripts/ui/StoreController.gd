@@ -208,11 +208,13 @@ func _on_buy_item(item_res: StoreItemData) -> void:
 		GameState.add_item(String(grant["item_id"]), int(grant["qty"]))
 
 	_status_label.text = "Berhasil membeli %s!" % item_res.display_name
+	AudioManager.play_sfx("res://assets/audio/sfx/coin.wav")
 	EventBus.ui_toast_requested.emit("Dibeli: %s" % item_res.display_name)
 	_refresh_store()
 
 
 func _on_equip_cosmetic(item_res: StoreItemData) -> void:
+	AudioManager.play_ui_click()
 	var app: Dictionary = GameState.player.get("appearance", {})
 	app["head_accessory"] = item_res.model_path
 	GameState.player["appearance"] = app
@@ -222,5 +224,6 @@ func _on_equip_cosmetic(item_res: StoreItemData) -> void:
 
 
 func _on_close_pressed() -> void:
+	AudioManager.play_ui_click()
 	closed.emit()
 	queue_free()

@@ -23,6 +23,15 @@ const CHARACTER_PRESETS: Array[Dictionary] = [
 	{"id": "styled_hero",   "preset_id": "styled_hero", "gender": "male",   "label": "Styled Hero"},
 	{"id": "elf_m",         "preset_id": "elf_m",       "gender": "male",   "label": "Elf Cowok"},
 	{"id": "elf_f",         "preset_id": "elf_f",       "gender": "female", "label": "Elf Cewek"},
+	{"id": "orc_m",         "preset_id": "orc_m",       "gender": "male",   "label": "Orc Cowok"},
+	{"id": "orc_f",         "preset_id": "orc_f",       "gender": "female", "label": "Orc Cewek"},
+]
+const ENHANCE_PREVIEWS: Array[Dictionary] = [
+	{"label": "+0", "lv": 0, "col": Color("#94A3B8")},
+	{"label": "+4 Biru", "lv": 4, "col": Color("#38D4FF")},
+	{"label": "+5 Ungu", "lv": 5, "col": Color("#A855F7")},
+	{"label": "+6 Emas", "lv": 6, "col": Color("#FFD859")},
+	{"label": "+7 Kosmik", "lv": 7, "col": Color("#FF6B35")},
 ]
 const HEAD_ACCESSORIES: Array[Dictionary] = [
 	{"label": "Tanpa Topi", "path": ""},
@@ -46,6 +55,7 @@ var _selected_job: String = "fighter"
 var _selected_hair_hex: String = "default"
 var _selected_head_acc: String = ""
 var _selected_back_acc: String = ""
+var _selected_enhance_lv: int = 0
 
 var _name_input: LineEdit
 var _job_title_lbl: Label
@@ -140,7 +150,7 @@ func _build_ui() -> void:
 	dice_btn.pressed.connect(_on_random_name)
 	name_row.add_child(dice_btn)
 
-	lv.add_child(_section_label("2. Karakter & Ras (7 Preset / 11 Model)"))
+	lv.add_child(_section_label("2. Karakter & Ras (9 Preset / 13 Model)"))
 	var p_grid: GridContainer = GridContainer.new()
 	p_grid.columns = 3
 	p_grid.add_theme_constant_override("h_separation", 5)
@@ -206,6 +216,24 @@ func _build_ui() -> void:
 		StarlightThemeHelper.style_button(bb, StarlightThemeHelper.CREAM_CARD, StarlightThemeHelper.GOLD_BRIGHT, StarlightThemeHelper.GOLD_BORDER, StarlightThemeHelper.INK_DARK, 6)
 		bb.pressed.connect(_on_back_acc_selected.bind(bacc["path"]))
 		b_grid.add_child(bb)
+
+	lv.add_child(_section_label("6. Preview Aura Senjata (+4..+7)"))
+	var e_grid: GridContainer = GridContainer.new()
+	e_grid.columns = 3
+	e_grid.add_theme_constant_override("h_separation", 5)
+	e_grid.add_theme_constant_override("v_separation", 5)
+	lv.add_child(e_grid)
+
+	for ep: Dictionary in ENHANCE_PREVIEWS:
+		var eb: Button = Button.new()
+		eb.text = String(ep["label"])
+		eb.custom_minimum_size = Vector2(0, 26)
+		eb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		eb.add_theme_font_size_override("font_size", 11)
+		var col: Color = ep["col"] as Color
+		StarlightThemeHelper.style_button(eb, col, col.lightened(0.18), StarlightThemeHelper.INK_DARK, StarlightThemeHelper.INK_DARK, 6)
+		eb.pressed.connect(_on_enhance_preview_selected.bind(int(ep["lv"])))
+		e_grid.add_child(eb)
 
 	var left_spacer: Control = Control.new()
 	left_spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -411,14 +439,20 @@ func _on_hair_selected(hex_val: String) -> void:
 
 
 func _on_head_acc_selected(path: String) -> void:
-	AudioManager.play_sfx_id("ui_click")
+	AudioManager.play_sfx_id("equip")
 	_selected_head_acc = path
 	_refresh_preview(false)
 
 
 func _on_back_acc_selected(path: String) -> void:
-	AudioManager.play_sfx_id("ui_click")
+	AudioManager.play_sfx_id("equip")
 	_selected_back_acc = path
+	_refresh_preview(false)
+
+
+func _on_enhance_preview_selected(lv: int) -> void:
+	AudioManager.play_sfx_id("enhance_ok" if lv >= 4 else "ui_click")
+	_selected_enhance_lv = lv
 	_refresh_preview(false)
 
 
@@ -442,6 +476,7 @@ func _refresh_preview(play_pose: bool) -> void:
 		"hair_color": _selected_hair_hex,
 		"head_accessory": _selected_head_acc,
 		"back_accessory": _selected_back_acc,
+		"weapon_enhance": _selected_enhance_lv,
 	}
 	_applier.apply_to_root(_preview_stage, _selected_job, app)
 	if play_pose:
@@ -508,6 +543,7 @@ func _on_start_adventure() -> void:
 		"hair_color": _selected_hair_hex,
 		"head_accessory": _selected_head_acc,
 		"back_accessory": _selected_back_acc,
+		"weapon_enhance": _selected_enhance_lv,
 	})
 	SaveManager.save_game()
 	get_tree().change_scene_to_file(MAIN_GAME_SCENE)
