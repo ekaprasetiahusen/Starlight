@@ -19,7 +19,7 @@ checks = [
     ("characters/player_orc_f.glb",            12, False, True, (1.35, 1.68)),
     ("characters/player_vanguard_m.glb",       12, False, True, (1.25, 1.65)),
     ("characters/player_sage_f.glb",           12, False, True, (1.25, 1.65)),
-    ("characters/player_starlight_styled.glb", 12, False, True, (1.60, 1.88)),
+    ("characters/player_starlight_styled.glb", 12, False, True, (1.35, 1.65)),
     ("characters/Rig_Medium_CombatMount.glb",   6, False, False, None),
     # 5 Head Accessories (uniform ~0.22-0.55m max dimension)
     ("characters/accessories/hat_cat_ears.glb",    0, False, False, (0.25, 0.55)),

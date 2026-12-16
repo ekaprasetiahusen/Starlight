@@ -356,8 +356,8 @@ def add_collar_gold_pin(arm):
     if not chest_b:
         return
     bpy.ops.mesh.primitive_cylinder_add(
-        vertices=16, radius=0.0105, depth=0.006,
-        location=(0.068, -0.095, chest_b.head_local.z + 0.055), rotation=(math.radians(90), 0, 0)
+        vertices=16, radius=0.011, depth=0.006,
+        location=(0.062, -0.098, chest_b.head_local.z + 0.038), rotation=(math.radians(90), 0, 0)
     )
     pin = bpy.context.active_object
     pin.name = "UniformGoldPin"
@@ -366,6 +366,54 @@ def add_collar_gold_pin(arm):
     pin.parent_type = 'BONE'
     pin.parent_bone = chest_b.name
     pin.matrix_parent_inverse = (arm.matrix_world @ chest_b.matrix_local @ Matrix.Translation((0, chest_b.length, 0))).inverted()
+
+
+def sculpt_cool_chibi_face(arm):
+    """Applies a subtle cool-shonen facial accent (slightly sleeker almond crystal eyes & confident brows)
+    tailored specifically for the 2.85-head Chibi head — preserves cute chibi silhouette & all 57 Facial Shape Keys!"""
+    eye_l = arm.data.bones.get("J_Adj_L_FaceEye")
+    head_b = arm.data.bones.get("J_Bip_C_Head")
+    if not eye_l or not head_b:
+        return
+    z_eye = eye_l.head_local.z
+    y_eye = eye_l.head_local.y
+    z_brow = z_eye + 0.068
+    z_head = head_b.head_local.z
+
+    def sculpt_pt(co):
+        x, y, z = co.x, co.y, co.z
+        if z <= z_head:
+            return co
+        w_front = smoothstep(y_eye + 0.06, y_eye - 0.02, y)
+        if w_front <= 0.0:
+            return co
+        z_new = z
+        # Gentle almond sleekness on chibi eyes (-14% vertical height + cool subtle outer lift)
+        dz_eye = z - z_eye
+        g_eye = math.exp(-((dz_eye / 0.048) ** 2)) * w_front
+        z_new -= 0.14 * dz_eye * g_eye
+        slant_t = clamp((abs(x) - 0.035) / 0.075, 0.0, 1.0)
+        z_new += 0.009 * slant_t * g_eye
+        # Confident subtly angled brows
+        g_brow = math.exp(-(((z - z_brow) / 0.026) ** 2)) * w_front
+        z_new += (0.007 * slant_t - 0.005 * (1.0 - slant_t)) * g_brow
+        return Vector((x, y, z_new))
+
+    for obj in bpy.data.objects:
+        if obj.type != 'MESH' or obj.name.lower().startswith("hair"):
+            continue
+        mesh = obj.data
+        if mesh.shape_keys and len(mesh.shape_keys.key_blocks) > 0:
+            for kb in mesh.shape_keys.key_blocks:
+                for p in kb.data:
+                    p.co = sculpt_pt(p.co)
+            basis = mesh.shape_keys.key_blocks[0]
+            for i, v in enumerate(mesh.vertices):
+                v.co = basis.data[i].co
+        else:
+            for v in mesh.vertices:
+                v.co = sculpt_pt(v.co)
+        mesh.update()
 
 
 def add_anime_ink_outline(arm):
@@ -490,28 +538,21 @@ def render_panel(cam, cam_loc, look_at, lens, out_path, res_x, res_y):
 
 
 if __name__ == "__main__":
+    import sys
+    sys.path.insert(0, os.path.join(ST_DIR, "tools"))
+    from chibify_vroid_to_glb import apply_continuous_chibi_warp, add_animations_and_sockets, audit_character_metrics
+
     src = os.path.join(IDE_GAME_DIR, "AvatarSample_C.vrm")
     arm = import_vrm_clean(src)
-    warp_to_sharp_shonen_anime(arm, target_height=1.74, target_head_ratio=5.75)
+    # Match EXACT 2.85-head Celestia Luna Chibi proportions (1.48m, HipsZ ~34%, ArmLen 0.35m, 0.000m symmetry)
+    apply_continuous_chibi_warp(arm)
+    sculpt_cool_chibi_face(arm)
     apply_shonen_hero_materials(arm)
     add_collar_gold_pin(arm)
 
-    # Add 4 standardized sockets + 7 gameplay animations (Idle, Run, Attack_Melee/Bow/Cast, Dash, Sit_Mount)
-    import sys
-    sys.path.insert(0, os.path.join(ST_DIR, "tools"))
-    from build_sdd_v3_characters import add_socket, build_7_gameplay_animations
-    add_socket(arm, "RightHandSocket", "J_Bip_R_Hand", (-0.045, -0.012, -0.016))
-    add_socket(arm, "LeftHandSocket",  "J_Bip_L_Hand", (0.045,  -0.012, -0.016))
-    add_socket(arm, "HeadAccessorySocket", "J_Bip_C_Head", (0.0, 0.01, 0.26))
-    add_socket(arm, "BackAccessorySocket", "J_Bip_C_UpperChest", (0.0, 0.13, 0.02))
-    vrm_map = {
-        "hips": "J_Bip_C_Hips", "spine": "J_Bip_C_Spine", "head": "J_Bip_C_Head",
-        "uarm_r": "J_Bip_R_UpperArm", "larm_r": "J_Bip_R_LowerArm",
-        "uarm_l": "J_Bip_L_UpperArm", "larm_l": "J_Bip_L_LowerArm",
-        "uleg_r": "J_Bip_R_UpperLeg", "lleg_r": "J_Bip_R_LowerLeg",
-        "uleg_l": "J_Bip_L_UpperLeg", "lleg_l": "J_Bip_L_LowerLeg",
-    }
-    build_7_gameplay_animations(arm, vrm_map, ["_r_"], ["_l_"], arm_drop_deg=66.0)
+    # Standardized 4 calibrated chibi sockets + full 12 animations (matching player_fighter/rogue/mage_m/f!)
+    add_animations_and_sockets(arm, "fighter")
+    audit_character_metrics(arm, "player_starlight_styled.glb")
 
     # Export clean GLB BEFORE adding Cycles-only backface outline modifiers (Godot uses toon/outline shader directly)
     os.makedirs(os.path.dirname(OUT_GLB), exist_ok=True)
@@ -520,11 +561,12 @@ if __name__ == "__main__":
         export_format='GLB',
         export_yup=True,
         export_animations=True,
+        export_animation_mode='NLA_TRACKS',
         export_nla_strips=True,
         export_morph=True,
         export_materials='EXPORT',
     )
-    print(f"EXPORTED STYLED HERO: {OUT_GLB} | Bones:{len(arm.data.bones)} | Anims:{len(bpy.data.actions)}")
+    print(f"EXPORTED STYLED CHIBI HERO: {OUT_GLB} | Bones:{len(arm.data.bones)} | Anims:{len(bpy.data.actions)}")
     if "--skip-sheet" in sys.argv:
         sys.exit(0)
     face_obj = bpy.data.objects.get("Face")

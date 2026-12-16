@@ -16,7 +16,7 @@
 | `[★] 4 — Wired` | Aktif tampil / terdengar langsung di gameplay | | |
 
 ### Quality Gate Wajib per Domain
-- **Model 3D & Rigging:** Skala meter konsisten (`1.45–1.55m` chibi / `1.75m` styled), 4 socket terkalibrasi, **12 animasi Player** / 4 animasi Monster & Pet, material berwarna bersih (bukan abu-abu), impor Godot `0 errors`, lolos inspeksi visual 3 sheet studio.
+- **Model 3D & Rigging:** Skala meter konsisten (`1.45–1.55m` seragam chibi di seluruh 13 karakter Player), 4 socket terkalibrasi, **12 animasi Player** / 4 animasi Monster & Pet, material berwarna bersih (bukan abu-abu), impor Godot `0 errors`, lolos inspeksi visual studio.
 - **Shader & VFX:** Kompilasi `0 errors` di Godot 4.7.2, spawn & auto-free bersih.
 - **UI 2D & Ikon:** PNG transparan tajam (`@2x`), serasi palet pastel *Starlight Tales*.
 - **Audio:** Lisensi CC0 asli, BGM `.ogg` loop `-14 LUFS`, SFX `.wav` 16-bit PCM mono `-6 dB`, `0 missing` saat dipanggil `AudioManager`.
