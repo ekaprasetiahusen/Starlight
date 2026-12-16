@@ -46,7 +46,7 @@ func _ready() -> void:
 		var packed: Resource = load(monster_data.model_path)
 		if packed is PackedScene:
 			var inst: Node3D = (packed as PackedScene).instantiate() as Node3D
-			inst.scale = Vector3.ONE * monster_data.model_scale * 0.72
+			inst.scale = Vector3.ONE * monster_data.model_scale
 			_model_root.add_child(inst)
 			_anim_player = inst.find_child("AnimationPlayer", true, false) as AnimationPlayer
 			_play_anim_matching("Idle")

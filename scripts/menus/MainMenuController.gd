@@ -90,7 +90,7 @@ func _build_3d_diorama() -> void:
 	# Hero + bouncing Slime in the diorama!
 	var hero: Node3D = _spawn_model(world_root, "res://assets/models/characters/player_fighter_m.glb", Vector3(0.0, 0.0, 0.5), Vector3(0.0, 15.0, 0.0), 1.0)
 	_play_first_anim(hero, "Idle")
-	var slime: Node3D = _spawn_model(world_root, "res://assets/models/monsters/slime.glb", Vector3(2.2, 0.0, 0.9), Vector3(0.0, -35.0, 0.0), 0.7)
+	var slime: Node3D = _spawn_model(world_root, "res://assets/models/monsters/slime.glb", Vector3(2.2, 0.0, 0.9), Vector3(0.0, -35.0, 0.0), 1.0)
 	_play_first_anim(slime, "Slime_Idle")
 
 	_diorama_cam = Camera3D.new()
