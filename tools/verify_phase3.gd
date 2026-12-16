@@ -80,6 +80,10 @@ func _run() -> void:
 		inst.queue_free()
 
 	main_inst.queue_free()
+	var am: Node = root.get_node_or_null("AudioManager")
+	if am != null and am.has_method("stop_all"):
+		am.call("stop_all")
+	await process_frame
 	await process_frame
 
 	if _errors.is_empty():

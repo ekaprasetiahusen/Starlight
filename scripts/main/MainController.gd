@@ -43,12 +43,20 @@ func _ready() -> void:
 	ui_layer.add_child(pause_modal)
 
 	EventBus.damage_dealt.connect(_on_damage_dealt)
+	EventBus.player_leveled_up.connect(_on_player_leveled_up)
+	AudioManager.play_bgm_id("forest_start")
 
 
 func _on_damage_dealt(world_pos: Vector3, amount: int, is_crit: bool, is_heal: bool) -> void:
 	var fd: FloatingDamage = FLOATING_DMG_SCENE.instantiate() as FloatingDamage
 	add_child(fd)
 	fd.setup(world_pos, amount, is_crit, is_heal)
+	if not is_heal:
+		AudioManager.play_sfx_id("crit" if is_crit else "hit")
+
+
+func _on_player_leveled_up(_new_level: int) -> void:
+	AudioManager.play_sfx_id("levelup")
 
 
 func _build_starlight_forest_arena() -> void:

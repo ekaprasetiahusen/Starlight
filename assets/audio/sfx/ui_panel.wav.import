@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://tseer07hcktj"
-path="res://.godot/imported/town.wav-c9b26de51bf3c81097ca7f3ea709f712.sample"
+uid="uid://b2nif4ilsohcf"
+path="res://.godot/imported/ui_panel.wav-eed5d543af12ff5dc586f46b9d422d25.sample"
 
 [deps]
 
-source_file="res://assets/audio/bgm/town.wav"
-dest_files=["res://.godot/imported/town.wav-c9b26de51bf3c81097ca7f3ea709f712.sample"]
+source_file="res://assets/audio/sfx/ui_panel.wav"
+dest_files=["res://.godot/imported/ui_panel.wav-eed5d543af12ff5dc586f46b9d422d25.sample"]
 
 [params]
 

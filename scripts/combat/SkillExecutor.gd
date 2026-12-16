@@ -81,6 +81,7 @@ func execute_skill(skill_id: String, caster: Node3D, target: Node3D, all_monster
 			active_buffs[skill_id] = {"effects": sd.effects, "remaining": dur}
 			EventBus.ui_toast_requested.emit("%s aktif (%.0fs)!" % [sd.display_name, dur])
 		_spawn_aoe_vfx(world_parent, caster.global_position, 2.2, Color("#4EC96B") if sd.skill_type == "heal" else Color("#FFD859"))
+		AudioManager.play_sfx_id("magic")
 		return true
 
 	# Offensive skills: AoE vs Ranged Projectile vs Melee
@@ -91,6 +92,7 @@ func execute_skill(skill_id: String, caster: Node3D, target: Node3D, all_monster
 		var aoe_bonus: float = 1.0 + float(passives.get("aoe_radius_pct", 0.0))
 		var eff_radius: float = sd.aoe_radius * aoe_bonus
 		_spawn_aoe_vfx(world_parent, center, eff_radius, Color("#5AB2E8") if sd.is_magic else Color("#FFD859"))
+		AudioManager.play_sfx_id("magic" if sd.is_magic else "slash")
 
 		for mob: Node3D in all_monsters:
 			if is_instance_valid(mob) and mob.has_method("take_damage") and mob.global_position.distance_to(center) <= eff_radius + 0.8:
@@ -113,6 +115,7 @@ func execute_skill(skill_id: String, caster: Node3D, target: Node3D, all_monster
 			if is_instance_valid(hit_mob) and hit_mob.has_method("take_damage"):
 				_apply_hit_to_monster(hit_mob, stats, eff_mult, sd.is_magic, sd.effects)
 		proj.launch(caster.global_position + Vector3(0.0, 1.0, 0.0), target, fwd, col, on_hit)
+		AudioManager.play_sfx_id("magic" if sd.is_magic else "arrow")
 		return true
 
 	# Melee / Dash / Blink burst skills
@@ -120,6 +123,7 @@ func execute_skill(skill_id: String, caster: Node3D, target: Node3D, all_monster
 	world_parent.add_child(slash)
 	slash.global_position = caster.global_position + Vector3(0.0, 0.9, 0.0)
 	slash.setup(Color("#FFD859") if not sd.is_ultimate else Color("#FF7B54"), 1.35 if sd.is_ultimate else 1.0)
+	AudioManager.play_sfx_id("slash")
 
 	if is_instance_valid(target) and target.has_method("take_damage"):
 		var reach: float = maxf(3.2, sd.range_m + 1.2)
@@ -163,6 +167,7 @@ func use_best_potion(caster_pos: Vector3) -> bool:
 				var heal: int = int(it.effects.get("heal_hp", 120))
 				potion_cooldown = float(it.effects.get("cooldown", 5.0))
 				_heal_player(heal, stats, caster_pos)
+				AudioManager.play_sfx_id("potion")
 				EventBus.ui_toast_requested.emit("Memakai %s (+%d HP)" % [it.display_name, heal])
 				return true
 	EventBus.ui_toast_requested.emit("HP Potion habis!")

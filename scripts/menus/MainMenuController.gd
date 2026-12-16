@@ -18,6 +18,7 @@ func _ready() -> void:
 	_build_3d_diorama()
 	_build_menu_ui()
 	_refresh_save_state()
+	AudioManager.play_bgm_id("main_menu")
 
 
 func _process(delta: float) -> void:
@@ -246,11 +247,13 @@ func _refresh_save_state() -> void:
 
 
 func _on_continue_pressed() -> void:
+	AudioManager.play_sfx_id("ui_click")
 	if SaveManager.load_game():
 		get_tree().change_scene_to_file(MAIN_GAME_SCENE)
 
 
 func _on_new_game_pressed() -> void:
+	AudioManager.play_sfx_id("ui_click")
 	if SaveManager.has_save_file():
 		_confirm_dialog.popup_centered()
 	else:
@@ -262,11 +265,13 @@ func _go_to_char_creation() -> void:
 
 
 func _on_store_pressed() -> void:
+	AudioManager.play_sfx_id("ui_click")
 	var modal: Node = (load(STORE_MODAL_SCENE) as PackedScene).instantiate()
 	add_child(modal)
 
 
 func _on_settings_pressed() -> void:
+	AudioManager.play_sfx_id("ui_click")
 	var modal: Node = (load(SETTINGS_MODAL_SCENE) as PackedScene).instantiate()
 	add_child(modal)
 

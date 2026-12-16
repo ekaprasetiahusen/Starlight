@@ -158,7 +158,9 @@ func _handle_combat_inputs() -> void:
 	if Input.is_action_just_pressed("use_potion"):
 		skill_executor.use_best_potion(global_position)
 	if Input.is_action_just_pressed("mount_toggle"):
-		if not GameState.toggle_mount():
+		if GameState.toggle_mount():
+			AudioManager.play_sfx_id("mount")
+		else:
 			EventBus.ui_toast_requested.emit("Mount terbuka saat Pet mencapai Evolusi Stage 2 (Lv. 25)!")
 
 	if Input.is_action_pressed("attack_basic"):
@@ -177,6 +179,7 @@ func _trigger_dash() -> void:
 	_dash_dir = dir if dir.length() > 0.05 else Vector3(sin(visual_root.rotation.y), 0.0, cos(visual_root.rotation.y))
 	_anim_lock_timer = 0.25
 	appearance_applier.play_animation("Dash", false)
+	AudioManager.play_sfx_id("dash")
 
 
 func _get_monsters() -> Array[Node3D]:
@@ -258,10 +261,13 @@ func _try_basic_attack() -> void:
 
 	if is_magic:
 		appearance_applier.play_animation("Attack_Cast", false)
+		AudioManager.play_sfx_id("magic")
 	elif is_ranged:
 		appearance_applier.play_animation("Attack_Bow", false)
+		AudioManager.play_sfx_id("arrow")
 	else:
 		appearance_applier.play_animation("Attack_Melee", false)
+		AudioManager.play_sfx_id("slash")
 
 	if is_ranged:
 		var proj: Projectile = PROJ_VFX.instantiate() as Projectile

@@ -114,8 +114,9 @@ Seluruh kebutuhan senjata untuk **21 Job (Tier 1–4)** sudah tersedia dalam `.g
 - **Shader & VFX (`2 Shader` + `9 VFX Scene`):**
   - `assets/materials/toon_base.gdshader` & **`weapon_enhance_aura.gdshader`** (`+1..+3` putih-biru, `+4` Biru Kristal, `+5` Ungu Astral, `+6` Emas, `+7..+10` Merah-Emas Kosmik/Pelangi).
   - 4 VFX Phase 3 (`SlashArc`, `Projectile`, `AoERing`, `FloatingDamage`) + **5 VFX baru SDD v3.0** (`EnhanceAuraFx`, `LootBeam` 6 Rarity, `AoETelegraph`, `LevelUpFx`, `EvolutionFx`).
-- **Audio Dasar (`res://assets/audio/`):**
-  - **15 SFX `.wav`** (16-bit PCM mono `-6 dB`: `slash`, `arrow`, `magic`, `hit`, `crit`, `coin`, `loot_legendary`, `enhance_ok`, `enhance_fail`, `anvil`, `levelup`, `potion`, `evolve`, `mount`, `ui_click`) & **3 BGM loop `.wav`** (`town`, `forest_start`, `ruins_boss`) — file sudah terimpor di Godot 4.7.2 dan siap dipanggil oleh `AudioManager`.
+- **Audio CC0 Nyata (`res://assets/audio/` — Terimpor & Terhubung ke Gameplay!):**
+  - **6 BGM CC0 (`.ogg`, loop otomatis via `AudioManager`):** `main_menu.ogg`, `town.ogg`, `forest_start.ogg`, `field.ogg`, `dungeon.ogg`, `ruins_boss.ogg` (diunduh dari **OpenGameArt CC0**; arsip mentah tersimpan di `Ide Game\audio_raw\`).
+  - **24 SFX CC0 (`.wav`/`.ogg`):** `slash`, `arrow`, `magic`, `magic_cast`, `hit`, `crit`, `dash`, `coin`, `loot_legendary`, `anvil`, `enhance_ok`, `enhance_fail`, `levelup`, `potion`, `evolve`, `mount`, `ui_click`, `ui_panel`, `equip`, `door`, `footstep`, `monster_slime`, `monster_beast`, `monster_ogre` — sudah disambungkan ke `MainMenuController`, `MainController`, `PlayerController`, & `SkillExecutor`.
 
 ### 3.2 🔧 B — Tersisa untuk Tahap Poles & Ekspansi (Non-Blocker untuk Phase 4–6)
 1. **Wiring Audio & Animasi Ekstra di Gameplay (Phase 4–7):**

@@ -25,6 +25,16 @@ func _ready() -> void:
 	_apply_volumes()
 
 
+func _exit_tree() -> void:
+	if _bgm_player != null:
+		_bgm_player.stop()
+		_bgm_player.stream = null
+	for sp: AudioStreamPlayer in _sfx_players:
+		if sp != null:
+			sp.stop()
+			sp.stream = null
+
+
 func _on_settings_changed(settings: Dictionary) -> void:
 	var audio: Dictionary = settings.get("audio", {})
 	master_volume = clampf(float(audio.get("master", 0.9)), 0.0, 1.0)
@@ -45,30 +55,68 @@ func _apply_volumes() -> void:
 func play_bgm(resource_path: String) -> void:
 	if resource_path == _current_bgm_path and _bgm_player.playing:
 		return
-	if not ResourceLoader.exists(resource_path):
+	var resolved: String = _resolve_audio_path(resource_path)
+	if resolved.is_empty():
 		return
-	var stream: Resource = load(resource_path)
+	var stream: Resource = load(resolved)
 	if stream is AudioStream:
+		if stream is AudioStreamOggVorbis:
+			(stream as AudioStreamOggVorbis).loop = true
+		elif stream is AudioStreamMP3:
+			(stream as AudioStreamMP3).loop = true
 		_current_bgm_path = resource_path
 		_bgm_player.stream = stream as AudioStream
-		_bgm_player.play()
+		if DisplayServer.get_name() != "headless":
+			_bgm_player.play()
 
 
 func stop_bgm() -> void:
-	_bgm_player.stop()
+	if _bgm_player != null:
+		_bgm_player.stop()
+		_bgm_player.stream = null
 	_current_bgm_path = ""
 
 
+func stop_all() -> void:
+	stop_bgm()
+	for sp: AudioStreamPlayer in _sfx_players:
+		if sp != null:
+			sp.stop()
+			sp.stream = null
+
+
 func play_sfx(resource_path: String) -> void:
-	if not ResourceLoader.exists(resource_path):
+	var resolved: String = _resolve_audio_path(resource_path)
+	if resolved.is_empty():
 		return
-	var stream: Resource = load(resource_path)
+	var stream: Resource = load(resolved)
 	if not (stream is AudioStream):
 		return
 	for sp: AudioStreamPlayer in _sfx_players:
 		if not sp.playing:
 			sp.stream = stream as AudioStream
-			sp.play()
+			if DisplayServer.get_name() != "headless":
+				sp.play()
 			return
 	_sfx_players[0].stream = stream as AudioStream
-	_sfx_players[0].play()
+	if DisplayServer.get_name() != "headless":
+		_sfx_players[0].play()
+
+
+func play_bgm_id(track_id: String) -> void:
+	play_bgm("res://assets/audio/bgm/%s.ogg" % track_id)
+
+
+func play_sfx_id(sfx_id: String) -> void:
+	play_sfx("res://assets/audio/sfx/%s.wav" % sfx_id)
+
+
+func _resolve_audio_path(path: String) -> String:
+	if ResourceLoader.exists(path):
+		return path
+	var base: String = path.get_basename()
+	for ext: String in [".ogg", ".wav", ".mp3"]:
+		var alt: String = base + ext
+		if ResourceLoader.exists(alt):
+			return alt
+	return ""
