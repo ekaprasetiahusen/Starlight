@@ -41,6 +41,15 @@ checks = [
     ("npcs/npc_quest_receptionist.glb", 3, False, True, (1.35, 1.75)),
     ("npcs/npc_potion_merchant.glb",    3, False, True, (1.35, 1.75)),
     ("npcs/npc_forest_guide.glb",       3, False, True, (1.35, 1.75)),
+    # 8 Unique Non-Player Chibi NPCs (Anime Mentors + KayKit Chibi Specialists & Swapped-Head Elder)
+    ("npcs/npc_arena_captain.glb",      3, False, True, (1.25, 1.80)),
+    ("npcs/npc_arcane_elder.glb",       3, False, True, (1.25, 1.85)),
+    ("npcs/npc_town_guard.glb",         3, False, True, (1.25, 1.85)),
+    ("npcs/npc_dwarf_smith.glb",        4, False, True, (1.25, 1.98)),
+    ("npcs/npc_tower_wizard.glb",       3, False, True, (1.25, 1.90)),
+    ("npcs/npc_hunter_master.glb",      3, False, True, (1.25, 1.80)),
+    ("npcs/npc_relic_trader.glb",       3, False, True, (1.25, 1.80)),
+    ("npcs/npc_village_elder.glb",      3, False, True, (1.25, 1.85)),
     # Animated Clothed NPCs (Elf + Orc NPC-only) & Monsters
     ("npcs/Elf_Female.glb", 12, False, True, (1.35, 1.68)),
     ("npcs/Orc_Male.glb",   12, False, True, (1.35, 1.72)),
