@@ -49,7 +49,8 @@ Seluruh aset di bawah ini **sudah dikonversi/dikurasi, diverifikasi via `tools/v
 
 ## 3. Daftar Gap & Upgrade Aset — Audit SDD v3.0 (Full-Scale MMORPG)
 
-### ✅ A — Sudah Ada & Siap Pakai Langsung (`191 Model` + `Phase 0–3`)
+### ✅ A — Sudah Ada & Siap Pakai Langsung (`191+ Model` + Logo Resmi + `Phase 0–3`)
+- **Logo & Ikon Resmi (`res://assets/ui/logo/` + `res://icon.png`):** `starlight_tales_logo.png` (`929×593` transparan), `starlight_tales_icon.png` (`512×512`) + `res://icon.png` (`config/icon`), & `logo_starlight.png` (`1024×260`).
 - **6 Karakter Player VRoid Chibi (`player_*_m/f.glb`)** (punya slot material terpisah `Tops`, `Bottoms`, `Shoes`, `Body_SKIN` + 4 socket + 7 animasi — langsung mendukung Kostum Set Opsi 1!), **6 NPC KayKit (32 animasi)**, **10 Monster/Boss Quaternius**, **9 Evolusi Pet + Mount**, **53 Senjata PBR**, **11 Item 3D**, **79 Aset Lingkungan**, **`toon_base.gdshader`**, & **4 VFX Combat Dasar**.
 
 ### 🔧 B — Sudah Ada di Lokal, Wajib Di-Update / Upgrade
@@ -58,7 +59,7 @@ Seluruh aset di bawah ini **sudah dikonversi/dikurasi, diverifikasi via `tools/v
 3. **`player_starlight_styled.glb`:** Haluskan ujung dagu + tambah 7 animasi & 4 socket jika diaktifkan sebagai preset *Awakened Hero*.
 4. **Props 2017 (`Dummy`, `Target`, `Bridge`, `Well`, `AnimatedChest`):** Upgrade material ke `Principled BSDF` untuk Training Ground & Peti Harta Karun.
 5. **Ekspansi 750+ Aset Mentah:** Ekspor selektif 16 tanaman `Nature Crops`, bangunan `RTS Lv.2–3` + `Farm/Mine/Storage`, 3 bioma `Ultimate Nature` (`Autumn`, `Snow`, `Desert`), & interior `KayKit Dungeon`.
-6. **`Starlight.svg` (11.8 MB):** Rasterisasi ke `res://assets/ui/logo_starlight.png`.
+*(Status Logo: `starlight_tales_logo.png`, `starlight_tales_icon.png`, `logo_starlight.png`, dan `res://icon.png` sudah ✅ SELESAI dibuat & dipindahkan ke Kategori A!)*
 
 ### ❌ C — Belum Ada (Wajib Dibuat / Diunduh)
 7. **Shader & VFX Tempa/Loot (Godot 4.7.2):** `weapon_enhance_aura.gdshader` (`+1..+7/+10` glow & trail), `LootBeam.tscn` (6 Rarity), `AoETelegraph.tscn`, `LevelUpFx.tscn`, `EvolutionFx.tscn`.

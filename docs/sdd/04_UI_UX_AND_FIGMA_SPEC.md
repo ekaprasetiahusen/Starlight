@@ -39,7 +39,7 @@ Dokumen ini menjadi acuan desain visual di **Figma** (`C:\Users\ADMIN\AppData\Lo
 ## 2. Daftar Frame Figma (`StarlightTales_UI.fig` — 12 Frame SDD v3.0)
 Buat 1 file Figma bernama `StarlightTales_UI` dengan **12 frame** ukuran `1280×720` (plus halaman `Components` untuk 9-slice, bingkai 6 Rarity, & icon):
 
-1. **Frame 01 — `Screen_MainMenu`:** Layar utama saat masuk game (Logo **Starlight Tales** dari `Starlight.svg`, tombol **Lanjutkan / Load** + kartu preview save jika ada, **Mulai Baru**, **Store**, **Pengaturan**, **Keluar** di atas latar 3D hidup).
+1. **Frame 01 — `Screen_MainMenu`:** Layar utama saat masuk game (menggunakan logo resmi **`res://assets/ui/logo/starlight_tales_logo.png`** `929×593` transparan — bulan sabit emas, kristal bintang biru bersayap, tipografi emas *STARLIGHT* & pita biru *TALES* — tombol **Lanjutkan / Load** + kartu preview save jika ada, **Mulai Baru**, **Store**, **Pengaturan**, **Keluar** di atas latar 3D hidup).
 2. **Frame 02 — `Screen_CharacterCreation`:** Layar pembuatan karakter 3D multi-langkah (**Gender → 4 Preset Cowok / 4 Preset Cewek [Human/Elf/Orc/Anime] → Edit Rambut/Mata/Kulit/Set Kostum → Pilih Base Job Lv. 1** + pedestal putar `360°`).
 3. **Frame 03 — `HUD_OpenField`:** Overlay layar gameplay *real-time* (Player Status, Pet/Mount, Target/Boss Bar, World Boss Banner, Minimap + Quest Tracker, Hotbar 6 Skill + Potion + AUTO, Combat Log).
 4. **Frame 04 — `Modal_Stats_Equipment_Costume`:** Panel alokasi 4 stat (`STR/AGI/INT/VIT`), **Paperdoll 11-Slot Combat Gear** (`weapon`, `offhand`, `head`, `top`, `bottom`, `gloves`, `boots`, `back`, `ring`, `necklace`, `earring`) + **Tab 2: 6-Slot Fashion Costume Set** (menampilkan status Set Bonus `2/4/6-Pc`), lencana **Guild Rank**, **Title**, & tas item (dengan warna bingkai 6 Rarity).
@@ -85,7 +85,7 @@ Buat 1 file Figma bernama `StarlightTales_UI` dengan **12 frame** ukuran `1280×
 
 ### 4.3 `MainMenu.tscn` (Layar Awal Saat Masuk Game)
 - **Latar Belakang:** Mini diorama 3D `StarlightForest` / `SunnyHarbor` hidup dengan kamera *slow pan*, cahaya bintang lembut, dan slime memantul.
-- **Atas-Tengah / Kiri:** Logo besar **Starlight Tales** (gaya bulan sabit & bintang pastel emas-biru; sumber vektor awal sudah tersedia di `Ide Game\Starlight.svg` untuk dirasterisasi ke `res://assets/ui/`).
+- **Atas-Tengah / Kiri:** Logo resmi **Starlight Tales** — **`res://assets/ui/logo/starlight_tales_logo.png`** (`929×593` PNG transparan: bulan sabit emas, kristal bintang biru bersayap, tipografi emas *STARLIGHT* & pita biru *TALES*) melayang bersih tanpa kotak gelap di atas diorama 3D; ikon aplikasi & launcher memakai **`res://assets/ui/logo/starlight_tales_icon.png`** (`512×512`) & `res://icon.png`; versi banner horizontal ringkas tersedia di `res://assets/ui/logo_starlight.png` (`1024×260`).
 - **Menu Vertikal Kiri/Tengah (5 Tombol):**
   1. **Lanjutkan (*Continue / Load*)** — Muncul paling atas & menyala hijau/emas **hanya jika `SaveManager.has_save_file()` bernilai `true`** (dilengkapi badge kecil: `StarlightHero • Lv. 12 Fighter • Sunny Harbor`). Jika belum ada save, tombol dalam status nonaktif (*disabled*) atau disembunyikan.
   2. **Mulai Baru (*New Game*)** — Masuk ke `CharacterCreation.tscn` (tampilkan konfirmasi pop-up jika sudah ada save).
@@ -116,6 +116,12 @@ Layout 3 kolom responsif:
 ---
 
 ## 5. Daftar Aset PNG untuk Ekspor dari Figma ke `res://assets/ui/`
+### 5.1 Branding & Logo Resmi *(✅ Sudah Tersedia)*
+- `logo/starlight_tales_logo.png` *(`929×593`, 32-bit ARGB transparan — Title Logo utama Main Menu & Splash Screen)*
+- `logo/starlight_tales_icon.png` *(`512×512` — Master App Icon)* & `res://icon.png` *(terdaftar di `project.godot` `config/icon`)*
+- `logo_starlight.png` *(`1024×260`, 32-bit ARGB transparan — Compact Horizontal Banner)*
+
+### 5.2 Panel, Tombol & Ikon UI *(Ekspor dari Figma di Phase 7)*
 Gunakan penamaan seragam berikut agar Godot langsung dapat menimpa placeholder `StyleBoxFlat` di Phase 7:
 - `panel_cream_9slice.png` *(border 24px untuk `NinePatchRect`)*
 - `banner_sky_title.png`

@@ -137,28 +137,40 @@ func _build_menu_ui() -> void:
 	vbox.add_theme_constant_override("separation", 18)
 	margin.add_child(vbox)
 
-	# Title Banner
-	var title_box: PanelContainer = PanelContainer.new()
-	title_box.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	title_box.add_theme_stylebox_override("panel", StarlightThemeHelper.make_panel_style(Color(0.11, 0.25, 0.45, 0.86), StarlightThemeHelper.GOLD_BRIGHT, 16, 3, 18))
-	vbox.add_child(title_box)
-
-	var tv: VBoxContainer = VBoxContainer.new()
-	title_box.add_child(tv)
-
-	var title: Label = Label.new()
-	title.text = "STARLIGHT TALES"
-	title.add_theme_font_size_override("font_size", 42)
-	title.add_theme_color_override("font_color", StarlightThemeHelper.GOLD_BRIGHT)
-	title.add_theme_color_override("font_outline_color", Color("#1C2D4A"))
-	title.add_theme_constant_override("outline_size", 5)
-	tv.add_child(title)
-
-	var subtitle: Label = Label.new()
-	subtitle.text = "3D Fantasy Action RPG • 4-Tier Jobs • Universal Mountable Pets"
-	subtitle.add_theme_font_size_override("font_size", 14)
-	subtitle.add_theme_color_override("font_color", Color("#E4F4FF"))
-	tv.add_child(subtitle)
+	# Official Starlight Tales Title Logo (transparent floating crest, fallback to horizontal banner or text)
+	var official_logo_path: String = "res://assets/ui/logo/starlight_tales_logo.png"
+	var banner_logo_path: String = "res://assets/ui/logo_starlight.png"
+	if ResourceLoader.exists(official_logo_path):
+		var logo_tex: TextureRect = TextureRect.new()
+		logo_tex.texture = load(official_logo_path) as Texture2D
+		logo_tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		logo_tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		logo_tex.custom_minimum_size = Vector2(360, 230)
+		logo_tex.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		vbox.add_child(logo_tex)
+	elif ResourceLoader.exists(banner_logo_path):
+		var title_box: PanelContainer = PanelContainer.new()
+		title_box.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		title_box.add_theme_stylebox_override("panel", StarlightThemeHelper.make_panel_style(Color(0.11, 0.25, 0.45, 0.84), StarlightThemeHelper.GOLD_BRIGHT, 16, 3, 12))
+		vbox.add_child(title_box)
+		var logo_tex: TextureRect = TextureRect.new()
+		logo_tex.texture = load(banner_logo_path) as Texture2D
+		logo_tex.expand_mode = TextureRect.EXPAND_FIT_WIDTH_PROPORTIONAL
+		logo_tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		logo_tex.custom_minimum_size = Vector2(460, 118)
+		title_box.add_child(logo_tex)
+	else:
+		var title_box: PanelContainer = PanelContainer.new()
+		title_box.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		title_box.add_theme_stylebox_override("panel", StarlightThemeHelper.make_panel_style(Color(0.11, 0.25, 0.45, 0.84), StarlightThemeHelper.GOLD_BRIGHT, 16, 3, 12))
+		vbox.add_child(title_box)
+		var tv: VBoxContainer = VBoxContainer.new()
+		title_box.add_child(tv)
+		var title: Label = Label.new()
+		title.text = "STARLIGHT TALES"
+		title.add_theme_font_size_override("font_size", 42)
+		title.add_theme_color_override("font_color", StarlightThemeHelper.GOLD_BRIGHT)
+		tv.add_child(title)
 
 	# Menu Card (5 Vertical Buttons)
 	var menu_panel: PanelContainer = PanelContainer.new()

@@ -40,7 +40,7 @@ Starlight/
 │   │   ├── env_ruins/            # 30 glTF KayKit Dungeon 1.1 (Floors, Walls, Pillars, Stairs, Torches, Chests, Banners, Rubble)
 │   │   └── items/                # 11 glb (potion_s/m/l, food_apple/berries/carrot/pumpkin, gold_coin, pet_egg, reset_scroll, starlight_gems)
 │   ├── materials/                # toon_base.gdshader, weapon_enhance_aura.gdshader (+1..+7/+10 glow!)
-│   ├── ui/                       # logo_starlight.png (dari Starlight.svg), PNG Figma (@2x) & Theme (.tres)
+│   ├── ui/                       # logo/starlight_tales_logo.png (929x593), logo/starlight_tales_icon.png (512x512), logo_starlight.png (1024x260), PNG Figma (@2x) & Theme (.tres)
 │   └── audio/
 │       ├── bgm/                  # town.ogg, forest_start.ogg, meadow.ogg, shroom.ogg, ruins_boss.ogg, dungeon.ogg, tower.ogg
 │       └── sfx/                  # slash.wav, arrow.wav, magic.wav, hit.wav, crit.wav, coin.wav, loot_legendary.wav, enhance_ok.wav, enhance_fail.wav, levelup.wav, evolve.wav

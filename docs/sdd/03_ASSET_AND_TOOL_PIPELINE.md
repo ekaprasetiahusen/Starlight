@@ -84,11 +84,15 @@ Seluruh kebutuhan senjata untuk **21 Job (Tier 1–4)** sudah tersedia dalam `.g
 | **`env_town/`** | 23 `.gltf` | `TownCenter_FirstAge_Level1/2`, `TownCenter_SecondAge_Level2` (**Kantor Pemerintah**), `Barracks_FirstAge_Level1/2` & `Archery_FirstAge_Level1` (**Balai Guild**), `Market_FirstAge_Level1/2` (**Toko Potion & Pet**), `Houses_FirstAge_1..3`, `Port_*`, `Dock_*`, `Windmill_*`, `WatchTower_*`, `Wall*`, `Temple_*`, `Wonder_*`, `Barrel`, `Crate*` | `SunnyHarbor` (Kota Utama), gerbang `SunnyMeadow`, & kuil `AstralSanctum` |
 | **`env_ruins/`** | 30 `.gltf` | `floor_tile_*`, `floor_dirt_large`, `wall*` (`arched`, `broken`, `corner`, `cracked`, `doorway`), `pillar*`, `stairs*`, `rubble_*`, `torch*`, `chest`, `chest_gold`, `banner_*` (`blue/green/red/yellow`), `table_long`, `chair`, `barrel_large`, `crates_stacked` | `StarlightRuins`, `AstralSanctum`, & interior/banner **Balai Guild** + **Kantor Pemerintah** |
 
-### 2.7 Item Drop, Shader & Aset Sumber Cadangan (`Ide Game\`)
-- **Item 3D (`res://assets/models/items/`, `11 .glb`):** `potion_s.glb`, `potion_m.glb`, `potion_l.glb`, `food_apple.glb`, `food_berries.glb`, `food_carrot.glb`, `food_pumpkin.glb`, `gold_coin.glb`, `pet_egg.glb`, `reset_scroll.glb`, `starlight_gems.glb`.
-- **Material & Shader (`res://assets/materials/`):** `toon_base.gdshader` sudah dibuat & siap dikembangkan (tambah *Starlight Glow* untuk senjata Tier 4).
-- **Aset Sumber Tambahan di Root `C:\Users\ADMIN\Documents\Create Game\Ide Game\` *(Belum diimpor ke Godot — opsional)*:**
-  - `Starlight.svg` *(11.8 MB vector logo/artwork — siap dirasterisasi ke `res://assets/ui/` untuk logo Main Menu!)*
+### 2.7 Item Drop, Shader, Logo Resmi & Aset Sumber Cadangan (`Ide Game\`)
+- **Logo & Ikon Resmi (`res://assets/ui/` — ✅ SUDAH TERSEDIA & TERPASANG):**
+  - `res://assets/ui/logo/starlight_tales_logo.png` (`929×593 px`, 32-bit ARGB transparan) — **Logo Utama Resmi** (*Main Menu*, *Splash Screen*, & materi promosi: bulan sabit emas + kristal bintang biru bersayap + tipografi emas **STARLIGHT** & pita biru **TALES**).
+  - `res://assets/ui/logo/starlight_tales_icon.png` (`512×512 px`) & `res://icon.png` (`config/icon` di `project.godot`) — **Ikon Aplikasi / Launcher Resmi** (bingkai emas berukir + kristal bintang biru bersayap di langit malam).
+  - `res://assets/ui/logo_starlight.png` (`1024×260 px`, 32-bit ARGB transparan) — Variasi banner horizontal ringkas.
+- **Item 3D (`res://assets/models/items/`, `11+ .glb`):** `potion_s/m/l.glb`, `food_apple/berries/carrot/pumpkin.glb`, `gold_coin.glb`, `pet_egg.glb`, `reset_scroll.glb`, `starlight_gems.glb` *(plus material tempa & gem 3D v3.0)*.
+- **Material & Shader (`res://assets/materials/`):** `toon_base.gdshader` & `weapon_enhance_aura.gdshader`.
+- **Aset Sumber Tambahan di Root `C:\Users\ADMIN\Documents\Create Game\Ide Game\` *(Belum diimpor ke Godot — arsip sumber)*:**
+  - `Starlight.svg` *(12.1 MB arsip vektor sumber di luar repo Git)*
   - `Kael.vroid`, `Lyra.vroid`, `Kael.xwear`, `AvatarSample_A.vrm`, `AvatarSample_C.vrm` *(sumber VRoid Studio untuk iterasi kostum/rambut masa depan)*
   - `frieren model.blend` / `.fbx` & `stark.blend` / `.fbx` *(model anime referensi/cameo opsional — perhatikan hak cipta bila dirilis komersial; gunakan hanya sebagai referensi atau pengujian lokal)*
   - `craftpix-781618-free-tree-3d-low-poly-pack.zip` *(variasi pohon cadangan)*
@@ -102,6 +106,7 @@ Seluruh kebutuhan senjata untuk **21 Job (Tier 1–4)** sudah tersedia dalam `.g
 - **NPC Beranimasi KayKit (6 `.glb` + 32 animasi):** Siap langsung untuk 6 Mentor Cabang Job di Balai Guild & penjaga kota.
 - **Monster & Boss Beranimasi (10 `.glb`):** Seluruh mob inti (`slime`, `frog`, `rat`, `snake`, `snake_boss`, `spider`, `wasp`, `bat`, `skeleton`, `dragon`) beranimasi & material BSDF utuh.
 - **Pet & Mount (9 `.glb`):** `pet_slime/bat/dragon_t1..t3.glb` + `MountSeatSocket`.
+- **Logo & Ikon Resmi (`res://assets/ui/logo/` + `res://icon.png`):** `starlight_tales_logo.png` (`929×593` transparan untuk Main Menu), `starlight_tales_icon.png` (`512×512`) & `res://icon.png` (terdaftar di `project.godot`), plus banner `logo_starlight.png` (`1024×260`).
 - **Senjata 4-Tier (53 model PBR)**, **Item Drop (11 `.glb`)**, **Lingkungan 6 Zona (79 model)**, **`toon_base.gdshader`**, & **4 VFX Dasar Phase 3** (`SlashArc`, `Projectile`, `AoERing`, `FloatingDamage`).
 
 ### 3.2 🔧 B — Sudah Ada di Lokal, WAJIB Di-Update / Upgrade Sebelum Masuk Gameplay
@@ -111,7 +116,7 @@ Seluruh kebutuhan senjata untuk **21 Job (Tier 1–4)** sudah tersedia dalam `.g
 4. **`player_starlight_styled.glb` (`characters/`):** Haluskan ujung dagu + pasang 7 animasi & 4 socket bila diaktifkan sebagai preset/kostum *Awakened Hero*.
 5. **Props 2017 (`Dummy`, `Target`, `TargetWithArrows`, `Bridge`, `Well`, `AnimatedChest`):** Konversi material Blender 2017 lama ke single `Principled BSDF` via Blender CLI untuk **Training Ground & Treasure Chest** (Phase 4).
 6. **Ekspansi Bioma, Crops, Kota & Dungeon (`Ide Game\` mentah):** Ekspor `.glb` selektif untuk 16 tanaman `Nature Crops` (`Wheat`–`Watermelon`), bangunan `RTS Level 2–3` & `Farm/Mine/Storage`, 3 bioma `Ultimate Nature` (`Autumn`, `Snow`, `Desert/Palm`), & prop interior `KayKit Dungeon` (`bed`, `table`, `shelves`, `keg`, `key`, `bottle`).
-7. **`Starlight.svg` (`Ide Game\`, 11.8 MB):** Rasterisasi menjadi `res://assets/ui/logo_starlight.png` (`1024px`) untuk `MainMenu.tscn`.
+*(Catatan: Logo resmi `starlight_tales_logo.png`, `starlight_tales_icon.png`, `logo_starlight.png`, & `res://icon.png` sudah selesai dibuat dan dipindahkan ke Kategori 3.1 Siap Pakai!)*
 
 ### 3.3 ❌ C — Belum Ada di Lokal (Wajib Dibuat / Diunduh)
 1. **Shader & VFX Sistem Tempa & Loot (Godot 4.7.2 — Phase 4–5):**

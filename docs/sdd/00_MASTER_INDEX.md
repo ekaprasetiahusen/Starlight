@@ -8,6 +8,7 @@
 | Field | Nilai |
 | :--- | :--- |
 | **Judul Resmi Game** | **Starlight Tales** *(terkunci)* |
+| **Logo & Ikon Resmi** | Title Logo: `res://assets/ui/logo/starlight_tales_logo.png` (`929×593` ARGB transparan — bulan sabit emas, kristal bintang biru bersayap, tipografi emas **STARLIGHT** + pita biru **TALES**)<br>App Icon: `res://assets/ui/logo/starlight_tales_icon.png` (`512×512`) & `res://icon.png` (`config/icon`)<br>Horizontal Banner: `res://assets/ui/logo_starlight.png` (`1024×260`) |
 | **Konsep Cerita** | Pendatang baru tiba di Dunia Starlight — mulai di **Hutan Starlight (`StarlightForest`)**, lalu masuk ke **Kota `SunnyHarbor`** (Balai Guild & Kantor Pemerintah) |
 | **Genre** | **Full-Scale 3D Stylized Fantasy Open-Field Action RPG** (Real-Time Non Turn-Based, MMORPG-Grade Systems ala Celestia Luna) |
 | **Skala Game (SDD v3.0)** | **Multi-Preset Gender & 3 Ras**, **11-Slot Gear + 6-Slot Kostum Set Modular**, **4-Tier Job (21 Job, 45 Skill)**, **Hunting Loot 6 Rarity + Random Affixes**, **Tempa Senjata/Armor `+1`–`+7` (`+10`) Menyala + Gem Socket**, **Crafting/Farming/Cooking**, **4 Pet Universal + Mount**, **9 Zona Open-Field + 3 Instanced Dungeon + World Boss + Starlight Tower (50 Lantai)** |

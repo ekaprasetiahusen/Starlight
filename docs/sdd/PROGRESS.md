@@ -5,7 +5,7 @@
 ---
 
 ## Status Global
-- **Terakhir Diperbarui:** `2026-12-15`
+- **Terakhir Diperbarui:** `2026-12-16`
 - **Fase Aktif:** `Phase 4 — World Zones (6 Maps), 6-Rarity Hunting Loot, 11-Slot Gear/Costume, Quests & Training Ground (SDD v3.0)`
 - **Last Completed Phase:** `Phase 3 — Main Menu, 3D Character Creation, Settings/Store Modals, Player Movement, Real-Time Combat & HUD (Verified 0 Errors in Godot 4.7.2)`
 - **Target Repo:** `https://github.com/ekaprasetiahusen/Starlight.git`
@@ -67,6 +67,7 @@
 ## Log Keputusan & Issue Terbuka
 - `2026-12-14`: SDD modular selesai dibuat & Phase 0 ter-commit (`20f8a81`).
 - `2026-12-15`: Prototipe karakter prosedural Blender lama dihapus; diganti permanen dengan pipeline **VRoid Studio 2.17.1** (`player_fighter/rogue/mage_m/f.glb`, commit `faaa5a2`). Kesiapan aset 3D kini **~99%**.
+- `2026-12-16`: **Logo & Ikon Resmi Starlight Tales** (`assets/ui/logo/starlight_tales_logo.png` `929×593`, `starlight_tales_icon.png` `512×512`, `res://icon.png`, & `logo_starlight.png`) terintegrasi ke SDD, `project.godot`, dan `MainMenuController.gd`.
 - **Catatan Prototipe `player_starlight_styled.glb`:** Sudah terimpor di Godot (`0 errors`), namun jika ingin dijadikan model playable (bukan sekadar prototipe), ujung dagu perlu dihaluskan agar tidak terlalu lancip ke bawah + perlu ditambah 7 klip animasi gameplay & 4 socket.
 - **Gap Tersisa (Non-Blocker untuk Phase 2–6):**
   1. **UI 2D (`res://assets/ui/`):** Masih kosong (ada `Starlight.svg` di root `Ide Game\` untuk logo); Phase 2–6 memakai fallback `StyleBoxFlat` pastel, dipoles Figma di Phase 7.
