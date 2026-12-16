@@ -74,6 +74,19 @@ checks = [
     ("pets/pet_puglin_t1.glb", 4, False, False, None),
     ("pets/pet_puglin_t2.glb", 4, True,  False, None),
     ("pets/pet_puglin_t3.glb", 4, True,  False, None),
+    # 7 Mythic Dragon Weapons (1 per Job weapon class + Dragon Shield)
+    ("weapons/weapon_dragon_sword.glb",      0, False, False, (1.80, 2.30)),
+    ("weapons/weapon_dragon_shield.glb",     0, False, False, (1.05, 1.50)),
+    ("weapons/weapon_dragon_greataxe.glb",   0, False, False, (1.90, 2.40)),
+    ("weapons/weapon_dragon_bow.glb",        0, False, False, (1.80, 2.30)),
+    ("weapons/weapon_dragon_dagger.glb",     0, False, False, (1.15, 1.60)),
+    ("weapons/weapon_dragon_staff.glb",      0, False, False, (2.15, 2.65)),
+    ("weapons/weapon_dragon_holy_staff.glb", 0, False, False, (2.15, 2.65)),
+    # Normalized Quaternius Weapons (formerly 4.28m-6.59m, now uniform KayKit scale)
+    ("weapons/claymore.glb",                 0, False, False, (1.80, 2.60)),
+    ("weapons/axe_double.glb",               0, False, False, (1.80, 2.50)),
+    ("weapons/bow_golden.glb",               0, False, False, (1.70, 2.30)),
+    ("weapons/shield_celtic_golden.glb",     0, False, False, (1.05, 1.55)),
     # Upgrade, Gem & Key Items
     ("items/starlight_stone.glb",    0, False, False, None),
     ("items/starlight_core.glb",     0, False, False, None),
@@ -102,9 +115,11 @@ for rel, min_anims, expect_mount, expect_4sock, dim_rng in checks:
         continue
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=full)
-    for o in list(bpy.data.objects):
-        if o.type == 'MESH' and o.name.startswith("Icosphere") and o.parent is None and len(bpy.data.objects) > 2:
-            bpy.data.objects.remove(o, do_unlink=True)
+    has_arm = any(o.type == 'ARMATURE' for o in bpy.data.objects)
+    if has_arm:
+        for o in list(bpy.data.objects):
+            if o.type == 'MESH' and o.name.startswith("Icosphere") and o.parent is None and len(bpy.data.objects) > 2:
+                bpy.data.objects.remove(o, do_unlink=True)
     acts = sorted([a.name for a in bpy.data.actions])
     objs = [o.name for o in bpy.data.objects]
     has_mount = any("MountSeatSocket" in n for n in objs)

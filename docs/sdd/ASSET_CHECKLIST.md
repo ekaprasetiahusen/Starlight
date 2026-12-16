@@ -1,6 +1,6 @@
 # Master Asset Monitoring Checklist — **Starlight Tales** (SDD v3.0)
 
-> **Terakhir Diperbarui:** 2026-12-16 *(Pasca-Paket Penyelesaian Aset Penuh & Audio CC0 — 53/53 PASS Blender + 0 Errors Godot 4.7.2)*  
+> **Terakhir Diperbarui:** 2026-12-16 *(Pasca-Penambahan 7 Senjata Mythic Naga & Normalisasi 8 Senjata Quaternius — 85/85 PASS Blender + 0 Errors Godot 4.7.2)*  
 > **Lokasi Proyek:** `C:\Users\ADMIN\Documents\Create Game\Ide Game\Starlight Tales`
 
 ---
@@ -23,7 +23,7 @@
 
 ---
 
-## Domain 1 — Model 3D (`assets/models/` — 315 Model)
+## Domain 1 — Model 3D (`assets/models/` — 336 Model)
 
 | Item / Kelompok Aset | Jumlah | Prioritas | Status | Catatan & Quality Gate |
 | :--- | :-: | :-: | :-: | :--- |
@@ -39,7 +39,7 @@
 | NPC Beranimasi KayKit (`Knight..Mage` + 3 shared rigs) | 9 | P0 | `[x] 3` | 32 animasi siap pakai untuk Job Master, Guild, Gov, Shopkeeper |
 | Monster & Boss (`slime..dragon`, `imp`, `puglin`) | 12 | P0 | `[x] 3` | Seluruh 12 monster beranimasi 4 klip combat & BSDF bersih |
 | Pet Universal & Mount (`slime`, `bat`, `dragon`, `puglin` T1–T3) | 12 | P0 | `[x] 3` | 4 lini Pet lengkap + `MountSeatSocket` di T2 & T3 |
-| Senjata & Perisai 4-Tier (`weapons/`) | 53 | P0 | `[★] 4` | Seluruh senjata 21 Job Tier 1–4 siap & terpasang ke `Right/LeftHandSocket` |
+| Senjata & Perisai 4-Tier + **7 Senjata Mythic Naga** (`weapons/`) | 60 | P0 | `[★] 4` | 53 senjata 4-Tier (8 Quaternius telah dinormalisasi) + **7 Senjata Naga kustom (`weapon_dragon_sword`, `shield`, `greataxe`, `bow`, `dagger`, `staff`, `holy_staff`)**, skala seragam `1.28–2.55m` |
 | Item Drop, Material Tempa, Gem & Kunci (`items/`) | 21 | P0 | `[x] 3` | 11 item dasar + 5 material tempa/kunci + 5 gem socket |
 | Lingkungan 6 Zona Inti (`env_nature` 26, `env_town` 49, `env_ruins` 33) | 108 | P0 | `[x] 3` | Props 2017 BSDF-fixed + RTS Lv.2–3 sudah siap |
 | Lingkungan Ekspansi (`env_crops` 20, `env_biomes` 28, `env_interior` 23) | 71 | P2 | `[x] 3` | 20 tanaman Farm, 3 bioma (Autumn/Snow/Desert), & 23 interior Dungeon |

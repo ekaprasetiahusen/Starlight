@@ -70,12 +70,12 @@ Semua 3 jalur evolusi Pet sudah selesai dibuat dan diverifikasi dengan `MountSea
 - **Moon Wing:** `pet_bat_t1.glb` → `pet_bat_t2.glb` *(Mount)* → `pet_bat_t3.glb` *(Awakened Mount)*
 - **Luna Drake:** `pet_dragon_t1.glb` → `pet_dragon_t2.glb` *(Mount)* → `pet_dragon_t3.glb` *(Awakened Mount)*
 
-### 2.5 Senjata & Perisai 4-Tier (`53 Model`) — `res://assets/models/weapons/`
-Seluruh kebutuhan senjata untuk **21 Job (Tier 1–4)** sudah tersedia dalam `.gltf`/`.glb` PBR:
-- **Pedang, Greatsword & Perisai (Fighter/Knight/Paladin/Crusader):** `sword_A..E.gltf`, `sword_golden.glb`, `claymore.glb`, `shield_A..C.gltf`, `shield_badge_color.gltf`, `shield_round_color.gltf`, `shield_square_color.gltf`, `shield_celtic_golden.glb`
-- **Kapak, Palu & Tombak (Warrior/Gladiator/Destroyer):** `axe_A..C.gltf`, `axe_2handed.gltf`, `axe_double.glb`, `hammer_A..C.gltf`, `hammer_double.glb`, `spear_A.gltf`, `halberd.gltf`, `scythe.glb`
-- **Busur, Belati & Fist (Rogue/Ranger/Sniper/Hawkeye/Assassin/Shadow/Phantom):** `bow_A.gltf`, `bow_A_withString.gltf`, `bow_B.gltf`, `bow_B_withString.gltf`, `bow_withString.gltf`, `bow_golden.glb`, `bow_evil.glb`, `crossbow_2handed.gltf`, `arrow_A..B.gltf`, `quiver.gltf`, `dagger.gltf`, `dagger_A..B.gltf`, `fistweapon_A..B.gltf`
-- **Tongkat & Buku Sihir (Mage/Wizard/Archmage/Starweaver/Cleric/Bishop/Saint):** `staff.gltf`, `staff_A..B.gltf`, `wooden_staff.glb`, `ice_staff.glb`, `staff_holy.glb`, `wand.gltf`, `wand_A.gltf`, `spellbook_open.gltf`
+### 2.5 Senjata & Perisai 4-Tier + 7 Senjata Mythic Naga (`60 Model`) — `res://assets/models/weapons/`
+Seluruh kebutuhan senjata untuk **21 Job (Tier 1–4)** + seri Mythic Naga sudah tersedia dalam `.gltf`/`.glb` PBR dengan skala seragam `1.28–2.55m` (8 file Quaternius telah dinormalisasi):
+- **Pedang, Greatsword & Perisai (Fighter/Knight/Paladin/Crusader):** `sword_A..E.gltf`, `sword_golden.glb`, `claymore.glb`, **`weapon_dragon_sword.glb`**, `shield_A..C.gltf`, `shield_badge_color.gltf`, `shield_round_color.gltf`, `shield_square_color.gltf`, `shield_celtic_golden.glb`, **`weapon_dragon_shield.glb`**
+- **Kapak, Palu & Tombak (Warrior/Gladiator/Destroyer):** `axe_A..C.gltf`, `axe_2handed.gltf`, `axe_double.glb`, **`weapon_dragon_greataxe.glb`**, `hammer_A..C.gltf`, `hammer_double.glb`, `spear_A.gltf`, `halberd.gltf`, `scythe.glb`
+- **Busur, Belati & Fist (Rogue/Ranger/Sniper/Hawkeye/Assassin/Shadow/Phantom):** `bow_A.gltf`, `bow_A_withString.gltf`, `bow_B.gltf`, `bow_B_withString.gltf`, `bow_withString.gltf`, `bow_golden.glb`, `bow_evil.glb`, **`weapon_dragon_bow.glb`**, `crossbow_2handed.gltf`, `arrow_A..B.gltf`, `quiver.gltf`, `dagger.gltf`, `dagger_A..B.gltf`, **`weapon_dragon_dagger.glb`**, `fistweapon_A..B.gltf`
+- **Tongkat & Buku Sihir (Mage/Wizard/Archmage/Starweaver/Cleric/Bishop/Saint):** `staff.gltf`, `staff_A..B.gltf`, `wooden_staff.glb`, `ice_staff.glb`, **`weapon_dragon_staff.glb`**, `staff_holy.glb`, **`weapon_dragon_holy_staff.glb`**, `wand.gltf`, `wand_A.gltf`, `spellbook_open.gltf`
 
 ### 2.6 Lingkungan 6 Zona Map (`79 Model`)
 | Folder (`res://assets/models/`) | Jumlah | File Kunci yang Sudah Siap | Dipakai pada Zona |
@@ -101,8 +101,8 @@ Seluruh kebutuhan senjata untuk **21 Job (Tier 1–4)** sudah tersedia dalam `.g
 
 ## 3. Audit Ulang Status Aset SDD v3.0: Siap vs Tersisa (Pasca-Asset Upgrade Pack)
 
-### 3.1 ✅ A — Sudah Ada, Terverifikasi (`66/66 PASS` Blender + `0 Errors` Godot 4.7.2) & Siap Pakai Langsung
-- **Total Model 3D di `Starlight Tales\assets\models\` (`329 Model`):**
+### 3.1 ✅ A — Sudah Ada, Terverifikasi (`85/85 PASS` Blender + `0 Errors` Godot 4.7.2) & Siap Pakai Langsung
+- **Total Model 3D di `Starlight Tales\assets\models\` (`336 Model`):**
   - **Karakter Player & Aksesoris (`34 .glb`):** 6 VRoid Chibi (`player_fighter/rogue/mage_m/f.glb`, proporsi 3-zona chibi + warna kostum per-Job), 4 Ras Fantasi berpakaian fantasi penuh (`player_elf_m/f.glb`, `player_orc_m/f.glb`, 65 bone, `1.48–1.55m`), 2 Stylized Anime Chibi orisinal (`player_vanguard_m.glb`, `player_sage_f.glb`, 60–61 bone, 16 ShapeKeys), `player_starlight_styled.glb` (135 bone, ujung dagu halus), 6 KayKit NPC + 3 rig animasi (32 anims), 4 rambut modular anime halus, & **8 aksesori 6-slot terpolishing** (`hat_cat_ears`, `hat_wizard_star`, `knight_helmet`, `crown_starlight`, `bandana_rogue`, `wing_starlight`, `wing_angel`, `cape_royal`). Seluruh 13 model karakter Player kini memiliki **12 animasi penuh** (`Idle`, `Run`, `Walk`, `Jump`, `Attack_Melee`, `Attack_Bow`, `Attack_Cast`, `Dash`, `Hit_React`, `Death`, `Victory`, `Sit_Mount`) & **4 socket terkalibrasi**.
   - **NPC Kota, Hutan & Mentors (`18 .glb` di `npcs/`):**
     * **8 NPC Chibi Unik *(Non-Player Assets — `tools/build_unique_chibi_npcs.py` — 100% wajah/siluet berbeda dari karakter utama!)***: `npc_arena_captain.glb`, `npc_arcane_elder.glb` (Anime Chibi 60–61 bone, 16 ShapeKeys), `npc_town_guard.glb`, `npc_dwarf_smith.glb`, `npc_tower_wizard.glb`, `npc_hunter_master.glb`, `npc_relic_trader.glb`, & `npc_village_elder.glb` (swapped bearded elder head dari `extra heads/`) — seluruhnya punya 4 socket & 3–4 animasi (`Idle`/`Talk`/`Wave`+`Work`).
@@ -110,7 +110,7 @@ Seluruh kebutuhan senjata untuk **21 Job (Tier 1–4)** sudah tersedia dalam `.g
     * **4 NPC Ras Fantasi:** `Elf_Male/Female`, `Orc_Male/Female` — berpakaian fantasi penuh, 12 animasi & 4 socket.
   - **Monster & Boss Chibi Smooth (`12 .glb` di `monsters/` — `tools/chibify_and_smooth_monsters.py`):** Seluruh 12 monster (`slime` **Biru Muda Air `#4ED8FF` glossy**, `frog`, `rat`, `snake`, `snake_boss`, `spider`, `wasp`, `bat`, `skeleton`, `dragon`, `puglin`, `imp`) sudah di-chibify (`0.48m–1.90m`), di-weld + Catmull-Clark Subdivision + Smooth Shading agar bulat halus tanpa sudut kasar, dengan seluruh animasi combat tetap utuh (**74/74 PASS**).
   - **Pet Universal & Mount (`12 .glb` di `pets/`):** 4 lini Pet lengkap (`pet_slime`, `pet_bat`, `pet_dragon`, & **`pet_puglin_t1..t3.glb`** dengan mahkota, pelana, sayap, & `MountSeatSocket` di T2/T3).
-  - **Senjata 4-Tier (`53 model` di `weapons/`):** Mencakup seluruh 21 Job Tier 1–4.
+  - **Senjata 4-Tier + 7 Senjata Mythic Naga (`60 model` di `weapons/`):** Mencakup seluruh 21 Job Tier 1–4, 8 senjata Quaternius dinormalisasi ke skala KayKit (`1.30–2.55m`), plus **7 Senjata Naga kustom (`weapon_dragon_sword`, `weapon_dragon_shield`, `weapon_dragon_greataxe`, `weapon_dragon_bow`, `weapon_dragon_dagger`, `weapon_dragon_staff`, `weapon_dragon_holy_staff`)**.
   - **Item Drop, Tempa, Gem & Kunci (`21 .glb` di `items/`):** 11 item dasar + **10 item SDD v3.0** (`starlight_stone`, `starlight_core`, `protection_scroll`, `dungeon_key`, `monster_essence`, `gem_ruby`, `gem_sapphire`, `gem_emerald`, `gem_topaz`, `gem_diamond`).
   - **Dunia, Kota, Bioma, Crops & Interior (`179 model`):** `env_nature` (26), `env_town` (49 — termasuk props 2017 BSDF-fixed `training_dummy`, `archery_target*`, `town_bridge`, `town_well`, `town_banner_2017` + 20 bangunan RTS Lv.2–3), `env_ruins` (33 — termasuk `animated_chest`, `book_open`, `candelabrum_tall`), **`env_crops` (20 tanaman Starlight Farm)**, **`env_biomes` (28 model Autumn/Snow/Desert)**, & **`env_interior` (23 prop KayKit Dungeon 1.1)**.
 - **Logo & Ikon Resmi (`res://assets/ui/logo/` + `res://icon.png`):** `starlight_tales_logo.png` (`929×593` transparan untuk Main Menu), `starlight_tales_icon.png` (`512×512`) & `res://icon.png` (terdaftar di `project.godot`), plus banner `logo_starlight.png` (`1024×260`).

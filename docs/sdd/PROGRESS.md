@@ -7,7 +7,7 @@
 ## Status Global
 - **Terakhir Diperbarui:** `2026-12-16`
 - **Fase Aktif:** `Phase 4 — World Zones (6 Maps), 6-Rarity Hunting Loot, 11-Slot Gear/Costume, Quests & Training Ground (SDD v3.0)`
-- **Last Completed Phase:** `Phase 3 + SDD v3.0 Full Asset & Audio Pack (329 Model 3D termasuk 14 NPC Chibi Unik, Shader Tempa +1..+10, 9 VFX, Logo/Icon Resmi, 23 BGM + 24 SFX CC0 — Verified 66/66 PASS Blender & 0 Errors Godot 4.7.2)`
+- **Last Completed Phase:** `Phase 3 + SDD v3.0 Full Asset & Audio Pack (336 Model 3D termasuk 14 NPC Chibi Unik & 7 Senjata Mythic Naga, Shader Tempa +1..+10, 9 VFX, Logo/Icon Resmi, 23 BGM + 24 SFX CC0 — Verified 85/85 PASS Blender & 0 Errors Godot 4.7.2)`
 - **Target Repo:** `https://github.com/ekaprasetiahusen/Starlight.git`
 - **Godot Project Path:** `C:\Users\ADMIN\Documents\Create Game\Ide Game\Starlight Tales`
 - **Godot Console CLI:** `C:\Users\ADMIN\Documents\Aplikasi\Godot_v4.7.2-stable_win64_console.exe` (`4.7.2.stable.official.ed1daf0bf`, wrapper `tools\godot_console.cmd`)
@@ -77,6 +77,7 @@
 - `2026-12-16`: **6 NPC Human Chibi (`assets/models/npcs/npc_*.glb`) selesai & terverifikasi** (`npc_guild_master`, `npc_governor`, `npc_blacksmith`, `npc_quest_receptionist`, `npc_potion_merchant`, `npc_forest_guide`) mengikuti 100% standar VRoid Chibi 2.85 kepala (91–135 bone, 58 ShapeKeys, 4 socket, animasi `Idle`/`Talk`/`Wave`+`Work`) — total **321 model 3D**, lulus **59/59 PASS** di Blender CLI & **0 errors** di Godot 4.7.2 `--headless --import`.
 - `2026-12-16`: **8 NPC Chibi Unik Non-Player (`assets/models/npcs/npc_*.glb`) selesai & terverifikasi** (`npc_arena_captain`, `npc_arcane_elder`, `npc_town_guard`, `npc_dwarf_smith`, `npc_tower_wizard`, `npc_hunter_master`, `npc_relic_trader`, `npc_village_elder` — wajah/siluet 100% berbeda dari karakter utama VRoid) — total **329 model 3D**, lulus **66/66 PASS** di Blender CLI & **0 errors** di Godot 4.7.2!
 - `2026-12-16`: **12 Monster Chibi Smooth & Aqua Water-Blue Slime selesai & terverifikasi** (`tools/chibify_and_smooth_monsters.py`: normalisasi tinggi Chibi `0.48m–1.90m`, weld vertex + Subsurf + Smooth Shading mulus, `slime.glb` diubah ke biru muda air `#4ED8FF` berkilau) — **74/74 PASS** Blender CLI & **0 errors** Godot 4.7.2 (`--headless --import` + `verify_phase3.gd`).
+- `2026-12-16`: **7 Senjata Mythic Bertema Naga & Normalisasi 8 Senjata Quaternius selesai & terverifikasi** (`tools/build_dragon_weapons.py`: `weapon_dragon_sword`, `weapon_dragon_shield`, `weapon_dragon_greataxe`, `weapon_dragon_bow`, `weapon_dragon_dagger`, `weapon_dragon_staff`, `weapon_dragon_holy_staff` + normalisasi `claymore..shield_celtic_golden` ke `1.30–2.55m`, total **60 senjata / 336 model 3D**) — lulus inspeksi visual studio + **85/85 PASS** Blender CLI & **0 errors** Godot 4.7.2 (`--headless --import` + `verify_phase3.gd`).
 - **Gap Tersisa (Non-Blocker untuk Phase 4–6):**
   1. **UI 2D Figma (`res://assets/ui/`):** Logo & ikon resmi sudah terpasang; 12 frame Figma + ikon skill/job/gear/gem dipoles di Phase 7.
   2. **Voice Karakter & Kostum 3D Opsi 2 *(Opsional Phase 8+)*:** Dapat ditambahkan belakangan tanpa mengubah arsitektur utama.
