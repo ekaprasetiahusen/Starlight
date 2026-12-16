@@ -1,8 +1,8 @@
 # 03 — Asset Inventory & Tool Pipeline Specification (**Starlight Tales**)
 
-> **Terakhir Diperbarui:** 2026-12-16 (Sinkronisasi penuh pasca-SDD v3.0 Asset Upgrade Pack — **315 model 3D `.glb`/`.gltf`**, 2 shader, 9 VFX, logo PNG, & 18 file audio terverifikasi `0 errors` di Godot 4.7.2)
+> **Terakhir Diperbarui:** 2026-12-16 (Sinkronisasi penuh pasca-SDD v3.0 Asset Upgrade Pack + 6 NPC Human Chibi — **321 model 3D `.glb`/`.gltf`**, 2 shader, 9 VFX, logo/ikon resmi, & audio CC0 terverifikasi `59/59 PASS` Blender & `0 errors` Godot 4.7.2)
 
-Dokumen ini mendefinisikan alur kerja otomatis antar aplikasi lokal (**VRoid Studio 2.17.1**, **Blender 5.3.0**, **Godot 4.7.2**, **Figma Desktop + MCP**, **Audacity**, **Git**) serta inventaris eksak **315 model 3D `.glb`/`.gltf` terverifikasi**, **2 shader**, **9 VFX scene**, **logo transparan**, dan **18 file audio** yang sudah siap pakai di `C:\Users\ADMIN\Documents\Create Game\Ide Game\Starlight Tales\assets\`.
+Dokumen ini mendefinisikan alur kerja otomatis antar aplikasi lokal (**VRoid Studio 2.17.1**, **Blender 5.3.0**, **Godot 4.7.2**, **Figma Desktop + MCP**, **Audacity**, **Git**) serta inventaris eksak **321 model 3D `.glb`/`.gltf` terverifikasi**, **2 shader**, **9 VFX scene**, **logo/ikon resmi**, dan **audio CC0** yang sudah siap pakai di `C:\Users\ADMIN\Documents\Create Game\Ide Game\Starlight Tales\assets\`.
 
 ---
 
@@ -101,10 +101,12 @@ Seluruh kebutuhan senjata untuk **21 Job (Tier 1–4)** sudah tersedia dalam `.g
 
 ## 3. Audit Ulang Status Aset SDD v3.0: Siap vs Tersisa (Pasca-Asset Upgrade Pack)
 
-### 3.1 ✅ A — Sudah Ada, Terverifikasi (`42/42 PASS` Blender + `0 Errors` Godot 4.7.2) & Siap Pakai Langsung
-- **Total Model 3D di `Starlight Tales\assets\models\` (`315 Model`):**
+### 3.1 ✅ A — Sudah Ada, Terverifikasi (`59/59 PASS` Blender + `0 Errors` Godot 4.7.2) & Siap Pakai Langsung
+- **Total Model 3D di `Starlight Tales\assets\models\` (`321 Model`):**
   - **Karakter Player & Aksesoris (`34 .glb`):** 6 VRoid Chibi (`player_fighter/rogue/mage_m/f.glb`, proporsi 3-zona chibi + warna kostum per-Job), 4 Ras Fantasi berpakaian fantasi penuh (`player_elf_m/f.glb`, `player_orc_m/f.glb`, 65 bone, `1.48–1.55m`), 2 Stylized Anime Chibi orisinal (`player_vanguard_m.glb`, `player_sage_f.glb`, 60–61 bone, 16 ShapeKeys), `player_starlight_styled.glb` (135 bone, ujung dagu halus), 6 KayKit NPC + 3 rig animasi (32 anims), 4 rambut modular anime halus, & **8 aksesori 6-slot terpolishing** (`hat_cat_ears`, `hat_wizard_star`, `knight_helmet`, `crown_starlight`, `bandana_rogue`, `wing_starlight`, `wing_angel`, `cape_royal`). Seluruh 13 model karakter Player kini memiliki **12 animasi penuh** (`Idle`, `Run`, `Walk`, `Jump`, `Attack_Melee`, `Attack_Bow`, `Attack_Cast`, `Dash`, `Hit_React`, `Death`, `Victory`, `Sit_Mount`) & **4 socket terkalibrasi**.
-  - **NPC Ras Fantasi (`4 .glb` di `npcs/`):** `Elf_Male/Female`, `Orc_Male/Female` — berpakaian fantasi penuh, 12 animasi & 4 socket.
+  - **NPC Kota & Hutan (`10 .glb` di `npcs/`):**
+    * **6 NPC Human Chibi *(Standar VRoid Chibi 2.85 Kepala — `tools/build_human_chibi_npcs.py`)***: `npc_guild_master.glb`, `npc_governor.glb`, `npc_blacksmith.glb` (+palu tempa & animasi `Work`), `npc_quest_receptionist.glb` (+buku quest), `npc_potion_merchant.glb` (+cat ears), & `npc_forest_guide.glb` — 91–135 bone, 58 Shape Keys, 4 socket, animasi `Idle`/`Talk`/`Wave`(+`Work`).
+    * **4 NPC Ras Fantasi:** `Elf_Male/Female`, `Orc_Male/Female` — berpakaian fantasi penuh, 12 animasi & 4 socket.
   - **Monster & Boss (`12 .glb` di `monsters/`):** 10 Quaternius + **`imp.glb` & `puglin.glb` (55 bone, kini beranimasi 4 klip combat: `Idle`, `Walk`, `Attack`, `Death`)**.
   - **Pet Universal & Mount (`12 .glb` di `pets/`):** 4 lini Pet lengkap (`pet_slime`, `pet_bat`, `pet_dragon`, & **`pet_puglin_t1..t3.glb`** dengan mahkota, pelana, sayap, & `MountSeatSocket` di T2/T3).
   - **Senjata 4-Tier (`53 model` di `weapons/`):** Mencakup seluruh 21 Job Tier 1–4.

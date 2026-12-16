@@ -1,7 +1,7 @@
 # Asset & Toolchain Audit — Post-Phase 1 Status (**Starlight Tales**)
 
 > **Tanggal Audit Awal:** 2026-12-14  
-> **Pembaruan Terakhir:** 2026-12-16 *(Pasca-SDD v3.0 Asset Upgrade Pack — Verifikasi **315 Model 3D**, 2 Shader, 9 VFX, Logo PNG, & 18 Audio dengan `0 errors` di Godot 4.7.2)*  
+> **Pembaruan Terakhir:** 2026-12-16 *(Pasca-SDD v3.0 Asset Upgrade Pack + 6 NPC Human Chibi + 23 BGM & 24 SFX CC0 — Verifikasi **321 Model 3D**, `59/59 PASS` Blender, `0 errors` di Godot 4.7.2)*  
 > **Lingkup:** Verifikasi seluruh toolchain lokal + audit inventaris aktual aset 3D, VFX, UI, & audio di `C:\Users\ADMIN\Documents\Create Game\Ide Game\Starlight Tales\assets\` dan folder mentah `Ide Game\`.
 
 ---
@@ -49,10 +49,11 @@ Seluruh aset di bawah ini **sudah dikonversi/dikurasi, diverifikasi via `tools/v
 
 ## 3. Daftar Status Aset SDD v3.0 (Pasca-Eksekusi Paket Upgrade Aset)
 
-### ✅ A — Sudah Selesai, Terverifikasi (`42/42 PASS` Blender + `0 Errors` Godot 4.7.2) & Siap Pakai
+### ✅ A — Sudah Selesai, Terverifikasi (`59/59 PASS` Blender + `0 Errors` Godot 4.7.2) & Siap Pakai
 - **Logo & Ikon Resmi (`res://assets/ui/logo/` + `res://icon.png`):** `starlight_tales_logo.png` (`929×593` transparan), `starlight_tales_icon.png` (`512×512`) + `res://icon.png` (`config/icon`), & `logo_starlight.png` (`1024×260`).
-- **315 Model 3D `.glb`/`.gltf`** lengkap di `assets/models/`:
-  - **13 Karakter Player beranimasi penuh** (`player_fighter/rogue/mage_m/f`, `player_elf_m/f`, `player_orc_m/f`, `player_vanguard_m`, `player_sage_f`, `player_starlight_styled`) — seluruhnya punya **7 animasi gameplay & 4 socket standar**.
+- **321 Model 3D `.glb`/`.gltf`** lengkap di `assets/models/`:
+  - **13 Karakter Player beranimasi penuh** (`player_fighter/rogue/mage_m/f`, `player_elf_m/f`, `player_orc_m/f`, `player_vanguard_m`, `player_sage_f`, `player_starlight_styled`) — seluruhnya punya **12 animasi gameplay & 4 socket standar**.
+  - **6 NPC Human Chibi (VRoid 2.85 Kepala — `npcs/npc_*.glb`):** `npc_guild_master`, `npc_governor`, `npc_blacksmith`, `npc_quest_receptionist`, `npc_potion_merchant`, `npc_forest_guide` (91–135 bone, 58 ShapeKeys, 4 socket, 3–4 animasi NPC `Idle`/`Talk`/`Wave`/`Work`).
   - **8 Aksesoris 6-slot** (`hat_*`, `wing_starlight`, `wing_angel`, `cape_royal`, `crown_starlight`, `bandana_rogue`), **6 NPC KayKit (32 anim)**, & **4 NPC Elf/Orc beranimasi**.
   - **12 Monster & Boss beranimasi** (termasuk `imp.glb` & `puglin.glb` 55 bone, 4 animasi combat).
   - **12 Evolusi Pet & Mount** (termasuk Pet #4 **`pet_puglin_t1/t2/t3.glb`** + `MountSeatSocket`).

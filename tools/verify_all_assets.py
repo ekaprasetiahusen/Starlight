@@ -36,6 +36,13 @@ checks = [
     ("characters/hair_bob.glb",      0, False, False, (0.35, 0.75)),
     ("characters/hair_ponytail.glb", 0, False, False, (0.35, 0.75)),
     ("characters/hair_long.glb",     0, False, False, (0.35, 0.78)),
+    # 6 Human Chibi NPCs (VRoid 2.85-head standard, 91-135 bones, 4 sockets, 3-4 NPC animations)
+    ("npcs/npc_guild_master.glb",       3, False, True, (1.35, 1.75)),
+    ("npcs/npc_governor.glb",           3, False, True, (1.35, 1.75)),
+    ("npcs/npc_blacksmith.glb",         4, False, True, (1.35, 1.75)),
+    ("npcs/npc_quest_receptionist.glb", 3, False, True, (1.35, 1.75)),
+    ("npcs/npc_potion_merchant.glb",    3, False, True, (1.35, 1.75)),
+    ("npcs/npc_forest_guide.glb",       3, False, True, (1.35, 1.75)),
     # Animated Clothed NPCs & Monsters
     ("npcs/Elf_Female.glb", 12, False, True, (1.35, 1.68)),
     ("npcs/Orc_Male.glb",   12, False, True, (1.35, 1.72)),
