@@ -31,7 +31,8 @@
 | Player VRoid Chibi Cowok (`player_fighter/rogue/mage_m.glb`) | 3 | P0 | `[★] 4` | Proporsi 3-zona (kaki 34.2%, lengan 0.35m, simetri 0.000m), 3 warna job kontras, **12 animasi** |
 | Player Stylized Chibi (`player_vanguard_m`, `player_sage_f`) | 2 | P2 | `[★] 4` | **12 animasi + terdaftar aktif di `CharacterCreation` & `Main.tscn`** |
 | Player Awakened Hero (`player_starlight_styled.glb`) | 1 | P2 | `[★] 4` | **12 animasi + terdaftar aktif di `CharacterCreation` & `Main.tscn`** |
-| Player & NPC Ras Fantasi (`player_elf/orc_m/f` + `npcs/`) | 8 | P2 | `[★] 4` | **Berpakaian fantasi penuh ter-skinning, skala `1.48–1.55m`, 12 animasi, aktif di `CharacterCreation`** |
+| Player Ras Elf (`player_elf_m/f.glb`) | 2 | P2 | `[★] 4` | **Berpakaian fantasi penuh ter-skinning, skala `1.48–1.52m`, 12 animasi, aktif di `CharacterCreation`** |
+| NPC Ras Fantasi — Elf & **Orc (Khusus NPC)** (`npcs/Elf_Male/Female`, `npcs/Orc_Male/Female`) | 4 | P0/P2 | `[x] 3` | **Orc ditetapkan khusus sebagai NPC (Blacksmith/Guard/Governor/Merchant), bukan Player**; berpakaian fantasi, 12 animasi & 4 socket |
 | Aksesoris Kepala (`hat_cat_ears`, `hat_wizard_star`, `knight_helmet`, `crown_starlight`, `bandana_rogue`) | 5 | P0 | `[★] 4` | **Skala seragam `0.38–0.49m`, polish halus, semua 5 aktif di `HeadAccessorySocket`** |
 | Aksesoris Punggung (`wing_starlight`, `wing_angel`, `cape_royal`) | 3 | P1 | `[★] 4` | **Skala `0.85–1.15m`, 100% simetri cermin X, aktif di `BackAccessorySocket`** |
 | Rambut Modular Anime (`hair_spiky`, `hair_bob`, `hair_ponytail`, `hair_long`) | 4 | P1 | `[x] 3` | **Dipoles helai rambut anime halus (`0.43–0.69m`)** |
@@ -49,7 +50,7 @@
 
 | Kelompok Animasi | Jumlah Klip | Prioritas | Status | Catatan |
 | :--- | :---: | :-: | :-: | :--- |
-| Player Penuh (13 karakter) | **12 klip** (`Idle`, `Run`, `Walk`, `Jump`, `Attack_Melee`, `Attack_Bow`, `Attack_Cast`, `Dash`, `Hit_React`, `Death`, `Victory`, `Sit_Mount`) | P0/P1 | `[★] 4` | Seluruh 12 klip lulus audit Blender & aktif terpanggil di `PlayerController.gd` |
+| Player Penuh (11 karakter / 7 preset) | **12 klip** (`Idle`, `Run`, `Walk`, `Jump`, `Attack_Melee`, `Attack_Bow`, `Attack_Cast`, `Dash`, `Hit_React`, `Death`, `Victory`, `Sit_Mount`) | P0/P1 | `[★] 4` | Seluruh 12 klip lulus audit Blender & aktif terpanggil di `PlayerController.gd` |
 | Monster & Pet (24 model) | 4 klip (`Idle`, `Walk`, `Attack`, `Death`) | P0 | `[x] 3` | Lulus audit Blender 53/53 PASS |
 | NPC KayKit (6 model) | 32 klip bersama | P0 | `[x] 3` | Siap untuk Phase 4 |
 

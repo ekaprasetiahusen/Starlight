@@ -7,8 +7,6 @@ const PRESET_PATHS: Dictionary = {
 	"styled_hero": "res://assets/models/characters/player_starlight_styled.glb",
 	"elf_m": "res://assets/models/characters/player_elf_m.glb",
 	"elf_f": "res://assets/models/characters/player_elf_f.glb",
-	"orc_m": "res://assets/models/characters/player_orc_m.glb",
-	"orc_f": "res://assets/models/characters/player_orc_f.glb",
 }
 
 var _model_instance: Node3D

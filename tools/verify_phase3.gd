@@ -35,12 +35,14 @@ func _run() -> void:
 		var packed: Resource = load(path)
 		_assert(packed is PackedScene, "Failed to load PackedScene: " + path)
 
-	# Verify all 13 player models, 8 accessories, 6 BGM .ogg tracks, & 24 SFX .wav files exist
+	# Verify all 11 player models (Orc is NPC-only!), 2 Orc NPCs, 8 accessories, 6 BGM .ogg tracks, & 24 SFX .wav files exist
 	var applier_script: GDScript = load("res://scripts/entities/CharacterAppearanceApplier.gd") as GDScript
 	_assert(applier_script != null, "Failed to load CharacterAppearanceApplier.gd")
-	for preset_key: String in ["vanguard_m", "sage_f", "styled_hero", "elf_m", "elf_f", "orc_m", "orc_f"]:
+	for preset_key: String in ["vanguard_m", "sage_f", "styled_hero", "elf_m", "elf_f"]:
 		var resolved: String = String(applier_script.call("resolve_model_path", "fighter", {"preset_id": preset_key}))
 		_assert(ResourceLoader.exists(resolved), "Missing preset model: " + resolved)
+	_assert(ResourceLoader.exists("res://assets/models/npcs/Orc_Male.glb"), "Missing NPC Orc_Male.glb")
+	_assert(ResourceLoader.exists("res://assets/models/npcs/Orc_Female.glb"), "Missing NPC Orc_Female.glb")
 	for base_j: String in ["fighter", "rogue", "mage"]:
 		for g: String in ["male", "female"]:
 			var r: String = String(applier_script.call("resolve_model_path", base_j, {"preset_id": "vroid_chibi", "gender": g}))

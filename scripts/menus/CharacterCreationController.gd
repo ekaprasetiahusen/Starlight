@@ -23,8 +23,6 @@ const CHARACTER_PRESETS: Array[Dictionary] = [
 	{"id": "styled_hero",   "preset_id": "styled_hero", "gender": "male",   "label": "Styled Hero"},
 	{"id": "elf_m",         "preset_id": "elf_m",       "gender": "male",   "label": "Elf Cowok"},
 	{"id": "elf_f",         "preset_id": "elf_f",       "gender": "female", "label": "Elf Cewek"},
-	{"id": "orc_m",         "preset_id": "orc_m",       "gender": "male",   "label": "Orc Cowok"},
-	{"id": "orc_f",         "preset_id": "orc_f",       "gender": "female", "label": "Orc Cewek"},
 ]
 const HEAD_ACCESSORIES: Array[Dictionary] = [
 	{"label": "Tanpa Topi", "path": ""},
@@ -142,7 +140,7 @@ func _build_ui() -> void:
 	dice_btn.pressed.connect(_on_random_name)
 	name_row.add_child(dice_btn)
 
-	lv.add_child(_section_label("2. Karakter & Ras (9 Preset / 13 Model)"))
+	lv.add_child(_section_label("2. Karakter & Ras (7 Preset / 11 Model)"))
 	var p_grid: GridContainer = GridContainer.new()
 	p_grid.columns = 3
 	p_grid.add_theme_constant_override("h_separation", 5)

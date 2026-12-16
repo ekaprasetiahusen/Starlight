@@ -15,8 +15,6 @@ checks = [
     ("characters/player_mage_f.glb",           12, False, True, (1.35, 1.65)),
     ("characters/player_elf_m.glb",            12, False, True, (1.35, 1.68)),
     ("characters/player_elf_f.glb",            12, False, True, (1.35, 1.68)),
-    ("characters/player_orc_m.glb",            12, False, True, (1.35, 1.72)),
-    ("characters/player_orc_f.glb",            12, False, True, (1.35, 1.68)),
     ("characters/player_vanguard_m.glb",       12, False, True, (1.25, 1.65)),
     ("characters/player_sage_f.glb",           12, False, True, (1.25, 1.65)),
     ("characters/player_starlight_styled.glb", 12, False, True, (1.35, 1.65)),
@@ -43,9 +41,10 @@ checks = [
     ("npcs/npc_quest_receptionist.glb", 3, False, True, (1.35, 1.75)),
     ("npcs/npc_potion_merchant.glb",    3, False, True, (1.35, 1.75)),
     ("npcs/npc_forest_guide.glb",       3, False, True, (1.35, 1.75)),
-    # Animated Clothed NPCs & Monsters
+    # Animated Clothed NPCs (Elf + Orc NPC-only) & Monsters
     ("npcs/Elf_Female.glb", 12, False, True, (1.35, 1.68)),
     ("npcs/Orc_Male.glb",   12, False, True, (1.35, 1.72)),
+    ("npcs/Orc_Female.glb", 12, False, True, (1.35, 1.68)),
     ("monsters/imp.glb",     4, False, False, None),
     ("monsters/puglin.glb",  4, False, False, None),
     ("monsters/slime.glb",   4, False, False, None),

@@ -410,10 +410,10 @@ def upgrade_fantasy_races():
         "uleg_l": "thigh_l", "lleg_l": "calf_l",
     }
     specs = [
-        ("Elf_Male.glb", "player_elf_m.glb", 1.52),
+        ("Elf_Male.glb",   "player_elf_m.glb", 1.52),
         ("Elf_Female.glb", "player_elf_f.glb", 1.48),
-        ("Orc_Male.glb", "player_orc_m.glb", 1.55),
-        ("Orc_Female.glb", "player_orc_f.glb", 1.50),
+        ("Orc_Male.glb",   None,               1.55),  # NPC only!
+        ("Orc_Female.glb", None,               1.50),  # NPC only!
     ]
     for npc_fn, player_fn, target_h in specs:
         src = os.path.join(NPC_DIR, npc_fn)
@@ -437,7 +437,7 @@ def upgrade_fantasy_races():
         bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
 
         scale_character_to_height(arm, target_h)
-        add_skinned_fantasy_outfit(arm, player_fn.replace(".glb", ""))
+        add_skinned_fantasy_outfit(arm, (player_fn or npc_fn).replace(".glb", ""))
 
         # Remove old sockets before adding cleanly calibrated 4 sockets
         for o in list(bpy.data.objects):
@@ -450,14 +450,15 @@ def upgrade_fantasy_races():
 
         build_7_gameplay_animations(arm, ue_map, ["_r"], ["_l"], arm_drop_deg=54.0)
 
-        out_p = os.path.join(CHAR_DIR, player_fn)
         bpy.ops.export_scene.gltf(
-            filepath=out_p, export_format='GLB', export_yup=True,
+            filepath=src, export_format='GLB', export_yup=True,
             export_animations=True, export_nla_strips=True, export_morph=True, export_materials='EXPORT'
         )
-        # Also update animated & clothed NPC version in npcs/
-        shutil.copy2(out_p, src)
-        print(f"UPGRADED RACE: {player_fn} & npcs/{npc_fn} | Bones:{len(arm.data.bones)} | Anims:{len(bpy.data.actions)}")
+        if player_fn:
+            shutil.copy2(src, os.path.join(CHAR_DIR, player_fn))
+            print(f"UPGRADED PLAYER+NPC RACE: {player_fn} & npcs/{npc_fn} | Bones:{len(arm.data.bones)} | Anims:{len(bpy.data.actions)}")
+        else:
+            print(f"UPGRADED NPC-ONLY RACE: npcs/{npc_fn} | Bones:{len(arm.data.bones)} | Anims:{len(bpy.data.actions)}")
 
 
 def recolor_palette_image(img, variant):
