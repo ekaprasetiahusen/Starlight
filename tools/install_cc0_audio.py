@@ -94,21 +94,43 @@ def convert_aif_to_wav(src_aif, dst_wav, target_db=-6.0):
 
 
 def main():
-    # 1. Remove old synthetic placeholder .wav BGM files so Godot uses the 6 real CC0 .ogg BGMs!
+    # 1. Clean old BGM files & install 19 distinct CC0 BGMs (Upbeat Main Menu, Towns, Forests, Biomes, 3 Dungeons, Tower, Bosses!)
     for old_f in os.listdir(BGM_OUT):
-        if old_f.endswith(".wav") or old_f.endswith(".wav.import"):
+        if old_f.endswith((".wav", ".ogg", ".mp3", ".import")):
             os.remove(os.path.join(BGM_OUT, old_f))
 
+    p2 = os.path.join(RAW, "bgm_pack2")
     bgm_map = {
-        "main_menu.ogg":    os.path.join(RAW, "bgm", "menu_orchestral_FantasyOrchestralTheme_1.mp3.ogg"),
-        "town.ogg":         os.path.join(RAW, "bgm", "town_TownTheme_0.mp3.ogg"),
-        "forest_start.ogg": os.path.join(RAW, "bgm", "forest_the_field_of_dreams.mp3.ogg"),
-        "field.ogg":        os.path.join(RAW, "bgm", "field_42b4b.ogg"),
-        "dungeon.ogg":      os.path.join(RAW, "bgm", "dungeon_dungeon002.ogg"),
-        "ruins_boss.ogg":   os.path.join(RAW, "bgm", "boss_level3.mp3.ogg"),
+        # Upbeat & cheerful Main Menu / Character Creation
+        "main_menu.mp3":       os.path.join(p2, "menu_upbeat_happy_adveture_0.mp3"),
+        "char_create.ogg":     os.path.join(p2, "menu_cheerful_flowerbed_fields.ogg"),
+        # Towns & Guild / Government Hubs
+        "town.ogg":            os.path.join(RAW, "bgm", "town_TownTheme_0.mp3.ogg"),
+        "town_happy.mp3":      os.path.join(p2, "town_guild_The_Bards_Tale_1.mp3"),
+        "town_guild.mp3":      os.path.join(p2, "town_guild_The_Old_Tower_Inn_1.mp3"),
+        # Forests, Meadow & Expansion Biomes
+        "forest_start.ogg":    os.path.join(RAW, "bgm", "forest_the_field_of_dreams.mp3.ogg"),
+        "forest_happy.mp3":    os.path.join(p2, "menu_cheerful_Children_s_March_Theme.mp3"),
+        "forest_deep.ogg":     os.path.join(p2, "forest_extra_forest.ogg"),
+        "meadow.ogg":          os.path.join(p2, "menu_cheerful_flowerbed_fields.ogg"),
+        "field.ogg":           os.path.join(RAW, "bgm", "field_42b4b.ogg"),
+        "shroom_forest.ogg":   os.path.join(p2, "shroom_magic_a_midnights_dream.ogg"),
+        "autumn_grove.mp3":    os.path.join(p2, "autumn_biome_medieval_autumn.mp3"),
+        "snow_peak.ogg":       os.path.join(p2, "snow_biome_bgm_snow_theme_loop.ogg"),
+        "desert_oasis.ogg":    os.path.join(p2, "desert_biome_caravan.ogg_0.ogg"),
+        "astral_sanctum.ogg":  os.path.join(RAW, "bgm", "menu_orchestral_FantasyOrchestralTheme_1.mp3.ogg"),
+        "starlight_night.ogg": os.path.join(p2, "menu_happy2_ObservingTheStar.ogg"),
+        # Multiple Dungeons, Endless Tower & Boss Battles
+        "dungeon.ogg":         os.path.join(RAW, "bgm", "dungeon_dungeon002.ogg"),
+        "dungeon_crypt.ogg":   os.path.join(p2, "dungeon_crypt_dark_cavern_ambient_001_0.ogg"),
+        "dungeon_citadel.mp3": os.path.join(p2, "dungeon_crypt_into_the_ruined_temple_0.mp3"),
+        "dungeon_battle.ogg":  os.path.join(p2, "autumn_biome_fight_or_flee_0.ogg"),
+        "starlight_tower.mp3": os.path.join(p2, "menu_upbeat_MonsterVania_-_Ghost_Land_0.mp3"),
+        "ruins_boss.ogg":      os.path.join(RAW, "bgm", "boss_level3.mp3.ogg"),
+        "world_boss.mp3":      os.path.join(p2, "world_boss_battleThemeA_0.mp3"),
     }
     for dst_name, src_p in bgm_map.items():
-        if os.path.exists(src_p):
+        if os.path.exists(src_p) and os.path.getsize(src_p) > 50000:
             shutil.copy2(src_p, os.path.join(BGM_OUT, dst_name))
             print(f"BGM OK: {dst_name} ({os.path.getsize(src_p)/1024:.0f} KB)")
 

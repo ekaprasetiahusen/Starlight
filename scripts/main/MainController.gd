@@ -44,7 +44,7 @@ func _ready() -> void:
 
 	EventBus.damage_dealt.connect(_on_damage_dealt)
 	EventBus.player_leveled_up.connect(_on_player_leveled_up)
-	AudioManager.play_bgm_id("forest_start")
+	AudioManager.play_zone_bgm("StarlightForest")
 
 
 func _on_damage_dealt(world_pos: Vector3, amount: int, is_crit: bool, is_heal: bool) -> void:

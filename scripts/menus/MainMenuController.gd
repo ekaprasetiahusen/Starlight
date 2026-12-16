@@ -18,7 +18,7 @@ func _ready() -> void:
 	_build_3d_diorama()
 	_build_menu_ui()
 	_refresh_save_state()
-	AudioManager.play_bgm_id("main_menu")
+	AudioManager.play_zone_bgm("MainMenu")
 
 
 func _process(delta: float) -> void:

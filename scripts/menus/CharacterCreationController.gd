@@ -46,6 +46,7 @@ func _ready() -> void:
 	_build_ui()
 	_refresh_preview(false)
 	_refresh_job_info()
+	AudioManager.play_zone_bgm("CharacterCreation")
 
 
 func _build_ui() -> void:
@@ -382,6 +383,7 @@ func _refresh_preview(play_pose: bool) -> void:
 	}
 	_applier.apply_to_root(_preview_stage, _selected_job, app)
 	if play_pose:
+		AudioManager.play_sfx_id("ui_click")
 		var pose_anim: String = "Attack_Melee"
 		if _selected_job == "mage":
 			pose_anim = "Attack_Cast"
@@ -434,6 +436,7 @@ func _refresh_job_info() -> void:
 
 
 func _on_start_adventure() -> void:
+	AudioManager.play_sfx_id("ui_click")
 	var cname: String = _name_input.text.strip_edges()
 	if cname.length() < 3:
 		cname = "Kael" if _selected_gender == "male" else "Lyra"

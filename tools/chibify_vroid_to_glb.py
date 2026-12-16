@@ -9,6 +9,7 @@ Uses mathematically continuous piecewise vertex + shape-key + edit-bone warping:
 """
 import bpy
 import math
+import numpy as np
 import os
 import shutil
 import sys
@@ -19,7 +20,7 @@ ST_DIR = os.path.join(IDE_GAME_DIR, "Starlight Tales")
 OUT_CHAR_DIR = os.path.join(ST_DIR, "assets", "models", "characters")
 WEAPONS_DIR = os.path.join(ST_DIR, "assets", "models", "weapons")
 ACC_DIR = os.path.join(OUT_CHAR_DIR, "accessories")
-ART_DIR = r"C:\Users\ADMIN\.gemini\antigravity\brain\d8bb4a9f-c1c0-4e2f-8e9c-ec2004ed9797"
+ART_DIR = r"C:\Users\ADMIN\.gemini\antigravity\brain\c8ebae8f-a587-4490-8603-fb2dfc257ab9"
 
 os.makedirs(OUT_CHAR_DIR, exist_ok=True)
 
@@ -46,48 +47,126 @@ def import_vrm(vrm_path):
     return arm
 
 
-def compute_chibi_warp_params(arm, target_height=1.50, target_head_ratio=2.85):
-    """Automatically measures VRM's current neck/head height so BOTH normal tall VRMs and already-chibi VRMs match exact 2.85-head Celestia Luna proportions!"""
-    neck_bone = arm.data.bones.get("J_Bip_C_Neck")
-    z_neck = neck_bone.head_local.z if neck_bone else 1.25
-    y_neck = neck_bone.head_local.y if neck_bone else 0.02
+def compute_chibi_warp_params(arm, target_height=1.48, target_hips_ratio=0.342, target_head_ratio=2.85, target_arm_len=0.350):
+    """3-Zone Continuous Celestia Luna Chibi parameters (Legs / Torso+Neck / Head + Arm-length normalization)."""
+    hips_b = arm.data.bones.get("J_Bip_C_Hips")
+    neck_b = arm.data.bones.get("J_Bip_C_Neck")
+    head_b = arm.data.bones.get("J_Bip_C_Head")
+    uarm_l = arm.data.bones.get("J_Bip_L_UpperArm")
+    hand_l = arm.data.bones.get("J_Bip_L_Hand")
 
+    z_hips = hips_b.head_local.z if hips_b else 0.85
+    z_neck = neck_b.head_local.z if neck_b else 1.25
+    z_head_b = head_b.head_local.z if head_b else 1.34
+    y_head = head_b.head_local.y if head_b else 0.02
+
+    # Measure exact top of head & bottom of face (chin) so the entire face + jaw scales uniformly!
     max_z = 0.0
+    face_min_z = z_head_b
     for o in bpy.data.objects:
-        if o.type == 'MESH' and o.name in ('Face', 'Body'):
+        if o.type == 'MESH' and any(k in o.name for k in ('Face', 'Body')):
             for v in o.data.vertices:
                 if v.co.z > max_z:
                     max_z = v.co.z
+                if 'Face' in o.name and v.co.z < face_min_z:
+                    face_min_z = v.co.z
 
-    head_h = max(0.18, max_z - z_neck)
-    target_head_h = target_height / target_head_ratio          # ~0.526m
-    target_body_h = target_height - target_head_h              # ~0.974m
+    # Split head cleanly right beneath the chin (between Neck & Head bone) so neck stays natural & chin never squashes
+    z_head_split = max(z_neck + 0.015, min(z_head_b, face_min_z - 0.004))
+    raw_head_h = max(0.18, max_z - z_head_split)
+    raw_torso_h = max(0.20, z_head_split - z_hips)
 
-    body_z_scale = target_body_h / max(0.5, z_neck)
-    head_scale = target_head_h / head_h
-    # Subtle horizontal chibification so body isn't too narrow when head is enlarged
-    body_xy_scale = 1.0 + max(0.0, (head_scale - 1.0) * 0.14)
-    return z_neck, y_neck, body_z_scale, body_xy_scale, head_scale
+    target_hips_z = target_height * target_hips_ratio         # ~0.506m (34.2% -> cute chibi legs!)
+    target_head_h = target_height / target_head_ratio         # ~0.519m (2.85-head chibi)
+    target_torso_h = target_height - target_hips_z - target_head_h  # ~0.455m
+
+    leg_z_scale = target_hips_z / max(0.30, z_hips)
+    torso_z_scale = target_torso_h / raw_torso_h
+    head_scale = target_head_h / raw_head_h
+
+    # Horizontal proportions: slightly tidy hip/leg width (0.93x), balanced chibi torso (1.03x)
+    leg_xy_scale = 0.93
+    torso_xy_scale = 1.03
+
+    # Arm length normalization (prevents female T-pose arms from hanging down to knees!)
+    x_sh = abs(uarm_l.head_local.x) if uarm_l else 0.08
+    x_hand = abs(hand_l.head_local.x) if hand_l else 0.55
+    z_arm = uarm_l.head_local.z if uarm_l else (z_neck - 0.03)
+    raw_arm_len = max(0.20, x_hand - x_sh)
+    arm_x_scale = min(1.0, target_arm_len / raw_arm_len)
+
+    return {
+        "z_hips": z_hips,
+        "z_hips_new": target_hips_z,
+        "z_head_split": z_head_split,
+        "z_head_split_new": target_hips_z + target_torso_h,
+        "y_head": y_head,
+        "leg_z_scale": leg_z_scale,
+        "torso_z_scale": torso_z_scale,
+        "head_scale": head_scale,
+        "leg_xy_scale": leg_xy_scale,
+        "torso_xy_scale": torso_xy_scale,
+        "x_sh": x_sh,
+        "x_hand": x_hand,
+        "z_arm": z_arm,
+        "arm_x_scale": arm_x_scale,
+    }
 
 
-def warp_point(co, z_neck, y_neck, body_z_scale, body_xy_scale, head_scale):
-    """Continuous C0 piecewise 3D chibi warp: seamless at z = z_neck, feet stay grounded at z = 0!"""
+def warp_point(co, p):
+    """Continuous C0 3-Zone Chibi Warp (Legs / Torso+Neck / Head) + Smooth T-Pose Arm Length Normalization."""
     x, y, z = co.x, co.y, co.z
-    if z <= z_neck:
-        # Smooth ease near the neck transition band (top 8cm of neck blends xy toward head_scale slightly)
-        return Vector((x * body_xy_scale, y_neck + (y - y_neck) * body_xy_scale, z * body_z_scale))
+    z_hips = p["z_hips"]
+    z_hips_new = p["z_hips_new"]
+    z_split = p["z_head_split"]
+    z_split_new = p["z_head_split_new"]
+    y_head = p["y_head"]
+
+    # 1. Vertical 3-Zone Piecewise Mapping (100% continuous at z_hips and z_split, feet stay at z=0)
+    if z <= z_hips:
+        z_new = z * p["leg_z_scale"]
+        xy_s = p["leg_xy_scale"]
+    elif z <= z_split:
+        u = (z - z_hips) / max(1e-5, z_split - z_hips)
+        z_new = z_hips_new + (z - z_hips) * p["torso_z_scale"]
+        xy_s = p["leg_xy_scale"] * (1.0 - u) + p["torso_xy_scale"] * u
     else:
-        z_neck_new = z_neck * body_z_scale
-        # Blend horizontally over first 4cm above z_neck so neck-to-jaw transition is ultra-smooth!
-        dz = z - z_neck
-        t = min(1.0, dz / 0.045)
-        xy_s = body_xy_scale * (1.0 - t) + head_scale * t
-        return Vector((x * xy_s, y_neck + (y - y_neck) * xy_s, z_neck_new + dz * head_scale))
+        dz = z - z_split
+        z_new = z_split_new + dz * p["head_scale"]
+        # Smooth 3.5cm horizontal transition across lower neck/jaw into full head_scale
+        t = min(1.0, dz / 0.035)
+        t = t * t * (3.0 - 2.0 * t)
+        xy_s = p["torso_xy_scale"] * (1.0 - t) + p["head_scale"] * t
+
+    # 2. Horizontal X/Y Mapping + Smooth Arm Compression outside shoulders (only in arm vertical band)
+    ax = abs(x)
+    x_sh = p["x_sh"]
+    x_hand = p["x_hand"]
+    arm_band_w = max(0.0, 1.0 - abs(z - p["z_arm"]) / 0.16) if z <= z_split else 0.0
+    if ax > x_sh and arm_band_w > 0.0:
+        sx = 1.0 if x >= 0.0 else -1.0
+        # Blend arm compression smoothly over outer arm while keeping fingers readable (~0.78x)
+        arm_eff = xy_s * (1.0 - arm_band_w) + p["arm_x_scale"] * arm_band_w
+        hand_eff = xy_s * (1.0 - arm_band_w) + max(p["arm_x_scale"], 0.78) * arm_band_w
+        if ax <= x_hand:
+            x_new = sx * (x_sh * xy_s + (ax - x_sh) * arm_eff)
+        else:
+            x_new = sx * (x_sh * xy_s + (x_hand - x_sh) * arm_eff + (ax - x_hand) * hand_eff)
+        y_new = y_head + (y - y_head) * (xy_s * (1.0 - 0.18 * arm_band_w))
+    else:
+        x_new = x * xy_s
+        y_new = y_head + (y - y_head) * xy_s
+
+    return Vector((x_new, y_new, z_new))
 
 
 def apply_continuous_chibi_warp(arm):
-    z_neck, y_neck, bzs, bxys, hs = compute_chibi_warp_params(arm)
-    print(f"  Warp params: z_neck={z_neck:.3f} -> {z_neck*bzs:.3f}, body_z={bzs:.2f}, body_xy={bxys:.2f}, head={hs:.2f}")
+    p = compute_chibi_warp_params(arm)
+    print(
+        f"  3-Zone Warp: z_hips={p['z_hips']:.3f}->{p['z_hips_new']:.3f} (leg_z={p['leg_z_scale']:.2f}), "
+        f"z_split={p['z_head_split']:.3f}->{p['z_head_split_new']:.3f} (torso_z={p['torso_z_scale']:.2f}), "
+        f"head={p['head_scale']:.2f}, arm_x={p['arm_x_scale']:.2f}"
+    )
 
     # 1. Warp ALL meshes (Basis + EVERY Shape Key identically -> preserves eye blink & facial expressions!)
     for obj in bpy.data.objects:
@@ -96,69 +175,103 @@ def apply_continuous_chibi_warp(arm):
         mesh = obj.data
         if mesh.shape_keys and len(mesh.shape_keys.key_blocks) > 0:
             for kb in mesh.shape_keys.key_blocks:
-                for p in kb.data:
-                    p.co = warp_point(p.co, z_neck, y_neck, bzs, bxys, hs)
-            # Sync mesh.vertices to Basis
+                for pt in kb.data:
+                    pt.co = warp_point(pt.co, p)
             basis = mesh.shape_keys.key_blocks[0]
             for i, v in enumerate(mesh.vertices):
                 v.co = basis.data[i].co
         else:
             for v in mesh.vertices:
-                v.co = warp_point(v.co, z_neck, y_neck, bzs, bxys, hs)
+                v.co = warp_point(v.co, p)
         mesh.update()
 
-    # 2. Warp ALL Edit Bones identically so skinning & 5 fingers match the warped vertices 100%!
+    # 2. Warp ALL Edit Bones cleanly (snapshot first + disconnect chain to avoid cascade distortion!)
     bpy.context.view_layer.objects.active = arm
     bpy.ops.object.mode_set(mode='EDIT')
+    snap = {eb.name: (eb.head.copy(), eb.tail.copy()) for eb in arm.data.edit_bones}
     for eb in arm.data.edit_bones:
-        old_head = eb.head.copy()
-        old_tail = eb.tail.copy()
-        new_head = warp_point(old_head, z_neck, y_neck, bzs, bxys, hs)
-        new_tail = warp_point(old_tail, z_neck, y_neck, bzs, bxys, hs)
+        eb.use_connect = False
+    for eb in arm.data.edit_bones:
+        old_head, old_tail = snap[eb.name]
+        new_head = warp_point(old_head, p)
+        new_tail = warp_point(old_tail, p)
         if (new_tail - new_head).length < 0.004:
             new_tail = new_head + Vector((0, 0, 0.015))
         eb.head = new_head
         eb.tail = new_tail
+
+    # 3. Enforce exact L/R mathematical symmetry (< 0.0001m deviation) on all paired body bones
+    ebones = arm.data.edit_bones
+    for eb in ebones:
+        if "_L_" in eb.name and "Hair" not in eb.name:
+            rb = ebones.get(eb.name.replace("_L_", "_R_"))
+            if rb:
+                hx = 0.5 * (abs(eb.head.x) + abs(rb.head.x))
+                hy = 0.5 * (eb.head.y + rb.head.y)
+                hz = 0.5 * (eb.head.z + rb.head.z)
+                tx = 0.5 * (abs(eb.tail.x) + abs(rb.tail.x))
+                ty = 0.5 * (eb.tail.y + rb.tail.y)
+                tz = 0.5 * (eb.tail.z + rb.tail.z)
+                eb.head = Vector((hx, hy, hz))
+                rb.head = Vector((-hx, hy, hz))
+                eb.tail = Vector((tx, ty, tz))
+                rb.tail = Vector((-tx, ty, tz))
     bpy.ops.object.mode_set(mode='OBJECT')
 
 
+def _recolor_image_pixels(img, tint_rgb, strength=0.68):
+    """Recolor packed VRM texture pixels directly in-place (numpy + img.pack) so glTF 2.0 exports exact colors to Godot!"""
+    if not img or img.size[0] == 0:
+        return
+    px = np.array(img.pixels[:], dtype=np.float32).reshape(-1, 4)
+    rgb = px[:, :3]
+    lum = 0.299 * rgb[:, 0] + 0.587 * rgb[:, 1] + 0.114 * rgb[:, 2]
+    t = np.array(tint_rgb[:3], dtype=np.float32)
+    # Apply rich multiply + slight luminance-preserving colorize on visible pixels
+    tinted = rgb * (1.0 - strength) + (rgb * t * 1.15) * strength
+    # For bright cream/white cloth, shift toward rich pastel/saturated job hue while preserving folds & dark lace
+    bright_mask = (lum > 0.35).astype(np.float32)[:, None]
+    out_rgb = tinted * (1.0 - 0.35 * bright_mask) + (lum[:, None] * t * 1.08) * (0.35 * bright_mask)
+    px[:, :3] = np.clip(out_rgb, 0.0, 1.0)
+    img.pixels.foreach_set(px.ravel())
+    img.update()
+    img.pack()
+
+
 def apply_job_cloth_tint(tint_top, tint_bottom, tint_hair=None):
-    """Tint existing VRoid cloth materials (supports both Principled BSDF and VRM KHR_materials_unlit Emission shaders!) while keeping 100% of embroidery, lace, and textures!"""
+    """Recolor VRoid cloth textures directly via img.pixels + img.pack() so glTF exports distinct job outfits to Godot 4.7.2!"""
+    processed_imgs = set()
     for mat in bpy.data.materials:
         ln = mat.name.lower()
         target_tint = None
+        strength = 0.72
         if "tops" in ln:
             target_tint = tint_top
+            strength = 0.78
         elif "bottoms" in ln or "shoes" in ln:
             target_tint = tint_bottom
+            strength = 0.65
         elif tint_hair and "hair" in ln:
             target_tint = tint_hair
+            strength = 0.55
         if not target_tint or not mat.node_tree:
             continue
 
-        nodes = mat.node_tree.nodes
-        links = mat.node_tree.links
-        # VRM imports with KHR_materials_unlit -> ShaderNodeEmission or Background or Principled BSDF
-        target_in = None
-        for n in nodes:
-            if n.type == 'EMISSION' and "Color" in n.inputs:
-                target_in = n.inputs["Color"]; break
-            elif n.type == 'BSDF_PRINCIPLED' and "Base Color" in n.inputs:
-                target_in = n.inputs["Base Color"]; break
-        if not target_in:
-            continue
-        if target_in.is_linked:
-            src_sock = target_in.links[0].from_socket
-            mix = nodes.new("ShaderNodeMix")
-            mix.data_type = 'RGBA'
-            mix.blend_type = 'MULTIPLY'
-            mix.inputs["Factor"].default_value = 0.55
-            mix.inputs["B"].default_value = target_tint
-            links.new(src_sock, mix.inputs["A"])
-            links.new(mix.outputs["Result"], target_in)
-        else:
-            c = target_in.default_value
-            target_in.default_value = (c[0] * target_tint[0], c[1] * target_tint[1], c[2] * target_tint[2], 1.0)
+        found_img = False
+        for n in mat.node_tree.nodes:
+            if n.type == 'TEX_IMAGE' and n.image:
+                found_img = True
+                if n.image.name not in processed_imgs:
+                    processed_imgs.add(n.image.name)
+                    _recolor_image_pixels(n.image, target_tint, strength)
+        if not found_img:
+            for n in mat.node_tree.nodes:
+                if n.type == 'EMISSION' and "Color" in n.inputs:
+                    c = n.inputs["Color"].default_value
+                    n.inputs["Color"].default_value = (c[0] * target_tint[0], c[1] * target_tint[1], c[2] * target_tint[2], 1.0)
+                elif n.type == 'BSDF_PRINCIPLED' and "Base Color" in n.inputs:
+                    c = n.inputs["Base Color"].default_value
+                    n.inputs["Base Color"].default_value = (c[0] * target_tint[0], c[1] * target_tint[1], c[2] * target_tint[2], 1.0)
 
 
 def rotate_bone_world(arm, pb, world_euler_deg):
@@ -300,33 +413,32 @@ def add_animations_and_sockets(arm, job_id):
     # Lift Thigh forward toward -Y -> rotate around +X by NEGATIVE angle
     # Bend Knee backward toward +Y -> rotate around +X by POSITIVE angle
 
+    # Perfectly symmetric, balanced Celestia Luna idle stance (head level, shoulders & legs mirrored L/R!)
     idle_a = [
         ("J_Bip_C_Spine", (2, 0, 0)),
-        ("J_Bip_C_Chest", (2, 0, 0)),
-        ("J_Bip_C_Head", (-3, 0, 6)),
-        # Natural relaxed Celestia Luna arms (dropped down ~64°, slight forward elbow bend!)
+        ("J_Bip_C_Chest", (1, 0, 0)),
+        ("J_Bip_C_Head", (-2, 0, 0)),
         ("J_Bip_R_Shoulder", (0, -6, 0)),
-        ("J_Bip_R_UpperArm", (4, -64, -8)),
-        ("J_Bip_R_LowerArm", (0, -8, -22)),
+        ("J_Bip_R_UpperArm", (3, -64, -8)),
+        ("J_Bip_R_LowerArm", (0, -10, -22)),
         ("J_Bip_L_Shoulder", (0, 6, 0)),
-        ("J_Bip_L_UpperArm", (4, 62, 10)),
-        ("J_Bip_L_LowerArm", (0, 12, 28)),
-        # Confident natural stance
-        ("J_Bip_L_UpperLeg", (-3, 4, 0)),
-        ("J_Bip_R_UpperLeg", (-3, -4, 0)),
+        ("J_Bip_L_UpperArm", (3, 64, 8)),
+        ("J_Bip_L_LowerArm", (0, 10, 22)),
+        ("J_Bip_L_UpperLeg", (-2, 3, 0)),
+        ("J_Bip_R_UpperLeg", (-2, -3, 0)),
     ]
     idle_b = [
         ("J_Bip_C_Spine", (4, 0, 0)),
-        ("J_Bip_C_Chest", (4, 0, 0)),
-        ("J_Bip_C_Head", (-5, 0, -4)),
+        ("J_Bip_C_Chest", (2, 0, 0)),
+        ("J_Bip_C_Head", (-4, 0, 0)),
         ("J_Bip_R_Shoulder", (0, -4, 0)),
-        ("J_Bip_R_UpperArm", (6, -61, -10)),
-        ("J_Bip_R_LowerArm", (0, -10, -25)),
+        ("J_Bip_R_UpperArm", (5, -61, -10)),
+        ("J_Bip_R_LowerArm", (0, -12, -25)),
         ("J_Bip_L_Shoulder", (0, 4, 0)),
-        ("J_Bip_L_UpperArm", (6, 59, 12)),
-        ("J_Bip_L_LowerArm", (0, 14, 30)),
-        ("J_Bip_L_UpperLeg", (-3, 4, 0)),
-        ("J_Bip_R_UpperLeg", (-3, -4, 0)),
+        ("J_Bip_L_UpperArm", (5, 61, 10)),
+        ("J_Bip_L_LowerArm", (0, 12, 25)),
+        ("J_Bip_L_UpperLeg", (-2, 3, 0)),
+        ("J_Bip_R_UpperLeg", (-2, -3, 0)),
     ]
     build_nla_action(arm, "Idle", [
         (1,  idle_a, (0, 0, 0.0), 1.0, 0.85),
@@ -407,17 +519,53 @@ def add_animations_and_sockets(arm, job_id):
 JOB_CONFIGS = [
     # AvatarSample_C = Male (Kael), AvatarSample_A = Female (Lyra)
     # (output_filename, source_vrm, job_id, top_tint, bot_tint, hair_tint, r_weapon, l_weapon, hat_acc)
-    ("player_fighter_m.glb", "AvatarSample_C.vrm", "fighter", (1.00, 0.96, 0.96, 1.0), (0.95, 0.95, 1.00, 1.0), None, ("sword_B.gltf", (0, 0, -90), 0.42), ("shield_A.gltf", (0, 90, 0), 0.40), None),
-    ("player_rogue_m.glb",   "AvatarSample_C.vrm", "rogue",   (0.60, 1.00, 0.72, 1.0), (0.78, 0.72, 0.60, 1.0), None, ("dagger_A.gltf", (0, 0, -90), 0.42), ("dagger_A.gltf", (0, 0, 90), 0.42), None),
-    ("player_mage_m.glb",    "AvatarSample_C.vrm", "mage",    (0.62, 0.74, 1.00, 1.0), (0.68, 0.72, 1.00, 1.0), None, ("ice_staff.glb", (0, 0, 90), 0.50), None, ("hat_wizard_star.glb", (8, 0, 0), 0.68)),
-    ("player_fighter_f.glb", "AvatarSample_A.vrm", "fighter", (1.00, 0.80, 0.84, 1.0), (0.85, 0.86, 0.95, 1.0), None, ("sword_B.gltf", (0, 0, -90), 0.42), ("shield_A.gltf", (0, 90, 0), 0.40), None),
-    ("player_rogue_f.glb",   "AvatarSample_A.vrm", "rogue",   (0.68, 0.96, 0.76, 1.0), (0.82, 0.74, 0.64, 1.0), None, ("dagger_A.gltf", (0, 0, -90), 0.42), ("dagger_A.gltf", (0, 0, 90), 0.42), None),
-    ("player_mage_f.glb",    "AvatarSample_A.vrm", "mage",    (0.72, 0.82, 1.00, 1.0), (0.76, 0.78, 1.00, 1.0), None, ("ice_staff.glb", (0, 0, 90), 0.50), None, ("hat_wizard_star.glb", (8, 0, 0), 0.68)),
+    ("player_fighter_m.glb", "AvatarSample_C.vrm", "fighter", (1.00, 0.45, 0.45, 1.0), (0.85, 0.88, 1.00, 1.0), None, ("sword_B.gltf", (0, 0, -90), 0.42), ("shield_A.gltf", (0, 90, 0), 0.40), None),
+    ("player_rogue_m.glb",   "AvatarSample_C.vrm", "rogue",   (0.32, 0.82, 0.52, 1.0), (0.72, 0.60, 0.44, 1.0), None, ("dagger_A.gltf", (0, 0, -90), 0.42), ("dagger_A.gltf", (0, 0, 90), 0.42), None),
+    ("player_mage_m.glb",    "AvatarSample_C.vrm", "mage",    (0.38, 0.58, 1.00, 1.0), (0.58, 0.50, 0.96, 1.0), None, ("ice_staff.glb", (0, 0, 90), 0.50), None, ("hat_wizard_star.glb", (8, 0, 0), 0.68)),
+    # Female distinct job palettes (Crimson Vanguard / Emerald Ranger / Starlight Arcane)
+    ("player_fighter_f.glb", "AvatarSample_A.vrm", "fighter", (0.92, 0.28, 0.34, 1.0), (0.45, 0.50, 0.72, 1.0), None, ("sword_B.gltf", (0, 0, -90), 0.42), ("shield_A.gltf", (0, 90, 0), 0.40), None),
+    ("player_rogue_f.glb",   "AvatarSample_A.vrm", "rogue",   (0.24, 0.68, 0.44, 1.0), (0.58, 0.44, 0.32, 1.0), None, ("dagger_A.gltf", (0, 0, -90), 0.42), ("dagger_A.gltf", (0, 0, 90), 0.42), None),
+    ("player_mage_f.glb",    "AvatarSample_A.vrm", "mage",    (0.34, 0.52, 0.96, 1.0), (0.56, 0.42, 0.90, 1.0), None, ("ice_staff.glb", (0, 0, 90), 0.50), None, ("hat_wizard_star.glb", (8, 0, 0), 0.68)),
 ]
 
 
-def build_all_6_per_job_characters():
+def audit_character_metrics(arm, label):
+    """Verify exact height, Hips/TotalHeight ratio, arm length, and L/R symmetry."""
+    meshes = [o for o in bpy.data.objects if o.type == 'MESH']
+    zs = [v.co.z for o in meshes for v in o.data.vertices]
+    min_z, max_z = min(zs), max(zs)
+    tot_h = max_z - min_z
+    hb = arm.data.bones.get("J_Bip_C_Hips")
+    uarm = arm.data.bones.get("J_Bip_L_UpperArm")
+    hand = arm.data.bones.get("J_Bip_L_Hand")
+    neck = arm.data.bones.get("J_Bip_C_Neck")
+    head = arm.data.bones.get("J_Bip_C_Head")
+    hips_z = hb.head_local.z if hb else 0.0
+    arm_len = abs(hand.head_local.x - uarm.head_local.x) if (uarm and hand) else 0.0
+    neck_len = (head.head_local.z - neck.head_local.z) if (neck and head) else 0.0
+
+    max_sym_err = 0.0
+    for b in arm.data.bones:
+        if "_L_" in b.name and "Hair" not in b.name:
+            rb = arm.data.bones.get(b.name.replace("_L_", "_R_"))
+            if rb:
+                err = max(
+                    abs(b.head_local.x + rb.head_local.x),
+                    abs(b.head_local.y - rb.head_local.y),
+                    abs(b.head_local.z - rb.head_local.z),
+                )
+                if err > max_sym_err:
+                    max_sym_err = err
+    print(
+        f"  METRICS | {label} | TotalH:{tot_h:.3f}m | HipsZ:{hips_z:.3f}m ({hips_z/tot_h*100:.1f}%) "
+        f"| NeckLen:{neck_len:.3f}m | ArmLen:{arm_len:.3f}m | MaxSymErr:{max_sym_err:.5f}m"
+    )
+
+
+def build_all_6_per_job_characters(only_female=False):
     for out_fn, src_vrm, job_id, top_t, bot_t, hair_t, rw, lw, hat in JOB_CONFIGS:
+        if only_female and not out_fn.endswith("_f.glb"):
+            continue
         src_path = os.path.join(IDE_GAME_DIR, src_vrm)
         out_path = os.path.join(OUT_CHAR_DIR, out_fn)
         print(f"Building {out_fn} from {src_vrm}...")
@@ -425,6 +573,7 @@ def build_all_6_per_job_characters():
         apply_continuous_chibi_warp(arm)
         apply_job_cloth_tint(top_t, bot_t, hair_t)
         r_sock, l_sock, h_sock, b_sock = add_animations_and_sockets(arm, job_id)
+        audit_character_metrics(arm, out_fn)
 
         # Export CLEAN base per-job character GLB (with sockets & animations, weapons swapped dynamically in Godot!)
         bpy.ops.export_scene.gltf(
@@ -443,114 +592,103 @@ def build_all_6_per_job_characters():
         print(f"  PASS | {out_fn} | Bones:{len(arm.data.bones)} | Meshes:{len(meshes)} | Skinned:{len(skinned)} | ShapeKeys:{sk} | Anims:7")
 
 
-def render_perjob_showcase():
-    """Render 1280x720 full 6-character showcase (3 Male + 3 Female: Fighter, Rogue, Mage in Idle pose holding weapons!) + Close-Up Face & 5-Finger Grip!"""
+def render_female_comparison_studio():
+    """Render 1600x900 dark-studio comparison: Fighter M (ref) | Fighter F Front | Fighter F Side | Rogue F | Mage F | Sage F (chibi ref)."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     scene.render.engine = 'CYCLES'
     scene.cycles.device = 'CPU'
-    scene.cycles.samples = 24
+    scene.cycles.samples = 28
     scene.cycles.use_denoising = True
-    scene.render.resolution_x = 1280
-    scene.render.resolution_y = 720
+    scene.render.resolution_x = 1600
+    scene.render.resolution_y = 900
     scene.render.image_settings.file_format = 'PNG'
-    scene.view_settings.view_transform = 'AgX'
-    scene.view_settings.exposure = -0.10
+    scene.view_settings.view_transform = 'Standard'
 
-    # Cheerful bright sky
-    world = bpy.data.worlds.new("World")
+    world = bpy.data.worlds.new("CompWorld")
     scene.world = world
-    world.use_nodes = True
     bg = world.node_tree.nodes.get("Background")
-    if bg:
-        bg.inputs["Color"].default_value = (0.72, 0.88, 1.0, 1.0)
-        bg.inputs["Strength"].default_value = 0.95
+    bg.inputs["Color"].default_value = (0.16, 0.22, 0.34, 1.0)
+    bg.inputs["Strength"].default_value = 0.8
 
-    bpy.ops.object.light_add(type='SUN', location=(5, -7, 12))
-    sun = bpy.context.active_object
-    sun.data.energy = 2.6
-    sun.data.color = (1.0, 0.96, 0.88)
-    sun.rotation_euler = (math.radians(40), math.radians(10), math.radians(20))
+    bpy.ops.mesh.primitive_plane_add(size=60.0, location=(0, 0, 0))
+    fl = bpy.context.active_object
+    fm = bpy.data.materials.new("CompFloor")
+    fm.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.20, 0.26, 0.36, 1.0)
+    fm.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.85
+    fl.data.materials.append(fm)
 
-    bpy.ops.object.light_add(type='AREA', location=(0, -6.5, 2.4))
-    key = bpy.context.active_object
-    key.data.energy = 140
-    key.data.size = 6.0
-    key.data.color = (1.0, 0.98, 0.96)
-    key.rotation_euler = (math.radians(78), 0, 0)
+    # Reference height lines at z=0.50m (ideal chibi hips) and z=1.48m (head top) behind lineup
+    for z_line, col in [(0.50, (0.35, 0.85, 0.55, 1.0)), (1.48, (1.0, 0.82, 0.30, 1.0))]:
+        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0, 0.55, z_line))
+        bar = bpy.context.active_object
+        bar.scale = (9.5, 0.01, 0.012)
+        bm = bpy.data.materials.new(f"RefLine_{z_line}")
+        bm.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = col
+        bm.node_tree.nodes["Principled BSDF"].inputs["Emission Color"].default_value = col
+        bm.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 1.2
+        bar.data.materials.append(bm)
 
-    # Warm sunny Celestia Luna sand-meadow ground
-    bpy.ops.mesh.primitive_plane_add(size=50.0, location=(0, 0, 0))
-    gnd = bpy.context.active_object
-    gmat = bpy.data.materials.new("GroundMat")
-    gmat.use_nodes = True
-    gmat.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.76, 0.67, 0.40, 1.0)
-    gmat.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.88
-    gnd.data.materials.append(gmat)
+    bpy.ops.object.light_add(type='SUN', location=(4, -10, 12))
+    s1 = bpy.context.active_object
+    s1.data.energy = 1.8
+    s1.rotation_euler = (math.radians(38), 0, math.radians(18))
 
-    # Place all 6 per-job characters cleanly inside 16:9 frame (3 Male left + 3 Female right)
-    xs = [-2.25, -1.35, -0.45, 0.45, 1.35, 2.25]
-    for idx, (out_fn, _, job_id, _, _, _, rw, lw, hat) in enumerate(JOB_CONFIGS):
-        glb = os.path.join(OUT_CHAR_DIR, out_fn)
+    bpy.ops.object.light_add(type='AREA', location=(-4, -7, 4))
+    a1 = bpy.context.active_object
+    a1.data.energy = 140.0
+    a1.data.size = 5.0
+    a1.rotation_euler = (math.radians(65), 0, math.radians(-18))
+
+    slots = [
+        ("player_fighter_m.glb", -3.25, 0.0),
+        ("player_fighter_f.glb", -1.95, 0.0),
+        ("player_fighter_f.glb", -0.65, 90.0),
+        ("player_rogue_f.glb",    0.65, 0.0),
+        ("player_mage_f.glb",     1.95, 0.0),
+        ("player_sage_f.glb",     3.25, 0.0),
+    ]
+    for idx, (fn, xpos, rz) in enumerate(slots):
+        glb = os.path.join(OUT_CHAR_DIR, fn)
         before = set(bpy.data.objects)
         bpy.ops.import_scene.gltf(filepath=glb)
         new_objs = set(bpy.data.objects) - before
+        for o in list(new_objs):
+            if o.type == 'MESH' and o.name.startswith("Icosphere") and o.parent is None:
+                new_objs.discard(o)
+                bpy.data.objects.remove(o, do_unlink=True)
         roots = [o for o in new_objs if o.parent is None]
         arm = next((o for o in new_objs if o.type == 'ARMATURE'), None)
-
-        holder = bpy.data.objects.new(f"Slot_{idx}_{out_fn}", None)
+        holder = bpy.data.objects.new(f"Cmp_{idx}_{fn}", None)
         bpy.context.scene.collection.objects.link(holder)
         for r in roots:
             r.parent = holder
-        holder.location = (xs[idx], 0.0, 0.0)
-
-        # Put character in Relaxed Idle Pose (Frame 1) so arms are lowered & 5 fingers grip weapons!
+        holder.location = (xpos, 0.0, 0.0)
+        holder.rotation_euler = (0.0, 0.0, math.radians(rz))
         if arm and arm.animation_data:
             idle_act = next((a for a in bpy.data.actions if a.name == "Idle" or a.name.startswith("Idle.")), None)
             if idle_act:
                 arm.animation_data.action = idle_act
 
-        # Attach Job Weapon to RightHandSocket / LeftHandSocket & Wizard Hat to HeadAccessorySocket
-        r_sock = next((o for o in new_objs if o.name.startswith("RightHandSocket")), None)
-        l_sock = next((o for o in new_objs if o.name.startswith("LeftHandSocket")), None)
-        h_sock = next((o for o in new_objs if o.name.startswith("HeadAccessorySocket")), None)
-        if rw and r_sock:
-            attach_weapon_to_socket(rw[0], r_sock, rw[1], rw[2], WEAPONS_DIR)
-        if lw and l_sock:
-            attach_weapon_to_socket(lw[0], l_sock, lw[1], lw[2], WEAPONS_DIR)
-        if hat and h_sock:
-            attach_weapon_to_socket(hat[0], h_sock, hat[1], hat[2], ACC_DIR)
-
     bpy.context.scene.frame_set(1)
 
-    # Render 1: Full 6-character lineup with generous left/right margin
-    bpy.ops.object.camera_add(location=(0.0, -6.95, 1.25))
+    bpy.ops.object.camera_add(location=(0.0, -7.8, 1.35))
     cam = bpy.context.active_object
-    cam.data.lens = 40.0
-    cam.rotation_euler = (Vector((0.0, 0.0, 0.86)) - cam.location).to_track_quat('-Z', 'Y').to_euler()
     scene.camera = cam
-    out1 = os.path.join(ART_DIR, "starlight_tales_vroid_6_perjob.png")
-    scene.render.filepath = out1
-    bpy.ops.render.render(write_still=True)
-    print(f"RENDERED LINEUP: {out1}")
+    cam.data.lens = 42.0
+    cam.rotation_euler = (Vector((0.0, 0.0, 0.80)) - cam.location).to_track_quat('-Z', 'Y').to_euler()
 
-    # Render 2: Close-up of Male Fighter (Kael) & Female Fighter (Lyra)
-    cam.location = (-2.25, -2.35, 0.88)
-    cam.data.lens = 50.0
-    cam.rotation_euler = (Vector((-2.25, 0.0, 0.84)) - cam.location).to_track_quat('-Z', 'Y').to_euler()
-    out2 = os.path.join(ART_DIR, "starlight_tales_vroid_closeup_m.png")
-    scene.render.filepath = out2
+    out_cmp = os.path.join(ART_DIR, "female_chibi_fix_comparison.png")
+    scene.render.filepath = out_cmp
     bpy.ops.render.render(write_still=True)
-    print(f"RENDERED CLOSEUP M: {out2}")
-
-    cam.location = (0.45, -2.35, 0.88)
-    cam.rotation_euler = (Vector((0.45, 0.0, 0.84)) - cam.location).to_track_quat('-Z', 'Y').to_euler()
-    out3 = os.path.join(ART_DIR, "starlight_tales_vroid_closeup_f.png")
-    scene.render.filepath = out3
-    bpy.ops.render.render(write_still=True)
-    print(f"RENDERED CLOSEUP F: {out3}")
+    print("RENDERED FEMALE COMPARISON:", out_cmp)
 
 
 if __name__ == "__main__":
-    build_all_6_per_job_characters()
-    render_perjob_showcase()
+    only_f = "--only-female" in sys.argv
+    build_all_6_per_job_characters(only_female=only_f)
+    if only_f:
+        render_female_comparison_studio()
+    else:
+        render_perjob_showcase()
+        render_female_comparison_studio()

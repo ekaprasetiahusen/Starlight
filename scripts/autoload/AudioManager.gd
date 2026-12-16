@@ -5,6 +5,32 @@ var _sfx_players: Array[AudioStreamPlayer] = []
 var _current_bgm_path: String = ""
 const SFX_POOL_SIZE: int = 8
 
+const ZONE_BGM_MAP: Dictionary = {
+	"MainMenu": "main_menu",
+	"CharacterCreation": "char_create",
+	"SunnyHarbor": "town_happy",
+	"SunnyHarborCalm": "town",
+	"GuildHall": "town_guild",
+	"StarlightForest": "forest_happy",
+	"StarlightForestCalm": "forest_start",
+	"StarlightForestDeep": "forest_deep",
+	"SunnyMeadow": "meadow",
+	"ShroomForest": "shroom_forest",
+	"AmberGrove": "autumn_grove",
+	"FrostpeakPass": "snow_peak",
+	"SuncoastOasis": "desert_oasis",
+	"StarlightRuins": "dungeon",
+	"AstralSanctum": "astral_sanctum",
+	"StarlightNight": "starlight_night",
+	"DungeonSlimeCavern": "dungeon",
+	"DungeonViperCrypt": "dungeon_crypt",
+	"DungeonCelestialCitadel": "dungeon_citadel",
+	"DungeonBattle": "dungeon_battle",
+	"StarlightTower": "starlight_tower",
+	"BossBattle": "ruins_boss",
+	"WorldBoss": "world_boss",
+}
+
 var master_volume: float = 0.9
 var bgm_volume: float = 0.75
 var sfx_volume: float = 0.85
@@ -105,6 +131,11 @@ func play_sfx(resource_path: String) -> void:
 
 func play_bgm_id(track_id: String) -> void:
 	play_bgm("res://assets/audio/bgm/%s.ogg" % track_id)
+
+
+func play_zone_bgm(zone_id: String) -> void:
+	var track_id: String = String(ZONE_BGM_MAP.get(zone_id, "field"))
+	play_bgm_id(track_id)
 
 
 func play_sfx_id(sfx_id: String) -> void:

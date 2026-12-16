@@ -151,6 +151,8 @@ func _die() -> void:
 	if monster_data != null:
 		GameState.add_exp(monster_data.exp_reward)
 		GameState.player["gold"] = int(GameState.player.get("gold", 0)) + monster_data.gold_reward
+		AudioManager.play_sfx_id("monster_slime" if "slime" in monster_data.id else "monster_beast")
+		AudioManager.play_sfx_id("coin")
 		EventBus.monster_killed.emit(monster_data.id, monster_data.exp_reward, monster_data.gold_reward)
 
 

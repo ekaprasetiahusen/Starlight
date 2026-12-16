@@ -23,6 +23,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func toggle_pause() -> void:
 	visible = not visible
 	get_tree().paused = visible
+	AudioManager.play_sfx_id("ui_panel")
 
 
 func _build_ui() -> void:
