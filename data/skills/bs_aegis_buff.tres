@@ -22,3 +22,5 @@ effects = {
 "duration": 10.0
 }
 description = "+20% ATK/MATK, +20% DEF & hapus debuff (10s) untuk Player & Pet."
+icon_path = "res://assets/ui/icons/skills/bs_aegis_buff.png"
+sfx_path = "res://assets/audio/sfx/skills/bs_aegis_buff.wav"

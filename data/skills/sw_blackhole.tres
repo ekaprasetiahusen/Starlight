@@ -19,3 +19,5 @@ effects = {
 "pull_center": true
 }
 description = "Lubang bintang menyedot monster radius 6m lalu meledak."
+icon_path = "res://assets/ui/icons/skills/sw_blackhole.png"
+sfx_path = "res://assets/audio/sfx/skills/sw_blackhole.wav"

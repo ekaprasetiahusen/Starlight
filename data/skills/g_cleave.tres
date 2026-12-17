@@ -20,3 +20,5 @@ effects = {
 "knockback": 3.0
 }
 description = "Tebasan berat + knockback & -20% DEF target (5s)."
+icon_path = "res://assets/ui/icons/skills/g_cleave.png"
+sfx_path = "res://assets/audio/sfx/skills/g_cleave.wav"

@@ -17,3 +17,5 @@ effects = {
 "poison_mult": 0.4
 }
 description = "Racun DoT 0.4x PATK/s selama 6s."
+icon_path = "res://assets/ui/icons/skills/as_venom.png"
+sfx_path = "res://assets/audio/sfx/skills/as_venom.wav"

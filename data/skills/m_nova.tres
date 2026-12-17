@@ -19,3 +19,5 @@ effects = {
 "slow_pct": 0.4
 }
 description = "Ledakan es 3.5m + Slow 40% selama 3.5s."
+icon_path = "res://assets/ui/icons/skills/m_nova.png"
+sfx_path = "res://assets/audio/sfx/skills/m_nova.wav"

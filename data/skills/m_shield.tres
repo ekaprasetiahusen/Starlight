@@ -19,3 +19,5 @@ effects = {
 "shield_matk_mult": 1.2
 }
 description = "Perisai sihir serap 20% Max HP + 1.2x MATK (6s)."
+icon_path = "res://assets/ui/icons/skills/m_shield.png"
+sfx_path = "res://assets/audio/sfx/skills/m_shield.wav"

@@ -19,3 +19,5 @@ effects = {
 "self_patk_pct": 0.15
 }
 description = "Tombak cahaya menembus 7m + buff +15% PATK (6s)."
+icon_path = "res://assets/ui/icons/skills/p_lance.png"
+sfx_path = "res://assets/audio/sfx/skills/p_lance.wav"

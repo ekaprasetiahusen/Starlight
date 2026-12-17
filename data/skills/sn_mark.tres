@@ -18,3 +18,5 @@ effects = {
 "duration": 8.0
 }
 description = "Tandai musuh 8s: terima +25% damage kritis dari Player & Pet."
+icon_path = "res://assets/ui/icons/skills/sn_mark.png"
+sfx_path = "res://assets/audio/sfx/skills/sn_mark.wav"

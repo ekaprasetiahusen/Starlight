@@ -19,3 +19,5 @@ effects = {
 "patk_pct": 0.25
 }
 description = "+25% PATK & +15% Attack Speed selama 8s."
+icon_path = "res://assets/ui/icons/skills/w_warcry.png"
+sfx_path = "res://assets/audio/sfx/skills/w_warcry.wav"

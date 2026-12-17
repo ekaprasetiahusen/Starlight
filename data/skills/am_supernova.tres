@@ -16,3 +16,5 @@ cooldown = 10.5
 range_m = 10.5
 aoe_radius = 5.5
 description = "Ledakan magic kosmik area 5.5m."
+icon_path = "res://assets/ui/icons/skills/am_supernova.png"
+sfx_path = "res://assets/audio/sfx/skills/am_supernova.wav"

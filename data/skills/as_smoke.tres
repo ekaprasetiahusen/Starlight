@@ -20,3 +20,5 @@ effects = {
 "evasion": 35.0
 }
 description = "Kabut asap: +35% Evasion (5s) & turunkan akurasi musuh sekitar."
+icon_path = "res://assets/ui/icons/skills/as_smoke.png"
+sfx_path = "res://assets/audio/sfx/skills/as_smoke.wav"

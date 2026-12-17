@@ -18,3 +18,5 @@ effects = {
 "move_speed_pct": 0.25
 }
 description = "+25% Move Speed & +15% Crit Rate selama 8s."
+icon_path = "res://assets/ui/icons/skills/r_agility.png"
+sfx_path = "res://assets/audio/sfx/skills/r_agility.wav"

@@ -20,3 +20,5 @@ effects = {
 "poison_mult": 0.45
 }
 description = "4 belati berputar 4.5m + racuni semua musuh sekitar."
+icon_path = "res://assets/ui/icons/skills/ph_blades.png"
+sfx_path = "res://assets/audio/sfx/skills/ph_blades.wav"

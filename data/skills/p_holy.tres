@@ -18,3 +18,5 @@ effects = {
 "heal_max_hp_pct": 0.25
 }
 description = "Damage cahaya 4m + pulihkan 25% Max HP."
+icon_path = "res://assets/ui/icons/skills/p_holy.png"
+sfx_path = "res://assets/audio/sfx/skills/p_holy.wav"

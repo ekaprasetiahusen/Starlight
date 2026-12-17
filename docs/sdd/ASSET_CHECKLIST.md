@@ -77,16 +77,18 @@
 | :--- | :-: | :-: | :--- |
 | Logo & Ikon Aplikasi (`starlight_tales_logo.png`, `starlight_tales_icon.png`, `logo_starlight.png`, `res://icon.png`) | P0 | `[★] 4` | Terpasang di `project.godot` & `MainMenu.tscn` |
 | 12 Frame UI Figma (`StarlightTales_UI`) | P1 | `[~] 2` | Fallback `StyleBoxFlat` pastel aktif; dipoles Figma di Phase 7 |
-| Ikon 2D (21 Job, 45+ Skill, 11-Slot Gear/Costume, Gem/Material, Rarity) | P1 | `[ ] 0` | Disiapkan di Figma / Phase 7 |
+| Ikon 45 Skill (21 Job + 6 Ultimate) & 3 Ikon HUD (`assets/ui/icons/skills/*.png`) | P0 | `[★] 4` | **48 ikon 128×128 PNG kustom terpasang di `SkillData`, HUD Hotbar (`HudController`), & `CharacterCreation`** |
+| Ikon 2D Lainnya (21 Job emblem, 11-Slot Gear/Costume, Gem/Material, Rarity) | P1 | `[ ] 0` | Disiapkan di Figma / Phase 7 |
 
 ---
 
-## Domain 5 — Audio CC0 Asli (`assets/audio/` — 25 BGM + 33 SFX = 58 File)
+## Domain 5 — Audio CC0 Asli (`assets/audio/` — 25 BGM + 33 Core SFX + 45 Skill SFX = 103 File)
 
 | Aset | Prioritas | Status | Catatan |
 | :--- | :-: | :-: | :--- |
 | **25 Track BGM CC0 (`.ogg`/`.mp3`, loop per zona):** `main_menu` (upbeat), `char_create`, 3 Town/Guild, 13 Forest/Meadow/Bioma/Night, 4 Dungeon, `starlight_tower`, & 2 Boss (`ruins_boss`, `world_boss`) | P0 | `[★] 4` | 100% CC0 asli terpasang & terpetakan per zona di `AudioManager.ZONE_BGM_MAP` |
-| **33 SFX CC0 (`.wav`/`.ogg`):** combat (`slash`, `arrow`, `magic`, `magic_cast`, `hit`, `crit`), monster (`slime`, `beast`, `ogre`), gerak (`footstep`, `grass`, `stone`, `dash`, `jump`), sistem (`coin`, `loot_legendary`, `enhance_ok/fail`, `anvil`, `equip`, `levelup`, `potion`, `evolve`, `mount`, `door`, `chest_open`, `portal_warp`, `quest_complete`, `player_hurt`, `ui_click/panel`) | P0 | `[★] 4` | 100% CC0 asli (Kenney + OpenGameArt), `0 missing` di `verify_phase3.gd` & aktif di gameplay |
+| **33 Core SFX CC0 (`.wav`/`.ogg`):** combat, monster, gerak, sistem, tempa, levelup, evolve, mount, quest, UI | P0 | `[★] 4` | 100% CC0 asli (Kenney + OpenGameArt), `0 missing` di `verify_phase3.gd` & aktif di gameplay |
+| **45 Unique Skill SFX (`assets/audio/sfx/skills/<skill_id>.wav`, `-6 dB` mono):** 1 audio khas untuk setiap skill dari seluruh 21 Job + 6 Ultimate Tier 4 | P0 | `[★] 4` | **Terpasang ke `SkillData.sfx_path`, `AudioManager.play_skill_sfx()`, `SkillExecutor`, & preview di `CharacterCreation`** |
 | Voice Karakter Cowok/Cewek *(Opsional)* | P2 | `[ ] 0` | Opsional ekspansi Phase 8+ |
 
 ---

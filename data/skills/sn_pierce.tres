@@ -18,3 +18,5 @@ effects = {
 "extra_crit_rate": 30.0
 }
 description = "Tembakan menembus 11m dengan +30% Crit Rate."
+icon_path = "res://assets/ui/icons/skills/sn_pierce.png"
+sfx_path = "res://assets/audio/sfx/skills/sn_pierce.wav"

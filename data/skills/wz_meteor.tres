@@ -16,3 +16,5 @@ cooldown = 7.5
 range_m = 10.0
 aoe_radius = 4.5
 description = "Meteor cahaya jatuh di area 4.5m."
+icon_path = "res://assets/ui/icons/skills/wz_meteor.png"
+sfx_path = "res://assets/audio/sfx/skills/wz_meteor.wav"

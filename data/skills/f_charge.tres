@@ -17,3 +17,5 @@ effects = {
 "knockback": 1.8
 }
 description = "Menerjang maju 5m ke target + mini knockback."
+icon_path = "res://assets/ui/icons/skills/f_charge.png"
+sfx_path = "res://assets/audio/sfx/skills/f_charge.wav"

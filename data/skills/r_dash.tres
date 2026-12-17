@@ -13,3 +13,5 @@ mp_cost = 8
 cooldown = 3.5
 range_m = 4.5
 description = "Menerjang cepat ke target."
+icon_path = "res://assets/ui/icons/skills/r_dash.png"
+sfx_path = "res://assets/audio/sfx/skills/r_dash.wav"

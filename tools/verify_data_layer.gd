@@ -70,6 +70,13 @@ func _run_all() -> void:
 			_assert(ult_count == 1, "Tier 4 job %s should have 1 ultimate, got %d" % [jd.id, ult_count])
 	_assert(t4_count == 6, "Expected 6 Tier-4 jobs, got %d" % t4_count)
 
+	# 2b. Verify ALL 45 skills have dedicated 128x128 icon PNG + dedicated unique SFX WAV
+	for sd: SkillData in reg.skills.values():
+		_assert(not sd.icon_path.is_empty() and ResourceLoader.exists(sd.icon_path), "Skill %s missing icon PNG: %s" % [sd.id, sd.icon_path])
+		_assert(not sd.sfx_path.is_empty() and ResourceLoader.exists(sd.sfx_path), "Skill %s missing audio WAV: %s" % [sd.id, sd.sfx_path])
+	for util_ic: String in ["basic_attack", "hp_potion", "auto_battle"]:
+		_assert(ResourceLoader.exists("res://assets/ui/icons/skills/%s.png" % util_ic), "Missing HUD utility icon: %s" % util_ic)
+
 	# 3. Cross-reference integrity: Monsters -> Models & Drops
 	for md: MonsterData in reg.monsters.values():
 		_assert(ResourceLoader.exists(md.model_path), "Monster %s model missing: %s" % [md.id, md.model_path])

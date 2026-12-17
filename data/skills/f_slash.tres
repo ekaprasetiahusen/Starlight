@@ -11,3 +11,5 @@ multiplier = 1.5
 mp_cost = 8
 range_m = 2.6
 description = "Tebasan energi cepat."
+icon_path = "res://assets/ui/icons/skills/f_slash.png"
+sfx_path = "res://assets/audio/sfx/skills/f_slash.wav"

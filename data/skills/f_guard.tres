@@ -17,3 +17,5 @@ effects = {
 "duration": 8.0
 }
 description = "+30% DEF selama 8s."
+icon_path = "res://assets/ui/icons/skills/f_guard.png"
+sfx_path = "res://assets/audio/sfx/skills/f_guard.wav"

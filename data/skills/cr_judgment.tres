@@ -20,3 +20,5 @@ effects = {
 "invulnerable": 2.5
 }
 description = "Ultimate: Hantaman cahaya 6m + kebal 2.5s + pulihkan 35% HP."
+icon_path = "res://assets/ui/icons/skills/cr_judgment.png"
+sfx_path = "res://assets/audio/sfx/skills/cr_judgment.wav"

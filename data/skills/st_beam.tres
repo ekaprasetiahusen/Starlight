@@ -20,3 +20,5 @@ effects = {
 "heal_pet": true
 }
 description = "Sinar suci lebar 10m + pulihkan 15% HP Player & Pet."
+icon_path = "res://assets/ui/icons/skills/st_beam.png"
+sfx_path = "res://assets/audio/sfx/skills/st_beam.wav"

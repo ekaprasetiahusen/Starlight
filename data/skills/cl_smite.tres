@@ -16,3 +16,5 @@ cooldown = 4.5
 range_m = 9.5
 aoe_radius = 2.5
 description = "Pilar cahaya cepat & hemat MP untuk solo leveling."
+icon_path = "res://assets/ui/icons/skills/cl_smite.png"
+sfx_path = "res://assets/audio/sfx/skills/cl_smite.wav"

@@ -19,3 +19,5 @@ effects = {
 "waves": 3
 }
 description = "Ultimate: Lompat & hantam tanah, 3 gelombang retakan bintang."
+icon_path = "res://assets/ui/icons/skills/ds_cataclysm.png"
+sfx_path = "res://assets/audio/sfx/skills/ds_cataclysm.wav"

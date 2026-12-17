@@ -21,3 +21,5 @@ effects = {
 "slow_pct": 0.4
 }
 description = "Ultimate: 12 panah bintang jatuh beruntun, pasti slow 40% (4s)."
+icon_path = "res://assets/ui/icons/skills/hk_meteor_bow.png"
+sfx_path = "res://assets/audio/sfx/skills/hk_meteor_bow.wav"

@@ -19,3 +19,5 @@ effects = {
 "pull_center": true
 }
 description = "Pusaran panah angin 5m menarik musuh ke tengah + damage beruntun."
+icon_path = "res://assets/ui/icons/skills/hk_cyclone.png"
+sfx_path = "res://assets/audio/sfx/skills/hk_cyclone.wav"

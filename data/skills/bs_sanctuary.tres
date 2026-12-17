@@ -20,3 +20,5 @@ effects = {
 "self_hp_regen_pct_s": 0.06
 }
 description = "Damage suci 4.5m + regen 6% Max HP/s selama 6s."
+icon_path = "res://assets/ui/icons/skills/bs_sanctuary.png"
+sfx_path = "res://assets/audio/sfx/skills/bs_sanctuary.wav"

@@ -22,8 +22,15 @@ var _log_lbl: Label
 var _log_lines: Array[String] = []
 
 var _skill_buttons: Array[Button] = []
+var _skill_icons: Array[TextureRect] = []
+var _skill_cd_shades: Array[ColorRect] = []
+var _skill_cd_lbls: Array[Label] = []
+var _skill_mp_lbls: Array[Label] = []
+var _skill_last_ids: Array[String] = ["", "", "", "", "", ""]
 var _potion_btn: Button
+var _potion_qty_lbl: Label
 var _auto_btn: Button
+var _auto_state_lbl: Label
 
 var _player_ref: PlayerController
 var _active_target: Node3D
@@ -201,14 +208,14 @@ func _build_hud() -> void:
 	_log_lbl.add_theme_color_override("font_color", Color("#E6F2FF"))
 	bl.add_child(_log_lbl)
 
-	# --- BOTTOM-CENTER: Action Hotbar ---
+	# --- BOTTOM-CENTER: RPG Icon Action Hotbar ---
 	var bc: PanelContainer = PanelContainer.new()
 	bc.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	bc.offset_left = -335
-	bc.offset_right = 335
-	bc.offset_top = -76
+	bc.offset_left = -318
+	bc.offset_right = 318
+	bc.offset_top = -84
 	bc.offset_bottom = -14
-	bc.add_theme_stylebox_override("panel", StarlightThemeHelper.make_panel_style(StarlightThemeHelper.DARK_GLASS, StarlightThemeHelper.GOLD_BORDER, 12, 2, 8))
+	bc.add_theme_stylebox_override("panel", StarlightThemeHelper.make_panel_style(StarlightThemeHelper.DARK_GLASS, StarlightThemeHelper.GOLD_BORDER, 12, 2, 7))
 	add_child(bc)
 
 	var hb: HBoxContainer = HBoxContainer.new()
@@ -216,49 +223,50 @@ func _build_hud() -> void:
 	hb.add_theme_constant_override("separation", 6)
 	bc.add_child(hb)
 
-	var hit_btn: Button = Button.new()
-	hit_btn.text = "[LMB]\nHit"
-	hit_btn.custom_minimum_size = Vector2(64, 46)
-	StarlightThemeHelper.style_button(hit_btn, StarlightThemeHelper.SKY_DARK, StarlightThemeHelper.SKY_PRIMARY, StarlightThemeHelper.GOLD_BORDER, Color.WHITE, 8)
+	# [LMB] Basic Attack Icon Slot
+	var hit_slot: Dictionary = _create_icon_slot("[LMB]", "res://assets/ui/icons/skills/basic_attack.png", false)
+	var hit_btn: Button = hit_slot["btn"] as Button
+	hit_btn.tooltip_text = "Basic Attack [LMB / Space]\nSerangan dasar real-time."
 	hit_btn.pressed.connect(func() -> void:
 		if _player_ref != null:
 			_player_ref.call("_try_basic_attack")
 	)
 	hb.add_child(hit_btn)
 
+	# [1..5] + [R] Ultimate Skill Icon Slots
 	var key_tags: Array[String] = ["1", "2", "3", "4", "5", "R"]
 	for i: int in range(6):
-		var sb: Button = Button.new()
-		sb.custom_minimum_size = Vector2(74, 46)
-		sb.text = "[%s]\n-" % key_tags[i]
 		var is_ult: bool = (i == 5)
-		StarlightThemeHelper.style_button(
-			sb,
-			Color("#5A3E85") if is_ult else Color("#284B70"),
-			Color("#7B55B5") if is_ult else StarlightThemeHelper.SKY_PRIMARY,
-			StarlightThemeHelper.GOLD_BRIGHT if is_ult else StarlightThemeHelper.SKY_PRIMARY,
-			Color.WHITE,
-			8
-		)
+		var slot: Dictionary = _create_icon_slot(key_tags[i], "", is_ult)
+		var sb: Button = slot["btn"] as Button
 		sb.pressed.connect(func() -> void:
 			if _player_ref != null:
 				_player_ref.call("_try_skill_slot", i)
 		)
 		hb.add_child(sb)
 		_skill_buttons.append(sb)
+		_skill_icons.append(slot["icon"] as TextureRect)
+		_skill_cd_shades.append(slot["shade"] as ColorRect)
+		_skill_cd_lbls.append(slot["cd"] as Label)
+		_skill_mp_lbls.append(slot["sub"] as Label)
 
-	_potion_btn = Button.new()
-	_potion_btn.custom_minimum_size = Vector2(66, 46)
-	StarlightThemeHelper.style_button(_potion_btn, Color("#B83B3B"), Color("#D95353"), StarlightThemeHelper.GOLD_BORDER, Color.WHITE, 8)
+	# [Q] HP Potion Icon Slot
+	var pot_slot: Dictionary = _create_icon_slot("Q", "res://assets/ui/icons/skills/hp_potion.png", false)
+	_potion_btn = pot_slot["btn"] as Button
+	_potion_btn.tooltip_text = "HP Potion [Q]\nMemulihkan HP secara instan."
+	_potion_qty_lbl = pot_slot["sub"] as Label
 	_potion_btn.pressed.connect(func() -> void:
 		if _player_ref != null:
 			_player_ref.skill_executor.use_best_potion(_player_ref.global_position)
 	)
 	hb.add_child(_potion_btn)
 
-	_auto_btn = Button.new()
-	_auto_btn.custom_minimum_size = Vector2(66, 46)
-	_auto_btn.text = "[T]\nAUTO"
+	# [T] AUTO Battle Icon Slot
+	var auto_slot: Dictionary = _create_icon_slot("T", "res://assets/ui/icons/skills/auto_battle.png", false)
+	_auto_btn = auto_slot["btn"] as Button
+	_auto_btn.tooltip_text = "Auto-Battle [T]\nAktifkan / matikan mode bertarung otomatis."
+	_auto_state_lbl = auto_slot["sub"] as Label
+	_auto_state_lbl.text = "OFF"
 	_auto_btn.pressed.connect(func() -> void:
 		GameState.auto_battle_enabled = not GameState.auto_battle_enabled
 		EventBus.ui_toast_requested.emit("Auto-Battle: %s" % ("AKTIF" if GameState.auto_battle_enabled else "NONAKTIF"))
@@ -296,6 +304,81 @@ func _build_hud() -> void:
 		Input.parse_input_event(ev)
 	)
 	br.add_child(esc_btn)
+
+
+func _create_icon_slot(key_tag: String, default_icon_path: String, is_ult: bool) -> Dictionary:
+	var btn: Button = Button.new()
+	btn.custom_minimum_size = Vector2(56, 56)
+	btn.text = ""
+	StarlightThemeHelper.style_button(
+		btn,
+		Color("#4C3275") if is_ult else Color("#1B2E48"),
+		Color("#744CB3") if is_ult else Color("#2D4F7A"),
+		StarlightThemeHelper.GOLD_BRIGHT if is_ult else StarlightThemeHelper.SKY_PRIMARY,
+		Color.WHITE,
+		8
+	)
+
+	var icon_rect: TextureRect = TextureRect.new()
+	icon_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	icon_rect.offset_left = 3
+	icon_rect.offset_top = 3
+	icon_rect.offset_right = -3
+	icon_rect.offset_bottom = -3
+	icon_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if not default_icon_path.is_empty() and ResourceLoader.exists(default_icon_path):
+		icon_rect.texture = load(default_icon_path) as Texture2D
+	btn.add_child(icon_rect)
+
+	var shade: ColorRect = ColorRect.new()
+	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	shade.offset_left = 3
+	shade.offset_top = 3
+	shade.offset_right = -3
+	shade.offset_bottom = -3
+	shade.color = Color(0.04, 0.06, 0.12, 0.72)
+	shade.visible = false
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	btn.add_child(shade)
+
+	var cd_lbl: Label = Label.new()
+	cd_lbl.set_anchors_preset(Control.PRESET_FULL_RECT)
+	cd_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	cd_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	cd_lbl.add_theme_font_size_override("font_size", 15)
+	cd_lbl.add_theme_color_override("font_color", StarlightThemeHelper.GOLD_BRIGHT)
+	cd_lbl.add_theme_color_override("font_outline_color", Color.BLACK)
+	cd_lbl.add_theme_constant_override("outline_size", 3)
+	cd_lbl.visible = false
+	cd_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	btn.add_child(cd_lbl)
+
+	var key_lbl: Label = Label.new()
+	key_lbl.position = Vector2(4, 2)
+	key_lbl.text = key_tag
+	key_lbl.add_theme_font_size_override("font_size", 10)
+	key_lbl.add_theme_color_override("font_color", StarlightThemeHelper.GOLD_BRIGHT if is_ult else Color.WHITE)
+	key_lbl.add_theme_color_override("font_outline_color", Color.BLACK)
+	key_lbl.add_theme_constant_override("outline_size", 3)
+	key_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	btn.add_child(key_lbl)
+
+	var sub_lbl: Label = Label.new()
+	sub_lbl.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	sub_lbl.offset_top = -15
+	sub_lbl.offset_bottom = -2
+	sub_lbl.offset_right = -4
+	sub_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	sub_lbl.add_theme_font_size_override("font_size", 10)
+	sub_lbl.add_theme_color_override("font_color", Color("#9BE4FF"))
+	sub_lbl.add_theme_color_override("font_outline_color", Color.BLACK)
+	sub_lbl.add_theme_constant_override("outline_size", 3)
+	sub_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	btn.add_child(sub_lbl)
+
+	return {"btn": btn, "icon": icon_rect, "shade": shade, "cd": cd_lbl, "sub": sub_lbl}
 
 
 func _overlay_bar_label(bar: ProgressBar) -> Label:
@@ -349,20 +432,39 @@ func _refresh_hotbar() -> void:
 	for i: int in range(mini(6, _skill_buttons.size())):
 		var sid: String = String(hotbar[i]) if i < hotbar.size() else ""
 		var sd: SkillData = DataRegistry.get_skill(sid)
+		if sid != _skill_last_ids[i]:
+			_skill_last_ids[i] = sid
+			if sd != null:
+				_skill_icons[i].texture = sd.get_icon_texture()
+				_skill_icons[i].visible = true
+				_skill_mp_lbls[i].text = "%d" % sd.mp_cost if sd.mp_cost > 0 else ""
+				_skill_buttons[i].tooltip_text = "[%s] %s (MP %d | CD %.1fs)\n%s" % [key_tags[i], sd.display_name, sd.mp_cost, sd.cooldown, sd.description]
+			else:
+				_skill_icons[i].texture = null
+				_skill_icons[i].visible = false
+				_skill_mp_lbls[i].text = ""
+				_skill_buttons[i].tooltip_text = "Slot [%s] kosong" % key_tags[i]
 		if sd != null:
 			var cd: float = _player_ref.skill_executor.get_cooldown_remaining(sid) if _player_ref != null else 0.0
-			var short_name: String = sd.display_name.left(9)
-			_skill_buttons[i].text = "[%s] %.1fs\n%s" % [key_tags[i], cd, short_name] if cd > 0.0 else "[%s]\n%s" % [key_tags[i], short_name]
+			_skill_cd_shades[i].visible = cd > 0.0
+			_skill_cd_lbls[i].visible = cd > 0.0
+			if cd > 0.0:
+				_skill_cd_lbls[i].text = "%.1f" % cd
 		else:
-			_skill_buttons[i].text = "[%s]\n-" % key_tags[i]
+			_skill_cd_shades[i].visible = false
+			_skill_cd_lbls[i].visible = false
 
 	var pots: int = GameState.get_item_qty("potion_s") + GameState.get_item_qty("potion_m") + GameState.get_item_qty("potion_l")
-	_potion_btn.text = "[Q]\nPot x%d" % pots
+	if _potion_qty_lbl != null:
+		_potion_qty_lbl.text = "x%d" % pots
 
+	if _auto_state_lbl != null:
+		_auto_state_lbl.text = "ON" if GameState.auto_battle_enabled else "OFF"
+		_auto_state_lbl.add_theme_color_override("font_color", StarlightThemeHelper.GOLD_BRIGHT if GameState.auto_battle_enabled else Color("#CBD5E1"))
 	if GameState.auto_battle_enabled:
-		StarlightThemeHelper.style_button(_auto_btn, StarlightThemeHelper.GOLD_BRIGHT, Color("#FFE78A"), StarlightThemeHelper.INK_DARK, StarlightThemeHelper.INK_DARK, 8)
+		StarlightThemeHelper.style_button(_auto_btn, StarlightThemeHelper.GOLD_BORDER, StarlightThemeHelper.GOLD_BRIGHT, StarlightThemeHelper.GOLD_BRIGHT, StarlightThemeHelper.INK_DARK, 8)
 	else:
-		StarlightThemeHelper.style_button(_auto_btn, Color("#3B4759"), Color("#516178"), StarlightThemeHelper.GOLD_BORDER, Color.WHITE, 8)
+		StarlightThemeHelper.style_button(_auto_btn, Color("#1B2E48"), Color("#2D4F7A"), StarlightThemeHelper.SKY_PRIMARY, Color.WHITE, 8)
 
 
 func _on_target_changed(mob: Node3D) -> void:

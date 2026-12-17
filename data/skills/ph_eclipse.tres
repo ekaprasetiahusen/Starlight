@@ -20,3 +20,5 @@ effects = {
 "hits": 6
 }
 description = "Ultimate: Teleport ke belakang target, 6 tebasan bayangan + ledakkan racun."
+icon_path = "res://assets/ui/icons/skills/ph_eclipse.png"
+sfx_path = "res://assets/audio/sfx/skills/ph_eclipse.wav"

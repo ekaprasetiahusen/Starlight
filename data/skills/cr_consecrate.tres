@@ -20,3 +20,5 @@ effects = {
 "tick_rate": 1.0
 }
 description = "Zona cahaya 5s membakar musuh + regen 3% HP/s."
+icon_path = "res://assets/ui/icons/skills/cr_consecrate.png"
+sfx_path = "res://assets/audio/sfx/skills/cr_consecrate.wav"

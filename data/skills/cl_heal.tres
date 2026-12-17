@@ -18,3 +18,5 @@ effects = {
 "heal_pet": true
 }
 description = "Pulihkan HP Player & Pet sebesar MATK * 2.2."
+icon_path = "res://assets/ui/icons/skills/cl_heal.png"
+sfx_path = "res://assets/audio/sfx/skills/cl_heal.wav"

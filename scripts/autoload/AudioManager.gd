@@ -149,6 +149,24 @@ func play_sfx_id(sfx_id: String) -> void:
 	play_sfx("res://assets/audio/sfx/%s.wav" % sfx_id)
 
 
+func play_skill_sfx(skill_data: SkillData) -> void:
+	if skill_data == null:
+		return
+	if not skill_data.sfx_path.is_empty() and ResourceLoader.exists(skill_data.sfx_path):
+		play_sfx(skill_data.sfx_path)
+		return
+	var by_id: String = "res://assets/audio/sfx/skills/%s.wav" % skill_data.id
+	if ResourceLoader.exists(by_id):
+		play_sfx(by_id)
+		return
+	if skill_data.is_magic:
+		play_sfx_id("magic")
+	elif skill_data.skill_type in ["ranged_single", "ranged_aoe", "ranged_line", "backstep_shot"]:
+		play_sfx_id("arrow")
+	else:
+		play_sfx_id("slash")
+
+
 func play_ui_click() -> void:
 	play_sfx_id("ui_click")
 

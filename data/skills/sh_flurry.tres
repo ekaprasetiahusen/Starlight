@@ -16,3 +16,5 @@ effects = {
 "hits": 4
 }
 description = "4 tebasan bayangan beruntun sangat cepat."
+icon_path = "res://assets/ui/icons/skills/sh_flurry.png"
+sfx_path = "res://assets/audio/sfx/skills/sh_flurry.wav"

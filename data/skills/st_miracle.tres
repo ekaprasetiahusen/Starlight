@@ -23,3 +23,5 @@ effects = {
 "heal_max_hp_pct": 0.8
 }
 description = "Ultimate: Pulihkan 80% HP, hapus debuff, +25% semua stat (10s) & ledakan suci 6.5m."
+icon_path = "res://assets/ui/icons/skills/st_miracle.png"
+sfx_path = "res://assets/audio/sfx/skills/st_miracle.wav"

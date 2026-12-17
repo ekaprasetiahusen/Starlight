@@ -19,3 +19,5 @@ effects = {
 "slow_pct": 0.35
 }
 description = "Lompat mundur 4m sambil menembak + Slow 35% (3s)."
+icon_path = "res://assets/ui/icons/skills/rg_backflip.png"
+sfx_path = "res://assets/audio/sfx/skills/rg_backflip.wav"

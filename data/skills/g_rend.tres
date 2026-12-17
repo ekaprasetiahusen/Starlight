@@ -19,3 +19,5 @@ effects = {
 "duration": 5.0
 }
 description = "Tebasan berdarah (Bleed 0.45x PATK/s selama 5s)."
+icon_path = "res://assets/ui/icons/skills/g_rend.png"
+sfx_path = "res://assets/audio/sfx/skills/g_rend.wav"

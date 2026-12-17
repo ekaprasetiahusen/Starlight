@@ -12,3 +12,5 @@ multiplier = 1.35
 mp_cost = 9
 range_m = 8.0
 description = "Lempar belati cepat 8m untuk kiting."
+icon_path = "res://assets/ui/icons/skills/r_throw.png"
+sfx_path = "res://assets/audio/sfx/skills/r_throw.wav"

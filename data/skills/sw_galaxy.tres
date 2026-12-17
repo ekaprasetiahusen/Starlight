@@ -20,3 +20,5 @@ effects = {
 "waves": 3
 }
 description = "Ultimate: Rasi bintang jatuh menghujani seluruh area 7.5m."
+icon_path = "res://assets/ui/icons/skills/sw_galaxy.png"
+sfx_path = "res://assets/audio/sfx/skills/sw_galaxy.wav"

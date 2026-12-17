@@ -19,3 +19,5 @@ effects = {
 "bounces": 4
 }
 description = "Petir bintang memantul hingga 4 musuh terdekat."
+icon_path = "res://assets/ui/icons/skills/wz_chain.png"
+sfx_path = "res://assets/audio/sfx/skills/wz_chain.wav"

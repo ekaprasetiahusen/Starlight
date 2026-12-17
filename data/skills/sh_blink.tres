@@ -19,3 +19,5 @@ effects = {
 "stun": 1.0
 }
 description = "Blink 7m ke belakang target, pasti racun + Stun 1.0s."
+icon_path = "res://assets/ui/icons/skills/sh_blink.png"
+sfx_path = "res://assets/audio/sfx/skills/sh_blink.wav"

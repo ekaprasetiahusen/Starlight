@@ -516,7 +516,7 @@ func _refresh_job_info() -> void:
 		ch.queue_free()
 
 	var sh: Label = Label.new()
-	sh.text = "3 Skill Awal (Lv. 1):"
+	sh.text = "3 Skill Awal (Lv. 1 — klik untuk dengar SFX):"
 	sh.add_theme_font_size_override("font_size", 13)
 	sh.add_theme_color_override("font_color", StarlightThemeHelper.SKY_DARK)
 	_skills_box.add_child(sh)
@@ -524,12 +524,35 @@ func _refresh_job_info() -> void:
 	for sid: String in jd.unlocked_skill_ids:
 		var sd: SkillData = DataRegistry.get_skill(sid)
 		if sd != null:
+			var row: HBoxContainer = HBoxContainer.new()
+			row.add_theme_constant_override("separation", 8)
+			_skills_box.add_child(row)
+
+			var ic_btn: Button = Button.new()
+			ic_btn.custom_minimum_size = Vector2(38, 38)
+			ic_btn.tooltip_text = "Klik untuk preview suara %s" % sd.display_name
+			StarlightThemeHelper.style_button(ic_btn, Color("#1B2E48"), StarlightThemeHelper.SKY_PRIMARY, StarlightThemeHelper.GOLD_BORDER, Color.WHITE, 6)
+			var tr: TextureRect = TextureRect.new()
+			tr.set_anchors_preset(Control.PRESET_FULL_RECT)
+			tr.offset_left = 2
+			tr.offset_top = 2
+			tr.offset_right = -2
+			tr.offset_bottom = -2
+			tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			tr.texture = sd.get_icon_texture()
+			ic_btn.add_child(tr)
+			ic_btn.pressed.connect(func() -> void: AudioManager.play_skill_sfx(sd))
+			row.add_child(ic_btn)
+
 			var sl: Label = Label.new()
-			sl.text = "• %s (MP %d, CD %.1fs): %s" % [sd.display_name, sd.mp_cost, sd.cooldown, sd.description]
+			sl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			sl.text = "%s (MP %d, CD %.1fs)\n%s" % [sd.display_name, sd.mp_cost, sd.cooldown, sd.description]
 			sl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			sl.add_theme_font_size_override("font_size", 12)
+			sl.add_theme_font_size_override("font_size", 11)
 			sl.add_theme_color_override("font_color", Color("#4B3F33"))
-			_skills_box.add_child(sl)
+			row.add_child(sl)
 
 
 func _on_start_adventure() -> void:

@@ -21,3 +21,5 @@ effects = {
 "tick_rate": 1.0
 }
 description = "Badai kristal es 4s + Slow 50% semua musuh di area."
+icon_path = "res://assets/ui/icons/skills/am_blizzard.png"
+sfx_path = "res://assets/audio/sfx/skills/am_blizzard.wav"

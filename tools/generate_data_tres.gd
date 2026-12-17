@@ -395,6 +395,8 @@ func _gen_skills() -> int:
 		sd.aoe_radius = s["aoe"]
 		sd.effects = s["fx"]
 		sd.description = s["desc"]
+		sd.icon_path = "res://assets/ui/icons/skills/%s.png" % sd.id
+		sd.sfx_path = "res://assets/audio/sfx/skills/%s.wav" % sd.id
 		_save(sd, "res://data/skills/%s.tres" % sd.id)
 	return specs.size()
 

@@ -18,6 +18,18 @@ extends Resource
 @export var effects: Dictionary = {}
 @export var description: String = ""
 @export var icon: Texture2D
+@export var icon_path: String = ""
+@export var sfx_path: String = ""
+
+
+func get_icon_texture() -> Texture2D:
+	if icon != null:
+		return icon
+	if not icon_path.is_empty() and ResourceLoader.exists(icon_path):
+		var res: Resource = load(icon_path)
+		if res is Texture2D:
+			return res as Texture2D
+	return null
 
 
 func get_effective_multiplier(skill_level: int) -> float:

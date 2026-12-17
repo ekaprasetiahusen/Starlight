@@ -18,3 +18,5 @@ effects = {
 "stun": 1.5
 }
 description = "Hantaman perisai stun musuh 1.5s."
+icon_path = "res://assets/ui/icons/skills/k_bash.png"
+sfx_path = "res://assets/audio/sfx/skills/k_bash.wav"

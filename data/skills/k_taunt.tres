@@ -20,3 +20,5 @@ effects = {
 "taunt": true
 }
 description = "Tarik aggro 5m + turunkan ATK musuh -15% (6s)."
+icon_path = "res://assets/ui/icons/skills/k_taunt.png"
+sfx_path = "res://assets/audio/sfx/skills/k_taunt.wav"

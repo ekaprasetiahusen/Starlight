@@ -18,3 +18,5 @@ effects = {
 "stun": 1.2
 }
 description = "Gelombang retakan 8m menembus depan + Stun 1.2s."
+icon_path = "res://assets/ui/icons/skills/ds_quake.png"
+sfx_path = "res://assets/audio/sfx/skills/ds_quake.wav"
