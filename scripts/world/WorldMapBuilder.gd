@@ -42,6 +42,7 @@ static func populate_zone(zone: WorldZoneScene, zone_id: String) -> void:
 	zone.total_clutter_instances = 0
 
 	var cfg: Dictionary = _build_zone_config(zone_id)
+	cfg["roads"] = _prepare_smooth_roads(cfg["roads"])
 	var roads: Array = cfg["roads"]
 	var clearings: Array = cfg["clearings"]
 	var water_cfg: Dictionary = cfg.get("water", {})
@@ -179,6 +180,40 @@ static func populate_zone(zone: WorldZoneScene, zone_id: String) -> void:
 # ==============================================================================
 # TERRAIN HEIGHT, DISTANCE-TO-ROAD & CONTOURED ARRAYMESH BUILDER
 # ==============================================================================
+static func _smooth_road_polyline(pts: PackedVector2Array, subs: int = 8) -> PackedVector2Array:
+	if pts.size() < 3:
+		return pts
+	var out: PackedVector2Array = PackedVector2Array()
+	var n: int = pts.size()
+	for i: int in range(n - 1):
+		var p0: Vector2 = pts[maxi(0, i - 1)]
+		var p1: Vector2 = pts[i]
+		var p2: Vector2 = pts[i + 1]
+		var p3: Vector2 = pts[mini(n - 1, i + 2)]
+		for s: int in range(subs):
+			var t: float = float(s) / float(subs)
+			var t2: float = t * t
+			var t3: float = t2 * t
+			var q: Vector2 = 0.5 * (
+				(2.0 * p1)
+				+ (-p0 + p2) * t
+				+ (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3) * t2
+				+ (-p0 + 3.0 * p1 - 3.0 * p2 + p3) * t3
+			)
+			out.append(q)
+	out.append(pts[n - 1])
+	return out
+
+
+static func _prepare_smooth_roads(roads: Array) -> Array:
+	var smoothed: Array = []
+	for road_entry in roads:
+		var copy_d: Dictionary = (road_entry as Dictionary).duplicate()
+		copy_d["pts"] = _smooth_road_polyline(road_entry["pts"] as PackedVector2Array, 8)
+		smoothed.append(copy_d)
+	return smoothed
+
+
 static func _dist_to_polylines(x: float, z: float, roads: Array) -> float:
 	var p: Vector2 = Vector2(x, z)
 	var best: float = 9999.0
@@ -246,14 +281,13 @@ static func _sample_height(x: float, z: float, cfg: Dictionary) -> float:
 			var ft: float = smoothstep(rad, rad + 6.0, d)
 			h *= ft
 
-	# Carve river / oasis / harbor basin
+	# Carve gentle, smoothly-sloped river / oasis / harbor basin (zero harsh vertical step!)
 	var water_cfg: Dictionary = cfg.get("water", {})
 	if not water_cfg.is_empty():
 		var wd: float = _dist_to_water(x, z, water_cfg)
-		if wd < 3.5:
-			var wt: float = 1.0 - smoothstep(-2.0, 3.5, wd)
-			# Keep bridge crossing slightly elevated over river only via bridge mesh; terrain dips underneath!
-			h = lerpf(h, -1.35, wt)
+		if wd < 6.5:
+			var wt: float = 1.0 - smoothstep(-2.8, 6.5, wd)
+			h = lerpf(h, -1.25, wt * wt * (3.0 - 2.0 * wt))
 
 	return h
 
@@ -261,55 +295,80 @@ static func _sample_height(x: float, z: float, cfg: Dictionary) -> float:
 static func _build_contoured_terrain(zone: WorldZoneScene, cfg: Dictionary) -> void:
 	var size: float = float(cfg.get("size", 150.0))
 	var half: float = size * 0.5
-	var segs: int = 96
+	var segs: int = 112
 	var step: float = size / float(segs)
+	var row_stride: int = segs + 1
 
+	# Precompute heights, analytical smooth normals, and smooth road/hill/bank vertex colors!
 	var heights: PackedFloat32Array = PackedFloat32Array()
-	heights.resize((segs + 1) * (segs + 1))
-	for gz: int in range(segs + 1):
-		var z: float = -half + float(gz) * step
-		for gx: int in range(segs + 1):
-			var x: float = -half + float(gx) * step
-			heights[gz * (segs + 1) + gx] = _sample_height(x, z, cfg)
-
-	var st: SurfaceTool = SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var normals: PackedVector3Array = PackedVector3Array()
+	var colors: PackedColorArray = PackedColorArray()
+	var total_v: int = row_stride * row_stride
+	heights.resize(total_v)
+	normals.resize(total_v)
+	colors.resize(total_v)
 
 	var water_cfg: Dictionary = cfg.get("water", {})
 	var roads: Array = cfg["roads"]
 
+	for gz: int in range(row_stride):
+		var z: float = -half + float(gz) * step
+		for gx: int in range(row_stride):
+			var x: float = -half + float(gx) * step
+			var idx: int = gz * row_stride + gx
+			var h: float = _sample_height(x, z, cfg)
+			heights[idx] = h
+
+			# Smooth wide-feathered vertex color channels (eliminates all hard diagonal lines!)
+			var rd: float = _dist_to_polylines(x, z, roads)
+			var road_m: float = 1.0 - smoothstep(-0.8, 3.6, rd)
+			var hill_m: float = clampf(h / 3.4, 0.0, 1.0)
+			var bank_m: float = 0.0
+			if not water_cfg.is_empty():
+				var wd: float = _dist_to_water(x, z, water_cfg)
+				bank_m = 1.0 - smoothstep(-0.6, 5.2, wd)
+				road_m *= (1.0 - smoothstep(-1.4, 0.8, -wd))
+			colors[idx] = Color(road_m, hill_m, bank_m, 1.0)
+
+	# Compute true shared-vertex smooth normals from neighboring height grid (ZERO triangle facet lines!)
+	for gz: int in range(row_stride):
+		var gz_m: int = maxi(0, gz - 1)
+		var gz_p: int = mini(segs, gz + 1)
+		for gx: int in range(row_stride):
+			var gx_m: int = maxi(0, gx - 1)
+			var gx_p: int = mini(segs, gx + 1)
+			var hL: float = heights[gz * row_stride + gx_m]
+			var hR: float = heights[gz * row_stride + gx_p]
+			var hD: float = heights[gz_m * row_stride + gx]
+			var hU: float = heights[gz_p * row_stride + gx]
+			var dx_span: float = float(gx_p - gx_m) * step
+			var dz_span: float = float(gz_p - gz_m) * step
+			var n: Vector3 = Vector3((hL - hR) / maxf(0.001, dx_span), 1.0, (hD - hU) / maxf(0.001, dz_span)).normalized()
+			normals[gz * row_stride + gx] = n
+
+	# Build clean indexed ArrayMesh with smooth shared normals & vertex colors!
+	var st: SurfaceTool = SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for gz: int in range(row_stride):
+		var z: float = -half + float(gz) * step
+		var v_uv: float = float(gz) / float(segs)
+		for gx: int in range(row_stride):
+			var x: float = -half + float(gx) * step
+			var idx: int = gz * row_stride + gx
+			st.set_normal(normals[idx])
+			st.set_color(colors[idx])
+			st.set_uv(Vector2(float(gx) / float(segs), v_uv))
+			st.add_vertex(Vector3(x, heights[idx], z))
+
 	for gz: int in range(segs):
 		for gx: int in range(segs):
-			var idx00: int = gz * (segs + 1) + gx
-			var idx10: int = idx00 + 1
-			var idx01: int = idx00 + (segs + 1)
-			var idx11: int = idx01 + 1
+			var i00: int = gz * row_stride + gx
+			var i10: int = i00 + 1
+			var i01: int = i00 + row_stride
+			var i11: int = i01 + 1
+			st.add_index(i00); st.add_index(i10); st.add_index(i11)
+			st.add_index(i00); st.add_index(i11); st.add_index(i01)
 
-			var x0: float = -half + float(gx) * step
-			var x1: float = x0 + step
-			var z0: float = -half + float(gz) * step
-			var z1: float = z0 + step
-
-			var p00: Vector3 = Vector3(x0, heights[idx00], z0)
-			var p10: Vector3 = Vector3(x1, heights[idx10], z0)
-			var p01: Vector3 = Vector3(x0, heights[idx01], z1)
-			var p11: Vector3 = Vector3(x1, heights[idx11], z1)
-
-			var verts: Array[Vector3] = [p00, p10, p11, p00, p11, p01]
-			for v: Vector3 in verts:
-				var rd: float = _dist_to_polylines(v.x, v.z, roads)
-				var road_m: float = 1.0 - smoothstep(-0.3, 2.2, rd)
-				var hill_m: float = clampf(v.y / 3.2, 0.0, 1.0)
-				var bank_m: float = 0.0
-				if not water_cfg.is_empty():
-					var wd: float = _dist_to_water(v.x, v.z, water_cfg)
-					bank_m = 1.0 - smoothstep(-0.5, 4.0, wd)
-					road_m *= (1.0 - smoothstep(-1.2, 0.5, -wd)) # Don't paint road underwater
-				st.set_color(Color(road_m, hill_m, bank_m, 1.0))
-				st.set_uv(Vector2((v.x + half) / size, (v.z + half) / size))
-				st.add_vertex(v)
-
-	st.generate_normals()
 	var mesh: ArrayMesh = st.commit()
 
 	var smat: ShaderMaterial = ShaderMaterial.new()
@@ -511,56 +570,58 @@ static func _place_roadside_lanterns(zone: WorldZoneScene, cfg: Dictionary) -> v
 	for road_entry in roads:
 		var pts: PackedVector2Array = road_entry["pts"]
 		var hw: float = float(road_entry.get("half_w", 3.0))
+		var accum: float = 9.0
 		for i: int in range(pts.size() - 1):
 			var a: Vector2 = pts[i]
 			var b: Vector2 = pts[i + 1]
 			var seg_len: float = a.distance_to(b)
-			if seg_len < 6.0:
+			if seg_len < 0.1:
 				continue
+			accum += seg_len
+			if accum < 18.0:
+				continue
+			accum = 0.0
+			if placed_count >= 18:
+				return
 			var dir: Vector2 = (b - a).normalized()
 			var side: Vector2 = Vector2(-dir.y, dir.x)
-			var steps: int = maxi(1, int(floor(seg_len / 18.0)))
-			for k: int in range(steps):
-				if placed_count >= 18:
-					return
-				var t: float = (float(k) + 0.5) / float(steps)
-				var s_sign: float = 1.0 if ((placed_count % 2) == 0) else -1.0
-				var pos2: Vector2 = a.lerp(b, t) + side * (hw + 1.25) * s_sign
-				if not cfg.get("water", {}).is_empty() and _dist_to_water(pos2.x, pos2.y, cfg["water"]) < 1.5:
-					continue
-				var py: float = _sample_height(pos2.x, pos2.y, cfg)
-				var lamp: Node3D = Node3D.new()
-				lamp.position = Vector3(pos2.x, py, pos2.y)
+			var s_sign: float = 1.0 if ((placed_count % 2) == 0) else -1.0
+			var pos2: Vector2 = a.lerp(b, 0.5) + side * (hw + 1.4) * s_sign
+			if not cfg.get("water", {}).is_empty() and _dist_to_water(pos2.x, pos2.y, cfg["water"]) < 2.0:
+				continue
+			var py: float = _sample_height(pos2.x, pos2.y, cfg)
+			var lamp: Node3D = Node3D.new()
+			lamp.position = Vector3(pos2.x, py, pos2.y)
 
-				var post: MeshInstance3D = MeshInstance3D.new()
-				var cm: CylinderMesh = CylinderMesh.new()
-				cm.top_radius = 0.08
-				cm.bottom_radius = 0.12
-				cm.height = 2.75
-				cm.material = post_mat
-				post.mesh = cm
-				post.position = Vector3(0.0, 1.38, 0.0)
-				lamp.add_child(post)
+			var post: MeshInstance3D = MeshInstance3D.new()
+			var cm: CylinderMesh = CylinderMesh.new()
+			cm.top_radius = 0.08
+			cm.bottom_radius = 0.12
+			cm.height = 2.75
+			cm.material = post_mat
+			post.mesh = cm
+			post.position = Vector3(0.0, 1.38, 0.0)
+			lamp.add_child(post)
 
-				var orb: MeshInstance3D = MeshInstance3D.new()
-				var sm: SphereMesh = SphereMesh.new()
-				sm.radius = 0.20
-				sm.height = 0.36
-				sm.material = glow_mat
-				orb.mesh = sm
-				orb.position = Vector3(0.0, 2.86, 0.0)
-				lamp.add_child(orb)
+			var orb: MeshInstance3D = MeshInstance3D.new()
+			var sm: SphereMesh = SphereMesh.new()
+			sm.radius = 0.20
+			sm.height = 0.36
+			sm.material = glow_mat
+			orb.mesh = sm
+			orb.position = Vector3(0.0, 2.86, 0.0)
+			lamp.add_child(orb)
 
-				if placed_count < 8:
-					var ol: OmniLight3D = OmniLight3D.new()
-					ol.position = Vector3(0.0, 2.86, 0.0)
-					ol.light_color = lantern_col
-					ol.light_energy = 1.65
-					ol.omni_range = 9.5
-					lamp.add_child(ol)
+			if placed_count < 8:
+				var ol: OmniLight3D = OmniLight3D.new()
+				ol.position = Vector3(0.0, 2.86, 0.0)
+				ol.light_color = lantern_col
+				ol.light_energy = 1.65
+				ol.omni_range = 9.5
+				lamp.add_child(ol)
 
-				root.add_child(lamp)
-				placed_count += 1
+			root.add_child(lamp)
+			placed_count += 1
 
 
 static func _build_atmosphere(zone: WorldZoneScene, env_cfg: Dictionary) -> void:

@@ -58,37 +58,59 @@ static func build_cliff_ring(
 	rng.seed = seed_val
 	var half: float = map_size * 0.5
 
-	var body_mat: StandardMaterial3D = StandardMaterial3D.new()
-	body_mat.albedo_color = cliff_color
-	body_mat.roughness = 0.88
-	var cap_mat: StandardMaterial3D = StandardMaterial3D.new()
-	cap_mat.albedo_color = cap_color
-	cap_mat.roughness = 0.84
+	# Build a single smooth organic mountain-ridge mound mesh with soft vertex-color rock->moss blend
+	var hill_mat: StandardMaterial3D = StandardMaterial3D.new()
+	hill_mat.vertex_color_use_as_albedo = true
+	hill_mat.roughness = 0.88
 
-	# Build sculpted organic smooth rock mound mesh (reused via MultiMesh for 60 FPS!)
-	var rock_mesh: SphereMesh = SphereMesh.new()
-	rock_mesh.radial_segments = 14
-	rock_mesh.rings = 8
-	rock_mesh.radius = 1.0
-	rock_mesh.height = 1.8
-	rock_mesh.material = body_mat
+	var st: SurfaceTool = SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rings: int = 8
+	var segs_r: int = 16
+	var ring_verts: Array = []
+	for r_i: int in range(rings + 1):
+		var v_t: float = float(r_i) / float(rings) # 0 = wide base, 1 = rounded summit
+		var y: float = sin(v_t * PI * 0.5) * 1.45
+		var rad: float = cos(v_t * PI * 0.5)
+		var row: Array[Dictionary] = []
+		for s_i: int in range(segs_r):
+			var ang: float = float(s_i) * TAU / float(segs_r)
+			# Subtle organic rock lobe irregularity (no perfect spheres!)
+			var lobe: float = 1.0 + 0.14 * sin(ang * 3.0 + v_t * 2.1) + 0.08 * cos(ang * 5.0 - v_t * 1.7)
+			var vx: float = cos(ang) * rad * lobe
+			var vz: float = sin(ang) * rad * lobe
+			var col: Color = cliff_color.lerp(cap_color, smoothstep(0.45, 0.85, v_t))
+			row.append({"pos": Vector3(vx, y, vz), "col": col})
+		ring_verts.append(row)
 
-	var cap_mesh: SphereMesh = SphereMesh.new()
-	cap_mesh.radial_segments = 14
-	cap_mesh.rings = 6
-	cap_mesh.radius = 0.96
-	cap_mesh.height = 0.95
-	cap_mesh.material = cap_mat
+	for r_i: int in range(rings):
+		var row0: Array = ring_verts[r_i]
+		var row1: Array = ring_verts[r_i + 1]
+		for s_i: int in range(segs_r):
+			var s_n: int = (s_i + 1) % segs_r
+			var a: Dictionary = row0[s_i]
+			var b: Dictionary = row0[s_n]
+			var c: Dictionary = row1[s_n]
+			var d: Dictionary = row1[s_i]
+			st.set_color(a["col"]); st.add_vertex(a["pos"])
+			st.set_color(c["col"]); st.add_vertex(c["pos"])
+			st.set_color(b["col"]); st.add_vertex(b["pos"])
+			st.set_color(a["col"]); st.add_vertex(a["pos"])
+			st.set_color(d["col"]); st.add_vertex(d["pos"])
+			st.set_color(c["col"]); st.add_vertex(c["pos"])
+	st.index()
+	st.generate_normals()
+	var rock_mesh: ArrayMesh = st.commit()
+	rock_mesh.surface_set_material(0, hill_mat)
 
 	var body_xforms: Array[Transform3D] = []
-	var cap_xforms: Array[Transform3D] = []
 
 	for side: String in sides:
 		var steps: int = int(ceil(map_size / 8.5)) + 3
 		for tier: int in range(2): # Inner slope tier + outer towering ridge tier
-			var out_off: float = -2.0 + float(tier) * 10.0
+			var out_off: float = -1.0 + float(tier) * 11.0
 			for i: int in range(steps):
-				var t: float = -1.08 + (float(i) / float(maxi(1, steps - 1))) * 2.16
+				var t: float = -1.10 + (float(i) / float(maxi(1, steps - 1))) * 2.20
 				var coord: float = t * half
 				var px: float = 0.0
 				var pz: float = 0.0
@@ -109,18 +131,14 @@ static func build_cliff_ring(
 				if _is_in_gate_gap(Vector2(px, pz), gate_gaps):
 					continue
 
-				var h: float = rng.randf_range(height_min, height_max) * (0.72 if tier == 0 else 1.22)
-				var rad_x: float = rng.randf_range(6.8, 12.5)
-				var rad_z: float = rng.randf_range(6.8, 12.5)
+				var h: float = rng.randf_range(height_min, height_max) * (0.68 if tier == 0 else 1.25)
+				var rad_x: float = rng.randf_range(9.5, 16.0)
+				var rad_z: float = rng.randf_range(9.5, 16.0)
 				var rot_y: float = rng.randf_range(0.0, TAU)
-				var b: Basis = Basis(Vector3.UP, rot_y).scaled(Vector3(rad_x, h * 0.55, rad_z))
-				body_xforms.append(Transform3D(b, Vector3(px, h * 0.28 - 1.5, pz)))
-
-				var cb: Basis = Basis(Vector3.UP, rot_y).scaled(Vector3(rad_x * 0.90, h * 0.22, rad_z * 0.90))
-				cap_xforms.append(Transform3D(cb, Vector3(px, h * 0.62 - 0.8, pz)))
+				var b: Basis = Basis(Vector3.UP, rot_y).scaled(Vector3(rad_x, h * 0.72, rad_z))
+				body_xforms.append(Transform3D(b, Vector3(px, -1.8, pz)))
 
 	_attach_mm(root, "CliffRocksMM", rock_mesh, body_xforms)
-	_attach_mm(root, "CliffCapsMM", cap_mesh, cap_xforms)
 	return root
 
 
