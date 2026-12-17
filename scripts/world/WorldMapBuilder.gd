@@ -146,7 +146,7 @@ static func populate_zone(zone: WorldZoneScene, zone_id: String) -> void:
 		npc.dialogue_line = String(npc_d["line"])
 		npc.model_path = String(npc_d["model"])
 		npc.model_scale = float(npc_d.get("scale", 1.0))
-		npc.position = Vector3(p2.x, _sample_height(p2.x, p2.y, cfg), p2.y)
+		npc.position = Vector3(p2.x, _sample_height(p2.x, p2.y, cfg) + float(npc_d.get("y_off", 0.0)), p2.y)
 		npc.rotation_degrees.y = float(npc_d.get("rot", 0.0))
 		zone.add_child(npc)
 
@@ -1199,15 +1199,21 @@ static func _polish_sunny_harbor(zone: WorldZoneScene, cfg: Dictionary) -> void:
 		{"path": "res://assets/models/env_town/WatchTower_FirstAge_Level1.gltf", "xz": Vector2(-62.5, 8.2),  "rot": 90.0,  "scale": 1.38},
 		{"path": "res://assets/models/env_town/town_banner_2017.glb",            "xz": Vector2(-57.0, -5.0), "rot": 90.0,  "scale": 1.25},
 		{"path": "res://assets/models/env_town/town_banner_2017.glb",            "xz": Vector2(-57.0, 5.0),  "rot": 90.0,  "scale": 1.25},
-		# Guild Hall & Harbor Banners
-		{"path": "res://assets/models/env_town/town_banner_2017.glb",            "xz": Vector2(-6.5, -24.5), "rot": 0.0,   "scale": 1.20},
-		{"path": "res://assets/models/env_town/town_banner_2017.glb",            "xz": Vector2(6.5, -24.5),  "rot": 0.0,   "scale": 1.20},
+		# Guild Hall & Government Terrace Banners (placed cleanly on top of the elevated civic terraces!)
+		{"path": "res://assets/models/env_town/town_banner_2017.glb",            "xz": Vector2(-22.5, -24.0),"rot": 0.0,   "scale": 1.25, "y_off": 2.2},
+		{"path": "res://assets/models/env_town/town_banner_2017.glb",            "xz": Vector2(-12.5, -24.0),"rot": 0.0,   "scale": 1.25, "y_off": 2.2},
+		{"path": "res://assets/models/env_town/town_banner_2017.glb",            "xz": Vector2(12.5, -24.0), "rot": 0.0,   "scale": 1.25, "y_off": 2.2},
+		{"path": "res://assets/models/env_town/town_banner_2017.glb",            "xz": Vector2(22.5, -24.0), "rot": 0.0,   "scale": 1.25, "y_off": 2.2},
 		{"path": "res://assets/models/env_town/town_banner_2017.glb",            "xz": Vector2(-5.0, 39.5),  "rot": 180.0, "scale": 1.15},
 		{"path": "res://assets/models/env_town/town_banner_2017.glb",            "xz": Vector2(5.0, 39.5),   "rot": 180.0, "scale": 1.15},
 	]
 	for gt: Dictionary in gate_towers:
 		var p2: Vector2 = gt["xz"] as Vector2
-		_spawn_static_prop(zone, String(gt["path"]), Vector3(p2.x, _sample_height(p2.x, p2.y, cfg), p2.y), float(gt["rot"]), float(gt["scale"]), false)
+		_spawn_static_prop(zone, String(gt["path"]), Vector3(p2.x, _sample_height(p2.x, p2.y, cfg) + float(gt.get("y_off", 0.0)), p2.y), float(gt["rot"]), float(gt["scale"]), false)
+
+	# 4b) Grand Elevated Stone Terraces with Wide Walkable Royal Stairs for Balai Guild (West) & Balai Pemerintah (East)!
+	_build_civic_terrace_with_stairs(zone, "BalaiGuildTerrace", Vector3(-17.5, 0.0, -32.0), Vector2(21.0, 18.0), 2.2, Color("#3376D9"), Color("#F5C84B"), 1.0)
+	_build_civic_terrace_with_stairs(zone, "BalaiPemerintahTerrace", Vector3(17.5, 0.0, -32.0), Vector2(21.0, 18.0), 2.2, Color("#C9424B"), Color("#F5C84B"), -1.0)
 
 	# 5) Wooden Coastal Boardwalk Piers extending from Stone Quay cleanly out over the ocean + Plaza Benches & Starlight Farm Fence!
 	var detail_root: Node3D = Node3D.new()
@@ -1274,21 +1280,20 @@ static func _polish_sunny_harbor(zone: WorldZoneScene, cfg: Dictionary) -> void:
 	var flw_ex: Dictionary = _extract_mesh_and_xform("res://assets/models/env_nature/flowers.glb")
 	var park_tree_pts: Array[Vector2] = [
 		# Around Central Plaza corners & Garden Pockets
-		Vector2(-15, -14), Vector2(15, -14), Vector2(-15, 19), Vector2(15, 19),
-		# North Guild Courtyard flanks
-		Vector2(-12, -36), Vector2(12, -36), Vector2(-30, -34), Vector2(30, -34),
-		Vector2(-48, -46), Vector2(-28, -50), Vector2(28, -50), Vector2(48, -46),
-		Vector2(-52, -32), Vector2(52, -32), Vector2(-46, -18), Vector2(46, -18),
+		Vector2(-14, -12), Vector2(14, -12), Vector2(-13, 18), Vector2(13, 18),
+		# North Civic District outer gardens (keeping elevated terraces clear!)
+		Vector2(-31, -30), Vector2(31, -30), Vector2(-24, -52), Vector2(24, -52),
+		Vector2(-54, -48), Vector2(54, -48), Vector2(-54, -22), Vector2(54, -22),
+		Vector2(-10, -52), Vector2(10, -52),
 		# West Market & Cottage Gardens
-		Vector2(-28, -16), Vector2(-42, -8), Vector2(-54, -14), Vector2(-52, 12),
-		Vector2(-24, 24), Vector2(-38, 28), Vector2(-52, 28), Vector2(-18, 32),
-		Vector2(-30, 32), Vector2(-48, 34), Vector2(-10, 31),
+		Vector2(-28, -15), Vector2(-43, -8), Vector2(-55, -10), Vector2(-55, 14),
+		Vector2(-24, 29), Vector2(-39, 29), Vector2(-55, 29), Vector2(-10, 30),
 		# East Blacksmith, Windmill & Starlight Farm perimeter
-		Vector2(26, -24), Vector2(48, -26), Vector2(54, -10), Vector2(28, -8),
-		Vector2(54, 14), Vector2(54, 26), Vector2(24, 30), Vector2(12, 32),
-		Vector2(34, 35), Vector2(46, 35), Vector2(24, 18), Vector2(14, 16),
+		Vector2(29, -20), Vector2(55, -26), Vector2(55, -8), Vector2(26, -7),
+		Vector2(55, 14), Vector2(55, 28), Vector2(23, 30), Vector2(10, 30),
+		Vector2(36, 35), Vector2(48, 35), Vector2(25, 17),
 		# Outer harbor promenade shade trees (keeping central portal waterfront vista wide open!)
-		Vector2(-44, 40), Vector2(-13, 33), Vector2(13, 33), Vector2(44, 40),
+		Vector2(-46, 40), Vector2(-13, 33), Vector2(13, 33), Vector2(46, 40),
 	]
 	if not birch_ex.is_empty() and not oak_ex.is_empty():
 		var bxforms: Array[Transform3D] = []
@@ -1375,6 +1380,206 @@ static func _polish_sunny_harbor(zone: WorldZoneScene, cfg: Dictionary) -> void:
 					detail_root.add_child(rl)
 
 
+static func _build_civic_terrace_with_stairs(
+	zone: WorldZoneScene,
+	node_name: String,
+	center_pos: Vector3,
+	plat_size: Vector2,
+	height: float,
+	carpet_col: Color,
+	gold_col: Color,
+	inner_side_sign: float
+) -> void:
+	# Builds a grand elevated pastel-stone civic terrace (platform + decorative trim + perimeter balustrades
+	# + wide front grand staircase with royal carpet + side staircase facing North Boulevard + walkable StaticBody3D colliders!)
+	var root: Node3D = Node3D.new()
+	root.name = node_name
+	root.position = center_pos
+	zone.add_child(root)
+
+	var stone_mat: StandardMaterial3D = StandardMaterial3D.new()
+	stone_mat.albedo_color = Color("#D6D9E0")
+	stone_mat.roughness = 0.68
+	var trim_mat: StandardMaterial3D = StandardMaterial3D.new()
+	trim_mat.albedo_color = Color("#B5BDC8")
+	trim_mat.roughness = 0.72
+	var floor_mat: StandardMaterial3D = StandardMaterial3D.new()
+	floor_mat.albedo_color = Color("#E7E2D5")
+	floor_mat.roughness = 0.65
+	var carpet_mat: StandardMaterial3D = StandardMaterial3D.new()
+	carpet_mat.albedo_color = carpet_col
+	carpet_mat.roughness = 0.58
+	var gold_mat: StandardMaterial3D = StandardMaterial3D.new()
+	gold_mat.albedo_color = gold_col
+	gold_mat.metallic = 0.60
+	gold_mat.roughness = 0.30
+	var glow_mat: StandardMaterial3D = StandardMaterial3D.new()
+	glow_mat.albedo_color = Color("#FFF0A8")
+	glow_mat.emission_enabled = true
+	glow_mat.emission = Color("#FFE07D")
+	glow_mat.emission_energy_multiplier = 2.6
+
+	var hw: float = plat_size.x * 0.5
+	var hd: float = plat_size.y * 0.5
+
+	# 1) Main Elevated Stone Platform + Cornice Lip + Top Tile Deck
+	var base_m: BoxMesh = BoxMesh.new()
+	base_m.size = Vector3(plat_size.x, height, plat_size.y)
+	base_m.material = stone_mat
+	var base_mi: MeshInstance3D = MeshInstance3D.new()
+	base_mi.mesh = base_m
+	base_mi.position = Vector3(0.0, height * 0.5 - 0.04, 0.0)
+	root.add_child(base_mi)
+
+	var deck_m: BoxMesh = BoxMesh.new()
+	deck_m.size = Vector3(plat_size.x + 0.45, 0.22, plat_size.y + 0.45)
+	deck_m.material = floor_mat
+	var deck_mi: MeshInstance3D = MeshInstance3D.new()
+	deck_mi.mesh = deck_m
+	deck_mi.position = Vector3(0.0, height - 0.11, 0.0)
+	root.add_child(deck_mi)
+
+	# Royal carpet runner across top terrace floor leading straight to building doorway
+	var top_carpet: BoxMesh = BoxMesh.new()
+	top_carpet.size = Vector3(4.2, 0.05, plat_size.y * 0.55)
+	top_carpet.material = carpet_mat
+	var tc_mi: MeshInstance3D = MeshInstance3D.new()
+	tc_mi.mesh = top_carpet
+	tc_mi.position = Vector3(0.0, height + 0.025, hd * 0.42)
+	root.add_child(tc_mi)
+
+	# 2) Perimeter Low Stone Balustrades & Corner Lantern Pillars (leaving openings for Front & Side Stairs!)
+	var rail_h: float = 0.85
+	var front_stair_w: float = 6.8
+	var side_stair_w: float = 4.4
+
+	# Back (North) full rail
+	var back_r: BoxMesh = BoxMesh.new(); back_r.size = Vector3(plat_size.x, rail_h, 0.42); back_r.material = trim_mat
+	var back_mi: MeshInstance3D = MeshInstance3D.new(); back_mi.mesh = back_r; back_mi.position = Vector3(0.0, height + rail_h * 0.5, -hd + 0.2); root.add_child(back_mi)
+
+	# Front (South) split rails left & right of wide front staircase
+	var front_wing: float = (plat_size.x - front_stair_w) * 0.5
+	var fw_m: BoxMesh = BoxMesh.new(); fw_m.size = Vector3(front_wing, rail_h, 0.42); fw_m.material = trim_mat
+	for sx: float in [-1.0, 1.0]:
+		var fmi: MeshInstance3D = MeshInstance3D.new(); fmi.mesh = fw_m
+		fmi.position = Vector3(sx * (front_stair_w * 0.5 + front_wing * 0.5), height + rail_h * 0.5, hd - 0.2)
+		root.add_child(fmi)
+
+	# Outer side full rail + Inner side split rails around Boulevard side staircase
+	var outer_x: float = -inner_side_sign * (hw - 0.2)
+	var inner_x: float = inner_side_sign * (hw - 0.2)
+	var full_side_m: BoxMesh = BoxMesh.new(); full_side_m.size = Vector3(0.42, rail_h, plat_size.y); full_side_m.material = trim_mat
+	var os_mi: MeshInstance3D = MeshInstance3D.new(); os_mi.mesh = full_side_m; os_mi.position = Vector3(outer_x, height + rail_h * 0.5, 0.0); root.add_child(os_mi)
+
+	var side_wing_n: float = (plat_size.y * 0.5) - 0.5
+	var side_wing_s: float = (plat_size.y * 0.5) - side_stair_w + 0.5
+	var sw1_m: BoxMesh = BoxMesh.new(); sw1_m.size = Vector3(0.42, rail_h, side_wing_n); sw1_m.material = trim_mat
+	var sw1_mi: MeshInstance3D = MeshInstance3D.new(); sw1_mi.mesh = sw1_m; sw1_mi.position = Vector3(inner_x, height + rail_h * 0.5, -hd + side_wing_n * 0.5); root.add_child(sw1_mi)
+	var sw2_m: BoxMesh = BoxMesh.new(); sw2_m.size = Vector3(0.42, rail_h, side_wing_s); sw2_m.material = trim_mat
+	var sw2_mi: MeshInstance3D = MeshInstance3D.new(); sw2_mi.mesh = sw2_m; sw2_mi.position = Vector3(inner_x, height + rail_h * 0.5, hd - side_wing_s * 0.5); root.add_child(sw2_mi)
+
+	# Helper to place glowing royal stone lantern pillar
+	var pil_m: CylinderMesh = CylinderMesh.new(); pil_m.top_radius = 0.34; pil_m.bottom_radius = 0.42; pil_m.height = 1.55; pil_m.material = stone_mat
+	var cap_m: CylinderMesh = CylinderMesh.new(); cap_m.top_radius = 0.46; cap_m.bottom_radius = 0.46; cap_m.height = 0.18; cap_m.material = gold_mat
+	var orb_m: SphereMesh = SphereMesh.new(); orb_m.radius = 0.28; orb_m.height = 0.50; orb_m.material = glow_mat
+	var pillar_spots: Array[Vector3] = [
+		Vector3(-hw + 0.2, height, -hd + 0.2), Vector3(hw - 0.2, height, -hd + 0.2),
+		Vector3(-hw + 0.2, height, hd - 0.2),  Vector3(hw - 0.2, height, hd - 0.2),
+		Vector3(-front_stair_w * 0.5 - 0.25, height, hd - 0.1), Vector3(front_stair_w * 0.5 + 0.25, height, hd - 0.1),
+		Vector3(-front_stair_w * 0.5 - 0.25, 0.0, hd + 5.8),    Vector3(front_stair_w * 0.5 + 0.25, 0.0, hd + 5.8),
+	]
+	for pspot: Vector3 in pillar_spots:
+		var pm_mi: MeshInstance3D = MeshInstance3D.new(); pm_mi.mesh = pil_m; pm_mi.position = pspot + Vector3(0.0, 0.77, 0.0); root.add_child(pm_mi)
+		var cm_mi: MeshInstance3D = MeshInstance3D.new(); cm_mi.mesh = cap_m; cm_mi.position = pspot + Vector3(0.0, 1.58, 0.0); root.add_child(cm_mi)
+		var om_mi: MeshInstance3D = MeshInstance3D.new(); om_mi.mesh = orb_m; om_mi.position = pspot + Vector3(0.0, 1.92, 0.0); root.add_child(om_mi)
+
+	# 3) Wide Front Grand Staircase (9 crisp stone steps + central royal carpet + sloped side stringer walls!)
+	var n_steps: int = 9
+	var stair_run: float = 5.6
+	var step_d: float = stair_run / float(n_steps)
+	var step_h: float = height / float(n_steps)
+	for si: int in range(n_steps):
+		var cur_h: float = height - float(si) * step_h
+		var sz_pos: float = hd + (float(si) + 0.5) * step_d
+		var sm: BoxMesh = BoxMesh.new()
+		sm.size = Vector3(front_stair_w, cur_h, step_d + 0.06)
+		sm.material = floor_mat if si % 2 == 0 else stone_mat
+		var smi: MeshInstance3D = MeshInstance3D.new()
+		smi.mesh = sm
+		smi.position = Vector3(0.0, cur_h * 0.5, sz_pos)
+		root.add_child(smi)
+
+		# Royal carpet strip running smoothly down every step!
+		var cm: BoxMesh = BoxMesh.new()
+		cm.size = Vector3(3.6, 0.06, step_d + 0.08)
+		cm.material = carpet_mat
+		var cmi: MeshInstance3D = MeshInstance3D.new()
+		cmi.mesh = cm
+		cmi.position = Vector3(0.0, cur_h + 0.03, sz_pos)
+		root.add_child(cmi)
+
+	# Sloped stone stair cheek walls flanking left & right of front staircase
+	var ramp_len: float = sqrt(stair_run * stair_run + height * height) + 0.4
+	var ramp_ang: float = atan2(height, stair_run)
+	var cheek_m: BoxMesh = BoxMesh.new()
+	cheek_m.size = Vector3(0.55, 1.15, ramp_len)
+	cheek_m.material = trim_mat
+	for sx: float in [-1.0, 1.0]:
+		var chk: MeshInstance3D = MeshInstance3D.new()
+		chk.mesh = cheek_m
+		chk.position = Vector3(sx * (front_stair_w * 0.5 + 0.25), height * 0.5 + 0.35, hd + stair_run * 0.5)
+		chk.rotation.x = ramp_ang
+		root.add_child(chk)
+
+	# 4) Secondary Side Staircase facing the Central North Boulevard (for seamless side access!)
+	var side_run: float = 4.5
+	var s_steps: int = 8
+	var s_step_d: float = side_run / float(s_steps)
+	var s_step_h: float = height / float(s_steps)
+	var side_stair_z: float = 2.0
+	for si: int in range(s_steps):
+		var cur_h: float = height - float(si) * s_step_h
+		var sx_pos: float = inner_side_sign * (hw + (float(si) + 0.5) * s_step_d)
+		var sm: BoxMesh = BoxMesh.new()
+		sm.size = Vector3(s_step_d + 0.06, cur_h, side_stair_w)
+		sm.material = floor_mat if si % 2 == 0 else stone_mat
+		var smi: MeshInstance3D = MeshInstance3D.new()
+		smi.mesh = sm
+		smi.position = Vector3(sx_pos, cur_h * 0.5, side_stair_z)
+		root.add_child(smi)
+
+	# 5) Solid Walkable Colliders (Platform Deck + Smooth Front Stair Ramp + Smooth Side Stair Ramp!)
+	var sb: StaticBody3D = StaticBody3D.new()
+	sb.name = node_name + "_Collider"
+	sb.collision_layer = 1
+	root.add_child(sb)
+
+	var plat_cs: CollisionShape3D = CollisionShape3D.new()
+	var plat_bx: BoxShape3D = BoxShape3D.new()
+	plat_bx.size = Vector3(plat_size.x, height, plat_size.y)
+	plat_cs.shape = plat_bx
+	plat_cs.position = Vector3(0.0, height * 0.5, 0.0)
+	sb.add_child(plat_cs)
+
+	var front_cs: CollisionShape3D = CollisionShape3D.new()
+	var front_bx: BoxShape3D = BoxShape3D.new()
+	front_bx.size = Vector3(front_stair_w, 0.45, ramp_len)
+	front_cs.shape = front_bx
+	front_cs.position = Vector3(0.0, height * 0.5 - 0.16, hd + stair_run * 0.5)
+	front_cs.rotation.x = ramp_ang
+	sb.add_child(front_cs)
+
+	var s_ramp_len: float = sqrt(side_run * side_run + height * height) + 0.4
+	var s_ramp_ang: float = atan2(height, side_run)
+	var side_cs: CollisionShape3D = CollisionShape3D.new()
+	var side_bx: BoxShape3D = BoxShape3D.new()
+	side_bx.size = Vector3(s_ramp_len, 0.45, side_stair_w)
+	side_cs.shape = side_bx
+	side_cs.position = Vector3(inner_side_sign * (hw + side_run * 0.5), height * 0.5 - 0.16, side_stair_z)
+	side_cs.rotation.z = -inner_side_sign * s_ramp_ang
+	sb.add_child(side_cs)
+
+
 static func _cfg_sunny_harbor() -> Dictionary:
 	# 160x160m Grand Cozy Chibi Coastal Harbor Town: organic cobblestone plaza + 4 avenues + seaside promenade + 5 lively districts
 	var ns_ave: PackedVector2Array = PackedVector2Array([Vector2(0, 44), Vector2(0, 22), Vector2(0, 0), Vector2(0, -24), Vector2(0, -60)])
@@ -1426,48 +1631,70 @@ static func _cfg_sunny_harbor() -> Dictionary:
 		"props": [
 			# Central Fountain Plaza
 			{"path": "res://assets/models/env_town/TownCenter_SecondAge_Level3.gltf", "xz": Vector2(0, 0), "rot": 0.0, "scale": 1.24},
-			# North District: Adventurer's Guild, Quest Hall & Government Hall
-			{"path": "res://assets/models/env_town/Barracks_SecondAge_Level3.gltf", "xz": Vector2(0, -32), "rot": 0.0, "scale": 1.30, "collider": true},
-			{"path": "res://assets/models/env_town/Archery_SecondAge_Level1.gltf", "xz": Vector2(-21, -22), "rot": 26.0, "scale": 1.18, "collider": true},
-			{"path": "res://assets/models/env_town/TownCenter_FirstAge_Level3.gltf", "xz": Vector2(21, -22), "rot": -28.0, "scale": 1.12, "collider": true},
-			{"path": "res://assets/models/env_town/Houses_SecondAge_1_Level1.gltf", "xz": Vector2(-18, -44), "rot": 15.0, "scale": 1.16, "collider": true},
-			{"path": "res://assets/models/env_town/Houses_SecondAge_2_Level1.gltf", "xz": Vector2(18, -44), "rot": -15.0, "scale": 1.16, "collider": true},
-			{"path": "res://assets/models/env_town/Houses_FirstAge_3_Level1.gltf", "xz": Vector2(-34, -46), "rot": 25.0, "scale": 1.15, "collider": true},
-			{"path": "res://assets/models/env_town/Houses_FirstAge_2_Level1.gltf", "xz": Vector2(34, -46), "rot": -25.0, "scale": 1.15, "collider": true},
-			{"path": "res://assets/models/env_town/WallTowers_FirstAge.gltf", "xz": Vector2(-46, -42), "rot": 35.0, "scale": 1.28},
-			{"path": "res://assets/models/env_town/WallTowers_FirstAge.gltf", "xz": Vector2(46, -42), "rot": -35.0, "scale": 1.28},
-			# West District: Bustling Market Stalls, Storage & Cozy Chibi Cottages
-			{"path": "res://assets/models/env_town/Market_FirstAge_Level3.gltf", "xz": Vector2(-20, 12), "rot": 22.0, "scale": 1.14},
-			{"path": "res://assets/models/env_town/Market_SecondAge_Level2.gltf", "xz": Vector2(-24, -10), "rot": -15.0, "scale": 1.14},
-			{"path": "res://assets/models/env_town/Market_FirstAge_Level2.gltf", "xz": Vector2(-34, 10), "rot": 5.0, "scale": 1.10},
-			{"path": "res://assets/models/env_town/Market_SecondAge_Level1.gltf", "xz": Vector2(-36, -10), "rot": -10.0, "scale": 1.10},
-			{"path": "res://assets/models/env_town/Storage_FirstAge_Level2.gltf", "xz": Vector2(-48, -14), "rot": 40.0, "scale": 1.14, "collider": true},
-			{"path": "res://assets/models/env_town/Houses_SecondAge_2_Level1.gltf", "xz": Vector2(-30, 24), "rot": 45.0, "scale": 1.18, "collider": true},
-			{"path": "res://assets/models/env_town/Houses_SecondAge_1_Level1.gltf", "xz": Vector2(-38, -26), "rot": 115.0, "scale": 1.18, "collider": true},
-			{"path": "res://assets/models/env_town/Houses_FirstAge_2_Level1.gltf", "xz": Vector2(-14, 24), "rot": 15.0, "scale": 1.14, "collider": true},
-			{"path": "res://assets/models/env_town/Houses_FirstAge_3_Level1.gltf", "xz": Vector2(-46, 20), "rot": 20.0, "scale": 1.16, "collider": true},
-			{"path": "res://assets/models/env_town/Houses_FirstAge_1_Level1.gltf", "xz": Vector2(-48, 8), "rot": 80.0, "scale": 1.14, "collider": true},
-			{"path": "res://assets/models/env_town/Barrel.gltf", "xz": Vector2(-14, 15), "rot": 0.0, "scale": 1.05},
-			{"path": "res://assets/models/env_town/Crate_Stack1.gltf", "xz": Vector2(-16, 14), "rot": 20.0, "scale": 1.05},
-			{"path": "res://assets/models/env_town/Barrel.gltf", "xz": Vector2(-29, 14), "rot": 35.0, "scale": 1.05},
-			{"path": "res://assets/models/env_town/Crate_Stack1.gltf", "xz": Vector2(-31, 13), "rot": -15.0, "scale": 1.05},
-			# East District: Blacksmith Forge, Training Ground, Windmill & Starlight Farm
-			{"path": "res://assets/models/env_town/Windmill_FirstAge.gltf", "xz": Vector2(36, -16), "rot": -35.0, "scale": 1.24},
-			{"path": "res://assets/models/env_town/Houses_SecondAge_2_Level1.gltf", "xz": Vector2(20, 12), "rot": -45.0, "scale": 1.16, "collider": true},
-			{"path": "res://assets/models/env_town/Houses_SecondAge_1_Level1.gltf", "xz": Vector2(14, 25), "rot": -15.0, "scale": 1.14, "collider": true},
-			{"path": "res://assets/models/env_town/Houses_FirstAge_1_Level1.gltf", "xz": Vector2(44, -30), "rot": -60.0, "scale": 1.16, "collider": true},
-			{"path": "res://assets/models/env_town/Houses_FirstAge_3_Level1.gltf", "xz": Vector2(48, -10), "rot": -85.0, "scale": 1.14, "collider": true},
-			{"path": "res://assets/models/env_town/Farm_SecondAge_Level1.gltf", "xz": Vector2(44, 18), "rot": -20.0, "scale": 1.10},
-			{"path": "res://assets/models/env_town/archery_target_arrows.glb", "xz": Vector2(22, -10), "rot": -90.0, "scale": 1.12},
-			{"path": "res://assets/models/env_town/archery_target.glb", "xz": Vector2(22, -14), "rot": -90.0, "scale": 1.12},
-			{"path": "res://assets/models/env_town/town_well.glb", "xz": Vector2(11, 11), "rot": 0.0, "scale": 1.06},
-			{"path": "res://assets/models/env_town/Crate_Stack1.gltf", "xz": Vector2(18, 8.5), "rot": 15.0, "scale": 1.0},
-			# South Harbor Waterfront: Port & Dock cleanly seated at the seaward tips of the West & East Piers!
-			{"path": "res://assets/models/env_town/Port_FirstAge_Level2.gltf", "xz": Vector2(-20, 48.0), "rot": 180.0, "scale": 1.18, "flat_y": true, "y_off": 0.12},
-			{"path": "res://assets/models/env_town/Dock_FirstAge.gltf", "xz": Vector2(20, 48.2), "rot": 180.0, "scale": 1.24, "flat_y": true, "y_off": 0.12},
-			{"path": "res://assets/models/env_town/Storage_FirstAge_Level1.gltf", "xz": Vector2(-36, 31), "rot": 10.0, "scale": 1.08},
-			{"path": "res://assets/models/env_town/Barrel.gltf", "xz": Vector2(-12, 41), "rot": 0.0, "scale": 1.05},
-			{"path": "res://assets/models/env_town/Crate_Stack1.gltf", "xz": Vector2(13, 41), "rot": -25.0, "scale": 1.05},
+
+			# === ELEVATED NORTH CIVIC DISTRICT (y_off = 2.2m on Grand Stone Terraces with Walkable Stairs!) ===
+			# West Terrace: Balai Guild Utama + Sayap Quest
+			{"path": "res://assets/models/env_town/Barracks_SecondAge_Level3.gltf",   "xz": Vector2(-16.5, -35.0), "rot": 0.0,  "scale": 1.38, "y_off": 2.2, "collider": true},
+			{"path": "res://assets/models/env_town/Archery_SecondAge_Level1.gltf",    "xz": Vector2(-23.8, -30.5), "rot": 18.0, "scale": 1.00, "y_off": 2.2, "collider": true},
+			# East Terrace: Balai Pemerintah Utama + Sayap Kantor Sipil
+			{"path": "res://assets/models/env_town/TownCenter_FirstAge_Level3.gltf",  "xz": Vector2(16.5, -35.0),  "rot": 0.0,  "scale": 1.36, "y_off": 2.2, "collider": true},
+			{"path": "res://assets/models/env_town/Temple_FirstAge_Level1.gltf",      "xz": Vector2(23.8, -30.5),  "rot": -18.0,"scale": 1.02, "y_off": 2.2, "collider": true},
+
+			# North Outer Residential & Guard Mansions (behind & flanking both elevated civic halls)
+			{"path": "res://assets/models/env_town/Houses_SecondAge_1_Level1.gltf",   "xz": Vector2(-17, -49), "rot": 10.0,  "scale": 1.18, "collider": true},
+			{"path": "res://assets/models/env_town/Houses_SecondAge_2_Level1.gltf",   "xz": Vector2(17, -49),  "rot": -10.0, "scale": 1.18, "collider": true},
+			{"path": "res://assets/models/env_town/Houses_FirstAge_3_Level1.gltf",    "xz": Vector2(-34, -49), "rot": 22.0,  "scale": 1.18, "collider": true},
+			{"path": "res://assets/models/env_town/Houses_FirstAge_2_Level1.gltf",    "xz": Vector2(34, -49),  "rot": -22.0, "scale": 1.18, "collider": true},
+			{"path": "res://assets/models/env_town/Barracks_FirstAge_Level2.gltf",    "xz": Vector2(-46, -44), "rot": 35.0,  "scale": 1.20, "collider": true},
+			{"path": "res://assets/models/env_town/Barracks_FirstAge_Level3.gltf",    "xz": Vector2(46, -44),  "rot": -35.0, "scale": 1.20, "collider": true},
+			{"path": "res://assets/models/env_town/Houses_SecondAge_2_Level1.gltf",   "xz": Vector2(-37, -34), "rot": 85.0,  "scale": 1.16, "collider": true},
+			{"path": "res://assets/models/env_town/Houses_SecondAge_1_Level1.gltf",   "xz": Vector2(37, -34),  "rot": -85.0, "scale": 1.16, "collider": true},
+			{"path": "res://assets/models/env_town/Archery_FirstAge_Level2.gltf",     "xz": Vector2(-49, -30), "rot": 70.0,  "scale": 1.12, "collider": true},
+			{"path": "res://assets/models/env_town/Archery_FirstAge_Level3.gltf",     "xz": Vector2(49, -30),  "rot": -70.0, "scale": 1.12, "collider": true},
+
+			# === WEST DISTRICT: BUSTLING MARKET QUARTER & COZY CHIBI TOWNHOUSES ===
+			{"path": "res://assets/models/env_town/Market_FirstAge_Level3.gltf",      "xz": Vector2(-20, 11),  "rot": 22.0,  "scale": 1.15},
+			{"path": "res://assets/models/env_town/Market_SecondAge_Level2.gltf",     "xz": Vector2(-24, -10), "rot": -15.0, "scale": 1.15},
+			{"path": "res://assets/models/env_town/Market_FirstAge_Level2.gltf",      "xz": Vector2(-34, 10),  "rot": 5.0,   "scale": 1.12},
+			{"path": "res://assets/models/env_town/Market_SecondAge_Level1.gltf",     "xz": Vector2(-36, -10), "rot": -10.0, "scale": 1.12},
+			{"path": "res://assets/models/env_town/Market_FirstAge_Level1.gltf",      "xz": Vector2(-24, 19),  "rot": 0.0,   "scale": 1.08},
+			{"path": "res://assets/models/env_town/Storage_FirstAge_Level2.gltf",     "xz": Vector2(-48, -14), "rot": 40.0,  "scale": 1.16, "collider": true},
+			{"path": "res://assets/models/env_town/Houses_SecondAge_2_Level1.gltf",   "xz": Vector2(-32, 24),  "rot": 45.0,  "scale": 1.20, "collider": true},
+			{"path": "res://assets/models/env_town/Houses_SecondAge_1_Level1.gltf",   "xz": Vector2(-39, -21), "rot": 110.0, "scale": 1.18, "collider": true},
+			{"path": "res://assets/models/env_town/Houses_FirstAge_2_Level1.gltf",    "xz": Vector2(-14, 24),  "rot": 15.0,  "scale": 1.16, "collider": true},
+			{"path": "res://assets/models/env_town/Houses_FirstAge_3_Level1.gltf",    "xz": Vector2(-46, 20),  "rot": 20.0,  "scale": 1.18, "collider": true},
+			{"path": "res://assets/models/env_town/Houses_FirstAge_1_Level1.gltf",    "xz": Vector2(-48, 8),   "rot": 80.0,  "scale": 1.16, "collider": true},
+			{"path": "res://assets/models/env_town/Houses_SecondAge_1_Level1.gltf",   "xz": Vector2(-18, 31),  "rot": 0.0,   "scale": 1.14, "collider": true},
+			{"path": "res://assets/models/env_town/Houses_FirstAge_2_Level1.gltf",    "xz": Vector2(-47, 31),  "rot": 12.0,  "scale": 1.14, "collider": true},
+			{"path": "res://assets/models/env_town/Houses_SecondAge_2_Level1.gltf",   "xz": Vector2(-52, -2),  "rot": 90.0,  "scale": 1.14, "collider": true},
+			{"path": "res://assets/models/env_town/Barrel.gltf",                      "xz": Vector2(-14, 15),  "rot": 0.0,   "scale": 1.05},
+			{"path": "res://assets/models/env_town/Crate_Stack1.gltf",                "xz": Vector2(-16, 14),  "rot": 20.0,  "scale": 1.05},
+			{"path": "res://assets/models/env_town/Barrel.gltf",                      "xz": Vector2(-29, 14),  "rot": 35.0,  "scale": 1.05},
+			{"path": "res://assets/models/env_town/Crate_Stack1.gltf",                "xz": Vector2(-31, 13),  "rot": -15.0, "scale": 1.05},
+
+			# === EAST DISTRICT: BLACKSMITH FORGE, TRAINING GROUND, WINDMILL & STARLIGHT FARM ===
+			{"path": "res://assets/models/env_town/Windmill_FirstAge.gltf",           "xz": Vector2(36, -15),  "rot": -35.0, "scale": 1.26},
+			{"path": "res://assets/models/env_town/Houses_SecondAge_2_Level1.gltf",   "xz": Vector2(20, 12),   "rot": -45.0, "scale": 1.18, "collider": true},
+			{"path": "res://assets/models/env_town/Houses_SecondAge_1_Level1.gltf",   "xz": Vector2(14, 24),   "rot": -15.0, "scale": 1.16, "collider": true},
+			{"path": "res://assets/models/env_town/Houses_FirstAge_3_Level1.gltf",    "xz": Vector2(19, 31),   "rot": -5.0,  "scale": 1.14, "collider": true},
+			{"path": "res://assets/models/env_town/Houses_FirstAge_1_Level1.gltf",    "xz": Vector2(46, -10),  "rot": -85.0, "scale": 1.16, "collider": true},
+			{"path": "res://assets/models/env_town/Storage_FirstAge_Level2.gltf",     "xz": Vector2(52, -18),  "rot": -75.0, "scale": 1.14, "collider": true},
+			{"path": "res://assets/models/env_town/Houses_SecondAge_2_Level1.gltf",   "xz": Vector2(54, 8),    "rot": -95.0, "scale": 1.14, "collider": true},
+			{"path": "res://assets/models/env_town/Farm_SecondAge_Level1.gltf",       "xz": Vector2(44, 18),   "rot": -20.0, "scale": 1.12},
+			{"path": "res://assets/models/env_town/Farm_FirstAge_Level1.gltf",        "xz": Vector2(54, 20),   "rot": -90.0, "scale": 1.08},
+			{"path": "res://assets/models/env_town/Farm_FirstAge_Level2.gltf",        "xz": Vector2(53, 31),   "rot": -110.0,"scale": 1.08},
+			{"path": "res://assets/models/env_town/archery_target_arrows.glb",        "xz": Vector2(22, -10),  "rot": -90.0, "scale": 1.12},
+			{"path": "res://assets/models/env_town/archery_target.glb",               "xz": Vector2(22, -14),  "rot": -90.0, "scale": 1.12},
+			{"path": "res://assets/models/env_town/town_well.glb",                    "xz": Vector2(11, 11),   "rot": 0.0,   "scale": 1.06},
+			{"path": "res://assets/models/env_town/Crate_Stack1.gltf",                "xz": Vector2(18, 8.5),  "rot": 15.0,  "scale": 1.0},
+
+			# === SOUTH HARBOR WATERFRONT: PORT, TWIN DOCKS, WAREHOUSES & CARGO ===
+			{"path": "res://assets/models/env_town/Port_FirstAge_Level2.gltf",        "xz": Vector2(-20, 48.0), "rot": 180.0, "scale": 1.18, "flat_y": true, "y_off": 0.12},
+			{"path": "res://assets/models/env_town/Dock_FirstAge.gltf",               "xz": Vector2(20, 48.2),  "rot": 180.0, "scale": 1.24, "flat_y": true, "y_off": 0.12},
+			{"path": "res://assets/models/env_town/Storage_FirstAge_Level1.gltf",     "xz": Vector2(-36, 31),   "rot": 10.0,  "scale": 1.10, "collider": true},
+			{"path": "res://assets/models/env_town/Storage_FirstAge_Level1.gltf",     "xz": Vector2(31, 36),    "rot": -10.0, "scale": 1.08, "collider": true},
+			{"path": "res://assets/models/env_town/Barrel.gltf",                      "xz": Vector2(-12, 41),   "rot": 0.0,   "scale": 1.05},
+			{"path": "res://assets/models/env_town/Crate_Stack1.gltf",                "xz": Vector2(13, 41),    "rot": -25.0, "scale": 1.05},
 		],
 		"dummies": [
 			{"name": "Training Dummy (Uji DPS)", "xz": Vector2(17.5, -8.5), "rot": -110.0},
@@ -1502,9 +1729,9 @@ static func _cfg_sunny_harbor() -> Dictionary:
 			{"target": "SlimeCavern", "label": "Dungeon: Slime Cavern (Lv.25)", "xz": Vector2(0, -58), "tag": "default", "color": Color("#A974FF"), "rot": 0.0},
 		],
 		"npcs": [
-			{"name": "Master Aldric", "role": "Guild Master & Job Master", "xz": Vector2(-3.5, -24.0), "rot": 15.0, "model": "res://assets/models/npcs/npc_guild_master.glb", "line": "Selamat datang di Balai Guild! Capai Lv.20/50/80 untuk naik Tier Job bersama kami!"},
-			{"name": "Governor Valen", "role": "Kantor Pemerintah", "xz": Vector2(4.0, -24.0), "rot": -15.0, "model": "res://assets/models/npcs/npc_governor.glb", "line": "Atas nama Pemerintah Starlight, kami mendaftarkanmu sebagai Warga Resmi SunnyHarbor!"},
-			{"name": "Mira", "role": "Resepsionis Quest Guild", "xz": Vector2(-16.0, -20.0), "rot": 35.0, "model": "res://assets/models/npcs/npc_quest_receptionist.glb", "line": "Papan Quest harian siap diambil! Kalahkan monster untuk naik Guild Rank E -> S."},
+			{"name": "Master Aldric", "role": "Guild Master & Job Master", "xz": Vector2(-16.5, -26.5), "y_off": 2.2, "rot": 10.0, "model": "res://assets/models/npcs/npc_guild_master.glb", "line": "Selamat datang di Balai Guild! Capai Lv.20/50/80 untuk naik Tier Job bersama kami!"},
+			{"name": "Governor Valen", "role": "Kantor Pemerintah", "xz": Vector2(16.5, -26.5), "y_off": 2.2, "rot": -10.0, "model": "res://assets/models/npcs/npc_governor.glb", "line": "Atas nama Pemerintah Starlight, kami mendaftarkanmu sebagai Warga Resmi SunnyHarbor!"},
+			{"name": "Mira", "role": "Resepsionis Quest Guild", "xz": Vector2(-22.0, -25.5), "y_off": 2.2, "rot": 25.0, "model": "res://assets/models/npcs/npc_quest_receptionist.glb", "line": "Papan Quest harian siap diambil! Kalahkan monster untuk naik Guild Rank E -> S."},
 			{"name": "Gromm", "role": "Blacksmith Tempa (+1..+7)", "xz": Vector2(18.0, 6.0), "rot": -55.0, "model": "res://assets/models/npcs/Orc_Male.glb", "line": "Bawa Starlight Stone kemari! Aku akan menempa senjatamu hingga menyala +7!"},
 			{"name": "Tia", "role": "Potion & Pet Merchant", "xz": Vector2(-20.0, 8.0), "rot": 50.0, "model": "res://assets/models/npcs/npc_potion_merchant.glb", "line": "Stok HP Potion, makanan Pet, dan Telur Pet Universal lengkap di tokoku!"},
 			{"name": "Captain Vex", "role": "Kapten Penjaga Kota", "xz": Vector2(6.5, 26.0), "rot": -25.0, "model": "res://assets/models/npcs/npc_town_guard.glb", "line": "SunnyHarbor adalah zona aman. Uji jurus barumu pada Training Dummy di sebelah timur!"},
