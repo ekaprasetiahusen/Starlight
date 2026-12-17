@@ -61,6 +61,9 @@ static func populate_zone(zone: WorldZoneScene, zone_id: String) -> void:
 	var b_half: float = zone.map_size * 0.5 - 6.0
 	MapBoundaryBuilder.build_perimeter_colliders(zone, b_half, 16.0, cfg.get("custom_bounds", {}))
 
+	# 2c. Per-Map Natural Visual Boundaries & Handcrafted Environmental Polish
+	_build_zone_boundaries_and_polish(zone, zone_id, cfg)
+
 	# 3. Animated Stylized Water (River / Harbor / Oasis / Cavern Pool)
 	if not water_cfg.is_empty():
 		_build_water_surface(zone, water_cfg)
@@ -679,6 +682,132 @@ static func _build_zone_config(zone_id: String) -> Dictionary:
 			return _cfg_starlight_forest()
 
 
+static func _build_zone_boundaries_and_polish(zone: WorldZoneScene, zone_id: String, cfg: Dictionary) -> void:
+	match zone_id:
+		"StarlightForest":
+			_polish_starlight_forest(zone, cfg)
+		_:
+			pass
+
+
+static func _polish_starlight_forest(zone: WorldZoneScene, cfg: Dictionary) -> void:
+	# 1) 360° Natural Cliffs framing S, W, E + NW/NE flanking the North SunnyHarbor Border Gate
+	MapBoundaryBuilder.build_cliff_ring(zone, 146.0, ["S", "W", "E"], Color("#566874"), Color("#3E8245"), 15.0, 24.0, 1011)
+	MapBoundaryBuilder.build_cliff_ring(zone, 146.0, ["N"], Color("#566874"), Color("#3E8245"), 14.0, 22.0, 1012, [{"xz": Vector2(0.0, -68.0), "r": 26.0}])
+
+	# 2) North Stone Town Border Wall & Twin Gate Watchtowers framing Portal -> SunnyHarbor
+	var north_gate_props: Array[Dictionary] = [
+		{"path": "res://assets/models/env_town/WatchTower_FirstAge_Level1.gltf", "xz": Vector2(-8.0, -58.0), "rot": 0.0, "scale": 1.35},
+		{"path": "res://assets/models/env_town/WatchTower_FirstAge_Level1.gltf", "xz": Vector2(8.0, -58.0),  "rot": 0.0, "scale": 1.35},
+		{"path": "res://assets/models/env_town/WallTowers_FirstAge.gltf",        "xz": Vector2(-18.5, -59.0),"rot": 0.0, "scale": 1.35},
+		{"path": "res://assets/models/env_town/WallTowers_FirstAge.gltf",        "xz": Vector2(18.5, -59.0), "rot": 0.0, "scale": 1.35},
+		{"path": "res://assets/models/env_town/Wall_FirstAge.gltf",              "xz": Vector2(-29.0, -60.0),"rot": 10.0,"scale": 1.4},
+		{"path": "res://assets/models/env_town/Wall_FirstAge.gltf",              "xz": Vector2(29.0, -60.0), "rot": -10.0,"scale": 1.4},
+	]
+	for np: Dictionary in north_gate_props:
+		var p2: Vector2 = np["xz"] as Vector2
+		_spawn_static_prop(zone, String(np["path"]), Vector3(p2.x, _sample_height(p2.x, p2.y, cfg) - 0.15, p2.y), float(np["rot"]), float(np["scale"]), true)
+
+	# 3) Dense Outer Perimeter Canopy Wall (120 giant pines & common trees hugging the cliff slopes!)
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 1099
+	var pine_ex: Dictionary = _extract_mesh_and_xform("res://assets/models/env_nature/pinetree_1.glb")
+	var tree_ex: Dictionary = _extract_mesh_and_xform("res://assets/models/env_nature/commontree_1.glb")
+	if not pine_ex.is_empty() and not tree_ex.is_empty():
+		var pxforms: Array[Transform3D] = []
+		var txforms: Array[Transform3D] = []
+		var p_lxf: Transform3D = pine_ex["xform"] as Transform3D
+		var t_lxf: Transform3D = tree_ex["xform"] as Transform3D
+		for i: int in range(130):
+			var side_i: int = i % 4
+			var px: float = 0.0
+			var pz: float = 0.0
+			if side_i == 0: # South
+				px = rng.randf_range(-66.0, 66.0); pz = rng.randf_range(58.0, 69.0)
+			elif side_i == 1: # West
+				px = rng.randf_range(-69.0, -58.0); pz = rng.randf_range(-62.0, 62.0)
+			elif side_i == 2: # East
+				px = rng.randf_range(58.0, 69.0); pz = rng.randf_range(-62.0, 62.0)
+			else: # North (skip gate opening |x| < 24)
+				px = rng.randf_range(-66.0, -24.0) if (i % 8 == 3) else rng.randf_range(24.0, 66.0)
+				pz = rng.randf_range(-68.0, -57.0)
+			var py: float = _sample_height(px, pz, cfg) - 0.25
+			var sc: float = rng.randf_range(2.6, 4.2)
+			var b: Basis = Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3.ONE * sc)
+			if i % 2 == 0:
+				pxforms.append(Transform3D(b, Vector3(px, py, pz)) * p_lxf)
+			else:
+				txforms.append(Transform3D(b, Vector3(px, py, pz)) * t_lxf)
+		_add_multimesh_node(zone, "MM_PerimeterPines", pine_ex["mesh"] as Mesh, pxforms)
+		_add_multimesh_node(zone, "MM_PerimeterTrees", tree_ex["mesh"] as Mesh, txforms)
+		zone.total_tree_instances += pxforms.size() + txforms.size()
+
+	# 4) Natural Riverbank Dressing: mossy boulders & lush bushes hugging BOTH banks of the forest creek!
+	var rock_ex: Dictionary = _extract_mesh_and_xform("res://assets/models/env_nature/rock_2.glb")
+	var bush_ex: Dictionary = _extract_mesh_and_xform("res://assets/models/env_nature/bush_1.glb")
+	var water_cfg: Dictionary = cfg["water"]
+	if not rock_ex.is_empty() and not bush_ex.is_empty():
+		var rxforms: Array[Transform3D] = []
+		var bxforms: Array[Transform3D] = []
+		var r_lxf: Transform3D = rock_ex["xform"] as Transform3D
+		var b_lxf: Transform3D = bush_ex["xform"] as Transform3D
+		for step_i: int in range(-32, 33):
+			var rx: float = float(step_i) * 2.1 + rng.randf_range(-0.5, 0.5)
+			if rx > -3.5 and rx < 9.5:
+				continue # Leave clean approach around the Lantern Bridge!
+			var rz_center: float = float(water_cfg["z"]) + sin(rx * 0.065) * float(water_cfg["bend"])
+			for bank_s: float in [-1.0, 1.0]:
+				var rz: float = rz_center + bank_s * rng.randf_range(4.2, 6.0)
+				var py: float = _sample_height(rx, rz, cfg) - 0.12
+				var rsc: float = rng.randf_range(0.95, 1.95)
+				rxforms.append(Transform3D(Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3.ONE * rsc), Vector3(rx, py, rz)) * r_lxf)
+				if rng.randf() < 0.55:
+					var bsc: float = rng.randf_range(0.75, 1.35)
+					var bz: float = rz + bank_s * rng.randf_range(1.2, 2.4)
+					bxforms.append(Transform3D(Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3.ONE * bsc), Vector3(rx + rng.randf_range(-0.9, 0.9), _sample_height(rx, bz, cfg) - 0.08, bz)) * b_lxf)
+		_add_multimesh_node(zone, "MM_RiverbankRocks", rock_ex["mesh"] as Mesh, rxforms)
+		_add_multimesh_node(zone, "MM_RiverbankBushes", bush_ex["mesh"] as Mesh, bxforms)
+		zone.total_clutter_instances += rxforms.size() + bxforms.size()
+
+	# 5) Rustic Wooden Fence framing Lina's Guide Outpost Camp (-18.. -8, 17.. 31)
+	var wood_m: StandardMaterial3D = StandardMaterial3D.new()
+	wood_m.albedo_color = Color("#8D5B30")
+	wood_m.roughness = 0.72
+	var rail_m: BoxMesh = BoxMesh.new()
+	rail_m.size = Vector3(2.8, 0.14, 0.10)
+	rail_m.material = wood_m
+	var post_m: CylinderMesh = CylinderMesh.new()
+	post_m.top_radius = 0.09; post_m.bottom_radius = 0.11; post_m.height = 1.15; post_m.material = wood_m
+
+	var fence_pts: PackedVector2Array = PackedVector2Array([
+		Vector2(-16.5, 31.0), Vector2(-13.8, 31.5), Vector2(-11.0, 31.0),
+		Vector2(-17.5, 28.0), Vector2(-17.8, 25.0), Vector2(-17.2, 22.0), Vector2(-15.5, 19.2)
+	])
+	var f_root: Node3D = Node3D.new()
+	f_root.name = "OutpostCampFence"
+	zone.add_child(f_root)
+	for fp: Vector2 in fence_pts:
+		var py: float = _sample_height(fp.x, fp.y, cfg)
+		var po: MeshInstance3D = MeshInstance3D.new()
+		po.mesh = post_m
+		po.position = Vector3(fp.x, py + 0.55, fp.y)
+		f_root.add_child(po)
+	for fi: int in range(fence_pts.size() - 1):
+		var a: Vector2 = fence_pts[fi]
+		var b: Vector2 = fence_pts[fi + 1]
+		if a.distance_to(b) > 4.0:
+			continue
+		var mid: Vector2 = a.lerp(b, 0.5)
+		var py: float = _sample_height(mid.x, mid.y, cfg)
+		var ang: float = -atan2(b.y - a.y, b.x - a.x)
+		for ry: float in [0.42, 0.82]:
+			var rl: MeshInstance3D = MeshInstance3D.new()
+			rl.mesh = rail_m
+			rl.position = Vector3(mid.x, py + ry, mid.y)
+			rl.rotation.y = ang
+			f_root.add_child(rl)
+
+
 static func _cfg_starlight_forest() -> Dictionary:
 	# 150x150m Lush Enchanted Forest: winding dirt road S -> Outpost Camp -> Lantern Bridge over river -> Hunting Clearing -> N Portal to SunnyHarbor
 	var main_road: PackedVector2Array = PackedVector2Array([
@@ -692,7 +821,8 @@ static func _cfg_starlight_forest() -> Dictionary:
 		Vector2(4, 10), Vector2(22, 6), Vector2(36, -10), Vector2(40, -28)
 	])
 	return {
-		"size": 150.0, "seed": 1001, "hill_amp": 2.8, "rim_height": 6.5,
+		"size": 150.0, "seed": 1001, "hill_amp": 2.6, "rim_height": 7.5,
+		"custom_bounds": {"min_x": -62.0, "max_x": 62.0, "min_z": -59.0, "max_z": 62.0},
 		"spawns": {"default": Vector3(0, 0, 48), "from_town": Vector3(0, 0, -48)},
 		"roads": [
 			{"pts": main_road, "half_w": 3.4},
