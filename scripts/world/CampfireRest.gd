@@ -45,21 +45,34 @@ func _build_campfire() -> void:
 		lg.rotation_degrees = Vector3(72.0, float(j) * 60.0, 0.0)
 		add_child(lg)
 
-	# Warm glowing stylized fire cone
+	# Warm layered stylized campfire flames (deep orange outer + golden mid + bright warm core)
 	_flame = MeshInstance3D.new()
-	var fm: CylinderMesh = CylinderMesh.new()
-	fm.top_radius = 0.02
-	fm.bottom_radius = 0.30
-	fm.height = 0.78
+	var fm: SphereMesh = SphereMesh.new()
+	fm.radius = 0.28
+	fm.height = 0.72
 	var fmat: StandardMaterial3D = StandardMaterial3D.new()
-	fmat.albedo_color = Color("#FF942E")
+	fmat.albedo_color = Color("#FF7D24")
 	fmat.emission_enabled = true
-	fmat.emission = Color("#FF7A1A")
-	fmat.emission_energy_multiplier = 3.2
+	fmat.emission = Color("#FF6A14")
+	fmat.emission_energy_multiplier = 2.8
 	fm.material = fmat
 	_flame.mesh = fm
-	_flame.position = Vector3(0.0, 0.45, 0.0)
+	_flame.position = Vector3(0.0, 0.36, 0.0)
 	add_child(_flame)
+
+	var inner_f: MeshInstance3D = MeshInstance3D.new()
+	var im: SphereMesh = SphereMesh.new()
+	im.radius = 0.17
+	im.height = 0.50
+	var imat: StandardMaterial3D = StandardMaterial3D.new()
+	imat.albedo_color = Color("#FFE26A")
+	imat.emission_enabled = true
+	imat.emission = Color("#FFD24C")
+	imat.emission_energy_multiplier = 3.4
+	im.material = imat
+	inner_f.mesh = im
+	inner_f.position = Vector3(0.0, 0.05, 0.0)
+	_flame.add_child(inner_f)
 
 	# Rising glowing ember particles
 	var embers: CPUParticles3D = CPUParticles3D.new()

@@ -391,6 +391,8 @@ static func _build_contoured_terrain(zone: WorldZoneScene, cfg: Dictionary) -> v
 	mi.name = "TerrainMesh"
 	mi.mesh = mesh
 	mi.material_override = smat
+	# Prevent terrain self-shadowing acne stripes while still receiving all tree/building/hero shadows!
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	ground_body.add_child(mi)
 
 	var col: CollisionShape3D = CollisionShape3D.new()
@@ -654,6 +656,11 @@ static func _build_atmosphere(zone: WorldZoneScene, env_cfg: Dictionary) -> void
 	sun.light_energy = float(env_cfg.get("sun_energy", 1.35))
 	sun.light_color = env_cfg.get("sun_col", Color("#FFF6E3")) as Color
 	sun.shadow_enabled = true
+	sun.shadow_bias = 0.05
+	sun.shadow_normal_bias = 1.6
+	sun.shadow_blur = 1.8
+	sun.directional_shadow_max_distance = 135.0
+	sun.directional_shadow_fade_start = 0.85
 	zone.add_child(sun)
 
 	# Ambient mood particles (fireflies / autumn leaves / snow / starlight dust)

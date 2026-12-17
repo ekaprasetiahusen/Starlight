@@ -13,9 +13,9 @@ uniform float detail_scale = 0.20;
 varying vec3 v_world_pos;
 
 float hash21(vec2 p) {
-	p = fract(p * vec2(123.34, 456.21));
-	p += dot(p, p + 45.32);
-	return fract(p.x * p.y);
+	vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+	p3 += dot(p3, p3.yzx + 33.33);
+	return fract((p3.x + p3.y) * p3.z);
 }
 
 vec2 hash22(vec2 p) {
@@ -27,7 +27,7 @@ vec2 hash22(vec2 p) {
 float value_noise(vec2 p) {
 	vec2 i = floor(p);
 	vec2 f = fract(p);
-	vec2 u = f * f * (3.0 - 2.0 * f);
+	vec2 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0); // Quintic C2 smoothstep (zero grid artifacts!)
 	float a = hash21(i);
 	float b = hash21(i + vec2(1.0, 0.0));
 	float c = hash21(i + vec2(0.0, 1.0));
@@ -35,18 +35,19 @@ float value_noise(vec2 p) {
 	return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
 }
 
+// Rotated-octave FBM prevents ANY axis-aligned directional banding!
 float fbm(vec2 p) {
+	mat2 rot = mat2(vec2(0.80, 0.60), vec2(-0.60, 0.80));
 	float v = 0.0;
 	float amp = 0.5;
 	for (int i = 0; i < 4; i++) {
 		v += amp * value_noise(p);
-		p *= 2.03;
+		p = rot * p * 2.03 + vec2(13.7, 29.1);
 		amp *= 0.5;
 	}
 	return v;
 }
 
-// Organic Voronoi rounded cobblestones (zero stiff square grid!)
 vec2 voronoi_stones(vec2 x) {
 	vec2 n = floor(x);
 	vec2 f = fract(x);
@@ -78,43 +79,45 @@ void vertex() {
 void fragment() {
 	vec2 wp = v_world_pos.xz;
 
-	// Domain-warped organic noise completely hides any underlying vertex/grid orientation!
-	vec2 warp = vec2(fbm(wp * 0.045 + vec2(3.1, 7.4)), fbm(wp * 0.045 + vec2(11.7, 2.3))) - 0.5;
-	vec2 w_wp = wp + warp * 3.8;
+	// Rotated domain-warped painterly noise (100% organic, zero axis lines!)
+	vec2 warp = vec2(fbm(wp * 0.048 + vec2(3.1, 7.4)), fbm(wp * 0.048 + vec2(11.7, 2.3))) - 0.5;
+	vec2 w_wp = wp + warp * 4.2;
 
-	float macro_n = fbm(w_wp * 0.055);
-	float mid_n   = fbm(w_wp * 0.24);
-	float blade_n = value_noise(wp * 1.85) * 0.6 + value_noise(wp * 4.5) * 0.4;
-	float pebble_n = value_noise(wp * 2.4 + warp * 1.2);
+	float macro_n  = fbm(w_wp * 0.062);
+	float mid_n    = fbm(w_wp * 0.28);
+	float brush_n  = fbm(wp * 1.15 + warp * 1.8);
+	float pebble_n = value_noise(wp * 3.4 + warp * 2.4);
 
-	// Rich painterly 4-layer grass / meadow palette (warm sunlit clover + soft emerald shade + blade grain)
-	vec3 grass_warm = min(vec3(1.0), grass_color_b * vec3(1.08, 1.07, 0.94));
-	vec3 grass_deep = grass_color_a * vec3(0.86, 0.92, 0.90);
+	// Rich painterly 4-layer grass / meadow palette with soft organic clover patches
+	vec3 grass_warm = min(vec3(1.0), grass_color_b * vec3(1.10, 1.08, 0.92));
+	vec3 grass_deep = grass_color_a * vec3(0.84, 0.91, 0.89);
 	vec3 base_col = mix(grass_deep, grass_color_a, smoothstep(0.18, 0.58, macro_n));
-	base_col = mix(base_col, grass_color_b, smoothstep(0.42, 0.80, macro_n * 0.65 + mid_n * 0.35));
-	base_col = mix(base_col, grass_warm, smoothstep(0.58, 0.88, mid_n) * 0.45);
-	// Soft hillside slope tint & sandy riverbank transition
-	float hill_m = smoothstep(0.08, 0.92, COLOR.g + (macro_n - 0.5) * 0.18);
-	base_col = mix(base_col, hill_color, hill_m * 0.62);
-	float bank_m = smoothstep(0.12, 0.86, COLOR.b + (mid_n - 0.5) * 0.24);
-	vec3 bank_tex = mix(bank_color * 0.88, bank_color * 1.05, pebble_n);
-	base_col = mix(base_col, bank_tex, bank_m);
-	// Fine soft painterly grass blade stipple
-	base_col *= (0.93 + 0.14 * blade_n);
+	base_col = mix(base_col, grass_color_b, smoothstep(0.40, 0.78, macro_n * 0.60 + mid_n * 0.40));
+	base_col = mix(base_col, grass_warm, smoothstep(0.55, 0.86, mid_n) * 0.48);
 
-	// Ultra-smooth 3-zone organic road blend (grass -> earthy mossy verge -> warm trail/cobbles)
-	float edge_noise = (macro_n - 0.5) * 0.34 + (mid_n - 0.5) * 0.22 + (blade_n - 0.5) * 0.08;
+	float hill_m = smoothstep(0.08, 0.92, COLOR.g + (macro_n - 0.5) * 0.18);
+	base_col = mix(base_col, hill_color, hill_m * 0.60);
+
+	float bank_m = smoothstep(0.12, 0.86, COLOR.b + (mid_n - 0.5) * 0.24);
+	vec3 bank_tex = mix(bank_color * 0.88, bank_color * 1.06, pebble_n);
+	base_col = mix(base_col, bank_tex, bank_m);
+
+	// Subtle painterly grass brush variation
+	base_col *= (0.91 + 0.18 * brush_n);
+
+	// Ultra-smooth 3-zone organic road blend (grass -> earthy verge -> dappled dirt/cobble)
+	float edge_noise = (macro_n - 0.5) * 0.36 + (mid_n - 0.5) * 0.24 + (brush_n - 0.5) * 0.10;
 	float raw_r = clamp(COLOR.r + edge_noise * (1.0 - smoothstep(0.75, 1.0, COLOR.r)), 0.0, 1.0);
 	float verge_mask = smoothstep(0.10, 0.52, raw_r);
 	float road_mask  = smoothstep(0.32, 0.78, raw_r);
 
-	// Soft earthy verge (blends grass naturally into dirt without ANY crisp border line!)
-	vec3 verge_col = mix(base_col * 0.88, road_color_b * 0.92, 0.58);
+	vec3 verge_col = mix(base_col * 0.88, road_color_b * 0.94, 0.55);
 
-	// Road body: rich dappled sunlit dirt trail with pebble grain OR organic Voronoi cobblestone
-	vec3 road_col = mix(road_color_b, road_color_a, smoothstep(0.22, 0.80, mid_n * 0.6 + macro_n * 0.4));
-	road_col = mix(road_col, road_color_a * 1.08, smoothstep(0.65, 0.92, pebble_n) * 0.35);
-	road_col *= (0.94 + 0.12 * blade_n);
+	// Natural warm sunlit soil with tiny embedded pebbles & soft tone mottling
+	vec3 road_col = mix(road_color_b, road_color_a, smoothstep(0.20, 0.80, mid_n * 0.55 + macro_n * 0.45));
+	float tiny_pebble = smoothstep(0.74, 0.92, pebble_n);
+	road_col = mix(road_col, road_color_a * 1.12, tiny_pebble * 0.32);
+	road_col = mix(road_col, road_color_b * 0.86, smoothstep(0.68, 0.90, brush_n) * 0.24);
 
 	if (road_is_cobble > 0.5) {
 		vec2 st = voronoi_stones(wp * 0.88 + warp * 0.35);
@@ -129,7 +132,7 @@ void fragment() {
 	final_col = mix(final_col, road_col, road_mask);
 
 	ALBEDO = final_col;
-	ROUGHNESS = mix(0.90, road_is_cobble > 0.5 ? 0.74 : 0.86, road_mask);
+	ROUGHNESS = mix(0.92, road_is_cobble > 0.5 ? 0.76 : 0.88, road_mask);
 	METALLIC = 0.0;
-	SPECULAR = 0.18;
+	SPECULAR = 0.12;
 }

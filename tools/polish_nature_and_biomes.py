@@ -21,8 +21,8 @@ TARGET_DIRS = [
     os.path.join("env_biomes", "snow"),
 ]
 
-# Low-poly rounded organic props that benefit hugely from 1-level Subsurf smoothness (still lightweight!)
-SUBSURF_PREFIXES = ("mushroom_", "bush", "cactus_", "rock_")
+# Organic props & tree canopies that get clean 1-level Subsurf for buttery silhouettes!
+SUBSURF_PREFIXES = ("mushroom_", "bush", "cactus_", "rock_", "commontree_", "birchtree_", "pinetree_", "willow_")
 
 
 def ensure_backup():
@@ -100,7 +100,14 @@ def polish_nature_file(rel_dir, fn):
         o.select_set(True)
         bpy.context.view_layer.objects.active = o
 
-        if do_subsurf and len(o.data.polygons) < 600:
+        if fn.lower().startswith("grass"):
+            for v in o.data.vertices:
+                v.co.x *= 1.38
+                v.co.y *= 1.38
+                v.co.z *= 0.62
+            o.data.update()
+
+        if do_subsurf and len(o.data.polygons) < 3400:
             sub = o.modifiers.new("SmoothOrg", 'SUBSURF')
             sub.levels = 1
             sub.render_levels = 1
