@@ -808,6 +808,10 @@ static func _build_zone_boundaries_and_polish(zone: WorldZoneScene, zone_id: Str
 			_polish_sunny_harbor(zone, cfg)
 		"SunnyMeadow":
 			_polish_sunny_meadow(zone, cfg)
+		"ShroomForest":
+			_polish_shroom_forest(zone, cfg)
+		"StarlightRuins":
+			_polish_starlight_ruins(zone, cfg)
 		_:
 			pass
 
@@ -2195,127 +2199,405 @@ static func _cfg_sunny_meadow() -> Dictionary:
 	}
 
 
+static func _polish_shroom_forest(zone: WorldZoneScene, cfg: Dictionary) -> void:
+	# 1) 360° Towering Mossy Stone Canyon Cliffs enclosing the mystic mushroom valley!
+	var gate_gaps: Array[Dictionary] = [
+		{"xz": Vector2(-66.0, 0.0),  "r": 14.0}, # West -> SunnyMeadow
+		{"xz": Vector2(66.0, 0.0),   "r": 14.0}, # East -> StarlightRuins
+		{"xz": Vector2(4.0, 64.0),   "r": 14.0}, # South -> ViperCrypt Dungeon
+	]
+	MapBoundaryBuilder.build_cliff_ring(zone, 148.0, ["N", "S", "W", "E"], Color("#2C4A4A"), Color("#2F7255"), 16.0, 26.0, 4041, gate_gaps)
+
+	# 2) Dense Perimeter Canopy of Giant Mushrooms & Weeping Willows lining the canyon rims (148 instances!)
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 4099
+	var sh2_ex: Dictionary = _extract_mesh_and_xform("res://assets/models/env_nature/mushroom_2.glb")
+	var sh3_ex: Dictionary = _extract_mesh_and_xform("res://assets/models/env_nature/mushroom_3.glb")
+	var wil_ex: Dictionary = _extract_mesh_and_xform("res://assets/models/env_nature/willow_1.glb")
+	if not sh2_ex.is_empty() and not sh3_ex.is_empty() and not wil_ex.is_empty():
+		var s2_xf: Array[Transform3D] = []
+		var s3_xf: Array[Transform3D] = []
+		var wi_xf: Array[Transform3D] = []
+		var l2: Transform3D = sh2_ex["xform"] as Transform3D
+		var l3: Transform3D = sh3_ex["xform"] as Transform3D
+		var lw: Transform3D = wil_ex["xform"] as Transform3D
+		for i: int in range(148):
+			var side_i: int = i % 4
+			var px: float = 0.0
+			var pz: float = 0.0
+			if side_i == 0:
+				px = rng.randf_range(-66.0, 66.0); pz = rng.randf_range(-69.0, -58.0)
+			elif side_i == 1:
+				px = rng.randf_range(-66.0, 66.0); pz = rng.randf_range(57.0, 69.0)
+				if absf(px - 4.0) < 11.0: continue
+			elif side_i == 2:
+				px = rng.randf_range(-69.0, -58.0); pz = rng.randf_range(-64.0, 64.0)
+				if absf(pz) < 11.0: continue
+			else:
+				px = rng.randf_range(58.0, 69.0); pz = rng.randf_range(-64.0, 64.0)
+				if absf(pz) < 11.0: continue
+			var py: float = _sample_height(px, pz, cfg) - 0.25
+			var rot_y: float = rng.randf_range(0.0, TAU)
+			if i % 3 == 0:
+				var sc: float = rng.randf_range(10.5, 16.5)
+				s2_xf.append(Transform3D(Basis(Vector3.UP, rot_y).scaled(Vector3.ONE * sc), Vector3(px, py, pz)) * l2)
+			elif i % 3 == 1:
+				var sc: float = rng.randf_range(10.0, 15.5)
+				s3_xf.append(Transform3D(Basis(Vector3.UP, rot_y).scaled(Vector3.ONE * sc), Vector3(px, py, pz)) * l3)
+			else:
+				var sc: float = rng.randf_range(2.6, 3.8)
+				wi_xf.append(Transform3D(Basis(Vector3.UP, rot_y).scaled(Vector3.ONE * sc), Vector3(px, py, pz)) * lw)
+		_add_multimesh_node(zone, "MM_CanyonGiantShrooms2", sh2_ex["mesh"] as Mesh, s2_xf)
+		_add_multimesh_node(zone, "MM_CanyonGiantShrooms3", sh3_ex["mesh"] as Mesh, s3_xf)
+		_add_multimesh_node(zone, "MM_CanyonWillows", wil_ex["mesh"] as Mesh, wi_xf)
+		zone.total_tree_instances += s2_xf.size() + s3_xf.size() + wi_xf.size()
+
+	# 3) Alpha Viper Lair (South: (4, 38)) — Mossy Ancient Pillar Circle + Ruined Arch Gate to Viper Crypt!
+	var lair_c: Vector2 = Vector2(4.0, 38.0)
+	for ai: int in range(10):
+		var ang: float = float(ai) * TAU / 10.0
+		var ax: float = lair_c.x + cos(ang) * 13.5
+		var az: float = lair_c.y + sin(ang) * 13.5
+		if absf(ax - 4.0) < 4.8:
+			continue # Keep North entrance & South Dungeon Gate clear
+		var p_path: String = "res://assets/models/env_ruins/pillar_decorated.gltf" if ai % 2 == 0 else "res://assets/models/env_ruins/pillar.gltf"
+		_spawn_static_prop(zone, p_path, Vector3(ax, _sample_height(ax, az, cfg) - 0.1, az), rad_to_deg(-ang), 1.32, false)
+
+	# Ruined Dungeon Gateway framing ViperCrypt Portal (4, 52) & East Ruins Border Gate (56, 0)
+	var gate_props: Array[Dictionary] = [
+		{"path": "res://assets/models/env_ruins/wall_arched.gltf",  "xz": Vector2(4.0, 54.5),  "rot": 0.0,   "scale": 1.65},
+		{"path": "res://assets/models/env_ruins/wall_cracked.gltf", "xz": Vector2(-5.5, 52.5), "rot": -22.0, "scale": 1.45},
+		{"path": "res://assets/models/env_ruins/wall_cracked.gltf", "xz": Vector2(13.5, 52.5), "rot": 22.0,  "scale": 1.45},
+		{"path": "res://assets/models/env_ruins/banner_green.gltf", "xz": Vector2(-2.2, 47.0), "rot": 180.0, "scale": 1.35},
+		{"path": "res://assets/models/env_ruins/banner_green.gltf", "xz": Vector2(10.2, 47.0), "rot": 180.0, "scale": 1.35},
+		{"path": "res://assets/models/env_ruins/wall_arched.gltf",  "xz": Vector2(58.5, 0.0),  "rot": 90.0,  "scale": 1.60},
+		{"path": "res://assets/models/env_ruins/pillar_decorated.gltf","xz": Vector2(52.0, -5.5),"rot": 0.0,  "scale": 1.35},
+		{"path": "res://assets/models/env_ruins/pillar_decorated.gltf","xz": Vector2(52.0, 5.5), "rot": 0.0,  "scale": 1.35},
+	]
+	for gp: Dictionary in gate_props:
+		var p2: Vector2 = gp["xz"] as Vector2
+		_spawn_static_prop(zone, String(gp["path"]), Vector3(p2.x, _sample_height(p2.x, p2.y, cfg) - 0.1, p2.y), float(gp["rot"]), float(gp["scale"]), false)
+
+	# 4) Bioluminescent Spore Orbs & Glowing Mushroom Clusters lining the winding roads & Viper Lair!
+	var glow_root: Node3D = Node3D.new()
+	glow_root.name = "ShroomBioluminescence"
+	zone.add_child(glow_root)
+	var teal_glow: StandardMaterial3D = StandardMaterial3D.new()
+	teal_glow.albedo_color = Color("#76FFCA")
+	teal_glow.emission_enabled = true
+	teal_glow.emission = Color("#34F5B8")
+	teal_glow.emission_energy_multiplier = 2.8
+	var violet_glow: StandardMaterial3D = StandardMaterial3D.new()
+	violet_glow.albedo_color = Color("#D8A8FF")
+	violet_glow.emission_enabled = true
+	violet_glow.emission = Color("#B56CFF")
+	violet_glow.emission_energy_multiplier = 2.6
+
+	var cap_m: SphereMesh = SphereMesh.new(); cap_m.radius = 0.42; cap_m.height = 0.48; cap_m.material = teal_glow
+	var cap_v: SphereMesh = SphereMesh.new(); cap_v.radius = 0.36; cap_v.height = 0.44; cap_v.material = violet_glow
+	var stem_m: CylinderMesh = CylinderMesh.new(); stem_m.top_radius = 0.10; stem_m.bottom_radius = 0.14; stem_m.height = 0.65
+	var stem_mat: StandardMaterial3D = StandardMaterial3D.new(); stem_mat.albedo_color = Color("#D8EDE4"); stem_mat.roughness = 0.65
+	stem_m.material = stem_mat
+
+	var spore_spots: Array[Vector2] = [
+		Vector2(-44, 5), Vector2(-36, -12), Vector2(-22, -4), Vector2(-12, -16),
+		Vector2(-6, 12), Vector2(8, 12), Vector2(18, -10), Vector2(32, 2), Vector2(44, -6),
+		Vector2(-4, 24), Vector2(10, 26), Vector2(-6, 40), Vector2(14, 40), Vector2(0, 48), Vector2(8, 48),
+	]
+	for si: int in range(spore_spots.size()):
+		var sp: Vector2 = spore_spots[si]
+		var py: float = _sample_height(sp.x, sp.y, cfg)
+		var cl: Node3D = Node3D.new()
+		cl.position = Vector3(sp.x, py, sp.y)
+		var st_mi: MeshInstance3D = MeshInstance3D.new(); st_mi.mesh = stem_m; st_mi.position = Vector3(0.0, 0.32, 0.0); cl.add_child(st_mi)
+		var cp_mi: MeshInstance3D = MeshInstance3D.new(); cp_mi.mesh = cap_m if si % 2 == 0 else cap_v; cp_mi.position = Vector3(0.0, 0.68, 0.0); cl.add_child(cp_mi)
+		if si < 8:
+			var ol: OmniLight3D = OmniLight3D.new()
+			ol.position = Vector3(0.0, 1.0, 0.0)
+			ol.light_color = Color("#58FFCA") if si % 2 == 0 else Color("#C884FF")
+			ol.light_energy = 1.85
+			ol.omni_range = 11.0
+			cl.add_child(ol)
+		glow_root.add_child(cl)
+
+
 static func _cfg_shroom_forest() -> Dictionary:
-	var r1: PackedVector2Array = PackedVector2Array([Vector2(-56, 0), Vector2(-26, -10), Vector2(0, 8), Vector2(28, -6), Vector2(56, 0)])
-	var r2: PackedVector2Array = PackedVector2Array([Vector2(0, 8), Vector2(-8, 32), Vector2(4, 48)])
+	# 150x150m Mystic Giant-Mushroom Valley: mossy organic stone paths -> Elf Researcher Camp -> Alpha Viper Lair -> ViperCrypt Dungeon!
+	var r1: PackedVector2Array = PackedVector2Array([Vector2(-56, 0), Vector2(-26, -8), Vector2(0, 6), Vector2(28, -5), Vector2(56, 0)])
+	var r2: PackedVector2Array = PackedVector2Array([Vector2(0, 6), Vector2(-4, 22), Vector2(4, 38), Vector2(4, 52)])
+	var r3: PackedVector2Array = PackedVector2Array([Vector2(-12, -2), Vector2(-14, -14), Vector2(-14, -26)])
 	return {
-		"size": 150.0, "seed": 4004, "hill_amp": 3.4, "rim_height": 7.0,
+		"size": 150.0, "seed": 4004, "hill_amp": 2.8, "rim_height": 7.5,
+		"custom_bounds": {"min_x": -58.0, "max_x": 58.0, "min_z": -58.0, "max_z": 56.0},
 		"spawns": {"default": Vector3(-48, 0, 0)},
-		"roads": [{"pts": r1, "half_w": 3.4}, {"pts": r2, "half_w": 2.6}],
-		"clearings": [{"xz": Vector2(-48, 0), "r": 11.0}, {"xz": Vector2(0, 8), "r": 14.0}, {"xz": Vector2(4, 42), "r": 15.0}, {"xz": Vector2(52, 0), "r": 10.0}],
+		"roads": [
+			{"pts": r1, "half_w": 3.5},
+			{"pts": r2, "half_w": 3.0},
+			{"pts": r3, "half_w": 2.3},
+		],
+		"clearings": [
+			{"xz": Vector2(-48, 0), "r": 11.0},
+			{"xz": Vector2(-30, -8), "r": 11.0}, # Sylva's Elf Researcher Camp
+			{"xz": Vector2(0, 6), "r": 14.0},
+			{"xz": Vector2(4, 38), "r": 16.0},   # Alpha Viper Lair
+			{"xz": Vector2(52, 0), "r": 10.0},
+		],
 		"water": {},
 		"terrain_pal": {
-			"grass_a": Color("#235A42"), "grass_b": Color("#387A56"), "hill": Color("#1E4738"),
-			"road_a": Color("#7F8C7A"), "road_b": Color("#5C6A5C"), "bank": Color("#4B6E5A"), "cobble": 1.0
+			"grass_a": Color("#2A684D"), "grass_b": Color("#418B64"), "hill": Color("#215240"),
+			"road_a": Color("#8B9E89"), "road_b": Color("#627662"), "bank": Color("#4E735E"), "cobble": 1.0
 		},
 		"env": {
-			"sky_top": Color("#1A3548"), "sky_hor": Color("#4A7D7C"), "gnd_bot": Color("#1F4736"),
-			"fog_col": Color("#3E706E"), "fog_dens": 0.0075, "amb": 0.70, "sun_energy": 1.15,
-			"sun_col": Color("#CCFCE8"), "particle_col": Color("#76FFCA"), "particle_fall": false
+			"sky_top": Color("#1E455C"), "sky_hor": Color("#62A49E"), "gnd_bot": Color("#23503D"),
+			"fog_col": Color("#4D8885"), "fog_dens": 0.0050, "amb": 0.82, "sun_energy": 1.28,
+			"sun_col": Color("#D6FFEE"), "particle_col": Color("#76FFCA"), "particle_fall": false
 		},
 		"lantern_color": Color("#6BFFCA"),
 		"trees": [
-			{"path": "res://assets/models/env_nature/mushroom_2.glb", "count": 95, "s_min": 8.0, "s_max": 14.0, "road_pad": 4.5},
-			{"path": "res://assets/models/env_nature/mushroom_3.glb", "count": 78, "s_min": 7.5, "s_max": 13.0, "road_pad": 4.5},
-			{"path": "res://assets/models/env_nature/willow_1.glb",   "count": 80, "s_min": 1.9, "s_max": 3.0, "road_pad": 4.2},
-			{"path": "res://assets/models/env_nature/pinetree_1.glb", "count": 62, "s_min": 2.0, "s_max": 3.2, "road_pad": 4.4},
+			{"path": "res://assets/models/env_nature/mushroom_2.glb", "count": 98, "s_min": 8.0, "s_max": 14.5, "road_pad": 4.6},
+			{"path": "res://assets/models/env_nature/mushroom_3.glb", "count": 82, "s_min": 7.5, "s_max": 13.5, "road_pad": 4.6},
+			{"path": "res://assets/models/env_nature/willow_1.glb",   "count": 82, "s_min": 2.0, "s_max": 3.2,  "road_pad": 4.4},
+			{"path": "res://assets/models/env_nature/pinetree_1.glb", "count": 58, "s_min": 2.0, "s_max": 3.2,  "road_pad": 4.5},
 		],
 		"clutter": [
-			{"path": "res://assets/models/env_nature/mushroom_1.glb", "count": 110, "s_min": 1.5, "s_max": 2.8, "hug_road": true},
-			{"path": "res://assets/models/env_nature/mushroom_4.glb", "count": 85,  "s_min": 1.4, "s_max": 2.6, "hug_road": true},
-			{"path": "res://assets/models/env_nature/woodlog_moss.glb","count": 35, "s_min": 1.0, "s_max": 1.6},
-			{"path": "res://assets/models/env_nature/bush_1.glb",     "count": 45,  "s_min": 0.8, "s_max": 1.3},
+			{"path": "res://assets/models/env_nature/mushroom_1.glb",  "count": 130, "s_min": 1.6, "s_max": 3.0, "hug_road": true},
+			{"path": "res://assets/models/env_nature/mushroom_4.glb",  "count": 100, "s_min": 1.5, "s_max": 2.8, "hug_road": true},
+			{"path": "res://assets/models/env_nature/woodlog_moss.glb","count": 42,  "s_min": 1.1, "s_max": 1.75},
+			{"path": "res://assets/models/env_nature/bush_1.glb",      "count": 55,  "s_min": 0.85,"s_max": 1.4},
+			{"path": "res://assets/models/env_nature/rock_2.glb",      "count": 45,  "s_min": 1.0, "s_max": 1.9},
 		],
 		"props": [
-			{"path": "res://assets/models/env_ruins/pillar.gltf", "xz": Vector2(-8, 36), "rot": 0.0, "scale": 1.1},
-			{"path": "res://assets/models/env_ruins/pillar.gltf", "xz": Vector2(14, 36), "rot": 0.0, "scale": 1.1},
+			# Sylva's Elf Researcher Camp (-32..-26, -12..-4)
+			{"path": "res://assets/models/env_ruins/table_long.gltf",     "xz": Vector2(-34, -10.5), "rot": 25.0, "scale": 1.05},
+			{"path": "res://assets/models/env_ruins/book_open.glb",       "xz": Vector2(-34, -10.5), "rot": 25.0, "scale": 0.85, "y_off": 0.92},
+			{"path": "res://assets/models/env_ruins/candelabrum_tall.glb","xz": Vector2(-31.5,-11.5),"rot": 0.0,  "scale": 1.05},
+			{"path": "res://assets/models/env_ruins/crates_stacked.gltf", "xz": Vector2(-36.5,-8.5), "rot": 15.0, "scale": 1.05},
+			{"path": "res://assets/models/env_ruins/barrel_large.gltf",   "xz": Vector2(-35.5,-6.5), "rot": 0.0,  "scale": 1.0},
+			# Ancient mossy pillars & fallen logs along main trail
+			{"path": "res://assets/models/env_ruins/pillar.gltf",         "xz": Vector2(-7, 24),  "rot": 0.0, "scale": 1.25},
+			{"path": "res://assets/models/env_ruins/pillar.gltf",         "xz": Vector2(11, 24),  "rot": 0.0, "scale": 1.25},
+			{"path": "res://assets/models/env_nature/woodlog_moss.glb",   "xz": Vector2(16, -12), "rot": 35.0,"scale": 1.5},
 		],
 		"chests": [
-			{"id": "shroom_1", "name": "Peti Spora Mistis", "xz": Vector2(-14, -26), "rarity": "epic", "gold": 280, "item": "potion_m", "qty": 3},
-			{"id": "shroom_2", "name": "Peti Sarang Alpha Viper", "xz": Vector2(12, 46), "rarity": "epic", "gold": 360, "item": "potion_l", "qty": 2},
+			{"id": "shroom_1", "name": "Peti Spora Mistis", "xz": Vector2(-14, -26), "rarity": "epic", "gold": 280, "item": "potion_m", "qty": 3, "rot": 15.0},
+			{"id": "shroom_2", "name": "Peti Sarang Alpha Viper", "xz": Vector2(12, 44), "rarity": "epic", "gold": 360, "item": "potion_l", "qty": 2, "rot": -40.0},
 		],
 		"gather_nodes": [
-			{"name": "Jamur Bercahaya", "xz": Vector2(-16, -6), "item": "potion_m", "model": "res://assets/models/env_nature/mushroom_4.glb", "scale": 2.2, "gold": 30},
-			{"name": "Jamur Spora Biru", "xz": Vector2(18, 4), "item": "potion_m", "model": "res://assets/models/env_nature/mushroom_2.glb", "scale": 2.4, "gold": 30},
-			{"name": "Batu Zamrud Hutan", "xz": Vector2(-4, 24), "item": "potion_m", "model": "res://assets/models/items/gem_emerald.glb", "scale": 1.6, "gold": 45},
+			{"name": "Jamur Bercahaya",  "xz": Vector2(-18, -5),  "item": "potion_m", "model": "res://assets/models/env_nature/mushroom_4.glb", "scale": 2.4, "gold": 30},
+			{"name": "Jamur Spora Biru", "xz": Vector2(18, 4),    "item": "potion_m", "model": "res://assets/models/env_nature/mushroom_2.glb", "scale": 2.6, "gold": 30},
+			{"name": "Batu Zamrud Hutan","xz": Vector2(-4, 22),   "item": "potion_m", "model": "res://assets/models/items/gem_emerald.glb",     "scale": 1.7, "gold": 45},
+			{"name": "Spora Ungu Langka","xz": Vector2(-12, -18), "item": "potion_m", "model": "res://assets/models/env_nature/mushroom_3.glb", "scale": 2.4, "gold": 35},
 		],
-		"campfires": [{"name": "Api Unggun Hutan Jamur", "xz": Vector2(-28, -4)}],
-		"signposts": [{"title": "Penunjuk Hutan Jamur", "xz": Vector2(-36, -6), "msg": "Timur: Starlight Ruins (Lv.55+) | Selatan: Sarang Alpha Viper & Viper Crypt", "rot": 10.0}],
+		"campfires": [{"name": "Api Unggun Hutan Jamur", "xz": Vector2(-28, -5)}],
+		"signposts": [{"title": "Penunjuk Hutan Jamur", "xz": Vector2(-36, -5), "msg": "Timur: Starlight Ruins (Lv.55+) | Selatan: Sarang Alpha Viper & Viper Crypt", "rot": 10.0}],
 		"portals": [
-			{"target": "SunnyMeadow", "label": "Sunny Meadow (Lv.10-25)", "xz": Vector2(-56, 0), "tag": "from_shroom", "color": Color("#86EFAC"), "rot": -90.0},
-			{"target": "StarlightRuins", "label": "Starlight Ruins (Lv.55-82)", "xz": Vector2(56, 0), "tag": "default", "color": Color("#818CF8"), "rot": 90.0},
-			{"target": "ViperCrypt", "label": "Dungeon: Viper Crypt (Lv.55)", "xz": Vector2(4, 52), "tag": "default", "color": Color("#34D399"), "rot": 180.0},
+			{"target": "SunnyMeadow",   "label": "Sunny Meadow (Lv.10-25)",     "xz": Vector2(-56, 0), "tag": "from_shroom", "color": Color("#86EFAC"), "rot": -90.0},
+			{"target": "StarlightRuins","label": "Starlight Ruins (Lv.55-82)",  "xz": Vector2(56, 0),  "tag": "default",     "color": Color("#818CF8"), "rot": 90.0},
+			{"target": "ViperCrypt",    "label": "Dungeon: Viper Crypt (Lv.55)","xz": Vector2(4, 52),  "tag": "default",     "color": Color("#34D399"), "rot": 180.0},
 		],
 		"npcs": [
-			{"name": "Sylva", "role": "Peneliti Jamur Elf", "xz": Vector2(-32, -8), "rot": 25.0, "model": "res://assets/models/npcs/Elf_Female.glb", "line": "Spora raksasa di sini menarik Alpha Viper dan Shroom Spider. Waspadalah!"},
+			{"name": "Sylva", "role": "Peneliti Jamur Elf", "xz": Vector2(-31.5, -8.0), "rot": 25.0, "model": "res://assets/models/npcs/Elf_Female.glb", "line": "Spora raksasa di sini menarik Alpha Viper dan Shroom Spider. Waspadalah!"},
 		],
 		"monsters": [
-			{"id": "snake_green",   "xz": Vector2(-14, -4), "model": "res://assets/models/monsters/snake.glb", "name": "Forest Snake"},
-			{"id": "spider_shroom", "xz": Vector2(12, 12), "model": "res://assets/models/monsters/spider.glb", "name": "Shroom Spider"},
-			{"id": "wasp_giant",    "xz": Vector2(24, -10), "model": "res://assets/models/monsters/wasp.glb", "name": "Giant Wasp"},
-			{"id": "snake_boss",    "xz": Vector2(4, 38), "model": "res://assets/models/monsters/snake_boss.glb", "name": "Alpha Viper (Mini-Boss)"},
+			{"id": "snake_green",   "xz": Vector2(-14, -4),  "model": "res://assets/models/monsters/snake.glb",      "name": "Forest Snake"},
+			{"id": "spider_shroom", "xz": Vector2(12, 12),   "model": "res://assets/models/monsters/spider.glb",     "name": "Shroom Spider"},
+			{"id": "wasp_giant",    "xz": Vector2(24, -10),  "model": "res://assets/models/monsters/wasp.glb",       "name": "Giant Wasp"},
+			{"id": "snake_boss",    "xz": Vector2(4, 38),    "model": "res://assets/models/monsters/snake_boss.glb", "name": "Alpha Viper (Mini-Boss)"},
 		],
 	}
 
 
+static func _polish_starlight_ruins(zone: WorldZoneScene, cfg: Dictionary) -> void:
+	# 1) 360° Towering Ancient Ruin Fortress Walls + Outer Moonlit Cliff Ring (zero void horizon!)
+	var gate_gaps: Array[Dictionary] = [
+		{"xz": Vector2(0.0, 58.0),  "r": 9.5},  # South -> ShroomForest
+		{"xz": Vector2(0.0, -58.0), "r": 10.5}, # North -> AstralSanctum
+		{"xz": Vector2(-58.0, 0.0), "r": 9.5},  # West -> FrostpeakPass
+	]
+	MapBoundaryBuilder.build_castle_wall_ring(zone, 140.0, ["N", "S", "W", "E"], gate_gaps, Color("#56627C"), Color("#3C5696"), 9.5)
+	MapBoundaryBuilder.build_cliff_ring(zone, 158.0, ["N", "S", "W", "E"], Color("#26314A"), Color("#394B72"), 16.0, 26.0, 5051)
+
+	# 2) Outer Moonlit Pine Belt behind the ruin walls for rich silhouetted depth
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 5099
+	var pine_ex: Dictionary = _extract_mesh_and_xform("res://assets/models/env_nature/pinetree_1.glb")
+	if not pine_ex.is_empty():
+		var pxforms: Array[Transform3D] = []
+		var p_lxf: Transform3D = pine_ex["xform"] as Transform3D
+		for i: int in range(88):
+			var side_i: int = i % 4
+			var px: float = 0.0
+			var pz: float = 0.0
+			if side_i == 0: px = rng.randf_range(-64.0, 64.0); pz = rng.randf_range(-68.0, -60.0)
+			elif side_i == 1: px = rng.randf_range(-64.0, 64.0); pz = rng.randf_range(60.0, 68.0)
+			elif side_i == 2: px = rng.randf_range(-68.0, -60.0); pz = rng.randf_range(-62.0, 62.0)
+			else: px = rng.randf_range(60.0, 68.0); pz = rng.randf_range(-62.0, 62.0)
+			if absf(px) < 10.0 or absf(pz) < 10.0:
+				continue
+			var py: float = _sample_height(px, pz, cfg) - 0.2
+			var sc: float = rng.randf_range(2.2, 3.5)
+			pxforms.append(Transform3D(Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3.ONE * sc), Vector3(px, py, pz)) * p_lxf)
+		_add_multimesh_node(zone, "MM_RuinPerimeterPines", pine_ex["mesh"] as Mesh, pxforms)
+		zone.total_tree_instances += pxforms.size()
+
+	# 3) Grand Colonnade Avenue (Twin Decorated Pillars, Blue/Gold Shields & Glowing Starlight Braziers from South -> Boss Court!)
+	var detail_root: Node3D = Node3D.new()
+	detail_root.name = "StarlightRuinsArchitecture"
+	zone.add_child(detail_root)
+
+	var blue_fire: StandardMaterial3D = StandardMaterial3D.new()
+	blue_fire.albedo_color = Color("#7CE8FF")
+	blue_fire.emission_enabled = true
+	blue_fire.emission = Color("#45D0FF")
+	blue_fire.emission_energy_multiplier = 3.2
+	var gold_fire: StandardMaterial3D = StandardMaterial3D.new()
+	gold_fire.albedo_color = Color("#FFE38A")
+	gold_fire.emission_enabled = true
+	gold_fire.emission = Color("#FFBF47")
+	gold_fire.emission_energy_multiplier = 3.0
+	var flame_m: SphereMesh = SphereMesh.new(); flame_m.radius = 0.28; flame_m.height = 0.54; flame_m.material = blue_fire
+	var flame_g: SphereMesh = SphereMesh.new(); flame_g.radius = 0.30; flame_g.height = 0.58; flame_g.material = gold_fire
+
+	var col_zs: Array[float] = [36.0, 24.0, 12.0, -6.0, -16.0]
+	for ci: int in range(col_zs.size()):
+		var cz: float = col_zs[ci]
+		for sx: float in [-1.0, 1.0]:
+			var cx: float = sx * 8.2
+			var py: float = _sample_height(cx, cz, cfg)
+			_spawn_static_prop(zone, "res://assets/models/env_ruins/pillar_decorated.gltf", Vector3(cx, py - 0.1, cz), 0.0, 1.45, false)
+			_spawn_static_prop(zone, "res://assets/models/env_ruins/candelabrum_tall.glb", Vector3(sx * 6.4, py, cz), 0.0, 1.25, false)
+			var orb: MeshInstance3D = MeshInstance3D.new()
+			orb.mesh = flame_m if ci % 2 == 0 else flame_g
+			orb.position = Vector3(sx * 6.4, py + 2.35, cz)
+			detail_root.add_child(orb)
+			if ci < 4 and sx < 0.0:
+				var ol: OmniLight3D = OmniLight3D.new()
+				ol.position = Vector3(0.0, py + 3.2, cz)
+				ol.light_color = Color("#74DAFF") if ci % 2 == 0 else Color("#FFD275")
+				ol.light_energy = 2.4
+				ol.omni_range = 18.0
+				detail_root.add_child(ol)
+
+	# 4) Grand Elevated Boss Court for Starlight Drake (center: (0, -32), circular stepped marble dais + semicircular ruin arches!)
+	var stone_mat: StandardMaterial3D = StandardMaterial3D.new(); stone_mat.albedo_color = Color("#7E8AA6"); stone_mat.roughness = 0.65
+	var trim_mat: StandardMaterial3D = StandardMaterial3D.new(); trim_mat.albedo_color = Color("#A5B4D4"); trim_mat.roughness = 0.58
+	var rune_mat: StandardMaterial3D = StandardMaterial3D.new()
+	rune_mat.albedo_color = Color("#6CE0FF"); rune_mat.emission_enabled = true
+	rune_mat.emission = Color("#45C8FF"); rune_mat.emission_energy_multiplier = 2.4
+
+	var dais_m: CylinderMesh = CylinderMesh.new(); dais_m.radial_segments = 24; dais_m.top_radius = 15.2; dais_m.bottom_radius = 16.0; dais_m.height = 0.55; dais_m.material = stone_mat
+	var dais_mi: MeshInstance3D = MeshInstance3D.new(); dais_mi.mesh = dais_m; dais_mi.position = Vector3(0.0, 0.24, -32.0); detail_root.add_child(dais_mi)
+	var ring_m: CylinderMesh = CylinderMesh.new(); ring_m.radial_segments = 24; ring_m.top_radius = 12.2; ring_m.bottom_radius = 12.2; ring_m.height = 0.06; ring_m.material = trim_mat
+	var ring_mi: MeshInstance3D = MeshInstance3D.new(); ring_mi.mesh = ring_m; ring_mi.position = Vector3(0.0, 0.54, -32.0); detail_root.add_child(ring_mi)
+	var rune_disc: CylinderMesh = CylinderMesh.new(); rune_disc.radial_segments = 24; rune_disc.top_radius = 5.4; rune_disc.bottom_radius = 5.4; rune_disc.height = 0.08; rune_disc.material = rune_mat
+	var rune_mi: MeshInstance3D = MeshInstance3D.new(); rune_mi.mesh = rune_disc; rune_mi.position = Vector3(0.0, 0.56, -32.0); detail_root.add_child(rune_mi)
+
+	# Semicircular Ruin Arches & Pillars ringing the Starlight Drake Boss Court (with wide South & North openings!)
+	for ai: int in range(12):
+		var ang: float = float(ai) * TAU / 12.0
+		var ax: float = cos(ang) * 16.8
+		var az: float = -32.0 + sin(ang) * 16.8
+		if absf(ax) < 5.2:
+			continue
+		var py: float = _sample_height(ax, az, cfg)
+		var arch_path: String = "res://assets/models/env_ruins/wall_arched.gltf" if ai % 2 == 0 else "res://assets/models/env_ruins/wall_cracked.gltf"
+		_spawn_static_prop(zone, arch_path, Vector3(ax, py - 0.1, az), rad_to_deg(-ang) + 90.0, 1.48, false)
+		_spawn_static_prop(zone, "res://assets/models/env_ruins/pillar_decorated.gltf", Vector3(ax * 0.92, py, -32.0 + (az + 32.0) * 0.92), 0.0, 1.50, false)
+
+	# Grand Moonlit Light illuminating the Boss Court clearly!
+	var boss_light: OmniLight3D = OmniLight3D.new()
+	boss_light.position = Vector3(0.0, 8.5, -32.0)
+	boss_light.light_color = Color("#9BE4FF")
+	boss_light.light_energy = 3.2
+	boss_light.omni_range = 28.0
+	detail_root.add_child(boss_light)
+
+
 static func _cfg_starlight_ruins() -> Dictionary:
-	var r1: PackedVector2Array = PackedVector2Array([Vector2(0, 54), Vector2(-6, 26), Vector2(4, 0), Vector2(-4, -26), Vector2(0, -54)])
+	# 140x140m Dramatic Moonlit Ancient Temple Ruins: Colonnade Avenue -> West Frostpeak Gate -> Stepped Starlight Drake Boss Court -> AstralSanctum!
+	var r1: PackedVector2Array = PackedVector2Array([Vector2(0, 54), Vector2(-4, 26), Vector2(0, 4), Vector2(0, -16), Vector2(0, -32), Vector2(0, -54)])
+	var r_west: PackedVector2Array = PackedVector2Array([Vector2(0, 4), Vector2(-24, 2), Vector2(-50, 0)])
+	var r_east: PackedVector2Array = PackedVector2Array([Vector2(0, 4), Vector2(18, 6), Vector2(28, -4)])
 	return {
-		"size": 140.0, "seed": 5005, "hill_amp": 2.4, "rim_height": 6.5, "is_ruins": true,
+		"size": 140.0, "seed": 5005, "hill_amp": 2.2, "rim_height": 6.5, "is_ruins": true,
+		"custom_bounds": {"min_x": -56.0, "max_x": 56.0, "min_z": -56.0, "max_z": 56.0},
 		"spawns": {"default": Vector3(0, 0, 46)},
-		"roads": [{"pts": r1, "half_w": 4.2}],
-		"clearings": [{"xz": Vector2(0, 46), "r": 12.0}, {"xz": Vector2(0, 0), "r": 18.0}, {"xz": Vector2(0, -34), "r": 18.0}],
+		"roads": [
+			{"pts": r1, "half_w": 4.5},
+			{"pts": r_west, "half_w": 3.4},
+			{"pts": r_east, "half_w": 2.8},
+		],
+		"clearings": [
+			{"xz": Vector2(0, 46), "r": 12.0},
+			{"xz": Vector2(0, 4), "r": 16.0},
+			{"xz": Vector2(0, -32), "r": 21.0}, # Flat Starlight Drake Boss Court
+		],
 		"water": {},
 		"terrain_pal": {
-			"grass_a": Color("#252B3B"), "grass_b": Color("#323B50"), "hill": Color("#1E2332"),
-			"road_a": Color("#626C82"), "road_b": Color("#464F64"), "bank": Color("#3B4254"), "cobble": 1.0
+			"grass_a": Color("#2E3852"), "grass_b": Color("#404E70"), "hill": Color("#242C42"),
+			"road_a": Color("#828FA8"), "road_b": Color("#5B6782"), "bank": Color("#46516B"), "cobble": 1.0
 		},
 		"env": {
-			"sky_top": Color("#0B1026"), "sky_hor": Color("#28345C"), "gnd_bot": Color("#191E30"),
-			"fog_col": Color("#1D2748"), "fog_dens": 0.007, "amb": 0.65, "sun_energy": 1.05,
-			"sun_col": Color("#BFD8FF"), "particle_col": Color("#7DD3FC"), "particle_fall": false
+			"sky_top": Color("#111C3E"), "sky_hor": Color("#3E5890"), "gnd_bot": Color("#1E2640"),
+			"fog_col": Color("#2E416E"), "fog_dens": 0.0042, "amb": 0.80, "sun_energy": 1.24,
+			"sun_col": Color("#D8E8FF"), "particle_col": Color("#7DD3FC"), "particle_fall": false
 		},
 		"lantern_color": Color("#60D6FF"),
 		"trees": [
-			{"path": "res://assets/models/env_ruins/pillar.gltf", "count": 28, "s_min": 0.9, "s_max": 1.35, "road_pad": 4.5},
-			{"path": "res://assets/models/env_nature/pinetree_1.glb", "count": 48, "s_min": 1.2, "s_max": 1.9, "road_pad": 5.0},
-			{"path": "res://assets/models/env_ruins/wall_broken.gltf", "count": 22, "s_min": 0.9, "s_max": 1.2, "road_pad": 5.5},
+			{"path": "res://assets/models/env_ruins/pillar.gltf",      "count": 32, "s_min": 1.0, "s_max": 1.45, "road_pad": 5.0},
+			{"path": "res://assets/models/env_nature/pinetree_1.glb",  "count": 56, "s_min": 1.8, "s_max": 2.8,  "road_pad": 5.5},
+			{"path": "res://assets/models/env_ruins/wall_broken.gltf", "count": 26, "s_min": 1.0, "s_max": 1.35, "road_pad": 5.8},
 		],
 		"clutter": [
-			{"path": "res://assets/models/env_ruins/rubble_half.gltf", "count": 55, "s_min": 0.4, "s_max": 0.85, "hug_road": true},
-			{"path": "res://assets/models/env_nature/rock_1.glb", "count": 50, "s_min": 1.0, "s_max": 1.8},
-			{"path": "res://assets/models/env_ruins/torch.gltf", "count": 30, "s_min": 1.0, "s_max": 1.2, "hug_road": true},
+			{"path": "res://assets/models/env_ruins/rubble_half.gltf", "count": 65, "s_min": 0.45, "s_max": 0.90, "hug_road": true},
+			{"path": "res://assets/models/env_nature/rock_1.glb",      "count": 55, "s_min": 1.0,  "s_max": 1.9},
+			{"path": "res://assets/models/env_ruins/torch.gltf",       "count": 36, "s_min": 1.05, "s_max": 1.3,  "hug_road": true},
 		],
 		"props": [
-			{"path": "res://assets/models/env_ruins/wall_arched.gltf", "xz": Vector2(0, -48), "rot": 0.0, "scale": 1.4},
-			{"path": "res://assets/models/env_ruins/wall_cracked.gltf", "xz": Vector2(-10, -46), "rot": 18.0, "scale": 1.35},
-			{"path": "res://assets/models/env_ruins/wall_cracked.gltf", "xz": Vector2(10, -46), "rot": -18.0, "scale": 1.35},
-			{"path": "res://assets/models/env_ruins/banner_shield_blue.gltf", "xz": Vector2(-8, 12), "rot": 0.0, "scale": 1.1},
-			{"path": "res://assets/models/env_ruins/banner_shield_blue.gltf", "xz": Vector2(8, 12), "rot": 0.0, "scale": 1.1},
+			# Grand North Gateway framing AstralSanctum Portal (0, -54)
+			{"path": "res://assets/models/env_ruins/wall_arched.gltf",          "xz": Vector2(0, -51),  "rot": 0.0,   "scale": 1.75},
+			{"path": "res://assets/models/env_ruins/wall_cracked.gltf",         "xz": Vector2(-11, -50),"rot": 18.0,  "scale": 1.50},
+			{"path": "res://assets/models/env_ruins/wall_cracked.gltf",         "xz": Vector2(11, -50), "rot": -18.0, "scale": 1.50},
+			{"path": "res://assets/models/env_ruins/banner_shield_yellow.gltf", "xz": Vector2(-6.5,-48),"rot": 0.0,   "scale": 1.35},
+			{"path": "res://assets/models/env_ruins/banner_shield_yellow.gltf", "xz": Vector2(6.5, -48),"rot": 0.0,   "scale": 1.35},
+			# Avenue & Plaza Banners + West Gate Arch (FrostpeakPass)
+			{"path": "res://assets/models/env_ruins/banner_shield_blue.gltf",   "xz": Vector2(-8, 12),  "rot": 0.0,   "scale": 1.30},
+			{"path": "res://assets/models/env_ruins/banner_shield_blue.gltf",   "xz": Vector2(8, 12),   "rot": 0.0,   "scale": 1.30},
+			{"path": "res://assets/models/env_ruins/banner_blue.gltf",          "xz": Vector2(-7, -18), "rot": 0.0,   "scale": 1.30},
+			{"path": "res://assets/models/env_ruins/banner_blue.gltf",          "xz": Vector2(7, -18),  "rot": 0.0,   "scale": 1.30},
+			{"path": "res://assets/models/env_ruins/wall_arched.gltf",          "xz": Vector2(-52, 0),  "rot": 90.0,  "scale": 1.65},
+			# Archmage Orion's Study Camp (-10, 42)
+			{"path": "res://assets/models/env_ruins/table_long.gltf",           "xz": Vector2(-11, 42), "rot": 25.0,  "scale": 1.05},
+			{"path": "res://assets/models/env_ruins/book_open.glb",             "xz": Vector2(-11, 42), "rot": 25.0,  "scale": 0.85, "y_off": 0.92},
+			{"path": "res://assets/models/env_ruins/crates_stacked.gltf",       "xz": Vector2(-13, 39), "rot": -15.0, "scale": 1.05},
+			# Ruined side arches in Mid Plaza
+			{"path": "res://assets/models/env_ruins/wall_arched.gltf",          "xz": Vector2(18, 14),  "rot": -35.0, "scale": 1.35},
+			{"path": "res://assets/models/env_ruins/wall_broken.gltf",          "xz": Vector2(-18, 18), "rot": 40.0,  "scale": 1.35},
 		],
 		"chests": [
-			{"id": "sr_1", "name": "Peti Kuno Starlight", "xz": Vector2(-22, 8), "rarity": "epic", "gold": 420, "item": "potion_l", "qty": 2},
-			{"id": "sr_2", "name": "Peti Naga Reruntuhan", "xz": Vector2(18, -36), "rarity": "legendary", "gold": 680, "item": "potion_l", "qty": 3},
+			{"id": "sr_1", "name": "Peti Kuno Starlight",   "xz": Vector2(26, -4),  "rarity": "epic",      "gold": 420, "item": "potion_l", "qty": 2, "rot": -45.0},
+			{"id": "sr_2", "name": "Peti Naga Reruntuhan",  "xz": Vector2(12, -40), "rarity": "legendary", "gold": 680, "item": "potion_l", "qty": 3, "rot": -25.0},
 		],
 		"gather_nodes": [
-			{"name": "Starlight Stone Kuno", "xz": Vector2(-14, 24), "item": "potion_l", "model": "res://assets/models/items/starlight_stone.glb", "scale": 1.5, "gold": 55},
-			{"name": "Kristal Safir", "xz": Vector2(16, -6), "item": "potion_l", "model": "res://assets/models/items/gem_sapphire.glb", "scale": 1.6, "gold": 65},
+			{"name": "Starlight Stone Kuno", "xz": Vector2(-14, 24), "item": "potion_l", "model": "res://assets/models/items/starlight_stone.glb", "scale": 1.6, "gold": 55},
+			{"name": "Kristal Safir",        "xz": Vector2(18, 6),   "item": "potion_l", "model": "res://assets/models/items/gem_sapphire.glb",    "scale": 1.7, "gold": 65},
+			{"name": "Inti Bintang Kuno",    "xz": Vector2(-18, -14),"item": "potion_l", "model": "res://assets/models/items/starlight_core.glb",  "scale": 1.5, "gold": 75},
 		],
-		"campfires": [{"name": "Api Unggun Reruntuhan", "xz": Vector2(-8, 38)}],
-		"signposts": [{"title": "Prasasti Reruntuhan", "xz": Vector2(6, 38), "msg": "Utara: Altar Starlight Drake (Boss T4) & Gerbang Astral Sanctum | Barat: Frostpeak Pass", "rot": 0.0}],
+		"campfires": [{"name": "Api Unggun Reruntuhan", "xz": Vector2(-8, 37)}],
+		"signposts": [{"title": "Prasasti Reruntuhan", "xz": Vector2(6.5, 38), "msg": "Utara: Altar Starlight Drake (Boss T4) & Gerbang Astral Sanctum | Barat: Frostpeak Pass", "rot": 0.0}],
 		"portals": [
-			{"target": "ShroomForest", "label": "Shroom Forest (Lv.25-55)", "xz": Vector2(0, 54), "tag": "default", "color": Color("#4ADE80"), "rot": 180.0},
-			{"target": "AstralSanctum", "label": "Astral Sanctum (Lv.82-100)", "xz": Vector2(0, -54), "tag": "default", "color": Color("#C084FC"), "rot": 0.0},
+			{"target": "ShroomForest",  "label": "Shroom Forest (Lv.25-55)",  "xz": Vector2(0, 54),  "tag": "default", "color": Color("#4ADE80"), "rot": 180.0},
+			{"target": "AstralSanctum", "label": "Astral Sanctum (Lv.82-100)","xz": Vector2(0, -54), "tag": "default", "color": Color("#C084FC"), "rot": 0.0},
 			{"target": "FrostpeakPass", "label": "Frostpeak Pass (Lv.68-80)", "xz": Vector2(-48, 0), "tag": "default", "color": Color("#93C5FD"), "rot": -90.0},
 		],
 		"npcs": [
-			{"name": "Archmage Orion", "role": "Penjaga Reruntuhan", "xz": Vector2(-8, 42), "rot": 35.0, "model": "res://assets/models/npcs/npc_arcane_elder.glb", "line": "Kalahkan Starlight Drake di utara untuk membuktikan kelayakanmu naik Job Tier 4!"},
+			{"name": "Archmage Orion", "role": "Penjaga Reruntuhan", "xz": Vector2(-8.5, 41.5), "rot": 35.0, "model": "res://assets/models/npcs/npc_arcane_elder.glb", "line": "Kalahkan Starlight Drake di utara untuk membuktikan kelayakanmu naik Job Tier 4!"},
 		],
 		"monsters": [
-			{"id": "bat_star",       "xz": Vector2(-12, 16), "model": "res://assets/models/monsters/bat.glb", "name": "Starlight Bat"},
-			{"id": "skeleton_guard", "xz": Vector2(10, 4), "model": "res://assets/models/monsters/skeleton.glb", "name": "Ruin Skeleton"},
+			{"id": "bat_star",       "xz": Vector2(-12, 16),  "model": "res://assets/models/monsters/bat.glb",      "name": "Starlight Bat"},
+			{"id": "skeleton_guard", "xz": Vector2(10, 4),    "model": "res://assets/models/monsters/skeleton.glb", "name": "Ruin Skeleton"},
 			{"id": "skeleton_guard", "xz": Vector2(-10, -10), "model": "res://assets/models/monsters/skeleton.glb", "name": "Ruin Skeleton"},
-			{"id": "drake_boss",     "xz": Vector2(0, -32), "model": "res://assets/models/monsters/dragon.glb", "name": "Starlight Drake (Boss T4)"},
+			{"id": "drake_boss",     "xz": Vector2(0, -32),   "model": "res://assets/models/monsters/dragon.glb",   "name": "Starlight Drake (Boss T4)"},
 		],
 	}
 
