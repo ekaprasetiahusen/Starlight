@@ -61,6 +61,7 @@
 | Aset | Prioritas | Status | Catatan |
 | :--- | :-: | :-: | :--- |
 | `toon_base.gdshader` | P0 | `[x] 3` | Cel-shading 2-band + rim light |
+| `terrain_road_blend.gdshader` & `stylized_water.gdshader` | P0 | `[★] 4` | Aktif di seluruh 12 scene map (`scenes/maps/*.tscn`) — terrain berkontur + jalan berkelok + air animasi |
 | `weapon_enhance_aura.gdshader` + `EnhanceAuraFx.tscn` | P0 | `[x] 3` | Glow tempa `+1..+10` siap untuk Phase 5 |
 | VFX Combat Phase 3 (`SlashArc`, `Projectile`, `AoERing`, `FloatingDamage`) | P0 | `[★] 4` | Aktif di `PlayerController`, `SkillExecutor`, `MainController` |
 | VFX SDD v3.0 (`LootBeam`, `AoETelegraph`, `LevelUpFx`, `EvolutionFx`) | P0 | `[x] 3` | Siap dipakai Phase 4–6 |

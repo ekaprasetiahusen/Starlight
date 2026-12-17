@@ -1,0 +1,10 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/WorldZoneScene.gd" id="1_zone"]
+
+[node name="AmberGrove" type="Node3D"]
+script = ExtResource("1_zone")
+zone_id = "AmberGrove"
+display_name = "Amber Grove"
+level_range = "Lv. 35-48"
+map_size = 140

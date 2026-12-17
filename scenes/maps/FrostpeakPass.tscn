@@ -1,0 +1,10 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/WorldZoneScene.gd" id="1_zone"]
+
+[node name="FrostpeakPass" type="Node3D"]
+script = ExtResource("1_zone")
+zone_id = "FrostpeakPass"
+display_name = "Frostpeak Pass"
+level_range = "Lv. 68-80"
+map_size = 140

@@ -1,0 +1,10 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/WorldZoneScene.gd" id="1_zone"]
+
+[node name="ShroomForest" type="Node3D"]
+script = ExtResource("1_zone")
+zone_id = "ShroomForest"
+display_name = "Shroom Forest"
+level_range = "Lv. 25-55"
+map_size = 150

@@ -15,6 +15,9 @@ var _target_name_lbl: Label
 var _target_hp_bar: ProgressBar
 
 var _zone_lbl: Label
+var _zone_picker: OptionButton
+var _interact_panel: PanelContainer
+var _interact_lbl: Label
 var _log_lbl: Label
 var _log_lines: Array[String] = []
 
@@ -122,17 +125,18 @@ func _build_hud() -> void:
 	StarlightThemeHelper.style_progress_bar(_target_hp_bar, StarlightThemeHelper.HP_RED)
 	tv.add_child(_target_hp_bar)
 
-	# --- TOP-RIGHT: Zone & Quest Tracker ---
+	# --- TOP-RIGHT: Zone, Quick-Travel Map Selector & Quest Tracker ---
 	var tr: PanelContainer = PanelContainer.new()
 	tr.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	tr.offset_left = -250
+	tr.offset_left = -275
 	tr.offset_right = -16
 	tr.offset_top = 16
-	tr.offset_bottom = 112
+	tr.offset_bottom = 148
 	tr.add_theme_stylebox_override("panel", StarlightThemeHelper.make_panel_style(StarlightThemeHelper.DARK_GLASS, StarlightThemeHelper.SKY_PRIMARY, 12, 2, 10))
 	add_child(tr)
 
 	var trv: VBoxContainer = VBoxContainer.new()
+	trv.add_theme_constant_override("separation", 4)
 	tr.add_child(trv)
 
 	_zone_lbl = Label.new()
@@ -141,11 +145,45 @@ func _build_hud() -> void:
 	_zone_lbl.add_theme_color_override("font_color", StarlightThemeHelper.GOLD_BRIGHT)
 	trv.add_child(_zone_lbl)
 
+	_zone_picker = OptionButton.new()
+	_zone_picker.custom_minimum_size = Vector2(0, 26)
+	var all_z: Array[String] = WorldMapBuilder.get_all_zone_ids()
+	for i: int in range(all_z.size()):
+		var zid: String = all_z[i]
+		var zmeta: Dictionary = WorldMapBuilder.get_zone_meta(zid)
+		_zone_picker.add_item("%d. %s (%s)" % [i + 1, String(zmeta["name"]), String(zmeta["lv"])], i)
+		_zone_picker.set_item_metadata(i, zid)
+	_zone_picker.item_selected.connect(func(idx: int) -> void:
+		var chosen_zone: String = String(_zone_picker.get_item_metadata(idx))
+		if chosen_zone != GameState.current_zone:
+			AudioManager.play_sfx_id("portal_warp")
+			EventBus.zone_change_requested.emit(chosen_zone, "default")
+	)
+	trv.add_child(_zone_picker)
+
 	var q_lbl: Label = Label.new()
-	q_lbl.text = "Misi Prolog:\n• Uji combat real-time vs Blue Slime & Frog\n• Tekan [Esc] untuk Save & Menu"
+	q_lbl.text = "Kontrol:\n• [WASD] Jalan | [F/E] Interaksi Peti/NPC/Portal\n• [LMB/1-5] Serang | [T] Auto | [Esc] Menu"
 	q_lbl.add_theme_font_size_override("font_size", 11)
 	q_lbl.add_theme_color_override("font_color", Color("#E4F4FF"))
 	trv.add_child(q_lbl)
+
+	# --- CENTER-BOTTOM (ABOVE HOTBAR): Floating [F] Interaction Prompt ---
+	_interact_panel = PanelContainer.new()
+	_interact_panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_interact_panel.offset_left = -210
+	_interact_panel.offset_right = 210
+	_interact_panel.offset_top = -124
+	_interact_panel.offset_bottom = -86
+	_interact_panel.add_theme_stylebox_override("panel", StarlightThemeHelper.make_panel_style(Color(0.08, 0.14, 0.24, 0.90), StarlightThemeHelper.GOLD_BRIGHT, 10, 2, 6))
+	_interact_panel.visible = false
+	add_child(_interact_panel)
+
+	_interact_lbl = Label.new()
+	_interact_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_interact_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_interact_lbl.add_theme_font_size_override("font_size", 14)
+	_interact_lbl.add_theme_color_override("font_color", StarlightThemeHelper.GOLD_BRIGHT)
+	_interact_panel.add_child(_interact_lbl)
 
 	# --- BOTTOM-LEFT: Compact Combat Log ---
 	var bl: PanelContainer = PanelContainer.new()
@@ -332,14 +370,36 @@ func _on_target_changed(mob: Node3D) -> void:
 	_refresh_target_bar()
 
 
+func set_zone_info(zone_id: String, zone_name: String, level_range: String) -> void:
+	if _zone_lbl != null:
+		_zone_lbl.text = "%s (%s)" % [zone_name, level_range]
+	if _zone_picker != null:
+		for i: int in range(_zone_picker.item_count):
+			if String(_zone_picker.get_item_metadata(i)) == zone_id:
+				_zone_picker.select(i)
+				break
+	_push_log("Memasuki zona: %s (%s)" % [zone_name, level_range])
+
+
+func set_interact_prompt(prompt_text: String) -> void:
+	if _interact_panel == null or _interact_lbl == null:
+		return
+	if prompt_text.is_empty():
+		_interact_panel.visible = false
+	else:
+		_interact_lbl.text = prompt_text
+		_interact_panel.visible = true
+
+
 func _refresh_target_bar() -> void:
 	if is_instance_valid(_active_target) and bool(_active_target.get("is_alive")):
 		_target_panel.visible = true
 		var md: MonsterData = _active_target.get("monster_data") as MonsterData
 		var cur_hp: int = int(_active_target.get("current_hp"))
-		var max_hp: int = md.max_hp if md != null else 100
-		var ov_name: String = String(_active_target.get("display_name_override"))
-		var shown_name: String = ov_name if not ov_name.is_empty() else (md.display_name if md != null else "Monster")
+		var max_hp: int = md.max_hp if md != null else maxi(1, cur_hp)
+		var ov_name: String = String(_active_target.get("display_name_override")) if _active_target.get("display_name_override") != null else ""
+		var dum_name: String = String(_active_target.get("dummy_name")) if _active_target.get("dummy_name") != null else ""
+		var shown_name: String = ov_name if not ov_name.is_empty() else (dum_name if not dum_name.is_empty() else (md.display_name if md != null else "Target"))
 		_target_name_lbl.text = "[Lv.%d] %s  (%d/%d)" % [md.level if md != null else 1, shown_name, cur_hp, max_hp]
 		_target_hp_bar.max_value = max_hp
 		_target_hp_bar.value = cur_hp

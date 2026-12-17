@@ -1,0 +1,10 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/WorldZoneScene.gd" id="1_zone"]
+
+[node name="SunnyMeadow" type="Node3D"]
+script = ExtResource("1_zone")
+zone_id = "SunnyMeadow"
+display_name = "Sunny Meadow"
+level_range = "Lv. 10-25"
+map_size = 150

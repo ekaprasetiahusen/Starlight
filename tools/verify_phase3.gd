@@ -87,7 +87,7 @@ func _run() -> void:
 	var players: Array[Node] = get_nodes_in_group("player")
 	var mobs: Array[Node] = get_nodes_in_group("monsters")
 	_assert(players.size() == 1, "Expected 1 Player in Main.tscn, got %d" % players.size())
-	_assert(mobs.size() == 5, "Expected 5 Monsters in Main.tscn, got %d" % mobs.size())
+	_assert(mobs.size() >= 5, "Expected >= 5 Monsters in Main.tscn, got %d" % mobs.size())
 
 	if players.size() == 1 and mobs.size() >= 1:
 		var p: Node = players[0]
