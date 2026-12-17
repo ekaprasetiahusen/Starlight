@@ -289,6 +289,22 @@ static func _sample_height(x: float, z: float, cfg: Dictionary) -> float:
 			var wt: float = 1.0 - smoothstep(-2.8, 6.5, wd)
 			h = lerpf(h, -1.25, wt * wt * (3.0 - 2.0 * wt))
 
+	# Raise smooth dry road embankments (earthen abutments) right up to bridge piers so bridges meet dry ground seamlessly!
+	for bc: Dictionary in cfg.get("bridge_crossings", []):
+		var bpos: Vector2 = bc["xz"] as Vector2
+		var inner_z: float = float(bc.get("inner_z", 3.5))
+		var bank_z: float = float(bc.get("bank_z", 5.1))
+		var half_w: float = float(bc.get("half_w", 3.4))
+		var outer_w: float = float(bc.get("outer_w", 7.6))
+		var bank_y: float = float(bc.get("bank_y", 0.05))
+		var dx: float = absf(x - bpos.x)
+		var dz: float = absf(z - bpos.y)
+		if dx < outer_w and dz > inner_z:
+			var xb: float = 1.0 - smoothstep(half_w, outer_w, dx)
+			var zb: float = smoothstep(inner_z, bank_z, dz)
+			var emb: float = xb * zb
+			h = lerpf(h, bank_y, emb)
+
 	return h
 
 
@@ -327,7 +343,17 @@ static func _build_contoured_terrain(zone: WorldZoneScene, cfg: Dictionary) -> v
 			if not water_cfg.is_empty():
 				var wd: float = _dist_to_water(x, z, water_cfg)
 				bank_m = 1.0 - smoothstep(-0.6, 5.2, wd)
-				road_m *= (1.0 - smoothstep(-1.4, 0.8, -wd))
+				var water_road_mask: float = 1.0 - smoothstep(-1.4, 0.8, -wd)
+				# Keep dry dirt road painted all the way onto bridge abutments!
+				for bc: Dictionary in cfg.get("bridge_crossings", []):
+					var bpos: Vector2 = bc["xz"] as Vector2
+					var dx_b: float = absf(x - bpos.x)
+					var dz_b: float = absf(z - bpos.y)
+					if dx_b < float(bc.get("half_w", 3.4)) + 1.8 and dz_b > float(bc.get("inner_z", 3.5)) + 0.6:
+						var keep_t: float = (1.0 - smoothstep(float(bc.get("half_w", 3.4)), float(bc.get("half_w", 3.4)) + 1.8, dx_b)) * smoothstep(float(bc.get("inner_z", 3.5)) + 0.6, float(bc.get("bank_z", 5.1)), dz_b)
+						water_road_mask = maxf(water_road_mask, keep_t)
+						bank_m *= (1.0 - keep_t * 0.85)
+				road_m *= water_road_mask
 			colors[idx] = Color(road_m, hill_m, bank_m, 1.0)
 
 	# Compute true shared-vertex smooth normals from neighboring height grid (ZERO triangle facet lines!)
@@ -838,6 +864,8 @@ static func _polish_starlight_forest(zone: WorldZoneScene, cfg: Dictionary) -> v
 		zone.total_clutter_instances += rxforms.size() + bxforms.size()
 
 	# 5) Rustic Wooden Fence framing Lina's Guide Outpost Camp (-18.. -8, 17.. 31)
+	_build_bridge_walkway_and_abutments(zone, Vector3(3.0, -0.26, 2.97), 2.40)
+
 	var wood_m: StandardMaterial3D = StandardMaterial3D.new()
 	wood_m.albedo_color = Color("#8D5B30")
 	wood_m.roughness = 0.72
@@ -876,11 +904,112 @@ static func _polish_starlight_forest(zone: WorldZoneScene, cfg: Dictionary) -> v
 			f_root.add_child(rl)
 
 
+static func _build_bridge_walkway_and_abutments(zone: WorldZoneScene, bridge_pos: Vector3, sc: float) -> void:
+	# Adds flush wooden/stone entry ramps connecting dry dirt road -> first bridge plank
+	# AND a smooth 7-segment arched StaticBody3D collider + side guardrails so player walks cleanly over the river!
+	var root: Node3D = Node3D.new()
+	root.name = "BridgeAbutmentsAndWalkway"
+	root.position = bridge_pos
+	zone.add_child(root)
+
+	var wood_mat: StandardMaterial3D = StandardMaterial3D.new()
+	wood_mat.albedo_color = Color("#B58049")
+	wood_mat.roughness = 0.64
+
+	var stone_mat: StandardMaterial3D = StandardMaterial3D.new()
+	stone_mat.albedo_color = Color("#A5AEBA")
+	stone_mat.roughness = 0.72
+
+	var deck_w: float = 2.12 * sc
+	var half_span: float = 2.40 * sc # matches town_bridge.glb outer pier centers (5.76m)
+	var arch_h: float = 0.68 * sc
+	var end_top_y: float = 0.21 * sc # matches local top surface of end plank (0.21 * sc)
+
+	# Visual seamless approach aprons at North (-Z) and South (+Z) ends (blending flush into dry bank y=0.05)
+	for s_dir: float in [-1.0, 1.0]:
+		# Sloped timber entry apron from ground (y_world ~ 0.04) up onto first plank (y_world ~ 0.24)
+		var ramp_mesh: BoxMesh = BoxMesh.new()
+		ramp_mesh.size = Vector3(deck_w * 0.96, 0.24, 1.35)
+		ramp_mesh.material = wood_mat
+		var ramp_mi: MeshInstance3D = MeshInstance3D.new()
+		ramp_mi.mesh = ramp_mesh
+		ramp_mi.position = Vector3(0.0, end_top_y - 0.14, s_dir * (half_span + 0.78))
+		ramp_mi.rotation_degrees.x = s_dir * 9.5
+		root.add_child(ramp_mi)
+
+		# Low cobblestone threshold sill embedded into dry dirt road right in front of the ramp
+		var sill_mesh: BoxMesh = BoxMesh.new()
+		sill_mesh.size = Vector3(deck_w * 1.08, 0.26, 0.75)
+		sill_mesh.material = stone_mat
+		var sill_mi: MeshInstance3D = MeshInstance3D.new()
+		sill_mi.mesh = sill_mesh
+		sill_mi.position = Vector3(0.0, end_top_y - 0.28, s_dir * (half_span + 1.42))
+		sill_mi.rotation_degrees.x = s_dir * 6.0
+		root.add_child(sill_mi)
+
+		# Grounded stone pier plinths anchoring the 4 bridge corner piers deeply into the earthen bank
+		for sx: float in [-1.0, 1.0]:
+			var plinth_m: CylinderMesh = CylinderMesh.new()
+			plinth_m.top_radius = 0.28 * sc
+			plinth_m.bottom_radius = 0.36 * sc
+			plinth_m.height = 0.95
+			plinth_m.material = stone_mat
+			var plinth_mi: MeshInstance3D = MeshInstance3D.new()
+			plinth_mi.mesh = plinth_m
+			plinth_mi.position = Vector3(sx * (2.15 * 0.48 * sc), 0.12, s_dir * half_span)
+			root.add_child(plinth_mi)
+
+	# Solid walkable arched deck collider (7 smooth sloped BoxShape3D segments + 2 handrail guard colliders)
+	var col_body: StaticBody3D = StaticBody3D.new()
+	col_body.name = "BridgeWalkableDeck"
+	col_body.collision_layer = 1
+	root.add_child(col_body)
+
+	var n_segs: int = 7
+	var total_z: float = (half_span + 1.45) * 2.0
+	var seg_z: float = total_z / float(n_segs)
+	for i: int in range(n_segs):
+		var z0: float = -total_z * 0.5 + float(i) * seg_z
+		var z1: float = z0 + seg_z
+		var t0: float = clampf(z0 / (half_span + 0.3), -1.0, 1.0)
+		var t1: float = clampf(z1 / (half_span + 0.3), -1.0, 1.0)
+		var y0: float = end_top_y + arch_h * (1.0 - t0 * t0)
+		var y1: float = end_top_y + arch_h * (1.0 - t1 * t1)
+		if absf(z0) > half_span + 0.3:
+			y0 = 0.28
+		if absf(z1) > half_span + 0.3:
+			y1 = 0.28
+		var mid_z: float = (z0 + z1) * 0.5
+		var mid_y: float = (y0 + y1) * 0.5
+		var dz_len: float = z1 - z0
+		var dy_len: float = y1 - y0
+		var seg_len: float = sqrt(dz_len * dz_len + dy_len * dy_len) + 0.15
+		var pitch: float = -atan2(dy_len, dz_len)
+
+		var cs: CollisionShape3D = CollisionShape3D.new()
+		var bx: BoxShape3D = BoxShape3D.new()
+		bx.size = Vector3(deck_w, 0.36, seg_len)
+		cs.shape = bx
+		cs.position = Vector3(0.0, mid_y - 0.18, mid_z)
+		cs.rotation.x = pitch
+		col_body.add_child(cs)
+
+	# Side handrail guard colliders so player doesn't accidentally slip off mid-bridge
+	for sx: float in [-1.0, 1.0]:
+		var rail_cs: CollisionShape3D = CollisionShape3D.new()
+		var rail_bx: BoxShape3D = BoxShape3D.new()
+		rail_bx.size = Vector3(0.32, 2.2, half_span * 2.0)
+		rail_cs.shape = rail_bx
+		rail_cs.position = Vector3(sx * (deck_w * 0.52), end_top_y + arch_h + 0.4, 0.0)
+		col_body.add_child(rail_cs)
+
+
 static func _cfg_starlight_forest() -> Dictionary:
 	# 150x150m Lush Enchanted Forest: winding dirt road S -> Outpost Camp -> Lantern Bridge over river -> Hunting Clearing -> N Portal to SunnyHarbor
 	var main_road: PackedVector2Array = PackedVector2Array([
-		Vector2(0, 56), Vector2(-6, 40), Vector2(-4, 24), Vector2(4, 10),
-		Vector2(2, -4), Vector2(-4, -20), Vector2(2, -38), Vector2(0, -56)
+		Vector2(0, 56), Vector2(-6, 40), Vector2(-4, 24),
+		Vector2(3.0, 11.5), Vector2(3.0, -5.5),
+		Vector2(-4, -20), Vector2(2, -38), Vector2(0, -56)
 	])
 	var west_branch: PackedVector2Array = PackedVector2Array([
 		Vector2(-4, 24), Vector2(-22, 16), Vector2(-36, 4), Vector2(-42, -16)
@@ -910,6 +1039,9 @@ static func _cfg_starlight_forest() -> Dictionary:
 			"plane_size": Vector2(150.0, 26.0), "plane_pos": Vector3(0.0, -0.35, 2.0),
 			"shallow": Color("#38D6FF"), "deep": Color("#1D7DC4")
 		},
+		"bridge_crossings": [
+			{"xz": Vector2(3.0, 2.97), "inner_z": 3.5, "bank_z": 5.1, "half_w": 3.5, "outer_w": 7.8, "bank_y": 0.06},
+		],
 		"terrain_pal": {
 			"grass_a": Color("#387A3C"), "grass_b": Color("#549C46"), "hill": Color("#2E6636"),
 			"road_a": Color("#C9A874"), "road_b": Color("#A98553"), "bank": Color("#D6C08A"), "cobble": 0.0
@@ -935,7 +1067,7 @@ static func _cfg_starlight_forest() -> Dictionary:
 			{"path": "res://assets/models/env_nature/mushroom_1.glb",    "count": 75,  "s_min": 1.3, "s_max": 2.4},
 		],
 		"props": [
-			{"path": "res://assets/models/env_town/town_bridge.glb", "xz": Vector2(3.0, 2.8), "rot": 90.0, "scale": 2.08, "flat_y": true, "y_off": -0.26},
+			{"path": "res://assets/models/env_town/town_bridge.glb", "xz": Vector2(3.0, 2.97), "rot": 90.0, "scale": 2.40, "flat_y": true, "y_off": -0.26},
 			{"path": "res://assets/models/env_town/Houses_FirstAge_1_Level1.gltf", "xz": Vector2(-13.5, 25.0), "rot": 35.0, "scale": 0.95, "collider": true},
 			{"path": "res://assets/models/env_town/town_well.glb", "xz": Vector2(-10.0, 18.0), "rot": 0.0, "scale": 0.95},
 			{"path": "res://assets/models/env_town/Barrel.gltf", "xz": Vector2(-12.0, 22.0), "rot": 0.0, "scale": 1.0},
