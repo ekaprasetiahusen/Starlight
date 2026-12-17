@@ -806,6 +806,8 @@ static func _build_zone_boundaries_and_polish(zone: WorldZoneScene, zone_id: Str
 			_polish_starlight_forest(zone, cfg)
 		"SunnyHarbor":
 			_polish_sunny_harbor(zone, cfg)
+		"SunnyMeadow":
+			_polish_sunny_meadow(zone, cfg)
 		_:
 			pass
 
@@ -1857,72 +1859,338 @@ static func _cfg_sunny_harbor() -> Dictionary:
 	}
 
 
+static func _polish_sunny_meadow(zone: WorldZoneScene, cfg: Dictionary) -> void:
+	# 1) 360° Rolling Lush Green Valley Cliffs framing all 4 sides (with clean gaps at West/East/North portals!)
+	var gate_gaps: Array[Dictionary] = [
+		{"xz": Vector2(-66.0, 0.0),  "r": 14.0}, # West -> SunnyHarbor
+		{"xz": Vector2(66.0, 0.0),   "r": 14.0}, # East -> ShroomForest
+		{"xz": Vector2(0.0, -66.0),  "r": 14.0}, # North -> AmberGrove
+	]
+	MapBoundaryBuilder.build_cliff_ring(zone, 148.0, ["N", "S", "W", "E"], Color("#627B6A"), Color("#56A646"), 14.0, 23.0, 3031, gate_gaps)
+
+	# 2) Border Gate Landmarks at all 3 Portals (Town Watchtowers on West, Banner Posts on East & North)
+	var border_props: Array[Dictionary] = [
+		{"path": "res://assets/models/env_town/WatchTower_FirstAge_Level1.gltf", "xz": Vector2(-59.5, -7.8), "rot": 90.0,  "scale": 1.32},
+		{"path": "res://assets/models/env_town/WatchTower_FirstAge_Level1.gltf", "xz": Vector2(-59.5, 7.8),  "rot": 90.0,  "scale": 1.32},
+		{"path": "res://assets/models/env_town/town_banner_2017.glb",            "xz": Vector2(-53.5, -4.5), "rot": 90.0,  "scale": 1.18},
+		{"path": "res://assets/models/env_town/town_banner_2017.glb",            "xz": Vector2(-53.5, 4.5),  "rot": 90.0,  "scale": 1.18},
+		{"path": "res://assets/models/env_town/town_banner_2017.glb",            "xz": Vector2(53.5, -4.5),  "rot": -90.0, "scale": 1.18},
+		{"path": "res://assets/models/env_town/town_banner_2017.glb",            "xz": Vector2(53.5, 4.5),   "rot": -90.0, "scale": 1.18},
+		{"path": "res://assets/models/env_town/town_banner_2017.glb",            "xz": Vector2(-4.5, -53.5), "rot": 0.0,   "scale": 1.18},
+		{"path": "res://assets/models/env_town/town_banner_2017.glb",            "xz": Vector2(4.5, -53.5),  "rot": 0.0,   "scale": 1.18},
+	]
+	for bp: Dictionary in border_props:
+		var p2: Vector2 = bp["xz"] as Vector2
+		_spawn_static_prop(zone, String(bp["path"]), Vector3(p2.x, _sample_height(p2.x, p2.y, cfg) - 0.1, p2.y), float(bp["rot"]), float(bp["scale"]), false)
+
+	# 3) Dense Outer Birch & Pine Perimeter Tree Belt hugging the 360° valley cliffs (140 tall trees!)
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 3099
+	var birch_ex: Dictionary = _extract_mesh_and_xform("res://assets/models/env_nature/birchtree_2.glb")
+	var pine_ex: Dictionary = _extract_mesh_and_xform("res://assets/models/env_nature/pinetree_3.glb")
+	if not birch_ex.is_empty() and not pine_ex.is_empty():
+		var bxforms: Array[Transform3D] = []
+		var pxforms: Array[Transform3D] = []
+		var b_lxf: Transform3D = birch_ex["xform"] as Transform3D
+		var p_lxf: Transform3D = pine_ex["xform"] as Transform3D
+		for i: int in range(140):
+			var side_i: int = i % 4
+			var px: float = 0.0
+			var pz: float = 0.0
+			if side_i == 0:
+				px = rng.randf_range(-66.0, 66.0); pz = rng.randf_range(59.0, 69.0)
+			elif side_i == 1:
+				px = rng.randf_range(-69.0, -59.0); pz = rng.randf_range(-64.0, 64.0)
+				if absf(pz) < 11.0: continue
+			elif side_i == 2:
+				px = rng.randf_range(59.0, 69.0); pz = rng.randf_range(-64.0, 64.0)
+				if absf(pz) < 11.0: continue
+			else:
+				px = rng.randf_range(-66.0, 66.0); pz = rng.randf_range(-69.0, -59.0)
+				if absf(px) < 11.0: continue
+			var py: float = _sample_height(px, pz, cfg) - 0.22
+			var sc: float = rng.randf_range(2.5, 4.0)
+			var b: Basis = Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3.ONE * sc)
+			if i % 2 == 0:
+				bxforms.append(Transform3D(b, Vector3(px, py, pz)) * b_lxf)
+			else:
+				pxforms.append(Transform3D(b, Vector3(px, py, pz)) * p_lxf)
+		_add_multimesh_node(zone, "MM_MeadowPerimeterBirches", birch_ex["mesh"] as Mesh, bxforms)
+		_add_multimesh_node(zone, "MM_MeadowPerimeterPines", pine_ex["mesh"] as Mesh, pxforms)
+		zone.total_tree_instances += bxforms.size() + pxforms.size()
+
+	# 4) Clear Meadow Pond Shoreline Dressing: mossy rocks, lush flowers & 7 weeping willows + small wooden fishing dock!
+	var lake_c: Vector2 = Vector2(-24.0, -26.0)
+	var rock_ex: Dictionary = _extract_mesh_and_xform("res://assets/models/env_nature/rock_3.glb")
+	var willow_ex: Dictionary = _extract_mesh_and_xform("res://assets/models/env_nature/willow_1.glb")
+	var flw_ex: Dictionary = _extract_mesh_and_xform("res://assets/models/env_nature/flowers.glb")
+	if not rock_ex.is_empty():
+		var rxforms: Array[Transform3D] = []
+		var r_lxf: Transform3D = rock_ex["xform"] as Transform3D
+		for i: int in range(28):
+			var ang: float = float(i) * TAU / 28.0 + rng.randf_range(-0.08, 0.08)
+			if ang > 1.25 and ang < 1.85:
+				continue # Keep south fishing dock landing clean!
+			var rr: float = rng.randf_range(11.4, 13.6)
+			var rx: float = lake_c.x + cos(ang) * rr
+			var rz: float = lake_c.y + sin(ang) * rr
+			var py: float = _sample_height(rx, rz, cfg) - 0.14
+			var rsc: float = rng.randf_range(1.15, 2.25)
+			rxforms.append(Transform3D(Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3.ONE * rsc), Vector3(rx, py, rz)) * r_lxf)
+		_add_multimesh_node(zone, "MM_LakeShoreRocks", rock_ex["mesh"] as Mesh, rxforms)
+		zone.total_clutter_instances += rxforms.size()
+
+	if not willow_ex.is_empty():
+		var wxforms: Array[Transform3D] = []
+		var w_lxf: Transform3D = willow_ex["xform"] as Transform3D
+		for w_ang: float in [-2.6, -2.0, -1.2, -0.5, 0.45, 2.45, 2.95]:
+			var wr: float = rng.randf_range(13.8, 15.8)
+			var wx: float = lake_c.x + cos(w_ang) * wr
+			var wz: float = lake_c.y + sin(w_ang) * wr
+			var py: float = _sample_height(wx, wz, cfg) - 0.12
+			var wsc: float = rng.randf_range(2.1, 2.8)
+			wxforms.append(Transform3D(Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3.ONE * wsc), Vector3(wx, py, wz)) * w_lxf)
+		_add_multimesh_node(zone, "MM_LakeWillows", willow_ex["mesh"] as Mesh, wxforms)
+		zone.total_tree_instances += wxforms.size()
+
+	# 5) Lush Golden Wheat, Corn & Pumpkin Farm Fields around the Windmill Ranch (x: -44..-16, z: 22..40)
+	var wheat_ex: Dictionary = _extract_mesh_and_xform("res://assets/models/env_crops/wheat_3.glb")
+	var corn_ex: Dictionary = _extract_mesh_and_xform("res://assets/models/env_crops/corn_3.glb")
+	var pump_ex: Dictionary = _extract_mesh_and_xform("res://assets/models/env_crops/pumpkin_crop.glb")
+	if not wheat_ex.is_empty():
+		var wh_xforms: Array[Transform3D] = []
+		var wh_lxf: Transform3D = wheat_ex["xform"] as Transform3D
+		for gx: int in range(11):
+			for gz: int in range(6):
+				var wx: float = -42.5 + float(gx) * 2.0 + rng.randf_range(-0.3, 0.3)
+				var wz: float = 25.0 + float(gz) * 2.1 + rng.randf_range(-0.3, 0.3)
+				var py: float = _sample_height(wx, wz, cfg) - 0.04
+				var sc: float = rng.randf_range(2.25, 2.85)
+				wh_xforms.append(Transform3D(Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3.ONE * sc), Vector3(wx, py, wz)) * wh_lxf)
+		_add_multimesh_node(zone, "MM_MeadowWheatField", wheat_ex["mesh"] as Mesh, wh_xforms)
+		zone.total_clutter_instances += wh_xforms.size()
+
+	if not corn_ex.is_empty():
+		var cn_xforms: Array[Transform3D] = []
+		var cn_lxf: Transform3D = corn_ex["xform"] as Transform3D
+		for gx: int in range(5):
+			for gz: int in range(5):
+				var cx: float = -30.0 + float(gx) * 2.1 + rng.randf_range(-0.25, 0.25)
+				var cz: float = 25.5 + float(gz) * 2.3 + rng.randf_range(-0.25, 0.25)
+				var py: float = _sample_height(cx, cz, cfg) - 0.04
+				var sc: float = rng.randf_range(1.65, 2.15)
+				cn_xforms.append(Transform3D(Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3.ONE * sc), Vector3(cx, py, cz)) * cn_lxf)
+		_add_multimesh_node(zone, "MM_MeadowCornField", corn_ex["mesh"] as Mesh, cn_xforms)
+		zone.total_clutter_instances += cn_xforms.size()
+
+	if not pump_ex.is_empty():
+		var pm_xforms: Array[Transform3D] = []
+		var pm_lxf: Transform3D = pump_ex["xform"] as Transform3D
+		for i: int in range(18):
+			var px: float = -18.5 + float(i % 6) * 2.3 + rng.randf_range(-0.3, 0.3)
+			var pz: float = 26.0 + float(i / 6) * 2.6 + rng.randf_range(-0.3, 0.3)
+			var py: float = _sample_height(px, pz, cfg) - 0.03
+			var sc: float = rng.randf_range(0.95, 1.45)
+			pm_xforms.append(Transform3D(Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3.ONE * sc), Vector3(px, py, pz)) * pm_lxf)
+		_add_multimesh_node(zone, "MM_MeadowPumpkinPatch", pump_ex["mesh"] as Mesh, pm_xforms)
+		zone.total_clutter_instances += pm_xforms.size()
+
+	# 6) Circular Stone Mini-Boss Arena for King Slime (center: (0, -38), r = 13.5m) + Banners & Braziers!
+	var arena_c: Vector2 = Vector2(0.0, -38.0)
+	var detail_root: Node3D = Node3D.new()
+	detail_root.name = "SunnyMeadowHandcraftedDetails"
+	zone.add_child(detail_root)
+
+	var stone_mat: StandardMaterial3D = StandardMaterial3D.new(); stone_mat.albedo_color = Color("#A5AEBA"); stone_mat.roughness = 0.78
+	var gold_mat: StandardMaterial3D = StandardMaterial3D.new(); gold_mat.albedo_color = Color("#F5C84B"); gold_mat.metallic = 0.6; gold_mat.roughness = 0.3
+	var glow_mat: StandardMaterial3D = StandardMaterial3D.new(); glow_mat.albedo_color = Color("#FFE28A"); glow_mat.emission_enabled = true; glow_mat.emission = Color("#FFCC55"); glow_mat.emission_energy_multiplier = 2.6
+	var wood_mat: StandardMaterial3D = StandardMaterial3D.new(); wood_mat.albedo_color = Color("#9B6A3B"); wood_mat.roughness = 0.72
+	var dark_wood: StandardMaterial3D = StandardMaterial3D.new(); dark_wood.albedo_color = Color("#6D4624"); dark_wood.roughness = 0.76
+
+	# Stone ring monoliths + glowing entrance pillars around King Slime Arena
+	var pil_m: CylinderMesh = CylinderMesh.new(); pil_m.top_radius = 0.45; pil_m.bottom_radius = 0.62; pil_m.height = 2.3; pil_m.material = stone_mat
+	var cap_m: CylinderMesh = CylinderMesh.new(); cap_m.top_radius = 0.66; cap_m.bottom_radius = 0.66; cap_m.height = 0.22; cap_m.material = gold_mat
+	var orb_m: SphereMesh = SphereMesh.new(); orb_m.radius = 0.30; orb_m.height = 0.54; orb_m.material = glow_mat
+	var low_wall_m: BoxMesh = BoxMesh.new(); low_wall_m.size = Vector3(3.2, 0.85, 0.75); low_wall_m.material = stone_mat
+
+	for ai: int in range(16):
+		var ang: float = float(ai) * TAU / 16.0
+		var ax: float = arena_c.x + cos(ang) * 13.8
+		var az: float = arena_c.y + sin(ang) * 13.8
+		# Leave wide North & South entrances open along x=0!
+		if absf(ax) < 4.5:
+			continue
+		var py: float = _sample_height(ax, az, cfg)
+		var is_gate_flank: bool = absf(ax) < 7.2
+		var pm: MeshInstance3D = MeshInstance3D.new(); pm.mesh = pil_m; pm.position = Vector3(ax, py + 1.15, az); detail_root.add_child(pm)
+		if is_gate_flank:
+			var cm: MeshInstance3D = MeshInstance3D.new(); cm.mesh = cap_m; cm.position = Vector3(ax, py + 2.35, az); detail_root.add_child(cm)
+			var om: MeshInstance3D = MeshInstance3D.new(); om.mesh = orb_m; om.position = Vector3(ax, py + 2.75, az); detail_root.add_child(om)
+		var lw: MeshInstance3D = MeshInstance3D.new(); lw.mesh = low_wall_m
+		lw.position = Vector3(ax, py + 0.42, az)
+		lw.rotation.y = -ang + PI * 0.5
+		detail_root.add_child(lw)
+
+	# Arena War Banners flanking South & North entrances
+	for b_xz: Vector2 in [Vector2(-5.5, -24.5), Vector2(5.5, -24.5), Vector2(-5.5, -51.5), Vector2(5.5, -51.5)]:
+		_spawn_static_prop(zone, "res://assets/models/env_town/town_banner_2017.glb", Vector3(b_xz.x, _sample_height(b_xz.x, b_xz.y, cfg), b_xz.y), 0.0, 1.30, false)
+
+	# Small cozy wooden fishing jetty anchored cleanly on dry lakeside path (-11.2 -> -18.4) with twin glowing lanterns!
+	var dock_m: BoxMesh = BoxMesh.new(); dock_m.size = Vector3(3.8, 0.28, 7.2); dock_m.material = wood_mat
+	var dock_mi: MeshInstance3D = MeshInstance3D.new(); dock_mi.mesh = dock_m; dock_mi.position = Vector3(-24.0, 0.06, -14.8); detail_root.add_child(dock_mi)
+	var pil_d: CylinderMesh = CylinderMesh.new(); pil_d.top_radius = 0.14; pil_d.bottom_radius = 0.16; pil_d.height = 2.0; pil_d.material = dark_wood
+	var d_orb: SphereMesh = SphereMesh.new(); d_orb.radius = 0.22; d_orb.height = 0.40; d_orb.material = glow_mat
+	for sx: float in [-1.6, 1.6]:
+		for dz_p: float in [-11.5, -18.1]:
+			var pd: MeshInstance3D = MeshInstance3D.new(); pd.mesh = pil_d; pd.position = Vector3(-24.0 + sx, -0.20, dz_p); detail_root.add_child(pd)
+		var lpost: MeshInstance3D = MeshInstance3D.new(); lpost.mesh = pil_d; lpost.position = Vector3(-24.0 + sx, 0.95, -18.1); detail_root.add_child(lpost)
+		var lorb: MeshInstance3D = MeshInstance3D.new(); lorb.mesh = d_orb; lorb.position = Vector3(-24.0 + sx, 2.05, -18.1); detail_root.add_child(lorb)
+
+	# 7) Rustic Long Wooden Ranch Perimeter Fences + Farm Field Fences (framing the meadow organically!)
+	var f_post: CylinderMesh = CylinderMesh.new(); f_post.top_radius = 0.11; f_post.bottom_radius = 0.14; f_post.height = 1.25; f_post.material = dark_wood
+	var f_rail: BoxMesh = BoxMesh.new(); f_rail.size = Vector3(4.1, 0.14, 0.10); f_rail.material = wood_mat
+	var post_xforms: Array[Transform3D] = []
+	var rail_xforms: Array[Transform3D] = []
+	var add_fence_line := func(a: Vector2, b: Vector2) -> void:
+		var dist: float = a.distance_to(b)
+		var steps_f: int = maxi(1, int(round(dist / 4.0)))
+		var ang_f: float = -atan2(b.y - a.y, b.x - a.x)
+		var rot_b: Basis = Basis(Vector3.UP, ang_f)
+		for k: int in range(steps_f + 1):
+			var p: Vector2 = a.lerp(b, float(k) / float(steps_f))
+			var py: float = _sample_height(p.x, p.y, cfg)
+			post_xforms.append(Transform3D(Basis.IDENTITY, Vector3(p.x, py + 0.58, p.y)))
+			if k < steps_f:
+				var p2: Vector2 = a.lerp(b, float(k + 1) / float(steps_f))
+				var mid: Vector2 = p.lerp(p2, 0.5)
+				var mpy: float = _sample_height(mid.x, mid.y, cfg)
+				rail_xforms.append(Transform3D(rot_b, Vector3(mid.x, mpy + 0.45, mid.y)))
+				rail_xforms.append(Transform3D(rot_b, Vector3(mid.x, mpy + 0.90, mid.y)))
+
+	# Outer meadow ranch perimeter fence lines (with wide openings at West/East/North portals)
+	add_fence_line.call(Vector2(-56, 54), Vector2(56, 54))    # South ranch fence
+	add_fence_line.call(Vector2(-56, 10), Vector2(-56, 54))   # West-South
+	add_fence_line.call(Vector2(-56, -54), Vector2(-56, -10)) # West-North
+	add_fence_line.call(Vector2(56, 10), Vector2(56, 54))     # East-South
+	add_fence_line.call(Vector2(56, -54), Vector2(56, -10))   # East-North
+	add_fence_line.call(Vector2(-56, -54), Vector2(-10, -54)) # North-West
+	add_fence_line.call(Vector2(10, -54), Vector2(56, -54))   # North-East
+	# Cozy farm field paddock fence bordering the Wheat & Pumpkin patches
+	add_fence_line.call(Vector2(-44, 23), Vector2(-44, 39))
+	add_fence_line.call(Vector2(-44, 39), Vector2(-6, 39))
+	add_fence_line.call(Vector2(-6, 39), Vector2(-6, 23))
+
+	_add_multimesh_node(detail_root, "MM_RanchFencePosts", f_post, post_xforms)
+	_add_multimesh_node(detail_root, "MM_RanchFenceRails", f_rail, rail_xforms)
+
+	# Extra wildflower ribbons hugging the winding dirt roads!
+	if not flw_ex.is_empty():
+		var fl_lxf: Transform3D = flw_ex["xform"] as Transform3D
+		var fl_xforms: Array[Transform3D] = []
+		for i: int in range(120):
+			var fx: float = rng.randf_range(-52.0, 52.0)
+			var fz: float = rng.randf_range(-52.0, 50.0)
+			var rd: float = _dist_to_polylines(fx, fz, cfg["roads"])
+			if rd < 0.8 or rd > 4.2:
+				continue
+			if _dist_to_water(fx, fz, cfg["water"]) < 1.5:
+				continue
+			var fy: float = _sample_height(fx, fz, cfg) - 0.02
+			fl_xforms.append(Transform3D(Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3.ONE * rng.randf_range(1.1, 1.6)), Vector3(fx, fy, fz)) * fl_lxf)
+		if not fl_xforms.is_empty():
+			_add_multimesh_node(detail_root, "MM_RoadsideWildflowers", flw_ex["mesh"] as Mesh, fl_xforms)
+			zone.total_clutter_instances += fl_xforms.size()
+
+
 static func _cfg_sunny_meadow() -> Dictionary:
-	var r1: PackedVector2Array = PackedVector2Array([Vector2(-56, 0), Vector2(-28, 6), Vector2(0, -4), Vector2(28, 4), Vector2(56, 0)])
-	var r2: PackedVector2Array = PackedVector2Array([Vector2(0, -4), Vector2(6, -28), Vector2(0, -54)])
+	# 150x150m Bright Rolling Pastoral Meadow: winding dirt roads -> Windmill Ranch & Wheat/Pumpkin Fields -> Willow Pond -> Circular King Slime Boss Arena!
+	var r1: PackedVector2Array = PackedVector2Array([Vector2(-56, 0), Vector2(-28, 6), Vector2(0, -2), Vector2(28, 4), Vector2(56, 0)])
+	var r2: PackedVector2Array = PackedVector2Array([Vector2(0, -2), Vector2(2, -20), Vector2(0, -38), Vector2(0, -56)])
+	var r_farm: PackedVector2Array = PackedVector2Array([Vector2(-28, 6), Vector2(-28, 17), Vector2(-14, 18), Vector2(0, 12), Vector2(14, 4)])
+	var r_lake: PackedVector2Array = PackedVector2Array([Vector2(-10, -4), Vector2(-18, -10), Vector2(-24, -13)])
 	return {
-		"size": 150.0, "seed": 3003, "hill_amp": 3.0, "rim_height": 5.5,
+		"size": 150.0, "seed": 3003, "hill_amp": 2.4, "rim_height": 7.0,
+		"custom_bounds": {"min_x": -58.0, "max_x": 58.0, "min_z": -58.0, "max_z": 56.0},
 		"spawns": {"default": Vector3(-48, 0, 0), "from_shroom": Vector3(48, 0, 0)},
-		"roads": [{"pts": r1, "half_w": 3.4}, {"pts": r2, "half_w": 2.6}],
+		"roads": [
+			{"pts": r1, "half_w": 3.4},
+			{"pts": r2, "half_w": 2.9},
+			{"pts": r_farm, "half_w": 2.5},
+			{"pts": r_lake, "half_w": 2.2},
+		],
 		"clearings": [
-			{"xz": Vector2(-48, 0), "r": 12.0}, {"xz": Vector2(0, -4), "r": 14.0},
-			{"xz": Vector2(0, -42), "r": 16.0}, {"xz": Vector2(52, 0), "r": 10.0},
+			{"xz": Vector2(-48, 0), "r": 12.0},
+			{"xz": Vector2(0, -2), "r": 14.0},
+			{"xz": Vector2(-26, 26), "r": 22.0}, # Flat Windmill Ranch & Wheat/Pumpkin Field
+			{"xz": Vector2(0, -38), "r": 16.0},  # Circular King Slime Boss Arena
+			{"xz": Vector2(52, 0), "r": 10.0},
 		],
 		"water": {
-			"kind": "pond", "center": Vector2(-22, -26), "radius": 11.0,
-			"plane_size": Vector2(30.0, 30.0), "plane_pos": Vector3(-22.0, -0.35, -26.0),
-			"shallow": Color("#46DCFF"), "deep": Color("#248AC8")
+			"kind": "pond", "center": Vector2(-24, -26), "radius": 11.5,
+			"plane_size": Vector2(32.0, 32.0), "plane_pos": Vector3(-24.0, -0.35, -26.0),
+			"shallow": Color("#46DCFF"), "deep": Color("#2288C8")
 		},
 		"terrain_pal": {
-			"grass_a": Color("#55A842"), "grass_b": Color("#78C44C"), "hill": Color("#428E3A"),
-			"road_a": Color("#D9BA82"), "road_b": Color("#BA985E"), "bank": Color("#E2CF96"), "cobble": 0.0
+			"grass_a": Color("#55A842"), "grass_b": Color("#7BC74E"), "hill": Color("#428E3A"),
+			"road_a": Color("#D9BA82"), "road_b": Color("#BA985E"), "bank": Color("#E4D198"), "cobble": 0.0
 		},
 		"env": {
-			"sky_top": Color("#42A2F2"), "sky_hor": Color("#D4F2FF"), "gnd_bot": Color("#5BA449"),
-			"fog_col": Color("#D2F0FF"), "fog_dens": 0.004, "amb": 0.84, "sun_energy": 1.45,
+			"sky_top": Color("#3E9EF0"), "sky_hor": Color("#D4F2FF"), "gnd_bot": Color("#5BA449"),
+			"fog_col": Color("#D2F0FF"), "fog_dens": 0.0036, "amb": 0.84, "sun_energy": 1.42,
 			"sun_col": Color("#FFF9E2"), "particle_col": Color("#FFF7A8"), "particle_fall": false
 		},
 		"trees": [
-			{"path": "res://assets/models/env_nature/birchtree_2.glb",  "count": 95, "s_min": 1.8, "s_max": 2.9, "road_pad": 4.0},
-			{"path": "res://assets/models/env_nature/commontree_3.glb", "count": 88, "s_min": 1.9, "s_max": 3.0, "road_pad": 4.0},
-			{"path": "res://assets/models/env_nature/pinetree_3.glb",   "count": 48, "s_min": 1.9, "s_max": 3.0, "road_pad": 4.2},
+			{"path": "res://assets/models/env_nature/birchtree_2.glb",  "count": 95, "s_min": 1.9, "s_max": 3.0, "road_pad": 4.2},
+			{"path": "res://assets/models/env_nature/commontree_3.glb", "count": 88, "s_min": 2.0, "s_max": 3.1, "road_pad": 4.2},
+			{"path": "res://assets/models/env_nature/pinetree_3.glb",   "count": 52, "s_min": 2.0, "s_max": 3.2, "road_pad": 4.4},
 		],
 		"clutter": [
-			{"path": "res://assets/models/env_nature/grass_2.glb",       "count": 160, "s_min": 0.9, "s_max": 1.4, "hug_road": true},
-			{"path": "res://assets/models/env_nature/flowers.glb",       "count": 120, "s_min": 1.0, "s_max": 1.45, "hug_road": true},
-			{"path": "res://assets/models/env_nature/bushberries_1.glb", "count": 45,  "s_min": 0.75, "s_max": 1.2},
-			{"path": "res://assets/models/env_nature/rock_3.glb",        "count": 30,  "s_min": 0.9, "s_max": 1.6},
+			{"path": "res://assets/models/env_nature/grass_2.glb",       "count": 190, "s_min": 0.85, "s_max": 1.35, "hug_road": true},
+			{"path": "res://assets/models/env_nature/flowers.glb",       "count": 180, "s_min": 1.0,  "s_max": 1.55, "hug_road": true},
+			{"path": "res://assets/models/env_nature/bushberries_1.glb", "count": 65,  "s_min": 0.80, "s_max": 1.30},
+			{"path": "res://assets/models/env_nature/rock_3.glb",        "count": 40,  "s_min": 0.95, "s_max": 1.75},
 		],
 		"props": [
-			{"path": "res://assets/models/env_town/Windmill_FirstAge.gltf", "xz": Vector2(-34, 18), "rot": 25.0, "scale": 0.95},
-			{"path": "res://assets/models/env_town/Houses_FirstAge_2_Level1.gltf", "xz": Vector2(-26, 20), "rot": 15.0, "scale": 0.95},
+			# Windmill Ranch & Farmhouse Cluster (connected directly by r_farm dirt road!)
+			{"path": "res://assets/models/env_town/Windmill_FirstAge.gltf",       "xz": Vector2(-36, 17), "rot": 25.0,  "scale": 1.30, "collider": true},
+			{"path": "res://assets/models/env_town/Houses_FirstAge_2_Level1.gltf","xz": Vector2(-24, 19), "rot": 10.0,  "scale": 1.15, "collider": true},
+			{"path": "res://assets/models/env_town/Farm_SecondAge_Level1.gltf",   "xz": Vector2(-12, 20), "rot": -20.0, "scale": 1.10, "collider": true},
+			{"path": "res://assets/models/env_town/Storage_FirstAge_Level1.gltf", "xz": Vector2(-32, 11), "rot": 35.0,  "scale": 1.05, "collider": true},
+			{"path": "res://assets/models/env_town/town_well.glb",                "xz": Vector2(-21, 13), "rot": 0.0,   "scale": 1.05},
+			{"path": "res://assets/models/env_town/Barrel.gltf",                  "xz": Vector2(-27, 15), "rot": 0.0,   "scale": 1.05},
+			{"path": "res://assets/models/env_town/Crate_Stack1.gltf",            "xz": Vector2(-29, 14), "rot": 20.0,  "scale": 1.05},
+			# Eastern Shepherd's Rest Hut along road to ShroomForest
+			{"path": "res://assets/models/env_town/Houses_FirstAge_1_Level1.gltf","xz": Vector2(30, 14),  "rot": -35.0, "scale": 1.10, "collider": true},
+			{"path": "res://assets/models/env_nature/woodlog_moss.glb",           "xz": Vector2(18, -14), "rot": 40.0,  "scale": 1.35},
 		],
 		"chests": [
-			{"id": "sm_pond", "name": "Peti Danau Padang Rumput", "xz": Vector2(-34, -30), "rarity": "rare", "gold": 140, "item": "potion_m", "qty": 2},
-			{"id": "sm_boss", "name": "Peti Mahkota King Slime", "xz": Vector2(10, -48), "rarity": "epic", "gold": 220, "item": "potion_m", "qty": 3},
+			{"id": "sm_pond", "name": "Peti Danau Padang Rumput", "xz": Vector2(-36, -32), "rarity": "rare", "gold": 140, "item": "potion_m", "qty": 2, "rot": 40.0},
+			{"id": "sm_boss", "name": "Peti Mahkota King Slime",  "xz": Vector2(8, -46),   "rarity": "epic", "gold": 220, "item": "potion_m", "qty": 3, "rot": -25.0},
 		],
 		"gather_nodes": [
-			{"name": "Gandum Padang", "xz": Vector2(-18, 12), "item": "food_apple", "model": "res://assets/models/env_crops/wheat_3.glb", "scale": 1.4},
-			{"name": "Labu Besar", "xz": Vector2(-14, 16), "item": "food_apple", "model": "res://assets/models/env_crops/pumpkin_crop.glb", "scale": 1.2},
-			{"name": "Bunga Padang", "xz": Vector2(14, 10), "item": "food_apple", "model": "res://assets/models/env_nature/flowers.glb", "scale": 1.5},
-			{"name": "Beri Manis", "xz": Vector2(22, -16), "item": "food_apple", "model": "res://assets/models/env_nature/bushberries_1.glb", "scale": 0.75},
+			{"name": "Gandum Padang", "xz": Vector2(-28, 26), "item": "food_apple", "model": "res://assets/models/env_crops/wheat_3.glb", "scale": 1.45},
+			{"name": "Jagung Manis",  "xz": Vector2(-22, 26), "item": "food_apple", "model": "res://assets/models/env_crops/corn_3.glb", "scale": 1.25},
+			{"name": "Labu Besar",    "xz": Vector2(-14, 28), "item": "food_apple", "model": "res://assets/models/env_crops/pumpkin_crop.glb", "scale": 1.25},
+			{"name": "Bunga Padang",  "xz": Vector2(14, 10),  "item": "food_apple", "model": "res://assets/models/env_nature/flowers.glb", "scale": 1.5},
+			{"name": "Beri Manis",    "xz": Vector2(22, -16), "item": "food_apple", "model": "res://assets/models/env_nature/bushberries_1.glb", "scale": 0.8},
+			{"name": "Bunga Tepi Danau", "xz": Vector2(-15, -24), "item": "potion_s", "model": "res://assets/models/env_nature/flowers.glb", "scale": 1.45},
 		],
-		"campfires": [{"name": "Api Unggun Pengembara", "xz": Vector2(-24, 10)}],
-		"signposts": [{"title": "Persimpangan Padang", "xz": Vector2(-4, -10), "msg": "Barat: SunnyHarbor | Timur: ShroomForest (Lv.25+) | Utara: Arena King Slime (Lv.22)", "rot": 0.0}],
+		"campfires": [{"name": "Api Unggun Pengembara", "xz": Vector2(-20, 9)}],
+		"signposts": [{"title": "Persimpangan Padang", "xz": Vector2(-4, -8), "msg": "Barat: SunnyHarbor & Kincir | Timur: ShroomForest (Lv.25+) | Utara: Arena King Slime (Lv.22)", "rot": 0.0}],
 		"portals": [
-			{"target": "SunnyHarbor", "label": "Kota SunnyHarbor", "xz": Vector2(-56, 0), "tag": "from_meadow", "color": Color("#45D8FF"), "rot": -90.0},
-			{"target": "ShroomForest", "label": "Shroom Forest (Lv.25-55)", "xz": Vector2(56, 0), "tag": "default", "color": Color("#58E89A"), "rot": 90.0},
-			{"target": "AmberGrove", "label": "Amber Grove (Lv.35-48)", "xz": Vector2(0, -56), "tag": "default", "color": Color("#FFA94D"), "rot": 0.0},
+			{"target": "SunnyHarbor",  "label": "Kota SunnyHarbor",        "xz": Vector2(-56, 0), "tag": "from_meadow", "color": Color("#45D8FF"), "rot": -90.0},
+			{"target": "ShroomForest", "label": "Shroom Forest (Lv.25-55)","xz": Vector2(56, 0),  "tag": "default",     "color": Color("#58E89A"), "rot": 90.0},
+			{"target": "AmberGrove",   "label": "Amber Grove (Lv.35-48)",  "xz": Vector2(0, -56), "tag": "default",     "color": Color("#FFA94D"), "rot": 0.0},
 		],
 		"npcs": [
-			{"name": "Bram", "role": "Petani Meadow", "xz": Vector2(-28, 14), "rot": 15.0, "model": "res://assets/models/npcs/npc_relic_trader.glb", "line": "King Slime raksasa sedang mengamuk di utara! Hati-hati bila belum mencapai Lv.20."},
+			{"name": "Bram", "role": "Petani Meadow", "xz": Vector2(-25, 13.5), "rot": 15.0, "model": "res://assets/models/npcs/npc_relic_trader.glb", "line": "King Slime raksasa sedang mengamuk di arena batu utara! Hati-hati bila belum mencapai Lv.20."},
 		],
 		"monsters": [
-			{"id": "frog_meadow", "xz": Vector2(-8, 12), "model": "res://assets/models/monsters/frog.glb", "name": "Meadow Frog"},
-			{"id": "frog_meadow", "xz": Vector2(12, 10), "model": "res://assets/models/monsters/frog.glb", "name": "Meadow Frog"},
-			{"id": "rat_field",   "xz": Vector2(22, -6), "model": "res://assets/models/monsters/rat.glb", "name": "Field Rat"},
-			{"id": "rat_field",   "xz": Vector2(-10, -18), "model": "res://assets/models/monsters/rat.glb", "name": "Field Rat"},
-			{"id": "slime_king",  "xz": Vector2(0, -40), "model": "res://assets/models/monsters/slime.glb", "name": "King Slime (Mini-Boss)"},
+			{"id": "frog_meadow", "xz": Vector2(-6, 10),  "model": "res://assets/models/monsters/frog.glb", "name": "Meadow Frog"},
+			{"id": "frog_meadow", "xz": Vector2(14, 10),  "model": "res://assets/models/monsters/frog.glb", "name": "Meadow Frog"},
+			{"id": "rat_field",   "xz": Vector2(22, -6),  "model": "res://assets/models/monsters/rat.glb",  "name": "Field Rat"},
+			{"id": "rat_field",   "xz": Vector2(18, -22), "model": "res://assets/models/monsters/rat.glb",  "name": "Field Rat"},
+			{"id": "slime_king",  "xz": Vector2(0, -38),  "model": "res://assets/models/monsters/slime.glb","name": "King Slime (Mini-Boss)"},
 		],
 	}
 
