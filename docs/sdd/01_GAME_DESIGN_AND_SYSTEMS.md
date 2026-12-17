@@ -25,9 +25,9 @@ Saat game pertama kali dibuka, pemain melewati alur berikut:
 
 2. **Layar Pembuatan Karakter Multi-Preset & Pilih Base Job (`CharacterCreation`):**
    - **Langkah 1 — Pilih Gender:** `Laki-laki` atau `Perempuan`.
-   - **Langkah 2 — Pilih Preset Karakter / Ras (4 Karakter Cowok & 4 Karakter Cewek, Preview 3D berputar `360°`):**
-     * **Laki-laki:** `Kael` (*Starlight Human* — VRoid Chibi, `+5% EXP Gain`), `Crimson Vanguard` (*Anime Chibi* — recolor orisinal `stark`, `+5% Crit DMG`), `Starlight Elf Male` (`+5% MATK & +5% Move Speed`), `Iron Orc Male` (`+8% Max HP & +5% PATK`) *(+ opsi preset *Awakened Hero* `player_starlight_styled.glb`)*.
-     * **Perempuan:** `Lyra` (*Starlight Human* — VRoid Chibi, `+5% EXP Gain`), `Silver Sage` (*Anime Chibi* — recolor orisinal `frieren`, `+5% MP Regen & MATK`), `Starlight Elf Female` (`+5% MATK & +5% Move Speed`), `Iron Orc Female` (`+8% Max HP & +5% PATK`).
+   - **Langkah 2 — Pilih Preset Karakter / Ras (7 Preset / 11 Model Player Chibi, Preview 3D berputar `360°`; ras `Iron Orc` ditetapkan khusus sebagai NPC Kota/Blacksmith):**
+     * **Laki-laki:** `Kael` (*Starlight Human* — VRoid Chibi `player_*_m.glb`, `+5% EXP Gain`), `Crimson Vanguard` (*Anime Chibi* `player_vanguard_m.glb`, `+5% Crit DMG`), `Starlight Elf Male` (`player_elf_m.glb`, `+5% MATK & +5% Move Speed`), & `Awakened Hero` (`player_starlight_styled.glb`, Chibi 2.85 kepala).
+     * **Perempuan:** `Lyra` (*Starlight Human* — VRoid Chibi `player_*_f.glb`, `+5% EXP Gain`), `Silver Sage` (*Anime Chibi* `player_sage_f.glb`, `+5% MP Regen & MATK`), & `Starlight Elf Female` (`player_elf_f.glb`, `+5% MATK & +5% Move Speed`).
    - **Langkah 3 — Edit Tampilan:** Nama Karakter (3–16 huruf + *Acak Nama*), Gaya Rambut (*Spiky, Bob, Ponytail, Long*), 8 Warna Rambut, 4 Warna Kulit, 3 Gaya Mata, & pratinjau **Set Kostum Awal** (Baju, Celana, Tangan, Sepatu, Topi).
    - **Langkah 4 — Pilih Base Job Awal (Lv. 1):** Pilih **Fighter**, **Rogue**, atau **Mage** (karakter di pedestal otomatis berganti senjata & melakukan animasi pose).
    - Klik **Mulai Petualangan** → tampilkan prolog singkat (*"Kamu baru saja tiba di Dunia Starlight..."*) → pemain muncul di zona awal **`StarlightForest` (Hutan Starlight)**.
@@ -257,7 +257,7 @@ Setiap upgrade level skill (`Lv. 1` → `Lv. 10`) menaikkan `Multiplier` sebesar
 - **Leveling & 3 Tahap Evolusi (Max Lv. 100):**
   - **Stage 1 (`Lv. 1–24` — Companion):** Ikut bertarung, Auto-Loot, Passive Buff & Active Skill. *(Belum dapat ditunggangi).*
   - **Stage 2 (`Lv. 25–59` — Evolved + Mount Terbuka!):** Wujud membesar & berevolusi, stat buff meningkat, dan **dapat ditunggangi** (`M`) dengan bonus **`+45% Move Speed`**.
-  - **Stage 3 (`Lv. 60–100` — Awakened Mount):** Wujud agung + efek melayang rendah (*hover glide* untuk *Moon Wing* & *Luna Drake*, pantulan elastis untuk *King Slime*), bonus **`+75% Move Speed`**, plus **Starlight Aura** ekstra di **Lv. 90**.
+  - **Stage 3 (`Lv. 60–100` — Awakened Mount):** Wujud agung + Mahkota Emas & Halo Bintang + efek melayang rendah (*hover glide*), bonus **`+75% Move Speed`**, plus **Starlight Aura** ekstra di **Lv. 90**.
 - **Aturan Tunggangan (`M` / Ikon Pelana HUD):**
   - Dapat dinaiki kapan saja di **Kota `SunnyHarbor`** maupun di **semua zona Open-Field**.
   - Saat menunggangi Pet, karakter duduk di `MountSeatSocket` (`Sit_Mount`), **Passive Buff & Auto-Loot tetap aktif**, dan menekan tombol serang/skill (`LMB`/`1–5`/`R`) otomatis memicu **Quick Dismount** (langsung turun & menyerang tanpa jeda!).
@@ -276,24 +276,26 @@ Setiap upgrade level skill (`Lv. 1` → `Lv. 10`) menaikkan `Multiplier` sebesar
 | `StarlightRuins` | **Starlight Ruins** | Lv. 55–82 | Open-Field + Boss | Reruntuhan kuil malam berbintang; Bat, Skeleton, Boss Starlight Drake (Ujian T4) |
 | `AstralSanctum` | **Astral Sanctum** | Lv. 82–100 | Endgame Ruins | Sayap puncak kuil kosmik ungu-emas; Astral Bat, Ancient Ruin Lord, **Final Boss Celestial Starlight Dragon (Lv. 100)** |
 
-### 6.2 Tabel Monster & Boss (Lv. 1 – Lv. 100)
+### 6.2 Tabel Monster & Boss (27 Monster Data `.tres` dari 24 Model 3D — Lv. 2 s/d Lv. 100)
 | Mob ID | Nama | Zona | Lv | HP | ATK | DEF | EXP | Gold | Drop Utama |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| `slime_blue` | Blue Slime | StarlightForest | 2 | 85 | 10 | 3 | 42 | 12 | Apple (25%), Slime Egg (2%) |
+| `slime_blue` | Blue Slime *(Aqua Blue)* | StarlightForest | 2 | 85 | 10 | 3 | 42 | 12 | Apple (25%), Monster Essence (15%), **Starlight Bird Egg (2%)** |
 | `frog_forest` | Forest Frog | StarlightForest | 6 | 150 | 18 | 6 | 95 | 22 | Carrot (25%), HP Potion S (18%) |
-| `frog_meadow` | Meadow Frog | SunnyMeadow | 12 | 290 | 30 | 11 | 210 | 36 | Carrot (25%), HP Potion S (20%) |
-| `rat_field` | Field Rat | SunnyMeadow | 18 | 520 | 48 | 18 | 490 | 65 | Berries (30%), Slime Egg (3%) |
-| `slime_king` | **King Slime** *(Mini-Boss)* | SunnyMeadow | 22 | 2.600 | 76 | 26 | 2.800 | 350 | Slime Egg (35%), 15 Starlight Coins |
+| `frog_meadow` | Meadow Frog | SunnyMeadow | 12 | 290 | 30 | 11 | 210 | 36 | Carrot (25%), HP Potion S (20%), Starlight Stone (12%) |
+| `rat_field` | Field Rat | SunnyMeadow | 18 | 520 | 48 | 18 | 490 | 65 | Berries (30%), Essence (20%), **Starlight Bird Egg (3%)** |
+| `slime_king` | **King Slime** *(Mini-Boss)* | SunnyMeadow | 22 | 2.600 | 76 | 26 | 2.800 | 350 | **Bird Egg (35%)**, **Pegasus Egg (15%)**, Starlight Stone (80%), 15 SC |
 | `snake_green` | Forest Snake | ShroomForest | 28 | 980 | 82 | 30 | 1.150 | 110 | Berries (25%), HP Potion M (20%) |
-| `spider_shroom` | Shroom Spider | ShroomForest | 38 | 1.650 | 118 | 44 | 2.100 | 175 | Pumpkin (25%), Moon Wing Egg (2.5%) |
+| `spider_shroom` | Shroom Spider | ShroomForest | 38 | 1.650 | 118 | 44 | 2.100 | 175 | Pumpkin (25%), Moon Wing Egg (2.5%), Starlight Stone (18%) |
 | `wasp_giant` | Giant Wasp | ShroomForest | 46 | 2.350 | 148 | 54 | 3.150 | 240 | HP Potion M (25%), Moon Wing Egg (3%) |
-| `snake_boss` | **Alpha Viper** *(Mini-Boss)* | ShroomForest | 52 | 11.500 | 210 | 72 | 16.000 | 1.200 | Moon Wing Egg (35%), 35 Starlight Coins |
-| `bat_star` | Starlight Bat | StarlightRuins | 58 | 3.600 | 195 | 72 | 5.200 | 360 | Pumpkin (30%), HP Potion L (20%) |
-| `skeleton_guard` | Ruin Skeleton | StarlightRuins | 68 | 5.400 | 245 | 95 | 7.900 | 510 | HP Potion L (25%), Luna Drake Egg (2%) |
-| `drake_boss` | **Starlight Drake** *(Boss T4)* | StarlightRuins | 80 | 28.000 | 340 | 125 | 42.000 | 3.200 | Luna Drake Egg (40%), 60 Starlight Coins |
-| `bat_astral` | Astral Wraith Bat | AstralSanctum | 86 | 8.800 | 335 | 132 | 14.500 | 850 | HP Potion L (30%), 3 Starlight Coins (15%) |
-| `skeleton_lord` | Ancient Ruin Lord | AstralSanctum | 94 | 13.500 | 410 | 160 | 21.000 | 1.250 | HP Potion L (35%), Luna Drake Egg (4%) |
-| `dragon_boss` | **Celestial Starlight Dragon** *(Final Boss)* | AstralSanctum | 100 | 65.000 | 520 | 195 | 95.000 | 8.500 | **Luna Drake Egg (75%)**, 150 Starlight Coins, Starlight Crown |
+| `snake_boss` | **Alpha Viper** *(Mini-Boss)* | ShroomForest | 52 | 11.500 | 210 | 72 | 16.000 | 1.200 | Moon Wing Egg (35%), Dungeon Key (65%), 35 SC |
+| `bat_star` | Starlight Bat | StarlightRuins | 58 | 3.600 | 195 | 72 | 5.200 | 360 | Pumpkin (30%), HP Potion L (20%), Monster Essence (30%) |
+| `skeleton_guard` | Ruin Skeleton | StarlightRuins | 68 | 5.400 | 245 | 95 | 7.900 | 510 | HP Potion L (25%), Luna Drake Egg (2%), Starlight Stone (25%) |
+| `drake_boss` | **Starlight Drake** *(Boss T4)* | StarlightRuins | 80 | 28.000 | 340 | 125 | 42.000 | 3.200 | Luna Drake Egg (40%), Starlight Core (70%), 60 SC |
+| `bat_astral` | Astral Wraith Bat | AstralSanctum | 86 | 8.800 | 335 | 132 | 14.500 | 850 | HP Potion L (30%), **Pegasus Egg (4%)**, 3 SC (15%) |
+| `skeleton_lord` | **Ancient Ruin Lord** *(Elite)* | AstralSanctum | 94 | 18.500 | 410 | 160 | 24.000 | 1.450 | HP Potion L (35%), Luna Drake Egg (5%), Starlight Core (35%) |
+| `dragon_boss` | **Celestial Starlight Dragon** *(Final Boss)* | AstralSanctum | 100 | 65.000 | 520 | 195 | 95.000 | 8.500 | **Luna Drake Egg (75%)**, **Starlight Diamond (60%)**, 150 SC, Starlight Crown |
+
+*Ditambah **2 Monster Bioma (`puglin_oasis` Lv.26, `imp_amber` Lv.42)** & **10 Monster Varian Elite Ganas (`slime_crimson` Lv.10, `rat_shadow` Lv.19, `frog_venom` Lv.36, `snake_flame` Lv.44, `wasp_crimson` Lv.48, `snake_boss_abyss` Lv.56, `bat_blood` Lv.64, `spider_frost` Lv.68, `puglin_berserker` Lv.78, `imp_overlord` Lv.88)** yang seluruhnya terdata di `res://data/monsters/*.tres` sebagai target Main Quest, Side Quest, Dungeon, & Daily Bounty!*
 
 ### 6.3 Mekanik Boss
 - **AoE Telegraph Indicator:** Boss menampilkan lingkaran merah bercahaya di lantai selama `1.8 detik` sebelum melancarkan serangan area (`2.3x ATK`).
@@ -431,4 +433,4 @@ Dikelola oleh **NPC Blacksmith (`Iron Orc`)** di `SunnyHarbor`:
   - **Endless Starlight Tower (Lantai 1–50):** Tantangan gelombang monster & boss berjenjang dengan hadiah permanen tiap 5 lantai.
   - **Monster Codex / Bestiary:** Rekam jumlah kill tiap monster (`10 / 50 / 200 kill`) → buka **Bonus Stat Permanen** (`+HP`, `+ATK`, `+DEF`, `+Drop Rate`).
   - **Achievement & Title System:** Gelar dari Guild, Pemerintah, Tempa `+7`, & Boss yang memberikan **Bonus Stat Pasif & Aktif**.
-  - **4 Garis Pet Universal + Mount:** `Pudding Slime` (Tank/Heal), `Moon Wing` (Speed/Crit), `Luna Drake` (Offense), dan **`Starlight Puglin` (`pet_puglin`, Luck/Gold/Drop Rate `+10%→+35%`, Mount Stage 2/3)** + **2 Legendary Guild NPC** (*recolor* orisinal `stark` & `frieren`).
+  - **4 Garis Pet Universal + Mount Lucu:** **`Starlight Bird`** (Tank/Heal), **`Starlight Pegasus`** (Balanced/Aura), **`Moon Wing`** (Speed/Crit), dan **`Luna Drake`** (Offense) — seluruhnya Smooth Chibi skala 1:1 + pelana jelas & `MountSeatSocket` di Stage 2/3, plus **18 NPC Chibi** (`6 Human` + `8 Unik Non-Player` + `4 Elf/Orc`).

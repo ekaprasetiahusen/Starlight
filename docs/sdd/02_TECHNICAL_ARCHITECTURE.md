@@ -22,51 +22,55 @@ Starlight/
 │   └── sdd/                      # Salinan SDD ini + PROGRESS.md
 ├── tools/
 │   ├── chibify_vroid_to_glb.py            # Konversi .vrm VRoid → 6 karakter Chibi 2.85 kepala per-Job (.glb)
-│   ├── style_vrm_anime_hero.py            # Prototipe anime hero ramping (.glb) + render sheet 7 panel
-│   ├── build_kaykit_combat_anims.py       # Animasi combat/mount KayKit + rambut & aksesori modular
-│   ├── build_pet_evolutions_and_items.py  # Evolusi Pet Stage 1–3 (+MountSeatSocket) & item 3D
-│   ├── batch_export_quaternius.py         # Ekspor batch monster, senjata, item & alam Quaternius
-│   ├── verify_all_assets.py               # Audit otomatis seluruh .glb via Blender CLI
+│   ├── style_vrm_anime_hero.py            # Awakened Hero Chibi 2.85 kepala (player_starlight_styled.glb)
+│   ├── build_human_chibi_npcs.py          # 6 NPC Human Chibi (standar VRoid 2.85 kepala)
+│   ├── build_unique_chibi_npcs.py         # 8 NPC Chibi Unik Non-Player (wajah & siluet berbeda dari Player)
+│   ├── chibify_and_smooth_monsters.py     # Penghalusan & chibify 12 monster dasar (+Aqua Blue Slime #4ED8FF)
+│   ├── build_elite_fierce_monsters.py     # 12 monster varian Elite/Ganas (tanduk/mahkota/kristal/halo)
+│   ├── build_cute_pets_and_mounts.py      # 12 Pet & Mount lucu (Bird, Pegasus, Bat, Dragon T1–T3 + MountSeatSocket)
+│   ├── build_dragon_weapons.py            # 7 senjata Mythic Naga + normalisasi skala 8 senjata Quaternius
+│   ├── polish_sunnyharbor_town.py         # Penghalusan 49 bangunan & prop SunnyHarbor (Cozy Chibi + Jembatan)
+│   ├── install_cc0_audio.py               # Instalasi & normalisasi 58 file audio CC0 (25 BGM + 33 SFX)
+│   ├── generate_data_tres.gd              # Generator 178 file data .tres (Jobs, Skills, Monsters, Pets, Items, 50 Quests)
+│   ├── verify_all_assets.py               # Audit otomatis seluruh 103 aset kunci via Blender CLI (103/103 PASS)
+│   ├── verify_data_layer.gd / verify_phase3.gd  # Automated headless verification Godot 4.7.2 (0 errors)
 │   └── godot_console.cmd                  # Wrapper Godot 4.7.2 console CLI
 ├── assets/
-│   ├── models/
-│   │   ├── characters/           # player_fighter/rogue/mage_m/f.glb (VRoid Chibi 91–135 bone), player_starlight_styled.glb, 6 KayKit NPC + 3 Rig_Medium anims, hair_*.glb, accessories/hat_*.glb
-│   │   ├── npcs/                 # Elf_Female/Male.glb, Orc_Female/Male.glb (ekspansi, 0 anim)
-│   │   ├── monsters/             # 10 animated Quaternius (slime, frog, rat, snake, snake_boss, spider, wasp, bat, skeleton, dragon) + imp/puglin (ekspansi)
-│   │   ├── pets/                 # pet_slime_t1..t3.glb, pet_bat_t1..t3.glb, pet_dragon_t1..t3.glb (+MountSeatSocket)
-│   │   ├── weapons/              # 53 senjata & perisai 4-tier (sword_A..E, sword_golden, claymore, shield_*, axe_*, hammer_*, dagger_*, bow_*, staff_*, ice_staff, staff_holy, spellbook_open, ...)
-│   │   ├── env_town/             # 23 glTF RTS (TownCenter, Barracks, Archery, Market, Houses, Port, Dock, Windmill, Temple, Wonder)
-│   │   ├── env_nature/           # 26 glb (Common/Birch/Pine/Willow Trees, Bushes, Grass, Rocks, Mushrooms 1–4, Flowers)
-│   │   ├── env_ruins/            # 30 glTF KayKit Dungeon 1.1 (Floors, Walls, Pillars, Stairs, Torches, Chests, Banners, Rubble)
-│   │   └── items/                # 11 glb (potion_s/m/l, food_apple/berries/carrot/pumpkin, gold_coin, pet_egg, reset_scroll, starlight_gems)
-│   ├── materials/                # toon_base.gdshader, weapon_enhance_aura.gdshader (+1..+7/+10 glow!)
-│   ├── ui/                       # logo/starlight_tales_logo.png (929x593), logo/starlight_tales_icon.png (512x512), logo_starlight.png (1024x260), PNG Figma (@2x) & Theme (.tres)
-│   └── audio/
-│       ├── bgm/                  # town.ogg, forest_start.ogg, meadow.ogg, shroom.ogg, ruins_boss.ogg, dungeon.ogg, tower.ogg
-│       └── sfx/                  # slash.wav, arrow.wav, magic.wav, hit.wav, crit.wav, coin.wav, loot_legendary.wav, enhance_ok.wav, enhance_fail.wav, levelup.wav, evolve.wav
-├── data/
-│   ├── config/                   # feature_flags.tres, game_balance.tres (toggle & tuning cepat)
+│   ├── models/                            # TOTAL 346 MODEL 3D (.glb/.gltf) TERVERIFIKASI
+│   │   ├── characters/           # 32 glb: 11 Player (12 anim & 4 socket), 6 KayKit NPC + 3 Rig (32 anim), 4 hair_*.glb, 8 accessories/*.glb
+│   │   ├── npcs/                 # 18 glb: 8 NPC Chibi Unik + 6 NPC Human Chibi + 4 Elf/Orc (semua beranimasi & 4 socket)
+│   │   ├── monsters/             # 24 glb: 12 Chibi Smooth (slime Aqua Blue..imp) + 12 Elite Ganas (slime_crimson..dragon_celestial)
+│   │   ├── pets/                 # 12 glb: pet_bird_t1..t3, pet_pegasus_t1..t3, pet_bat_t1..t3, pet_dragon_t1..t3 (+MountSeatSocket)
+│   │   ├── weapons/              # 60 model: 53 senjata PBR 4-tier (skala seragam) + 7 senjata Mythic Naga kustom
+│   │   ├── items/                # 21 glb: 11 item dasar + 10 material tempa/gem/kunci (starlight_stone..gem_diamond)
+│   │   ├── env_town/             # 49 model: Cozy Chibi SunnyHarbor (RTS Lv.1–3, props 2017 BSDF-fixed, jembatan berlentera)
+│   │   ├── env_nature/           # 26 glb: Pohon, semak, bunga, rumput, 4 jamur, batu, tunggul
+│   │   ├── env_ruins/            # 33 model: KayKit Dungeon 1.1 + animated_chest, book_open, candelabrum_tall
+│   │   ├── env_biomes/           # 28 glb: autumn (9), desert (9), snow (10)
+│   │   ├── env_crops/            # 20 glb: Tanaman Starlight Farm (tahap tumbuh & panen)
+│   │   └── env_interior/         # 23 model: Prop interior Guild/Pemerintah & Instanced Dungeon
+│   ├── materials/                # 4 shader: toon_base, weapon_enhance_aura, stylized_water, terrain_road_blend
+│   ├── ui/                       # logo/starlight_tales_logo.png (929x593), starlight_tales_icon.png (512x512), logo_starlight.png (1024x260)
+│   └── audio/                    # TOTAL 58 FILE AUDIO CC0 ASLI (terhubung penuh ke AudioManager)
+│       ├── bgm/                  # 25 track BGM (.ogg/.mp3): main_menu, char_create, 3 Town/Guild, 13 Forest/Field/Bioma, 4 Dungeon, Tower, 2 Boss
+│       └── sfx/                  # 33 SFX (.wav/.ogg): combat, weapon, crit, monster, footsteps, dash, jump, anvil, enhance, levelup, evolve, mount, quest, UI
+├── data/                         # TOTAL 178 FILE .tres TERVERIFIKASI
+│   ├── config/                   # 1: feature_flags.tres
 │   ├── overrides/                # override balancing opsional untuk eksperimen tengah jalan
-│   ├── jobs/                     # fighter.tres .. saint.tres (21 file, auto-scan oleh DataRegistry)
-│   ├── skills/                   # f_slash.tres .. st_miracle.tres (45 file, auto-scan)
-│   ├── monsters/                 # slime_blue.tres .. dragon_boss.tres + imp/puglin (17+ file, Lv. 2–100)
-│   ├── pets/                     # pet_slime, pet_bat, pet_dragon, pet_puglin (universal semua Job)
-│   ├── items/                    # potion, food, eggs, Starlight Stone, Protection Scroll, Ore, Essence, Dungeon Key
-│   ├── equipment/                # EquipmentData .tres (senjata & 11-slot gear 6 Rarity)
-│   ├── costumes/                 # CostumeSetData .tres (6-slot set kostum Cowok/Cewek + 2/4/6-Pc Set Bonus)
-│   ├── gems/                     # GemData .tres (Ruby, Sapphire, Emerald, Topaz, Starlight Diamond)
-│   ├── recipes/                  # RecipeData .tres (Blacksmith Craft, Cooking Buff Food, Gourmet Pet Food, Alchemy)
-│   ├── dungeons/                 # DungeonData .tres (Slime Cavern, Viper Crypt, Celestial Citadel Raid)
-│   ├── titles/                   # TitleData .tres (Gelar Guild, Pemerintah, Tempa +7, Boss & Tower)
-│   ├── store/                    # katalog kosmetik, skin pet, bundle Store
-│   └── quests/                   # q1_newcomer_forest .. q8_starlight_legend + repeatable Guild/Gov/Logistik
-├── scenes/
-│   ├── main/                     # Main.tscn (Gameplay world container + persistent HUD + Player)
+│   ├── jobs/                     # 21: fighter.tres .. saint.tres (4-Tier Job Tree)
+│   ├── skills/                   # 45: f_slash.tres .. st_miracle.tres
+│   ├── monsters/                 # 27: 15 Core + 2 Bioma + 10 Fierce Elites (Lv. 2–100)
+│   ├── pets/                     # 4: pet_bird, pet_pegasus, pet_bat, pet_dragon (universal semua Job)
+│   ├── items/                    # 24: potion, food, 4 pet eggs, scrolls, crown, + 10 material tempa/gem/kunci
+│   ├── store/                    # 6: katalog kosmetik, skin Pegasus, & bundle Store
+│   └── quests/                   # 50: 20 Main (mq_01..mq_20) + 18 Side (sq_01..sq_18) + 12 Daily (dq_01..dq_12)
+├── scenes/                       # TOTAL 29 SCENE .tscn
+│   ├── main/                     # Main.tscn
 │   ├── menus/                    # MainMenu.tscn (run/main_scene), CharacterCreation.tscn
-│   ├── world/                    # 9 Zona Open-Field (6 Utama + SuncoastOasis, AmberGrove, FrostpeakPass) + Interior Guild/Gov + 3 Instanced Dungeon + StarlightTower.tscn
-│   ├── entities/                 # Player.tscn, MonsterBase.tscn, BossBase.tscn, Pet.tscn, Npc.tscn, LootDrop.tscn (+LootBeam), TrainingDummy.tscn, TreasureChest.tscn
-│   ├── vfx/                      # SlashArc.tscn, Projectile.tscn, AoERing.tscn, AoETelegraph.tscn, FloatingDamage.tscn, LootBeam.tscn, EnhanceAuraFx.tscn, LevelUpFx.tscn
-│   └── ui/                       # Hud.tscn, TargetBar.tscn, BossBar.tscn, Minimap.tscn, StatsEquipmentModal.tscn, BlacksmithModal.tscn, CraftingFarmModal.tscn, WarehouseModal.tscn, CodexTitleModal.tscn, DungeonTowerModal.tscn, JobTreeModal.tscn, PetModal.tscn, BagShopModal.tscn, QuestBoardModal.tscn, SettingsModal.tscn, StoreModal.tscn, PauseModal.tscn, DialogBox.tscn
+│   ├── maps/                     # 12 Map 3D: 6 Zona Utama + 3 Bioma Ekspansi + 3 Instanced Dungeon
+│   ├── entities/                 # Player.tscn (+ MonsterBase/Pet/Npc di Phase 4–6)
+│   ├── vfx/                      # 9 VFX: SlashArc, Projectile, AoERing, FloatingDamage, EnhanceAuraFx, LootBeam, AoETelegraph, LevelUpFx, EvolutionFx
+│   └── ui/                       # Hud, PauseModal, SettingsModal, StoreModal (+ modal Phase 4–10)
 └── scripts/
     ├── autoload/                 # EventBus.gd, GameState.gd, DataRegistry.gd, AudioManager.gd, SaveManager.gd
     ├── resources/                # JobData, SkillData, MonsterData, PetData, ItemData, QuestData, StoreItemData, FeatureFlags + v3.0: EquipmentData, CostumeSetData, GemData, RecipeData, DungeonData, TitleData
@@ -318,7 +322,7 @@ Untuk mendapatkan tampilan 3D cerah *stylized anime* seperti mockup:
     "active_index": 0,
     "auto_loot": true,
     "owned": [
-      { "pet_id": "pet_slime", "nickname": "Mochi", "level": 15, "exp": 120, "stage": 2, "affinity": 90, "hunger": 100 }
+      { "pet_id": "pet_bird", "nickname": "Pipi", "level": 25, "exp": 120, "stage": 2, "affinity": 90, "hunger": 100 }
     ]
   },
   "quests": {

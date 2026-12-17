@@ -1,8 +1,8 @@
 # 03 — Asset Inventory & Tool Pipeline Specification (**Starlight Tales**)
 
-> **Terakhir Diperbarui:** 2026-12-16 (Sinkronisasi penuh pasca-SDD v3.0 Asset Pack + 14 NPC Chibi [6 Human + 8 Non-Player Chibi Unik] — **329 model 3D `.glb`/`.gltf`**, 2 shader, 9 VFX, logo/ikon resmi, & audio CC0 terverifikasi `66/66 PASS` Blender & `0 errors` Godot 4.7.2)
+> **Terakhir Diperbarui:** 2026-12-17 *(Sinkronisasi Penuh — **346 model 3D `.glb`/`.gltf`**, **4 shader**, **9 VFX**, **12 scene map**, **logo/ikon resmi**, **58 audio CC0 [`25 BGM + 33 SFX`]**, & **178 `.tres`** terverifikasi `103/103 PASS` Blender & `0 errors` Godot 4.7.2)*
 
-Dokumen ini mendefinisikan alur kerja otomatis antar aplikasi lokal (**VRoid Studio 2.17.1**, **Blender 5.3.0**, **Godot 4.7.2**, **Figma Desktop + MCP**, **Audacity**, **Git**) serta inventaris eksak **329 model 3D `.glb`/`.gltf` terverifikasi**, **2 shader**, **9 VFX scene**, **logo/ikon resmi**, dan **audio CC0** yang sudah siap pakai di `C:\Users\ADMIN\Documents\Create Game\Ide Game\Starlight Tales\assets\`.
+Dokumen ini mendefinisikan alur kerja otomatis antar aplikasi lokal (**VRoid Studio 2.17.1**, **Blender 5.3.0**, **Godot 4.7.2**, **Figma Desktop + MCP**, **Audacity**, **Git**) serta inventaris eksak **346 model 3D `.glb`/`.gltf` terverifikasi**, **4 shader**, **9 VFX scene**, **12 map scene**, **logo/ikon resmi**, dan **58 file audio CC0** yang sudah siap pakai di `C:\Users\ADMIN\Documents\Create Game\Ide Game\Starlight Tales\assets\`.
 
 ---
 
@@ -23,46 +23,45 @@ Dokumen ini mendefinisikan alur kerja otomatis antar aplikasi lokal (**VRoid Stu
 ### Script Otomatis Tersedia di `Starlight Tales\tools\`
 | Script | Fungsi |
 | :--- | :--- |
-| `tools/chibify_vroid_to_glb.py` | Mengonversi `AvatarSample_A.vrm` (Cewek/Lyra) & `AvatarSample_C.vrm` (Cowok/Kael) menjadi 6 karakter Chibi 2.85 kepala per-Job (`player_*_m/f.glb`) lengkap dengan 4 socket & 7 animasi |
-| `tools/style_vrm_anime_hero.py` | Transformasi `AvatarSample_C.vrm` menjadi prototipe pahlawan anime ramping (`player_starlight_styled.glb`, ~5.75 kepala, 135 bone, 58 Shape Keys) + render *character sheet* 7 panel |
-| `tools/build_kaykit_combat_anims.py` | Membuat `Rig_Medium_CombatMount.glb` (6 animasi combat/mount) + 4 rambut modular (`hair_*.glb`) & aksesori (`hat_*.glb`) untuk rig KayKit |
-| `tools/build_pet_evolutions_and_items.py` | Membuat 9 model evolusi Pet (`pet_*_t1..t3.glb` + `MountSeatSocket` di T2/T3) + item (`gold_coin`, `pet_egg`, `reset_scroll`, `starlight_gems`) |
-| `tools/batch_export_quaternius.py` | Ekspor batch monster, senjata, item, & alam Quaternius ke `.glb` (termasuk perbaikan material duplikat `Material Output` → single `Principled BSDF`) |
-| `tools/verify_all_assets.py` | Audit otomatis seluruh `.glb` via Blender CLI (cek bone, mesh, material, animasi — 21/21 PASS) |
+| `tools/chibify_vroid_to_glb.py` | Mengonversi `AvatarSample_A/C.vrm` menjadi 6 karakter VRoid Chibi 2.85 kepala per-Job (`player_*_m/f.glb`) + 4 socket & 12 animasi |
+| `tools/style_vrm_anime_hero.py` | Transformasi `AvatarSample_C.vrm` menjadi `player_starlight_styled.glb` (Chibi 2.85 kepala, 135 bone, 58 Shape Keys, 12 animasi & 4 socket) |
+| `tools/build_human_chibi_npcs.py` | Membangun **6 NPC Human Chibi** (`npc_guild_master`, `npc_governor`, `npc_blacksmith`, `npc_quest_receptionist`, `npc_potion_merchant`, `npc_forest_guide`) |
+| `tools/build_unique_chibi_npcs.py` | Membangun **8 NPC Chibi Unik Non-Player** (wajah & siluet berbeda dari Player, 4 socket, 3–4 animasi) |
+| `tools/chibify_and_smooth_monsters.py` | Chibify (`0.48–1.90m`) + weld + Catmull-Clark Subsurf & Smooth Shading **12 monster dasar** (+Aqua Blue Slime `#4ED8FF`) |
+| `tools/build_elite_fierce_monsters.py` | Membangun **12 monster varian Elite/Ganas** (`1.20–1.28×`, warna ganas menyala + tanduk/mahkota/kristal/halo bone-parented) |
+| `tools/build_cute_pets_and_mounts.py` | Membangun **12 Pet & Mount lucu** (`pet_bird`, `pet_pegasus`, smooth `pet_bat`, smooth `pet_dragon` T1–T3 + pelana jelas & `MountSeatSocket`) |
+| `tools/build_dragon_weapons.py` | Membangun **7 senjata Mythic Naga** + normalisasi skala 8 senjata Quaternius (`1.28–2.55m`) |
+| `tools/polish_sunnyharbor_town.py` | Penghalusan **49 bangunan & prop `SunnyHarbor`** (Cozy Chibi Smooth + palet pastel + jembatan berlentera) |
+| `tools/install_cc0_audio.py` | Mengonversi & memasang **58 file audio CC0** (`25 BGM` + `33 SFX`) ke `assets/audio/` |
+| `tools/generate_data_tres.gd` | Generator otomatis **178 file data `.tres`** (`21` Jobs, `45` Skills, `27` Monsters, `4` Pets, `24` Items, `50` Quests, `6` Store, `1` Config) |
+| `tools/verify_all_assets.py` | Audit otomatis seluruh **103 aset kunci `.glb`** via Blender CLI (**103/103 PASS, 0 FAILED**) |
+| `tools/verify_data_layer.gd` & `verify_phase3.gd` | Verifikasi headless otomatis Godot 4.7.2 (`0 errors, 0 leaks`) |
 | `tools/godot_console.cmd` | Wrapper cepat untuk menjalankan `Godot_v4.7.2-stable_win64_console.exe` |
 
 ---
 
-## 2. Inventaris Aset 3D Terverifikasi di `Starlight Tales\assets\models\` (`191 Model`, `0 Errors` di Godot 4.7.2)
+## 2. Inventaris Aset 3D Terverifikasi di `Starlight Tales\assets\models\` (`346 Model`, `103/103 PASS` & `0 Errors` di Godot 4.7.2)
 
-### 2.1 Karakter Player Utama (VRoid Studio → Blender 5.3 Pipeline) — `res://assets/models/characters/`
+### 2.1 Karakter Player, Rambut & Aksesoris (`32 Model`) — `res://assets/models/characters/`
 | Kategori | File Tersedia (`.glb`) | Spesifikasi Teknis Terverifikasi | Peran di Game |
 | :--- | :--- | :--- | :--- |
-| **Player Chibi Per-Job (Cowok — Kael)** | `player_fighter_m.glb`, `player_rogue_m.glb`, `player_mage_m.glb` | Sumber `AvatarSample_C.vrm`: proporsi **Chibi 2.85 kepala**, **135 bone**, 3 *continuous skinned mesh* (`Body`, `Face`, `Hair`), **58 Facial Shape Keys**, 4 socket (`RightHandSocket`, `LeftHandSocket`, `HeadAccessorySocket`, `BackAccessorySocket`), **7 animasi** (`Idle` genggaman 5 jari, `Run`, `Attack_Melee`, `Attack_Bow`, `Attack_Cast`, `Dash`, `Sit_Mount`) | Karakter utama Cowok untuk seluruh jalur Fighter / Rogue / Mage (Tier 1–4) |
-| **Player Chibi Per-Job (Cewek — Lyra)** | `player_fighter_f.glb`, `player_rogue_f.glb`, `player_mage_f.glb` | Sumber `AvatarSample_A.vrm`: proporsi **Chibi 2.85 kepala**, **91 bone**, 3 *continuous skinned mesh*, **58 Facial Shape Keys**, 4 socket & **7 animasi** identik | Karakter utama Cewek untuk seluruh jalur Fighter / Rogue / Mage (Tier 1–4) |
-| **Prototipe Anime Hero Ramping *(Opsional)*** | `player_starlight_styled.glb` | Sumber `AvatarSample_C.vrm`: proporsi anime ramping (~5.75 kepala), **135 bone**, **58 Shape Keys**, rambut putih salju, mata biru kristal tanpa kacamata, seragam *high-collar* biru dongker + pin emas | Opsi tampilan *Anime Hero* / kostum alternatif *(catatan: perlu penghalusan ujung dagu + penambahan 7 animasi & 4 socket jika dipilih jadi model gameplay utama)* |
-| **Rambut Modular & Aksesoris Store** | `hair_spiky.glb`, `hair_bob.glb`, `hair_ponytail.glb`, `hair_long.glb`<br>`accessories/hat_cat_ears.glb`, `hat_wizard_star.glb`, `knight_helmet.glb` | 7 `.glb` ringan siap tempel ke `HeadAccessorySocket` | Kustomisasi `CharacterCreation` & kosmetik **Starlight Store** |
+| **Player VRoid Chibi Per-Job (6)** | `player_fighter/rogue/mage_m.glb` & `_f.glb` | Chibi 2.85 kepala (proporsi 3-zona, `1.48–1.51m`), 91–135 bone, 58 Facial Shape Keys, 4 socket, **12 animasi penuh** (`Idle`, `Run`, `Walk`, `Jump`, `Attack_Melee`, `Attack_Bow`, `Attack_Cast`, `Dash`, `Hit_React`, `Death`, `Victory`, `Sit_Mount`) | Karakter utama Cowok (*Kael*) & Cewek (*Lyra*) |
+| **Player Ras Elf & Anime Chibi (5)** | `player_elf_m/f.glb`, `player_vanguard_m.glb`, `player_sage_f.glb`, `player_starlight_styled.glb` | Skala seragam `1.48–1.53m`, berpakaian fantasi/recolor orisinal, 4 socket, **12 animasi penuh** | Preset karakter ekspansi aktif di `CharacterCreation` & `Main.tscn` |
+| **NPC KayKit + Rig (9)** | `Knight`, `Barbarian`, `Ranger`, `Rogue`, `Rogue_Hooded`, `Mage` + 3 shared rigs (`General`, `MovementBasic`, `CombatMount` = **32 animasi**) | Siap pakai untuk 6 Mentor Job & penjaga kota | Mentor Job & NPC berarmor |
+| **Rambut & Aksesoris 6-Slot (12)** | `hair_spiky/bob/ponytail/long.glb` (4)<br>`accessories/hat_cat_ears`, `hat_wizard_star`, `knight_helmet`, `crown_starlight`, `bandana_rogue`, `wing_starlight`, `wing_angel`, `cape_royal` (8) | Skala terkalibrasi, sayap 100% simetri cermin X, aktif di `HeadAccessorySocket` & `BackAccessorySocket` | Kustomisasi `CharacterCreation`, 6-Slot Costume & **Starlight Store** |
 
-### 2.2 NPC Kota, Penjaga & Ras Tambahan — `res://assets/models/characters/` & `npcs/`
+### 2.2 NPC Kota, Hutan & Ras (`18 Model`) — `res://assets/models/npcs/`
 | Kategori | File Tersedia (`.glb`) | Status Animasi | Dipakai Sebagai |
 | :--- | :--- | :---: | :--- |
-| **NPC Beranimasi (KayKit Adventurers 2.0)** | `Knight.glb`, `Barbarian.glb`, `Ranger.glb`, `Rogue.glb`, `Rogue_Hooded.glb`, `Mage.glb` + 3 rig animasi bersama (`Rig_Medium_General.glb`, `Rig_Medium_MovementBasic.glb`, `Rig_Medium_CombatMount.glb`) | ✅ **32 Animasi Siap!** (26 bawaan + 6 combat/mount) | **Job Master**, **Penjaga Gerbang `SunnyHarbor`**, **Guild Master**, **Pemandu Hutan**, **Pet/Potion Shopkeeper**, serta skin NPC armor |
-| **NPC Ras Fantasi (`res://assets/models/npcs/`)** | `Elf_Female.glb`, `Elf_Male.glb`, `Orc_Female.glb`, `Orc_Male.glb` (65 bone + 38 tekstur PBR) | ⚠️ `0 Animasi` | Kandidat *Guild Receptionist* / *Governor* / NPC ras ekspansi *(perlu retarget animasi Idle/Talk via Mixamo/Blender sebelum dipakai aktif)* |
+| **NPC Human Chibi (6)** | `npc_guild_master`, `npc_governor`, `npc_blacksmith`, `npc_quest_receptionist`, `npc_potion_merchant`, `npc_forest_guide` | ✅ **3–4 Animasi NPC** (`Idle`/`Talk`/`Wave`+`Work`) & 4 socket | Standar VRoid Chibi 2.85 kepala — tokoh kunci Hutan & `SunnyHarbor` |
+| **NPC Chibi Unik Non-Player (8)** | `npc_arena_captain`, `npc_arcane_elder`, `npc_town_guard`, `npc_dwarf_smith`, `npc_tower_wizard`, `npc_hunter_master`, `npc_relic_trader`, `npc_village_elder` | ✅ **3–4 Animasi NPC** & 4 socket | Wajah & siluet 100% berbeda dari Player — pemberi Main/Side/Daily Quest & Mentor |
+| **NPC Ras Fantasi (4)** | `Elf_Male/Female.glb`, `Orc_Male/Female.glb` *(Orc ditetapkan khusus sebagai NPC)* | ✅ **12 Animasi** & 4 socket | NPC ras fantasi di Balai Kota, Blacksmith, & pasar |
 
-### 2.3 Monster & Boss (`12 Model`) — `res://assets/models/monsters/`
-| File Tersedia (`.glb`) | Status Rig & Animasi | Dipakai Sebagai (Zona & Level) |
-| :--- | :---: | :--- |
-| `slime.glb` | ✅ Animated (4 anim, BSDF fixed) | **Blue Slime** (`StarlightForest` & `SunnyMeadow`), **King Slime Mini-Boss** (scale `2.0x`) |
-| `frog.glb` | ✅ Animated (4 anim, BSDF fixed) | **Forest Frog** (`StarlightForest`), **Meadow Frog** (`SunnyMeadow`) |
-| `rat.glb` | ✅ Animated (6 anim, BSDF fixed) | **Field Rat** (`SunnyMeadow`) |
-| `snake.glb` | ✅ Animated (5 anim, BSDF fixed) | **Forest Snake** (`ShroomForest`) |
-| `snake_boss.glb` | ✅ Animated (5 anim, BSDF fixed) | **Alpha Viper Mini-Boss** (`ShroomForest`, scale `1.8x`) |
-| `spider.glb` | ✅ Animated (5 anim, BSDF fixed) | **Shroom Spider** (`ShroomForest`) |
-| `wasp.glb` | ✅ Animated (3 anim, BSDF fixed) | **Giant Wasp** (`ShroomForest`) |
-| `bat.glb` | ✅ Animated (5 anim, BSDF fixed) | **Starlight Bat** (`StarlightRuins`), **Astral Wraith Bat** (`AstralSanctum`) |
-| `skeleton.glb` | ✅ Animated (5 anim, BSDF fixed) | **Ruin Skeleton** (`StarlightRuins`), **Ancient Ruin Lord** (`AstralSanctum`, ungu-emas `1.3x`) |
-| `dragon.glb` | ✅ Animated (5 anim, BSDF fixed) | **Starlight Drake Boss T4** (`StarlightRuins`, `1.8x`), **Celestial Starlight Dragon Lv.100** (`AstralSanctum`, `2.5x`) |
-| `imp.glb`, `puglin.glb` | ⚠️ 55 bone, PBR lengkap, `0 Animasi` | Monster ekspansi / kandidat Pet ke-4 (`Bestiary Kit`) — diaktifkan setelah ditambah animasi |
+### 2.3 Monster & Boss Chibi Smooth (`24 Model`: `12 Dasar` + `12 Elite Ganas`) — `res://assets/models/monsters/`
+| Kelompok | File Tersedia (`.glb`) | Status Rig & Visual | Dipakai Sebagai (27 Monster `.tres`, Lv. 2–100) |
+| :--- | :--- | :---: | :--- |
+| **12 Monster Dasar Chibi Smooth** | `slime` *(Aqua Blue `#4ED8FF` glossy)*, `frog`, `rat`, `snake`, `snake_boss`, `spider`, `wasp`, `bat`, `skeleton`, `dragon`, `puglin`, `imp` | ✅ Smooth Subsurf (`0.48–1.90m`), **4–6 animasi combat** | Seluruh mob lapangan & mini-boss 9 zona (`StarlightForest` → `AstralSanctum` + Bioma) |
+| **12 Monster Varian Elite Ganas** | `slime_crimson`, `frog_venom`, `rat_shadow`, `snake_flame`, `snake_boss_abyss`, `spider_frost`, `wasp_crimson`, `bat_blood`, `skeleton_lord`, `dragon_celestial`, `puglin_berserker`, `imp_overlord` | ✅ Skala `1.20–1.28×`, recolor ganas menyala + ornamen 3D bone-parented, **animasi utuh** | Target Boss Dungeon, Side Quest, Daily Bounty, & **Final Boss Lv. 100 (`dragon_celestial.glb`)** |
 
 ### 2.4 Pet Universal & Tunggangan / Mount (`12 Model` — Cute Chibi Smooth Edition) — `res://assets/models/pets/`
 Seluruh 4 jalur evolusi Pet lucu sudah selesai dibuat (`tools/build_cute_pets_and_mounts.py`) dengan skala 1:1 terhadap Hero Chibi (`0.64m–2.50m`), pelana (*Mount Saddle*) jelas + `MountSeatSocket` pada Stage 2 & Stage 3, serta Mahkota & Halo Bintang di Stage 3:
@@ -103,8 +102,8 @@ Seluruh kebutuhan senjata untuk **21 Job (Tier 1–4)** + seri Mythic Naga sudah
 ## 3. Audit Ulang Status Aset SDD v3.0: Siap vs Tersisa (Pasca-Asset Upgrade Pack)
 
 ### 3.1 ✅ A — Sudah Ada, Terverifikasi (`103/103 PASS` Blender + `0 Errors` Godot 4.7.2) & Siap Pakai Langsung
-- **Total Model 3D di `Starlight Tales\assets\models\` (`336 Model`):**
-  - **Karakter Player & Aksesoris (`34 .glb`):** 6 VRoid Chibi (`player_fighter/rogue/mage_m/f.glb`, proporsi 3-zona chibi + warna kostum per-Job), 4 Ras Fantasi berpakaian fantasi penuh (`player_elf_m/f.glb`, `player_orc_m/f.glb`, 65 bone, `1.48–1.55m`), 2 Stylized Anime Chibi orisinal (`player_vanguard_m.glb`, `player_sage_f.glb`, 60–61 bone, 16 ShapeKeys), `player_starlight_styled.glb` (135 bone, ujung dagu halus), 6 KayKit NPC + 3 rig animasi (32 anims), 4 rambut modular anime halus, & **8 aksesori 6-slot terpolishing** (`hat_cat_ears`, `hat_wizard_star`, `knight_helmet`, `crown_starlight`, `bandana_rogue`, `wing_starlight`, `wing_angel`, `cape_royal`). Seluruh 13 model karakter Player kini memiliki **12 animasi penuh** (`Idle`, `Run`, `Walk`, `Jump`, `Attack_Melee`, `Attack_Bow`, `Attack_Cast`, `Dash`, `Hit_React`, `Death`, `Victory`, `Sit_Mount`) & **4 socket terkalibrasi**.
+- **Total Model 3D di `Starlight Tales\assets\models\` (`346 Model` — `103/103 PASS` Blender + `0 Errors` Godot 4.7.2):**
+  - **Karakter Player, Rambut & Aksesoris (`32 .glb` di `characters/`):** 6 VRoid Chibi (`player_fighter/rogue/mage_m/f.glb`), 2 Elf berpakaian fantasi (`player_elf_m/f.glb`), 2 Stylized Anime Chibi orisinal (`player_vanguard_m.glb`, `player_sage_f.glb`), `player_starlight_styled.glb` (135 bone, Chibi 2.85 kepala) — seluruh **11 model Player** punya **12 animasi penuh & 4 socket**; plus 6 KayKit NPC + 3 rig (32 anims), 4 rambut modular halus, & **8 aksesoris 6-slot** (`hat_*`, `crown_starlight`, `bandana_rogue`, `wing_starlight`, `wing_angel`, `cape_royal`).
   - **NPC Kota, Hutan & Mentors (`18 .glb` di `npcs/`):**
     * **8 NPC Chibi Unik *(Non-Player Assets — `tools/build_unique_chibi_npcs.py` — 100% wajah/siluet berbeda dari karakter utama!)***: `npc_arena_captain.glb`, `npc_arcane_elder.glb` (Anime Chibi 60–61 bone, 16 ShapeKeys), `npc_town_guard.glb`, `npc_dwarf_smith.glb`, `npc_tower_wizard.glb`, `npc_hunter_master.glb`, `npc_relic_trader.glb`, & `npc_village_elder.glb` (swapped bearded elder head dari `extra heads/`) — seluruhnya punya 4 socket & 3–4 animasi (`Idle`/`Talk`/`Wave`+`Work`).
     * **6 NPC Human Chibi *(Standar VRoid Chibi 2.85 Kepala — `tools/build_human_chibi_npcs.py`)***: `npc_guild_master.glb`, `npc_governor.glb`, `npc_blacksmith.glb`, `npc_quest_receptionist.glb`, `npc_potion_merchant.glb`, & `npc_forest_guide.glb`.
@@ -117,12 +116,13 @@ Seluruh kebutuhan senjata untuk **21 Job (Tier 1–4)** + seri Mythic Naga sudah
   - **Item Drop, Tempa, Gem & Kunci (`21 .glb` di `items/`):** 11 item dasar + **10 item SDD v3.0** (`starlight_stone`, `starlight_core`, `protection_scroll`, `dungeon_key`, `monster_essence`, `gem_ruby`, `gem_sapphire`, `gem_emerald`, `gem_topaz`, `gem_diamond`).
   - **Dunia, Kota, Bioma, Crops & Interior (`179 model`):** `env_nature` (26), `env_town` (49 — termasuk props 2017 BSDF-fixed `training_dummy`, `archery_target*`, `town_bridge`, `town_well`, `town_banner_2017` + 20 bangunan RTS Lv.2–3), `env_ruins` (33 — termasuk `animated_chest`, `book_open`, `candelabrum_tall`), **`env_crops` (20 tanaman Starlight Farm)**, **`env_biomes` (28 model Autumn/Snow/Desert)**, & **`env_interior` (23 prop KayKit Dungeon 1.1)**.
 - **Logo & Ikon Resmi (`res://assets/ui/logo/` + `res://icon.png`):** `starlight_tales_logo.png` (`929×593` transparan untuk Main Menu), `starlight_tales_icon.png` (`512×512`) & `res://icon.png` (terdaftar di `project.godot`), plus banner `logo_starlight.png` (`1024×260`).
-- **Shader & VFX (`2 Shader` + `9 VFX Scene`):**
-  - `assets/materials/toon_base.gdshader` & **`weapon_enhance_aura.gdshader`** (`+1..+3` putih-biru, `+4` Biru Kristal, `+5` Ungu Astral, `+6` Emas, `+7..+10` Merah-Emas Kosmik/Pelangi).
-  - 4 VFX Phase 3 (`SlashArc`, `Projectile`, `AoERing`, `FloatingDamage`) + **5 VFX baru SDD v3.0** (`EnhanceAuraFx`, `LootBeam` 6 Rarity, `AoETelegraph`, `LevelUpFx`, `EvolutionFx`).
-- **Audio CC0 Asli (`res://assets/audio/` — Terimpor & Terhubung Penuh ke Gameplay!):**
-  - **6 BGM CC0 `.ogg` (`-14 LUFS`, stereo loop, bebas placeholder `.wav`):** `main_menu.ogg`, `town.ogg`, `forest_start.ogg`, `meadow_field.ogg`, `dungeon.ogg`, `ruins_boss.ogg` (ditambah cadangan 15+ track CC0 di `Ide Game\audio_raw\bgm_pack2\`).
-  - **24 SFX CC0 `.wav` (`16-bit PCM mono -6 dB`):** `slash`, `arrow`, `magic`, `hit`, `crit`, `coin`, `loot_legendary`, `enhance_ok`, `enhance_fail`, `anvil`, `levelup`, `potion`, `evolve`, `mount`, `ui_click`, `ui_panel`, `dash`, `footstep_grass`, `footstep_stone`, `jump`, `player_hurt`, `chest_open`, `portal_warp`, `quest_complete` — seluruhnya terhubung ke `AudioManager`, `MainMenuController`, `CharacterCreationController`, `MainController`, `PlayerController`, `SkillExecutor`, & `PauseModalController` (`0 missing`).
+- **Shader, Map 3D & VFX (`4 Shader` + `12 Scene Map` + `9 VFX Scene`):**
+  - `toon_base.gdshader`, `weapon_enhance_aura.gdshader` (`+1..+10`), `stylized_water.gdshader`, & `terrain_road_blend.gdshader`.
+  - **12 Scene Map (`scenes/maps/*.tscn`):** 6 Zona Utama (`StarlightForest`, `SunnyHarbor`, `SunnyMeadow`, `ShroomForest`, `StarlightRuins`, `AstralSanctum`), 3 Bioma Ekspansi (`SuncoastOasis`, `AmberGrove`, `FrostpeakPass`), & 3 Instanced Dungeon (`SlimeCavern`, `ViperCrypt`, `CelestialCitadel`).
+  - **9 VFX Scene (`scenes/vfx/`):** `SlashArc`, `Projectile`, `AoERing`, `FloatingDamage`, `EnhanceAuraFx`, `LootBeam` (6 Rarity), `AoETelegraph`, `LevelUpFx`, & `EvolutionFx`.
+- **Audio CC0 Asli (`res://assets/audio/` — `58 File` Terimpor & Terhubung Penuh ke Gameplay!):**
+  - **25 Track BGM CC0 (`.ogg`/`.mp3`, loop per zona):** `main_menu.mp3/ogg`, `char_create.ogg`, 3 Town/Guild (`town`, `town_guild`, `town_happy`), 13 Forest/Meadow/Bioma/Night (`forest_start`, `forest_happy`, `forest_deep`, `meadow`, `meadow_field`, `field`, `shroom_forest`, `autumn_grove`, `desert_oasis`, `snow_peak`, `starlight_night`, `astral_sanctum`), 4 Dungeon (`dungeon`, `dungeon_battle`, `dungeon_crypt`, `dungeon_citadel`), `starlight_tower.mp3`, & 2 Boss (`ruins_boss`, `world_boss`).
+  - **33 SFX CC0 (`.wav`/`.ogg`):** `slash`, `arrow`, `magic`, `magic_cast`, `hit`, `crit`, `coin`, `loot_legendary`, `enhance_ok`, `enhance_fail`, `anvil`, `equip`, `levelup`, `potion`, `evolve`, `mount`, `ui_click`, `ui_panel`, `dash`, `footstep`, `footstep_grass`, `footstep_stone`, `jump`, `player_hurt`, `door`, `chest_open`, `portal_warp`, `quest_complete`, `monster_slime`, `monster_beast`, `monster_ogre` — terhubung penuh ke `AudioManager` (`0 missing`).
 
 ### 3.2 🔧 B — Tersisa untuk Tahap Poles Phase 7 & Ekspansi (Non-Blocker untuk Phase 4–6)
 1. **UI 2D & Ikon Figma (`res://assets/ui/` — Phase 7):** 12 frame Figma (`StarlightTales_UI`), 21 ikon Job, 45+ ikon Skill, ikon 11-slot Equipment/Costume, ikon Gem/Material Tempa, & ikon Rarity frame *(Phase 2–6 aman memakai `StyleBoxFlat` pastel)*.

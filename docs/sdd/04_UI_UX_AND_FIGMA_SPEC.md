@@ -40,12 +40,12 @@ Dokumen ini menjadi acuan desain visual di **Figma** (`C:\Users\ADMIN\AppData\Lo
 Buat 1 file Figma bernama `StarlightTales_UI` dengan **12 frame** ukuran `1280×720` (plus halaman `Components` untuk 9-slice, bingkai 6 Rarity, & icon):
 
 1. **Frame 01 — `Screen_MainMenu`:** Layar utama saat masuk game (menggunakan logo resmi **`res://assets/ui/logo/starlight_tales_logo.png`** `929×593` transparan — bulan sabit emas, kristal bintang biru bersayap, tipografi emas *STARLIGHT* & pita biru *TALES* — tombol **Lanjutkan / Load** + kartu preview save jika ada, **Mulai Baru**, **Store**, **Pengaturan**, **Keluar** di atas latar 3D hidup).
-2. **Frame 02 — `Screen_CharacterCreation`:** Layar pembuatan karakter 3D multi-langkah (**Gender → 4 Preset Cowok / 4 Preset Cewek [Human/Elf/Orc/Anime] → Edit Rambut/Mata/Kulit/Set Kostum → Pilih Base Job Lv. 1** + pedestal putar `360°`).
+2. **Frame 02 — `Screen_CharacterCreation`:** Layar pembuatan karakter 3D multi-langkah (**Gender → 7 Preset Karakter [Human / Elf / Anime; Orc sebagai NPC] → Edit Rambut/Mata/Kulit/Set Kostum/Aksesoris → Pilih Base Job Lv. 1** + pedestal putar `360°`).
 3. **Frame 03 — `HUD_OpenField`:** Overlay layar gameplay *real-time* (Player Status, Pet/Mount, Target/Boss Bar, World Boss Banner, Minimap + Quest Tracker, Hotbar 6 Skill + Potion + AUTO, Combat Log).
 4. **Frame 04 — `Modal_Stats_Equipment_Costume`:** Panel alokasi 4 stat (`STR/AGI/INT/VIT`), **Paperdoll 11-Slot Combat Gear** (`weapon`, `offhand`, `head`, `top`, `bottom`, `gloves`, `boots`, `back`, `ring`, `necklace`, `earring`) + **Tab 2: 6-Slot Fashion Costume Set** (menampilkan status Set Bonus `2/4/6-Pc`), lencana **Guild Rank**, **Title**, & tas item (dengan warna bingkai 6 Rarity).
 5. **Frame 05 — `Modal_JobTree`:** Pohon Job **4-Tier (21 node: Lv.1 → Lv.20 → Lv.50 → Lv.80)**, panel *preview* job terpilih, angka bonus stat, kotak **Passive Trait**, preview skill & Skill Loadout 6-slot, tombol `ADVANCE JOB` & `RESET BRANCH`.
-6. **Frame 06 — `Modal_PetSanctuary`:** Panel Pet aktif (4 Garis Pet Universal termasuk `Starlight Puglin`, Lv. 1–100, Affinity, Hunger, `FEED`, `HATCH EGG`, `EVOLVE`, jalur Mount Stage 2/3).
-7. **Frame 07 — `Modal_Npc_Guild_Gov_Shop`:** Dialog box NPC + **Papan Quest Guild** (*Guild Rank E–S*) + **Loket Misi Pemerintah** (*Gelar, Izin Zona & Progres Upgrade Kota*) + Toko Potion/Pet.
+6. **Frame 06 — `Modal_PetSanctuary`:** Panel Pet aktif (**4 Garis Pet Universal**: `Starlight Bird`, `Starlight Pegasus`, `Moon Wing`, `Luna Drake`, Lv. 1–100, Affinity, Hunger, `FEED`, `HATCH EGG`, `EVOLVE`, jalur Mount Stage 2/3).
+7. **Frame 07 — `Modal_Npc_Guild_Gov_Shop`:** Dialog box NPC + **Papan 50 Quest (Tab `Main` / `Side` / `Daily`)** — Balai Guild (*Guild Rank E–S* & Bounty Elite) + Loket Misi Pemerintah (*Gelar, Izin Zona & Progres Upgrade Kota*) + Toko Potion/Pet.
 8. **Frame 08 — `Modals_Settings_Store_Pause`:** Overlay **Pengaturan**, **Starlight Store** (Kosmetik, Kostum Set, Pet Skin, Bundle), dan **Pause Menu (`Esc`)**.
 9. **Frame 09 — `Modal_Blacksmith_Enhance` *(SDD v3.0)*:** Panel **Tempa Senjata & Armor (`+1` s/d `+7`/`+10`)** dengan preview 3D aura menyala (*Blue / Violet / Gold / Celestial*), slot `Starlight Stone` + toggle `Blessed Protection Scroll`, persentase sukses, **Tab Gem Socket (1–3 slot)**, **Tab Dismantle/Salvage**, & **Tab Transmog**.
 10. **Frame 10 — `Modal_Crafting_Cooking_Farm` *(SDD v3.0)*:** Panel resep **Blacksmith Craft (Epic/Legendary)**, **Cooking Buff Food & Gourmet Pet Food**, **Alchemy**, & status kebun **Starlight Farm**.
@@ -111,7 +111,7 @@ Layout 3 kolom responsif:
 ### 4.5 `SettingsModal.tscn`, `StoreModal.tscn` & `QuestBoardModal.tscn`
 - **SettingsModal:** Tab/bagian *Audio* (Slider Master/BGM/SFX), *Display* (Toggle Fullscreen, Dropdown Resolusi, VSync), *Graphics* (Shadows, Glow), *Controls* (Sensitivitas Kamera) + tombol **Simpan & Tutup** (langsung diterapkan dan disimpan ke `user://starlight_settings.json`).
 - **StoreModal:** Header menampilkan saldo **Gold** & **Starlight Coins**; 3 tab (*Kosmetik & Topi*, *Skin Pet*, *Item Bundle*), grid kartu barang lengkap dengan preview, harga, status `Dimiliki / Dipakai`, dan tombol **Beli** / **Pakai**.
-- **QuestBoardModal:** Dipakai baik oleh **Balai Guild** (tema papan kayu + emblem pedang, tampilkan **Guild Rank E–S** & tab *Quest Utama / Kontrak Harian*) maupun **Kantor Pemerintah** (tema bingkai biru-emas resmi, tampilkan **Gelar Warga** & tab *Misi Resmi / Patroli Harian*) lengkap dengan tombol **Ambil Quest** dan **Klaim Hadiah**.
+- **QuestBoardModal:** Menampilkan **3 Tab (`Main` / `Side` / `Daily`)** untuk 50 Quest Lv. 1–100; dipakai baik oleh **Balai Guild** (tema papan kayu + emblem pedang, tampilkan **Guild Rank E–S** & kontrak berburu/Bounty Elite) maupun **Kantor Pemerintah** (tema bingkai biru-emas resmi, tampilkan **Gelar Warga** & misi logistik/patroli) lengkap dengan tombol **Ambil Quest** dan **Klaim Hadiah**.
 
 ---
 

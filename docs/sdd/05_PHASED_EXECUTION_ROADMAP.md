@@ -117,7 +117,7 @@ Di sesi mana pun (termasuk sesi baru), user cukup mengetik:
 - **Tujuan:** Mengimplementasikan sistem Pet **universal untuk seluruh 21 Job** lengkap dengan *Auto-Loot*, *Feeding*, *Evolution* (Lv. 1–100), dan **Tunggangan (*Mount*)** mulai Stage 2 (Lv. 25+).
 - **Tugas:**
   1. Bangun `Pet.tscn` & `PetAI.gd` (Follow Player, `SEEK_LOOT` otomatis dalam radius 12m, `CAST_SKILL` otomatis tiap 10s saat combat, dan state `MOUNTED`). Pastikan tidak ada pembatasan Job.
-  2. Implementasikan sistem **Pet Egg** (beli di *Pet Shop* atau drop monster) → menetaskan via tombol `HATCH EGG` menjadi salah satu dari 3 Pet (`Pudding Slime`, `Moon Wing`, `Luna Drake`).
+  2. Implementasikan sistem **Pet Egg** (beli di *Pet Shop*, hadiah Quest, atau drop monster) → menetaskan via tombol `HATCH EGG` menjadi salah satu dari **4 Pet Universal** (`Starlight Bird`, `Starlight Pegasus`, `Moon Wing`, `Luna Drake`).
   3. Implementasikan sistem **Hunger**, **Affinity**, **Feed** (memakai `Apple/Carrot/Berries/Pumpkin` dari tas), bonus passive `+20%` saat `Affinity >= 80%`, serta kalkulasi kontribusi Passive Buff ke `StatCalculator.gd`.
   4. Implementasikan **Pet Leveling** (`50%` EXP monster, max Lv. 100) dan **3-Stage Visual Evolution** (Lv. 1 → **Lv. 25** → **Lv. 60** + *Starlight Aura* Lv. 90) beserta efek partikel evolusi.
   5. Implementasikan **`MountController.gd`** (`M` / tombol HUD): naik/turun Pet untuk Stage 2 (`+45% Move Speed`) & Stage 3 (`+75% Move Speed` + efek hover/bounce), dudukkan `Player` di `MountSeatSocket` (`Sit_Mount`), jaga Auto-Loot & Passive Buff tetap aktif, serta **Quick Dismount** otomatis saat pemain menekan tombol serang/skill.
@@ -130,8 +130,8 @@ Di sesi mana pun (termasuk sesi baru), user cukup mengetik:
 - **Baca Sebelum Eksekusi:** `03_ASSET_AND_TOOL_PIPELINE.md` (Bagian 5–6), `04_UI_UX_AND_FIGMA_SPEC.md`, `01_GAME_DESIGN_AND_SYSTEMS.md` (Bagian 6.3).
 - **Tujuan:** Poles visual UI dari Figma, pasang audio dari Audacity, sempurnakan pertarungan Boss `Starlight Dragon`, lakukan QA menyeluruh, dan ekspor build Windows `.exe`.
 - **Tugas:**
-  1. **Figma UI Polish:** Siapkan/ekspor aset PNG UI untuk seluruh 8 frame Figma (`MainMenu`, `CharacterCreation`, `HUD`, `JobTree`, `Pet`, `Settings`, `Store`, `Shop`) ke `res://assets/ui/` dan terapkan pada Godot `Theme` (`StarlightTheme.tres`).
-  2. **Audacity Audio:** Siapkan 4 BGM `.ogg` (loop — termasuk musik ceria untuk Main Menu & `SunnyHarbor`) dan 8+ SFX `.wav` ter-normalize, lalu hubungkan ke `AudioManager.gd`.
+  1. **Figma UI Polish:** Siapkan/ekspor aset PNG UI untuk seluruh **12 frame Figma** (`MainMenu`, `CharacterCreation`, `HUD`, `Stats/Equip`, `JobTree`, `Pet`, `Quest/Shop`, `Settings/Store/Pause`, `Blacksmith`, `Craft/Farm`, `Warehouse`, `Dungeon/Tower/Codex`) ke `res://assets/ui/` dan terapkan pada Godot `Theme` (`StarlightTheme.tres`).
+  2. **Audio QA:** Seluruh **58 file audio CC0 asli (`25 BGM` + `33 SFX`)** sudah terpasang di `assets/audio/` & terhubung ke `AudioManager.gd`; lakukan penyetelan akhir volume lintas-map & boss crossfade.
   3. **Boss Polish (`BossAI.gd` + `AoETelegraph.tscn`):** Pastikan *King Slime*, *Alpha Viper*, *Starlight Drake (Lv.80)*, dan Final Boss *Celestial Starlight Dragon (Lv.100)* memunculkan Boss HP Bar atas-tengah, lingkaran AoE merah `1.8s` sebelum menghantam, dan drop `Luna Drake Egg` + bonus `Starlight Coins` untuk Store.
   4. **End-to-End Save/Load & Settings QA:** Uji alur penuh dari `MainMenu` (**Starlight Tales**) → `CharacterCreation` → prolog `StarlightForest` → pindah ke `SunnyHarbor` (ambil Guild & Government Quest) → grinding hingga Lv. 100 → naik Job hingga Tier 4 → evolusi pet → beli kosmetik di `Store` → ubah `Settings` → tutup game → buka ulang & klik `Lanjutkan (Load)`.
   5. **Release Export:** Ekspor build Windows 64-bit (`builds/StarlightTales.exe`) menggunakan Godot 4.7.2, pastikan berjalan stabil di luar editor, lalu commit & buat git tag `v0.1.0-mvp`.
@@ -139,14 +139,14 @@ Di sesi mana pun (termasuk sesi baru), user cukup mengetik:
 
 ---
 
-## Phase 8 — Multi-Race (`Human / Elf / Orc`), 8 Preset Karakter Cowok/Cewek & Pet ke-4 (`Starlight Puglin`)
-- **Baca Sebelum Eksekusi:** `01_GAME_DESIGN_AND_SYSTEMS.md` (Bagian 1.1 & 8.1), `03_ASSET_AND_TOOL_PIPELINE.md` (Bagian 3.2).
-- **Tujuan:** Menghidupkan seluruh 15 karakter humanoid lokal menjadi sistem **Multi-Preset Karakter & 3 Ras** (4 Cowok + 4 Cewek) serta mengaktifkan monster `Imp`/`Puglin` dan **Pet Universal ke-4 (`Starlight Puglin`)**.
+## Phase 8 — Multi-Preset Karakter (Human / Elf / Anime), 6-Slot Modular Costume Set & Save v2
+- **Baca Sebelum Eksekusi:** `01_GAME_DESIGN_AND_SYSTEMS.md` (Bagian 1.1 & 8.1), `03_ASSET_AND_TOOL_PIPELINE.md` (Bagian 2–3).
+- **Tujuan:** Menghubungkan seluruh **11 model Player (7 Preset Cowok/Cewek)** & **8 aksesoris 6-slot** yang asetnya sudah 100% terverifikasi (`12 animasi + 4 socket`) ke sistem Bonus Ras, Set Bonus Kostum `2/4/6-Pc`, & migrasi Save v2 (sementara `Orc` bertugas sebagai NPC dan **4 Pet Lucu** `Bird/Pegasus/Bat/Dragon` sudah aktif penuh di Data Layer).
 - **Tugas:**
-  1. Jalankan script Blender CLI untuk menambah 7 animasi & 4 socket pada `Elf_Female/Male` & `Orc_Female/Male` (65 bone) serta *chibify* 2.85 kepala + **recolor palet orisinal** + 7 animasi & 4 socket untuk `stark.blend` (*Crimson Vanguard*) & `frieren model.blend` (*Silver Sage*) + polesan dagu/animasi opsional `player_starlight_styled.glb`.
-  2. Tambah animasi 55-bone untuk `imp.glb` & `puglin.glb`, bangun `pet_puglin_t1..t3.glb` (+`MountSeatSocket`), lalu tambahkan `.tres` ke `res://data/pets/` & `res://data/monsters/`.
-  3. Perbarui `CharacterCreation.tscn` & `CharacterAppearanceApplier.gd` mendukung alur lengkap **Gender → 4 Preset Cowok / 4 Preset Cewek + Bonus Ras → Edit Rambut/Wajah/Set Kostum → Pilih Base Job**.
-- **Definition of Done:** 8 Preset Karakter (Cowok/Cewek), 3 Ras, 6-Slot Costume Set, & Pet ke-4 `Starlight Puglin` berfungsi penuh + save lama v1 bermigrasi mulus ke v2 (`0 errors`); commit `phase-8: add 3 races, 8 character presets, modular costume sets, and 4th pet Puglin`.
+  1. Verifikasi seluruh 7 Preset Player (`Kael`, `Lyra`, `Crimson Vanguard`, `Silver Sage`, `Starlight Elf M/F`, `Awakened Hero`) & pasif bonus ras masing-masing di `CharacterCreation.tscn` & `StatCalculator.gd`.
+  2. Implementasikan `CostumeSetData.gd` + 6-Slot Costume Set override (`top`, `bottom`, `gloves`, `boots`, `head`, `back`) dengan Set Bonus `2/4/6-Pc`.
+  3. Tambahkan migrasi Save Schema v1 → v2 di `SaveManager.gd` tanpa merusak save lama.
+- **Definition of Done:** Seluruh 7 Preset Player, Bonus Ras, & 6-Slot Costume Set berfungsi penuh + save v1 bermigrasi mulus ke v2 (`0 errors`); commit `phase-8: activate racial bonuses, 6-slot modular costume sets, and save schema v2`.
 
 ---
 
