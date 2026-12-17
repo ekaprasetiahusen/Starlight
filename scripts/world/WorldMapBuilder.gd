@@ -330,6 +330,20 @@ static func _build_contoured_terrain(zone: WorldZoneScene, cfg: Dictionary) -> v
 
 	var water_cfg: Dictionary = cfg.get("water", {})
 	var roads: Array = cfg["roads"]
+	var paved_pads: Array[Dictionary] = []
+	if bool(cfg.get("auto_pave_buildings", false)):
+		for item: Dictionary in cfg.get("props", []):
+			if float(item.get("y_off", 0.0)) > 0.5:
+				continue
+			var pth: String = String(item.get("path", ""))
+			if pth.contains("Port_") or pth.contains("Dock_") or pth.contains("Barrel") or pth.contains("Crate") or pth.contains("archery_target"):
+				continue
+			var p2: Vector2 = item["xz"] as Vector2
+			# Keep inner Starlight Farm soil lush green for crops
+			if p2.x > 29.0 and p2.x < 49.0 and p2.y > 15.0 and p2.y < 31.0:
+				continue
+			var rad: float = 5.4 if (pth.contains("Market_") or pth.contains("Barracks_") or pth.contains("TownCenter_") or pth.contains("Windmill_")) else 4.4
+			paved_pads.append({"xz": p2, "r": rad})
 
 	for gz: int in range(row_stride):
 		var z: float = -half + float(gz) * step
@@ -341,7 +355,11 @@ static func _build_contoured_terrain(zone: WorldZoneScene, cfg: Dictionary) -> v
 
 			# Smooth wide-feathered vertex color channels (eliminates all hard diagonal lines!)
 			var rd: float = _dist_to_polylines(x, z, roads)
-			var road_m: float = 1.0 - smoothstep(-0.8, 3.6, rd)
+			for pad: Dictionary in paved_pads:
+				var d_pad: float = Vector2(x, z).distance_to(pad["xz"] as Vector2) - float(pad["r"])
+				if d_pad < rd:
+					rd = d_pad
+			var road_m: float = 1.0 - smoothstep(-0.8, 3.0, rd)
 			var hill_m: float = clampf(h / 3.4, 0.0, 1.0)
 			var bank_m: float = 0.0
 			if not water_cfg.is_empty():
@@ -1279,8 +1297,8 @@ static func _polish_sunny_harbor(zone: WorldZoneScene, cfg: Dictionary) -> void:
 	var bush_ex: Dictionary = _extract_mesh_and_xform("res://assets/models/env_nature/bush_2.glb")
 	var flw_ex: Dictionary = _extract_mesh_and_xform("res://assets/models/env_nature/flowers.glb")
 	var park_tree_pts: Array[Vector2] = [
-		# Around Central Plaza corners & Garden Pockets
-		Vector2(-14, -12), Vector2(14, -12), Vector2(-13, 18), Vector2(13, 18),
+		# Around South Plaza corners (keeping North Guild & Government staircases 100% open & unobstructed!)
+		Vector2(-12, 17), Vector2(12, 17),
 		# North Civic District outer gardens (keeping elevated terraces clear!)
 		Vector2(-31, -30), Vector2(31, -30), Vector2(-24, -52), Vector2(24, -52),
 		Vector2(-54, -48), Vector2(54, -48), Vector2(-54, -22), Vector2(54, -22),
@@ -1448,45 +1466,103 @@ static func _build_civic_terrace_with_stairs(
 	tc_mi.position = Vector3(0.0, height + 0.025, hd * 0.42)
 	root.add_child(tc_mi)
 
-	# 2) Perimeter Low Stone Balustrades & Corner Lantern Pillars (leaving openings for Front & Side Stairs!)
-	var rail_h: float = 0.85
+	# 2) Fortified Courtyard Castle/Guild Walls, Battlements, Corner Watchtowers & Arch Gateways!
+	var roof_mat: StandardMaterial3D = StandardMaterial3D.new()
+	roof_mat.albedo_color = carpet_col
+	roof_mat.roughness = 0.52
+
+	var wall_h: float = 3.6
+	var low_rail_h: float = 1.05
 	var front_stair_w: float = 6.8
 	var side_stair_w: float = 4.4
+	var merlon_m: BoxMesh = BoxMesh.new(); merlon_m.size = Vector3(1.15, 0.72, 0.72); merlon_m.material = floor_mat
 
-	# Back (North) full rail
-	var back_r: BoxMesh = BoxMesh.new(); back_r.size = Vector3(plat_size.x, rail_h, 0.42); back_r.material = trim_mat
-	var back_mi: MeshInstance3D = MeshInstance3D.new(); back_mi.mesh = back_r; back_mi.position = Vector3(0.0, height + rail_h * 0.5, -hd + 0.2); root.add_child(back_mi)
+	# Helper to place crenellated castle/guild wall segment
+	var add_crenellated_wall := func(w_pos: Vector3, w_len: float, w_h: float, is_z_axis: bool) -> void:
+		var wm: BoxMesh = BoxMesh.new()
+		wm.size = Vector3(0.85, w_h, w_len) if is_z_axis else Vector3(w_len, w_h, 0.85)
+		wm.material = stone_mat
+		var wmi: MeshInstance3D = MeshInstance3D.new()
+		wmi.mesh = wm
+		wmi.position = w_pos + Vector3(0.0, w_h * 0.5, 0.0)
+		root.add_child(wmi)
 
-	# Front (South) split rails left & right of wide front staircase
+		var cm: BoxMesh = BoxMesh.new()
+		cm.size = Vector3(1.10, 0.30, w_len + 0.12) if is_z_axis else Vector3(w_len + 0.12, 0.30, 1.10)
+		cm.material = trim_mat
+		var cmi: MeshInstance3D = MeshInstance3D.new()
+		cmi.mesh = cm
+		cmi.position = w_pos + Vector3(0.0, w_h + 0.15, 0.0)
+		root.add_child(cmi)
+
+		var m_cnt: int = maxi(2, int(floor(w_len / 2.2)))
+		for mi_i: int in range(m_cnt):
+			var off: float = -w_len * 0.5 + (float(mi_i) + 0.5) * (w_len / float(m_cnt))
+			var mm_mi: MeshInstance3D = MeshInstance3D.new()
+			mm_mi.mesh = merlon_m
+			mm_mi.rotation.y = PI * 0.5 if is_z_axis else 0.0
+			mm_mi.position = w_pos + (Vector3(0.0, w_h + 0.62, off) if is_z_axis else Vector3(off, w_h + 0.62, 0.0))
+			root.add_child(mm_mi)
+
+	# Tall fortified castle wall along Back (North) & Outer flank of Guild / Government Castle!
+	add_crenellated_wall.call(Vector3(0.0, height, -hd + 0.42), plat_size.x, wall_h, false)
+	var outer_x: float = -inner_side_sign * (hw - 0.42)
+	add_crenellated_wall.call(Vector3(outer_x, height, 0.0), plat_size.y, wall_h, true)
+
+	# Medium fortified crenellated parapet walls along Front (South) & Inner Boulevard side (flanking stairs!)
 	var front_wing: float = (plat_size.x - front_stair_w) * 0.5
-	var fw_m: BoxMesh = BoxMesh.new(); fw_m.size = Vector3(front_wing, rail_h, 0.42); fw_m.material = trim_mat
 	for sx: float in [-1.0, 1.0]:
-		var fmi: MeshInstance3D = MeshInstance3D.new(); fmi.mesh = fw_m
-		fmi.position = Vector3(sx * (front_stair_w * 0.5 + front_wing * 0.5), height + rail_h * 0.5, hd - 0.2)
-		root.add_child(fmi)
+		add_crenellated_wall.call(Vector3(sx * (front_stair_w * 0.5 + front_wing * 0.5), height, hd - 0.42), front_wing, 2.0, false)
 
-	# Outer side full rail + Inner side split rails around Boulevard side staircase
-	var outer_x: float = -inner_side_sign * (hw - 0.2)
-	var inner_x: float = inner_side_sign * (hw - 0.2)
-	var full_side_m: BoxMesh = BoxMesh.new(); full_side_m.size = Vector3(0.42, rail_h, plat_size.y); full_side_m.material = trim_mat
-	var os_mi: MeshInstance3D = MeshInstance3D.new(); os_mi.mesh = full_side_m; os_mi.position = Vector3(outer_x, height + rail_h * 0.5, 0.0); root.add_child(os_mi)
-
+	var inner_x: float = inner_side_sign * (hw - 0.42)
 	var side_wing_n: float = (plat_size.y * 0.5) - 0.5
 	var side_wing_s: float = (plat_size.y * 0.5) - side_stair_w + 0.5
-	var sw1_m: BoxMesh = BoxMesh.new(); sw1_m.size = Vector3(0.42, rail_h, side_wing_n); sw1_m.material = trim_mat
-	var sw1_mi: MeshInstance3D = MeshInstance3D.new(); sw1_mi.mesh = sw1_m; sw1_mi.position = Vector3(inner_x, height + rail_h * 0.5, -hd + side_wing_n * 0.5); root.add_child(sw1_mi)
-	var sw2_m: BoxMesh = BoxMesh.new(); sw2_m.size = Vector3(0.42, rail_h, side_wing_s); sw2_m.material = trim_mat
-	var sw2_mi: MeshInstance3D = MeshInstance3D.new(); sw2_mi.mesh = sw2_m; sw2_mi.position = Vector3(inner_x, height + rail_h * 0.5, hd - side_wing_s * 0.5); root.add_child(sw2_mi)
+	add_crenellated_wall.call(Vector3(inner_x, height, -hd + side_wing_n * 0.5), side_wing_n, 2.4, true)
+	add_crenellated_wall.call(Vector3(inner_x, height, hd - side_wing_s * 0.5), side_wing_s, 1.8, true)
 
-	# Helper to place glowing royal stone lantern pillar
+	# 4 Mini Castle Corner Towers (tall conical-roofed turrets at rear corners + battlemented gate turrets at front corners!)
+	var turret_m: CylinderMesh = CylinderMesh.new(); turret_m.radial_segments = 14; turret_m.top_radius = 1.35; turret_m.bottom_radius = 1.55; turret_m.height = 5.6; turret_m.material = stone_mat
+	var turret_rim: CylinderMesh = CylinderMesh.new(); turret_rim.radial_segments = 14; turret_rim.top_radius = 1.65; turret_rim.bottom_radius = 1.45; turret_rim.height = 0.55; turret_rim.material = trim_mat
+	var turret_roof: CylinderMesh = CylinderMesh.new(); turret_roof.radial_segments = 14; turret_roof.top_radius = 0.12; turret_roof.bottom_radius = 1.90; turret_roof.height = 2.8; turret_roof.material = roof_mat
+	var turret_fin: SphereMesh = SphereMesh.new(); turret_fin.radius = 0.28; turret_fin.height = 0.56; turret_fin.material = gold_mat
+
+	for c_pos: Vector3 in [Vector3(-hw + 0.3, height, -hd + 0.3), Vector3(hw - 0.3, height, -hd + 0.3), Vector3(outer_x, height, hd - 0.3)]:
+		var tm: MeshInstance3D = MeshInstance3D.new(); tm.mesh = turret_m; tm.position = c_pos + Vector3(0.0, 2.8, 0.0); root.add_child(tm)
+		var tr: MeshInstance3D = MeshInstance3D.new(); tr.mesh = turret_rim; tr.position = c_pos + Vector3(0.0, 5.5, 0.0); root.add_child(tr)
+		var tf: MeshInstance3D = MeshInstance3D.new(); tf.mesh = turret_roof; tf.position = c_pos + Vector3(0.0, 7.1, 0.0); root.add_child(tf)
+		var tn: MeshInstance3D = MeshInstance3D.new(); tn.mesh = turret_fin; tn.position = c_pos + Vector3(0.0, 8.6, 0.0); root.add_child(tn)
+
+	# Grand Entry Stone Archway framing the Top of the Royal Staircase!
+	var gate_col_m: BoxMesh = BoxMesh.new(); gate_col_m.size = Vector3(1.15, 4.4, 1.15); gate_col_m.material = stone_mat
+	var gate_cap_m: BoxMesh = BoxMesh.new(); gate_cap_m.size = Vector3(1.45, 0.35, 1.45); gate_cap_m.material = gold_mat
+	for sx: float in [-1.0, 1.0]:
+		var gcol: MeshInstance3D = MeshInstance3D.new(); gcol.mesh = gate_col_m
+		gcol.position = Vector3(sx * (front_stair_w * 0.5 + 0.35), height + 2.2, hd - 0.35)
+		root.add_child(gcol)
+		var gcap: MeshInstance3D = MeshInstance3D.new(); gcap.mesh = gate_cap_m
+		gcap.position = Vector3(sx * (front_stair_w * 0.5 + 0.35), height + 4.5, hd - 0.35)
+		root.add_child(gcap)
+	var lintel_m: BoxMesh = BoxMesh.new(); lintel_m.size = Vector3(front_stair_w + 2.2, 0.85, 1.20); lintel_m.material = stone_mat
+	var lintel_mi: MeshInstance3D = MeshInstance3D.new(); lintel_mi.mesh = lintel_m
+	lintel_mi.position = Vector3(0.0, height + 4.85, hd - 0.35)
+	root.add_child(lintel_mi)
+	var crest_m: BoxMesh = BoxMesh.new(); crest_m.size = Vector3(2.2, 1.15, 1.32); crest_m.material = roof_mat
+	var crest_mi: MeshInstance3D = MeshInstance3D.new(); crest_mi.mesh = crest_m
+	crest_mi.position = Vector3(0.0, height + 5.15, hd - 0.35)
+	root.add_child(crest_mi)
+	var crest_emblem: SphereMesh = SphereMesh.new(); crest_emblem.radius = 0.42; crest_emblem.height = 0.84; crest_emblem.material = gold_mat
+	var emb_mi: MeshInstance3D = MeshInstance3D.new(); emb_mi.mesh = crest_emblem
+	emb_mi.position = Vector3(0.0, height + 5.85, hd - 0.35)
+	root.add_child(emb_mi)
+
+	# Glowing royal stone lantern pillars at inner corner & foot of the grand staircase
 	var pil_m: CylinderMesh = CylinderMesh.new(); pil_m.top_radius = 0.34; pil_m.bottom_radius = 0.42; pil_m.height = 1.55; pil_m.material = stone_mat
 	var cap_m: CylinderMesh = CylinderMesh.new(); cap_m.top_radius = 0.46; cap_m.bottom_radius = 0.46; cap_m.height = 0.18; cap_m.material = gold_mat
 	var orb_m: SphereMesh = SphereMesh.new(); orb_m.radius = 0.28; orb_m.height = 0.50; orb_m.material = glow_mat
 	var pillar_spots: Array[Vector3] = [
-		Vector3(-hw + 0.2, height, -hd + 0.2), Vector3(hw - 0.2, height, -hd + 0.2),
-		Vector3(-hw + 0.2, height, hd - 0.2),  Vector3(hw - 0.2, height, hd - 0.2),
-		Vector3(-front_stair_w * 0.5 - 0.25, height, hd - 0.1), Vector3(front_stair_w * 0.5 + 0.25, height, hd - 0.1),
-		Vector3(-front_stair_w * 0.5 - 0.25, 0.0, hd + 5.8),    Vector3(front_stair_w * 0.5 + 0.25, 0.0, hd + 5.8),
+		Vector3(inner_x, height, hd - 0.3),
+		Vector3(-front_stair_w * 0.5 - 0.25, 0.0, hd + 5.8),
+		Vector3(front_stair_w * 0.5 + 0.25, 0.0, hd + 5.8),
 	]
 	for pspot: Vector3 in pillar_spots:
 		var pm_mi: MeshInstance3D = MeshInstance3D.new(); pm_mi.mesh = pil_m; pm_mi.position = pspot + Vector3(0.0, 0.77, 0.0); root.add_child(pm_mi)
@@ -1581,7 +1657,7 @@ static func _build_civic_terrace_with_stairs(
 
 
 static func _cfg_sunny_harbor() -> Dictionary:
-	# 160x160m Grand Cozy Chibi Coastal Harbor Town: organic cobblestone plaza + 4 avenues + seaside promenade + 5 lively districts
+	# 160x160m Grand Cozy Chibi Coastal Harbor Town: FULL cobblestone street network connecting EVERY building & courtyard!
 	var ns_ave: PackedVector2Array = PackedVector2Array([Vector2(0, 44), Vector2(0, 22), Vector2(0, 0), Vector2(0, -24), Vector2(0, -60)])
 	var ew_ave: PackedVector2Array = PackedVector2Array([Vector2(-60, 0), Vector2(-26, 0), Vector2(0, 0), Vector2(26, 0), Vector2(60, 0)])
 	var ring: PackedVector2Array = PackedVector2Array([
@@ -1589,10 +1665,41 @@ static func _cfg_sunny_harbor() -> Dictionary:
 		Vector2(0, 18), Vector2(-13, 13), Vector2(-18, 0), Vector2(-13, -13), Vector2(0, -18)
 	])
 	var promenade: PackedVector2Array = PackedVector2Array([
-		Vector2(-48, 36), Vector2(-24, 38), Vector2(0, 39), Vector2(24, 38), Vector2(48, 36)
+		Vector2(-52, 37), Vector2(-24, 38), Vector2(0, 39), Vector2(24, 38), Vector2(52, 37)
+	])
+	# District side streets connecting EVERY house, market stall, guild terrace, castle, windmill & warehouse!
+	var civic_front_ave: PackedVector2Array = PackedVector2Array([
+		Vector2(-48, -14), Vector2(-34, -15), Vector2(-17.5, -16), Vector2(0, -18),
+		Vector2(17.5, -16), Vector2(34, -15), Vector2(48, -14)
+	])
+	var north_outer_lane: PackedVector2Array = PackedVector2Array([
+		Vector2(-46, -44), Vector2(-34, -49), Vector2(-17, -49), Vector2(0, -49),
+		Vector2(17, -49), Vector2(34, -49), Vector2(46, -44)
+	])
+	var west_street_n: PackedVector2Array = PackedVector2Array([
+		Vector2(-46, -44), Vector2(-46, -28), Vector2(-38, -20), Vector2(-34, -10), Vector2(-34, 0)
+	])
+	var west_street_s: PackedVector2Array = PackedVector2Array([
+		Vector2(-24, 0), Vector2(-26, 12), Vector2(-24, 24), Vector2(-14, 24), Vector2(0, 24)
+	])
+	var west_outer_s: PackedVector2Array = PackedVector2Array([
+		Vector2(-48, 0), Vector2(-46, 12), Vector2(-44, 24), Vector2(-38, 34), Vector2(-24, 38)
+	])
+	var east_street_n: PackedVector2Array = PackedVector2Array([
+		Vector2(46, -44), Vector2(46, -28), Vector2(38, -18), Vector2(34, -10), Vector2(34, 0)
+	])
+	var east_street_s: PackedVector2Array = PackedVector2Array([
+		Vector2(20, 0), Vector2(21, 14), Vector2(18, 25), Vector2(22, 36), Vector2(0, 24)
+	])
+	var east_outer_s: PackedVector2Array = PackedVector2Array([
+		Vector2(50, 0), Vector2(52, 12), Vector2(53, 24), Vector2(50, 35), Vector2(30, 37)
+	])
+	var farm_gate_spur: PackedVector2Array = PackedVector2Array([
+		Vector2(20, 23), Vector2(27, 23)
 	])
 	return {
 		"size": 160.0, "seed": 2002, "hill_amp": 1.2, "rim_height": 4.0,
+		"auto_pave_buildings": true,
 		"custom_bounds": {"min_x": -60.0, "max_x": 60.0, "min_z": -60.0, "max_z": 43.2},
 		"spawns": {"default": Vector3(0, 0, 28), "from_forest": Vector3(0, 0, 34), "from_meadow": Vector3(48, 0, 0)},
 		"roads": [
@@ -1600,6 +1707,15 @@ static func _cfg_sunny_harbor() -> Dictionary:
 			{"pts": ew_ave, "half_w": 4.6},
 			{"pts": ring, "half_w": 4.2},
 			{"pts": promenade, "half_w": 3.8},
+			{"pts": civic_front_ave, "half_w": 3.2},
+			{"pts": north_outer_lane, "half_w": 3.0},
+			{"pts": west_street_n, "half_w": 3.0},
+			{"pts": west_street_s, "half_w": 3.4},
+			{"pts": west_outer_s, "half_w": 2.9},
+			{"pts": east_street_n, "half_w": 3.0},
+			{"pts": east_street_s, "half_w": 3.0},
+			{"pts": east_outer_s, "half_w": 2.8},
+			{"pts": farm_gate_spur, "half_w": 2.4},
 		],
 		"clearings": [
 			{"xz": Vector2(0, 0), "r": 58.0}, # Flat bustling fortified town plateau
