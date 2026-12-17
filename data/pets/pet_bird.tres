@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="PetData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/PetData.gd" id="1_4mj8j"]
+
+[resource]
+script = ExtResource("1_4mj8j")
+id = "pet_bird"
+display_name = "Starlight Bird"
+theme = "Tank / Heal"
+egg_item_id = "egg_bird"
+passive_description = "+6% -> +24% Max HP & VIT (Universal semua Job)"
+active_skill_name = "Feather Heal"
+active_skill_description = "Pulihkan 12% Max HP Player setiap 10 detik saat combat."
+active_skill_effects = {
+"heal_max_hp_pct": 0.12
+}
+stage_names = Array[String](["Starlight Chick", "Sky Griffon Bird", "Celestial Starlight Phoenix"])
+stage_model_paths = Array[String](["res://assets/models/pets/pet_bird_t1.glb", "res://assets/models/pets/pet_bird_t2.glb", "res://assets/models/pets/pet_bird_t3.glb"])
+mount_motion_style = "hover"

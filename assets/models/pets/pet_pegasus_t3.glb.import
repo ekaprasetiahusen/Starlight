@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://dqd4dwbw5r0cy"
-path="res://.godot/imported/pet_slime_t2.glb-1647c8ee551fa86d5eab0f5ddfc50eb3.scn"
+uid="uid://dqphviddiqwqv"
+path="res://.godot/imported/pet_pegasus_t3.glb-87de8c8729c6b88a3d7bb01d3479e946.scn"
 
 [deps]
 
-source_file="res://assets/models/pets/pet_slime_t2.glb"
-dest_files=["res://.godot/imported/pet_slime_t2.glb-1647c8ee551fa86d5eab0f5ddfc50eb3.scn"]
+source_file="res://assets/models/pets/pet_pegasus_t3.glb"
+dest_files=["res://.godot/imported/pet_pegasus_t3.glb-87de8c8729c6b88a3d7bb01d3479e946.scn"]
 
 [params]
 

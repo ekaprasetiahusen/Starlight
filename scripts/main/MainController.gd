@@ -12,7 +12,7 @@ const LOOT_VISUAL_TABLE: Array[Dictionary] = [
 	{"rarity": "uncommon", "label": "Starlight Stone", "model": "res://assets/models/items/starlight_stone.glb", "item_id": "potion_s", "gold": 15},
 	{"rarity": "rare", "label": "Sapphire Gem", "model": "res://assets/models/items/gem_sapphire.glb", "item_id": "food_apple", "gold": 35},
 	{"rarity": "epic", "label": "Ruby Gem", "model": "res://assets/models/items/gem_ruby.glb", "item_id": "potion_m", "gold": 75},
-	{"rarity": "legendary", "label": "Starlight Egg", "model": "res://assets/models/items/pet_egg.glb", "item_id": "egg_slime", "gold": 150},
+	{"rarity": "legendary", "label": "Starlight Egg", "model": "res://assets/models/items/pet_egg.glb", "item_id": "egg_bird", "gold": 150},
 ]
 
 var _player: PlayerController
@@ -222,10 +222,10 @@ func _build_starlight_forest_arena() -> void:
 	for pd: Dictionary in prop_defs:
 		_spawn_prop(String(pd["p"]), pd["pos"] as Vector3, float(pd["rot"]), float(pd["s"]))
 
-	# Camp Guardian NPC (KayKit Knight) + Pet companions idling near camp!
+	# Camp Guardian NPC (KayKit Knight) + cute Pet companions (Starlight Bird & Starlight Pegasus) idling near camp!
 	_spawn_animated_prop("res://assets/models/characters/Knight.glb", Vector3(-1.8, 0.0, 6.4), 165.0, 0.95, "Idle")
-	_spawn_animated_prop("res://assets/models/pets/pet_puglin_t1.glb", Vector3(2.1, 0.0, 5.2), 195.0, 0.72, "Idle")
-	_spawn_animated_prop("res://assets/models/pets/pet_slime_t2.glb", Vector3(-0.4, 0.0, 6.0), 175.0, 0.88, "Slime_Idle")
+	_spawn_animated_prop("res://assets/models/pets/pet_bird_t1.glb", Vector3(2.1, 0.0, 5.2), 195.0, 1.0, "Idle")
+	_spawn_animated_prop("res://assets/models/pets/pet_pegasus_t2.glb", Vector3(-0.4, 0.0, 6.0), 175.0, 1.0, "Idle")
 
 
 func _spawn_prop(path: String, pos: Vector3, rot_y_deg: float, s: float) -> Node3D:

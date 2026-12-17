@@ -21,7 +21,12 @@ model_scale = 2.0
 respawn_time = 45.0
 drops = Array[Dictionary]([{
 "chance": 0.35,
-"item_id": "egg_slime",
+"item_id": "egg_bird",
+"max_qty": 1,
+"min_qty": 1
+}, {
+"chance": 0.15,
+"item_id": "egg_pegasus",
 "max_qty": 1,
 "min_qty": 1
 }])

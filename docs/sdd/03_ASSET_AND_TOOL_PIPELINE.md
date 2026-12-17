@@ -64,11 +64,12 @@ Dokumen ini mendefinisikan alur kerja otomatis antar aplikasi lokal (**VRoid Stu
 | `dragon.glb` | ✅ Animated (5 anim, BSDF fixed) | **Starlight Drake Boss T4** (`StarlightRuins`, `1.8x`), **Celestial Starlight Dragon Lv.100** (`AstralSanctum`, `2.5x`) |
 | `imp.glb`, `puglin.glb` | ⚠️ 55 bone, PBR lengkap, `0 Animasi` | Monster ekspansi / kandidat Pet ke-4 (`Bestiary Kit`) — diaktifkan setelah ditambah animasi |
 
-### 2.4 Pet Universal & Tunggangan / Mount (`9 Model`) — `res://assets/models/pets/`
-Semua 3 jalur evolusi Pet sudah selesai dibuat dan diverifikasi dengan `MountSeatSocket` pada Stage 2 & Stage 3:
-- **Pudding Slime:** `pet_slime_t1.glb` *(Lv.1 Companion)* → `pet_slime_t2.glb` *(Lv.25 Mount `+45% Speed` + mahkota & `MountSeatSocket`)* → `pet_slime_t3.glb` *(Lv.60 Awakened Mount `+75% Speed`)*
-- **Moon Wing:** `pet_bat_t1.glb` → `pet_bat_t2.glb` *(Mount)* → `pet_bat_t3.glb` *(Awakened Mount)*
-- **Luna Drake:** `pet_dragon_t1.glb` → `pet_dragon_t2.glb` *(Mount)* → `pet_dragon_t3.glb` *(Awakened Mount)*
+### 2.4 Pet Universal & Tunggangan / Mount (`12 Model` — Cute Chibi Smooth Edition) — `res://assets/models/pets/`
+Seluruh 4 jalur evolusi Pet lucu sudah selesai dibuat (`tools/build_cute_pets_and_mounts.py`) dengan skala 1:1 terhadap Hero Chibi (`0.64m–2.50m`), pelana (*Mount Saddle*) jelas + `MountSeatSocket` pada Stage 2 & Stage 3, serta Mahkota & Halo Bintang di Stage 3:
+- **Starlight Bird *(Baru)*:** `pet_bird_t1.glb` *(Starlight Chick)* → `pet_bird_t2.glb` *(Sky Griffon Bird Mount + Pelana Merah-Emas)* → `pet_bird_t3.glb` *(Celestial Starlight Phoenix Mount)*
+- **Starlight Pegasus *(Baru)*:** `pet_pegasus_t1.glb` *(Baby Starlight Pony)* → `pet_pegasus_t2.glb` *(Sky Wing Pegasus Mount + Pelana Royal-Blue)* → `pet_pegasus_t3.glb` *(Celestial Alicorn Pegasus + Tanduk Emas)*
+- **Moon Wing *(Upgraded Smooth)*:** `pet_bat_t1.glb` → `pet_bat_t2.glb` *(Mount + Pelana Ungu-Emas)* → `pet_bat_t3.glb` *(Awakened Mount)*
+- **Luna Drake *(Upgraded Smooth)*:** `pet_dragon_t1.glb` → `pet_dragon_t2.glb` *(Mount + Pelana Merah-Emas)* → `pet_dragon_t3.glb` *(Awakened Mount)*
 
 ### 2.5 Senjata & Perisai 4-Tier + 7 Senjata Mythic Naga (`60 Model`) — `res://assets/models/weapons/`
 Seluruh kebutuhan senjata untuk **21 Job (Tier 1–4)** + seri Mythic Naga sudah tersedia dalam `.gltf`/`.glb` PBR dengan skala seragam `1.28–2.55m` (8 file Quaternius telah dinormalisasi):
@@ -101,7 +102,7 @@ Seluruh kebutuhan senjata untuk **21 Job (Tier 1–4)** + seri Mythic Naga sudah
 
 ## 3. Audit Ulang Status Aset SDD v3.0: Siap vs Tersisa (Pasca-Asset Upgrade Pack)
 
-### 3.1 ✅ A — Sudah Ada, Terverifikasi (`85/85 PASS` Blender + `0 Errors` Godot 4.7.2) & Siap Pakai Langsung
+### 3.1 ✅ A — Sudah Ada, Terverifikasi (`103/103 PASS` Blender + `0 Errors` Godot 4.7.2) & Siap Pakai Langsung
 - **Total Model 3D di `Starlight Tales\assets\models\` (`336 Model`):**
   - **Karakter Player & Aksesoris (`34 .glb`):** 6 VRoid Chibi (`player_fighter/rogue/mage_m/f.glb`, proporsi 3-zona chibi + warna kostum per-Job), 4 Ras Fantasi berpakaian fantasi penuh (`player_elf_m/f.glb`, `player_orc_m/f.glb`, 65 bone, `1.48–1.55m`), 2 Stylized Anime Chibi orisinal (`player_vanguard_m.glb`, `player_sage_f.glb`, 60–61 bone, 16 ShapeKeys), `player_starlight_styled.glb` (135 bone, ujung dagu halus), 6 KayKit NPC + 3 rig animasi (32 anims), 4 rambut modular anime halus, & **8 aksesori 6-slot terpolishing** (`hat_cat_ears`, `hat_wizard_star`, `knight_helmet`, `crown_starlight`, `bandana_rogue`, `wing_starlight`, `wing_angel`, `cape_royal`). Seluruh 13 model karakter Player kini memiliki **12 animasi penuh** (`Idle`, `Run`, `Walk`, `Jump`, `Attack_Melee`, `Attack_Bow`, `Attack_Cast`, `Dash`, `Hit_React`, `Death`, `Victory`, `Sit_Mount`) & **4 socket terkalibrasi**.
   - **NPC Kota, Hutan & Mentors (`18 .glb` di `npcs/`):**
@@ -111,7 +112,7 @@ Seluruh kebutuhan senjata untuk **21 Job (Tier 1–4)** + seri Mythic Naga sudah
   - **Monster & Boss Chibi Smooth (`24 .glb` di `monsters/` — `12 Dasar` + `12 Varian Elite/Ganas`):**
     * **12 Monster Dasar Chibi Smooth (`tools/chibify_and_smooth_monsters.py`):** `slime` (**Biru Muda Air `#4ED8FF` glossy**), `frog`, `rat`, `snake`, `snake_boss`, `spider`, `wasp`, `bat`, `skeleton`, `dragon`, `puglin`, `imp` (`0.48m–1.90m`, weld + Catmull-Clark Subsurf + Smooth Shading).
     * **12 Monster Varian Lebih Kuat & Ganas (`tools/build_elite_fierce_monsters.py`, skala `1.20×–1.28×` + recolor ganas + ornamen tanduk/mahkota/kristal/halo bone-parented):** `slime_crimson`, `frog_venom`, `rat_shadow`, `snake_flame`, `snake_boss_abyss`, `spider_frost`, `wasp_crimson`, `bat_blood`, `skeleton_lord`, **`dragon_celestial`** *(Final Boss Lv.100)*, `puglin_berserker`, & `imp_overlord` — seluruh animasi utuh (**97/97 PASS**).
-  - **Pet Universal & Mount (`12 .glb` di `pets/`):** 4 lini Pet lengkap (`pet_slime`, `pet_bat`, `pet_dragon`, & **`pet_puglin_t1..t3.glb`** dengan mahkota, pelana, sayap, & `MountSeatSocket` di T2/T3).
+  - **Pet Universal & Mount (`12 .glb` di `pets/` — Cute Chibi Smooth Edition):** 4 lini Pet lucu lengkap (**`pet_bird_t1..t3.glb`**, **`pet_pegasus_t1..t3.glb`**, **`pet_bat_t1..t3.glb`**, & **`pet_dragon_t1..t3.glb`** — menggantikan Slime & Puglin lama; skala 1:1, sayap/badan mulus, pelana jelas + `MountSeatSocket` di T2/T3, mahkota & halo di T3, 4–5 animasi; **103/103 PASS**).
   - **Senjata 4-Tier + 7 Senjata Mythic Naga (`60 model` di `weapons/`):** Mencakup seluruh 21 Job Tier 1–4, 8 senjata Quaternius dinormalisasi ke skala KayKit (`1.30–2.55m`), plus **7 Senjata Naga kustom (`weapon_dragon_sword`, `weapon_dragon_shield`, `weapon_dragon_greataxe`, `weapon_dragon_bow`, `weapon_dragon_dagger`, `weapon_dragon_staff`, `weapon_dragon_holy_staff`)**.
   - **Item Drop, Tempa, Gem & Kunci (`21 .glb` di `items/`):** 11 item dasar + **10 item SDD v3.0** (`starlight_stone`, `starlight_core`, `protection_scroll`, `dungeon_key`, `monster_essence`, `gem_ruby`, `gem_sapphire`, `gem_emerald`, `gem_topaz`, `gem_diamond`).
   - **Dunia, Kota, Bioma, Crops & Interior (`179 model`):** `env_nature` (26), `env_town` (49 — termasuk props 2017 BSDF-fixed `training_dummy`, `archery_target*`, `town_bridge`, `town_well`, `town_banner_2017` + 20 bangunan RTS Lv.2–3), `env_ruins` (33 — termasuk `animated_chest`, `book_open`, `candelabrum_tall`), **`env_crops` (20 tanaman Starlight Farm)**, **`env_biomes` (28 model Autumn/Snow/Desert)**, & **`env_interior` (23 prop KayKit Dungeon 1.1)**.

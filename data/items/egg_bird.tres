@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/ItemData.gd" id="1_f4e4e"]
+
+[resource]
+script = ExtResource("1_f4e4e")
+id = "egg_bird"
+display_name = "Starlight Bird Egg"
+category = "pet_egg"
+description = "Telur kuning hangat yang menetas menjadi Starlight Bird lucu."
+price_gold = 250
+sell_gold = 80
+model_path = "res://assets/models/items/pet_egg.glb"
+effects = {
+"pet_id": "pet_bird"
+}

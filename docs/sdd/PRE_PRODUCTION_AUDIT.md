@@ -31,7 +31,7 @@ Seluruh aset di bawah ini **sudah dikonversi/dikurasi, diverifikasi via `tools/v
 | **`characters/accessories/`** | **3 `.glb`** | `hat_cat_ears.glb`, `hat_wizard_star.glb`, `knight_helmet.glb` | ✅ **SIAP!** Untuk kosmetik **Starlight Store** & `HeadAccessorySocket`. |
 | **`npcs/` (Fantasy Races Kit)** | **4 `.glb`** | `Elf_Female.glb`, `Elf_Male.glb`, `Orc_Female.glb`, `Orc_Male.glb` (65 bone + 38 tekstur PBR) | ⚠️ **`0 Animasi`** — siap dipakai sebagai NPC ekstra setelah retarget animasi Idle/Talk. |
 | **`monsters/`** | **12 `.glb`** | **10 Animated Quaternius:** `slime`, `frog`, `rat`, `snake`, `snake_boss`, `spider`, `wasp`, `bat`, `skeleton`, `dragon` (semua material BSDF sudah diperbaiki)<br>**2 Bestiary Ekspansi:** `imp.glb`, `puglin.glb` (55 bone, `0 anim`) | ✅ **10/10 Monster & Boss Inti SIAP!** `imp` & `puglin` siap sebagai konten ekspansi setelah diberi animasi. |
-| **`pets/`** | **9 `.glb`** | `pet_slime_t1..t3`, `pet_bat_t1..t3`, `pet_dragon_t1..t3` | ✅ **SIAP!** Seluruh 3 tahap evolusi + `MountSeatSocket` di T2 & T3 sudah terpasang & terverifikasi. |
+| **`pets/`** | **12 `.glb`** | `pet_bird_t1..t3`, `pet_pegasus_t1..t3`, `pet_bat_t1..t3`, `pet_dragon_t1..t3` | ✅ **SIAP! (Cute Chibi Smooth Edition)** Menggantikan Slime & Puglin; skala 1:1, pelana jelas + `MountSeatSocket` di T2 & T3, mahkota & halo di T3, 4–5 animasi. |
 | **`weapons/`** | **53 `.gltf`/`.glb`** | `sword_A..E`, `sword_golden`, `claymore`, `shield_A..C`, `shield_celtic_golden`, `axe_A..C`, `axe_double`, `hammer_A..C`, `hammer_double`, `dagger_A..B`, `bow_A..B`, `bow_golden`, `bow_evil`, `staff_A..B`, `ice_staff`, `wooden_staff`, `staff_holy`, `spellbook_open`, `scythe`, `spear_A`, `halberd`, `fistweapon_A..B`, dll. | ✅ **SIAP!** Mencakup seluruh senjata 21 Job (Tier 1–4); tinggal tambah shader *Starlight Glow* untuk Tier 4 di Phase 5. |
 | **`items/`** | **11 `.glb`** | `potion_s/m/l`, `food_apple/berries/carrot/pumpkin`, `gold_coin`, `pet_egg`, `reset_scroll`, `starlight_gems` | ✅ **SIAP!** Mencakup seluruh item drop, potion, makanan Pet, telur, & scroll reset. |
 | **`env_nature/`** | **26 `.glb`** | Pohon (`common`, `birch`, `pine`, `willow`), semak, bunga, rumput, 4 jamur, 3 batu, tunggul, batang berlumut | ✅ **SIAP!** Mencakup `StarlightForest`, `SunnyMeadow`, & `ShroomForest`. |
@@ -49,7 +49,7 @@ Seluruh aset di bawah ini **sudah dikonversi/dikurasi, diverifikasi via `tools/v
 
 ## 3. Daftar Status Aset SDD v3.0 (Pasca-Eksekusi Paket Upgrade Aset)
 
-### ✅ A — Sudah Selesai, Terverifikasi (`66/66 PASS` Blender + `0 Errors` Godot 4.7.2) & Siap Pakai
+### ✅ A — Sudah Selesai, Terverifikasi (`103/103 PASS` Blender + `0 Errors` Godot 4.7.2) & Siap Pakai
 - **Logo & Ikon Resmi (`res://assets/ui/logo/` + `res://icon.png`):** `starlight_tales_logo.png` (`929×593` transparan), `starlight_tales_icon.png` (`512×512`) + `res://icon.png` (`config/icon`), & `logo_starlight.png` (`1024×260`).
 - **329 Model 3D `.glb`/`.gltf`** lengkap di `assets/models/`:
   - **13 Karakter Player beranimasi penuh** (`player_fighter/rogue/mage_m/f`, `player_elf_m/f`, `player_orc_m/f`, `player_vanguard_m`, `player_sage_f`, `player_starlight_styled`) — seluruhnya punya **12 animasi gameplay & 4 socket standar**.
@@ -57,7 +57,7 @@ Seluruh aset di bawah ini **sudah dikonversi/dikurasi, diverifikasi via `tools/v
   - **6 NPC Human Chibi (VRoid 2.85 Kepala — `npcs/`):** `npc_guild_master`, `npc_governor`, `npc_blacksmith`, `npc_quest_receptionist`, `npc_potion_merchant`, `npc_forest_guide`.
   - **8 Aksesoris 6-slot** (`hat_*`, `wing_starlight`, `wing_angel`, `cape_royal`, `crown_starlight`, `bandana_rogue`), **6 NPC KayKit (32 anim)**, & **4 NPC Elf/Orc beranimasi**.
   - **12 Monster & Boss beranimasi** (termasuk `imp.glb` & `puglin.glb` 55 bone, 4 animasi combat).
-  - **12 Evolusi Pet & Mount** (termasuk Pet #4 **`pet_puglin_t1/t2/t3.glb`** + `MountSeatSocket`).
+  - **12 Evolusi Pet & Mount Lucu (`pets/`):** **`pet_bird_t1..t3`**, **`pet_pegasus_t1..t3`**, **`pet_bat_t1..t3`**, & **`pet_dragon_t1..t3`** (menggantikan Slime & Puglin; skala 1:1 + pelana jelas + `MountSeatSocket` + 4–5 animasi).
   - **53 Senjata PBR**, **21 Item 3D** (termasuk 5 material tempa/kunci + 5 gem socket), **49 aset Kota** (termasuk props 2017 BSDF-fixed & RTS Lv.2–3), **33 Ruins** (termasuk `animated_chest`), **26 Nature**, **20 Crops**, **28 Bioma (`autumn`, `snow`, `desert`)**, & **23 Interior KayKit**.
 - **2 Shader & 9 VFX Scene:** `toon_base.gdshader`, **`weapon_enhance_aura.gdshader` (`+1..+10`)**, `EnhanceAuraFx`, `LootBeam` (6 Rarity), `AoETelegraph`, `LevelUpFx`, `EvolutionFx`, + 4 VFX Phase 3.
 - **Audio CC0 Asli (30 File — `0 Missing`):** **6 BGM `.ogg` (`-14 LUFS`)** (`main_menu`, `town`, `forest_start`, `meadow_field`, `dungeon`, `ruins_boss`) & **24 SFX `.wav` (`-6 dB` mono)** — ter-wire penuh ke `AudioManager` & diverifikasi di `verify_phase3.gd`.

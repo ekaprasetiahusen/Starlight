@@ -91,13 +91,13 @@ func _build_3d_diorama() -> void:
 	_spawn_model(world_root, "res://assets/models/env_nature/flowers.glb", Vector3(-1.2, 0.0, 2.2), Vector3.ZERO, 1.3)
 	_spawn_model(world_root, "res://assets/models/env_nature/flowers.glb", Vector3(2.1, 0.0, 1.8), Vector3(0.0, 90.0, 0.0), 1.2)
 
-	# Hero + Pet Puglin + Pet Slime T2 + bouncing Slime in the diorama!
+	# Hero + Starlight Bird + Starlight Pegasus Mount in the diorama!
 	var hero: Node3D = _spawn_model(world_root, "res://assets/models/characters/player_fighter_m.glb", Vector3(0.0, 0.0, 0.5), Vector3(0.0, 15.0, 0.0), 1.0)
 	_play_first_anim(hero, "Idle")
-	var pug: Node3D = _spawn_model(world_root, "res://assets/models/pets/pet_puglin_t1.glb", Vector3(-1.2, 0.0, 1.1), Vector3(0.0, 28.0, 0.0), 0.72)
-	_play_first_anim(pug, "Idle")
-	var slime: Node3D = _spawn_model(world_root, "res://assets/models/pets/pet_slime_t2.glb", Vector3(2.1, 0.0, 0.9), Vector3(0.0, -35.0, 0.0), 0.95)
-	_play_first_anim(slime, "Slime_Idle")
+	var bird: Node3D = _spawn_model(world_root, "res://assets/models/pets/pet_bird_t1.glb", Vector3(-1.2, 0.0, 1.1), Vector3(0.0, 28.0, 0.0), 1.0)
+	_play_first_anim(bird, "Idle")
+	var peg: Node3D = _spawn_model(world_root, "res://assets/models/pets/pet_pegasus_t2.glb", Vector3(2.1, 0.0, 0.9), Vector3(0.0, -35.0, 0.0), 1.0)
+	_play_first_anim(peg, "Idle")
 
 	_diorama_cam = Camera3D.new()
 	_diorama_cam.fov = 48.0

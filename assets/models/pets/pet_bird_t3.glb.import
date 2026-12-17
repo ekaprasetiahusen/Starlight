@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bawr0htiqakic"
-path="res://.godot/imported/pet_puglin_t3.glb-338140d3e536ed4f23dfe7f828d0d142.scn"
+uid="uid://2r0bc50ucymv"
+path="res://.godot/imported/pet_bird_t3.glb-7aff838fdcdad9fe46b425e45da5fc88.scn"
 
 [deps]
 
-source_file="res://assets/models/pets/pet_puglin_t3.glb"
-dest_files=["res://.godot/imported/pet_puglin_t3.glb-338140d3e536ed4f23dfe7f828d0d142.scn"]
+source_file="res://assets/models/pets/pet_bird_t3.glb"
+dest_files=["res://.godot/imported/pet_bird_t3.glb-7aff838fdcdad9fe46b425e45da5fc88.scn"]
 
 [params]
 

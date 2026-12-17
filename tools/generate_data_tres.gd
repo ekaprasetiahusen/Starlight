@@ -402,11 +402,11 @@ func _gen_skills() -> int:
 func _gen_monsters() -> int:
 	# Exact 15 Monsters & Bosses Lv. 2 - Lv. 100 (01_GAME_DESIGN_AND_SYSTEMS.md Section 6.2)
 	var specs: Array[Dictionary] = [
-		{"id": "slime_blue", "name": "Blue Slime", "zone": "StarlightForest", "lv": 2, "mb": false, "boss": false, "hp": 85, "atk": 10, "def": 3, "exp": 42, "gold": 12, "sc": 0, "scc": 0.0, "model": "slime.glb", "scale": 1.0, "respawn": 8.0, "drops": [{"item_id": "food_apple", "chance": 0.25, "min_qty": 1, "max_qty": 1}, {"item_id": "egg_slime", "chance": 0.02, "min_qty": 1, "max_qty": 1}]},
+		{"id": "slime_blue", "name": "Blue Slime", "zone": "StarlightForest", "lv": 2, "mb": false, "boss": false, "hp": 85, "atk": 10, "def": 3, "exp": 42, "gold": 12, "sc": 0, "scc": 0.0, "model": "slime.glb", "scale": 1.0, "respawn": 8.0, "drops": [{"item_id": "food_apple", "chance": 0.25, "min_qty": 1, "max_qty": 1}, {"item_id": "egg_bird", "chance": 0.02, "min_qty": 1, "max_qty": 1}]},
 		{"id": "frog_forest", "name": "Forest Frog", "zone": "StarlightForest", "lv": 6, "mb": false, "boss": false, "hp": 150, "atk": 18, "def": 6, "exp": 95, "gold": 22, "sc": 0, "scc": 0.0, "model": "frog.glb", "scale": 1.0, "respawn": 8.0, "drops": [{"item_id": "food_carrot", "chance": 0.25, "min_qty": 1, "max_qty": 1}, {"item_id": "potion_s", "chance": 0.18, "min_qty": 1, "max_qty": 1}]},
 		{"id": "frog_meadow", "name": "Meadow Frog", "zone": "SunnyMeadow", "lv": 12, "mb": false, "boss": false, "hp": 290, "atk": 30, "def": 11, "exp": 210, "gold": 36, "sc": 0, "scc": 0.0, "model": "frog.glb", "scale": 1.05, "respawn": 8.0, "drops": [{"item_id": "food_carrot", "chance": 0.25, "min_qty": 1, "max_qty": 1}, {"item_id": "potion_s", "chance": 0.20, "min_qty": 1, "max_qty": 1}]},
-		{"id": "rat_field", "name": "Field Rat", "zone": "SunnyMeadow", "lv": 18, "mb": false, "boss": false, "hp": 520, "atk": 48, "def": 18, "exp": 490, "gold": 65, "sc": 0, "scc": 0.0, "model": "rat.glb", "scale": 1.0, "respawn": 8.0, "drops": [{"item_id": "food_berries", "chance": 0.30, "min_qty": 1, "max_qty": 1}, {"item_id": "egg_slime", "chance": 0.03, "min_qty": 1, "max_qty": 1}]},
-		{"id": "slime_king", "name": "King Slime", "zone": "SunnyMeadow", "lv": 22, "mb": true, "boss": false, "hp": 2600, "atk": 76, "def": 26, "exp": 2800, "gold": 350, "sc": 15, "scc": 1.0, "model": "slime.glb", "scale": 2.0, "respawn": 45.0, "drops": [{"item_id": "egg_slime", "chance": 0.35, "min_qty": 1, "max_qty": 1}]},
+		{"id": "rat_field", "name": "Field Rat", "zone": "SunnyMeadow", "lv": 18, "mb": false, "boss": false, "hp": 520, "atk": 48, "def": 18, "exp": 490, "gold": 65, "sc": 0, "scc": 0.0, "model": "rat.glb", "scale": 1.0, "respawn": 8.0, "drops": [{"item_id": "food_berries", "chance": 0.30, "min_qty": 1, "max_qty": 1}, {"item_id": "egg_bird", "chance": 0.03, "min_qty": 1, "max_qty": 1}]},
+		{"id": "slime_king", "name": "King Slime", "zone": "SunnyMeadow", "lv": 22, "mb": true, "boss": false, "hp": 2600, "atk": 76, "def": 26, "exp": 2800, "gold": 350, "sc": 15, "scc": 1.0, "model": "slime.glb", "scale": 2.0, "respawn": 45.0, "drops": [{"item_id": "egg_bird", "chance": 0.35, "min_qty": 1, "max_qty": 1}, {"item_id": "egg_pegasus", "chance": 0.15, "min_qty": 1, "max_qty": 1}]},
 		{"id": "snake_green", "name": "Forest Snake", "zone": "ShroomForest", "lv": 28, "mb": false, "boss": false, "hp": 980, "atk": 82, "def": 30, "exp": 1150, "gold": 110, "sc": 0, "scc": 0.0, "model": "snake.glb", "scale": 1.0, "respawn": 8.0, "drops": [{"item_id": "food_berries", "chance": 0.25, "min_qty": 1, "max_qty": 1}, {"item_id": "potion_m", "chance": 0.20, "min_qty": 1, "max_qty": 1}]},
 		{"id": "spider_shroom", "name": "Shroom Spider", "zone": "ShroomForest", "lv": 38, "mb": false, "boss": false, "hp": 1650, "atk": 118, "def": 44, "exp": 2100, "gold": 175, "sc": 0, "scc": 0.0, "model": "spider.glb", "scale": 1.05, "respawn": 8.0, "drops": [{"item_id": "food_pumpkin", "chance": 0.25, "min_qty": 1, "max_qty": 1}, {"item_id": "egg_bat", "chance": 0.025, "min_qty": 1, "max_qty": 1}]},
 		{"id": "wasp_giant", "name": "Giant Wasp", "zone": "ShroomForest", "lv": 46, "mb": false, "boss": false, "hp": 2350, "atk": 148, "def": 54, "exp": 3150, "gold": 240, "sc": 0, "scc": 0.0, "model": "wasp.glb", "scale": 1.1, "respawn": 8.0, "drops": [{"item_id": "potion_m", "chance": 0.25, "min_qty": 1, "max_qty": 1}, {"item_id": "egg_bat", "chance": 0.03, "min_qty": 1, "max_qty": 1}]},
@@ -414,7 +414,7 @@ func _gen_monsters() -> int:
 		{"id": "bat_star", "name": "Starlight Bat", "zone": "StarlightRuins", "lv": 58, "mb": false, "boss": false, "hp": 3600, "atk": 195, "def": 72, "exp": 5200, "gold": 360, "sc": 0, "scc": 0.0, "model": "bat.glb", "scale": 1.0, "respawn": 8.0, "drops": [{"item_id": "food_pumpkin", "chance": 0.30, "min_qty": 1, "max_qty": 1}, {"item_id": "potion_l", "chance": 0.20, "min_qty": 1, "max_qty": 1}]},
 		{"id": "skeleton_guard", "name": "Ruin Skeleton", "zone": "StarlightRuins", "lv": 68, "mb": false, "boss": false, "hp": 5400, "atk": 245, "def": 95, "exp": 7900, "gold": 510, "sc": 0, "scc": 0.0, "model": "skeleton.glb", "scale": 1.05, "respawn": 8.0, "drops": [{"item_id": "potion_l", "chance": 0.25, "min_qty": 1, "max_qty": 1}, {"item_id": "egg_dragon", "chance": 0.02, "min_qty": 1, "max_qty": 1}]},
 		{"id": "drake_boss", "name": "Starlight Drake", "zone": "StarlightRuins", "lv": 80, "mb": false, "boss": true, "hp": 28000, "atk": 340, "def": 125, "exp": 42000, "gold": 3200, "sc": 60, "scc": 1.0, "model": "dragon.glb", "scale": 1.8, "respawn": 90.0, "drops": [{"item_id": "egg_dragon", "chance": 0.40, "min_qty": 1, "max_qty": 1}]},
-		{"id": "bat_astral", "name": "Astral Wraith Bat", "zone": "AstralSanctum", "lv": 86, "mb": false, "boss": false, "hp": 8800, "atk": 335, "def": 132, "exp": 14500, "gold": 850, "sc": 3, "scc": 0.15, "model": "bat.glb", "scale": 1.2, "respawn": 8.0, "drops": [{"item_id": "potion_l", "chance": 0.30, "min_qty": 1, "max_qty": 1}]},
+		{"id": "bat_astral", "name": "Astral Wraith Bat", "zone": "AstralSanctum", "lv": 86, "mb": false, "boss": false, "hp": 8800, "atk": 335, "def": 132, "exp": 14500, "gold": 850, "sc": 3, "scc": 0.15, "model": "bat.glb", "scale": 1.2, "respawn": 8.0, "drops": [{"item_id": "potion_l", "chance": 0.30, "min_qty": 1, "max_qty": 1}, {"item_id": "egg_pegasus", "chance": 0.04, "min_qty": 1, "max_qty": 1}]},
 		{"id": "skeleton_lord", "name": "Ancient Ruin Lord", "zone": "AstralSanctum", "lv": 94, "mb": false, "boss": false, "hp": 13500, "atk": 410, "def": 160, "exp": 21000, "gold": 1250, "sc": 0, "scc": 0.0, "model": "skeleton.glb", "scale": 1.3, "respawn": 8.0, "drops": [{"item_id": "potion_l", "chance": 0.35, "min_qty": 1, "max_qty": 1}, {"item_id": "egg_dragon", "chance": 0.04, "min_qty": 1, "max_qty": 1}]},
 		{"id": "dragon_boss", "name": "Celestial Starlight Dragon", "zone": "AstralSanctum", "lv": 100, "mb": false, "boss": true, "hp": 65000, "atk": 520, "def": 195, "exp": 95000, "gold": 8500, "sc": 150, "scc": 1.0, "model": "dragon.glb", "scale": 2.5, "respawn": 90.0, "drops": [{"item_id": "egg_dragon", "chance": 0.75, "min_qty": 1, "max_qty": 1}, {"item_id": "starlight_crown", "chance": 1.0, "min_qty": 1, "max_qty": 1}]},
 	]
@@ -446,17 +446,27 @@ func _gen_monsters() -> int:
 
 
 func _gen_pets() -> int:
-	# 3 Universal Pet Lines (01_GAME_DESIGN_AND_SYSTEMS.md Section 5.2)
+	# 4 Universal Cute Pet & Mount Lines (Starlight Bird, Starlight Pegasus, Moon Wing Bat, Luna Drake)
 	var specs: Array[Dictionary] = [
 		{
-			"id": "pet_slime", "name": "Pudding Slime", "theme": "Tank / Heal",
-			"egg": "egg_slime", "price": 250, "stat": "hp_vit", "base_pct": 0.06, "max_pct": 0.24,
+			"id": "pet_bird", "name": "Starlight Bird", "theme": "Tank / Heal",
+			"egg": "egg_bird", "price": 250, "stat": "hp_vit", "base_pct": 0.06, "max_pct": 0.24,
 			"pdesc": "+6% -> +24% Max HP & VIT (Universal semua Job)",
-			"sname": "Bubble Heal", "sdesc": "Pulihkan 12% Max HP Player setiap 10 detik saat combat.",
+			"sname": "Feather Heal", "sdesc": "Pulihkan 12% Max HP Player setiap 10 detik saat combat.",
 			"sfx": {"heal_max_hp_pct": 0.12},
-			"stages": ["Mini Blue Slime", "Crowned Aqua Slime", "Starlight King Slime"],
-			"models": [PET_DIR + "pet_slime_t1.glb", PET_DIR + "pet_slime_t2.glb", PET_DIR + "pet_slime_t3.glb"],
-			"motion": "bounce",
+			"stages": ["Starlight Chick", "Sky Griffon Bird", "Celestial Starlight Phoenix"],
+			"models": [PET_DIR + "pet_bird_t1.glb", PET_DIR + "pet_bird_t2.glb", PET_DIR + "pet_bird_t3.glb"],
+			"motion": "hover",
+		},
+		{
+			"id": "pet_pegasus", "name": "Starlight Pegasus", "theme": "Balanced / Aura",
+			"egg": "egg_pegasus", "price": 2500, "stat": "all_stats", "base_pct": 0.05, "max_pct": 0.24,
+			"pdesc": "+5% -> +24% All Stats & Move Speed (Universal semua Job)",
+			"sname": "Celestial Gallop", "sdesc": "Memberi aura bintang (+15% Attack & +15% Move Speed) selama 6 detik.",
+			"sfx": {"atk_pct": 0.15, "move_speed_pct": 0.15, "duration": 6.0},
+			"stages": ["Baby Starlight Pony", "Sky Wing Pegasus", "Celestial Alicorn Pegasus"],
+			"models": [PET_DIR + "pet_pegasus_t1.glb", PET_DIR + "pet_pegasus_t2.glb", PET_DIR + "pet_pegasus_t3.glb"],
+			"motion": "hover",
 		},
 		{
 			"id": "pet_bat", "name": "Moon Wing", "theme": "Speed / Crit",
@@ -517,7 +527,8 @@ func _gen_items() -> int:
 		{"id": "food_carrot", "name": "Crunchy Carrot", "cat": "pet_food", "price": 30, "sell": 12, "model": ITEM_DIR + "food_carrot.glb", "fx": {"hunger": 35, "affinity": 5}, "desc": "Wortel segar favorit Pet (+35 Hunger, +5% Affinity)."},
 		{"id": "food_berries", "name": "Forest Berries", "cat": "pet_food", "price": 45, "sell": 18, "model": ITEM_DIR + "food_berries.glb", "fx": {"hunger": 40, "affinity": 6}, "desc": "Beri hutan wangi (+40 Hunger, +6% Affinity)."},
 		{"id": "food_pumpkin", "name": "Golden Pumpkin", "cat": "pet_food", "price": 75, "sell": 30, "model": ITEM_DIR + "food_pumpkin.glb", "fx": {"hunger": 50, "affinity": 8}, "desc": "Labu emas spesial (+50 Hunger, +8% Affinity)."},
-		{"id": "egg_slime", "name": "Pudding Slime Egg", "cat": "pet_egg", "price": 250, "sell": 80, "model": ITEM_DIR + "pet_egg.glb", "fx": {"pet_id": "pet_slime"}, "desc": "Telur biru kenyal yang menetas menjadi Pudding Slime."},
+		{"id": "egg_bird", "name": "Starlight Bird Egg", "cat": "pet_egg", "price": 250, "sell": 80, "model": ITEM_DIR + "pet_egg.glb", "fx": {"pet_id": "pet_bird"}, "desc": "Telur kuning hangat yang menetas menjadi Starlight Bird lucu."},
+		{"id": "egg_pegasus", "name": "Starlight Pegasus Egg", "cat": "pet_egg", "price": 2500, "sell": 800, "model": ITEM_DIR + "pet_egg.glb", "fx": {"pet_id": "pet_pegasus"}, "desc": "Telur mutiara bersayap yang menetas menjadi Starlight Pegasus."},
 		{"id": "egg_bat", "name": "Moon Wing Egg", "cat": "pet_egg", "price": 1200, "sell": 400, "model": ITEM_DIR + "pet_egg.glb", "fx": {"pet_id": "pet_bat"}, "desc": "Telur ungu berkilau yang menetas menjadi Moon Wing."},
 		{"id": "egg_dragon", "name": "Luna Drake Egg", "cat": "pet_egg", "price": 4000, "sell": 1200, "model": ITEM_DIR + "pet_egg.glb", "fx": {"pet_id": "pet_dragon"}, "desc": "Telur langka cahaya bintang yang menetas menjadi Luna Drake."},
 		{"id": "scroll_stat_reset", "name": "Stat Reset Scroll", "cat": "scroll", "price": 1000, "sell": 250, "model": ITEM_DIR + "reset_scroll.glb", "fx": {"action": "reset_stats"}, "desc": "Mengembalikan seluruh Stat Point bebas untuk dialokasikan ulang."},
@@ -547,7 +558,7 @@ func _gen_quests() -> int:
 			"npc": "npc_forest_guide", "zone": "StarlightForest", "lv": 1, "rep": false,
 			"desc": "Bicara dengan Pemandu Hutan di StarlightForest, kalahkan 3 Blue Slime, lalu berjalan menuju gerbang Kota SunnyHarbor.",
 			"obj": [{"type": "kill", "target_id": "slime_blue", "required": 3}, {"type": "visit", "target_id": "SunnyHarbor", "required": 1}],
-			"exp": 180, "gold": 150, "sc": 0, "items": [{"item_id": "egg_slime", "qty": 1}],
+			"exp": 180, "gold": 150, "sc": 0, "items": [{"item_id": "egg_bird", "qty": 1}],
 			"grank": "", "title": "", "unlock": "SunnyHarbor", "tier": 0,
 		},
 		{
@@ -658,9 +669,9 @@ func _gen_store() -> int:
 		{"id": "store_hat_wizard_star", "name": "Starlight Wizard Hat", "tab": "cosmetics", "gold": 0, "sc": 40, "slot": "head", "model": ACC_DIR + "hat_wizard_star.glb", "items": [], "once": true, "desc": "Topi penyihir bintang pastel untuk HeadAccessorySocket."},
 		{"id": "store_hat_cat_ears", "name": "Pastel Cat Ears", "tab": "cosmetics", "gold": 0, "sc": 35, "slot": "head", "model": ACC_DIR + "hat_cat_ears.glb", "items": [], "once": true, "desc": "Bando telinga kucing lucu ala Celestia Luna."},
 		{"id": "store_knight_helmet", "name": "Royal Knight Helm", "tab": "cosmetics", "gold": 600, "sc": 25, "slot": "head", "model": ACC_DIR + "knight_helmet.glb", "items": [], "once": true, "desc": "Helm ksatria berkilau untuk aksesoris kepala."},
-		{"id": "store_pet_skin_slime", "name": "Pastel Crowned Slime Skin", "tab": "pet_skins", "gold": 0, "sc": 55, "slot": "pet_slime", "model": PET_DIR + "pet_slime_t2.glb", "items": [], "once": true, "desc": "Skin mahkota pastel berkilau untuk Pudding Slime."},
+		{"id": "store_pet_skin_pegasus", "name": "Celestial Alicorn Pegasus Skin", "tab": "pet_skins", "gold": 0, "sc": 55, "slot": "pet_pegasus", "model": PET_DIR + "pet_pegasus_t3.glb", "items": [], "once": true, "desc": "Skin Alicorn Pegasus bertanduk emas & halo bintang."},
 		{"id": "store_bundle_reset_pack", "name": "Adventurer Reset Bundle", "tab": "bundles", "gold": 0, "sc": 150, "slot": "", "model": ITEM_DIR + "reset_scroll.glb", "items": [{"item_id": "scroll_stat_reset", "qty": 1}, {"item_id": "scroll_job_reset", "qty": 1}], "once": false, "desc": "Paket hemat: 1 Stat Reset Scroll + 1 Job Branch Reset Scroll."},
-		{"id": "store_bundle_starter_pet", "name": "Starter Pet Care Pack", "tab": "bundles", "gold": 300, "sc": 20, "slot": "", "model": ITEM_DIR + "pet_egg.glb", "items": [{"item_id": "egg_slime", "qty": 1}, {"item_id": "food_apple", "qty": 5}, {"item_id": "potion_s", "qty": 5}], "once": false, "desc": "1 Slime Egg + 5 Starlight Apple + 5 HP Potion (S)."},
+		{"id": "store_bundle_starter_pet", "name": "Starter Pet Care Pack", "tab": "bundles", "gold": 300, "sc": 20, "slot": "", "model": ITEM_DIR + "pet_egg.glb", "items": [{"item_id": "egg_bird", "qty": 1}, {"item_id": "food_apple", "qty": 5}, {"item_id": "potion_s", "qty": 5}], "once": false, "desc": "1 Starlight Bird Egg + 5 Starlight Apple + 5 HP Potion (S)."},
 	]
 
 	for s: Dictionary in specs:

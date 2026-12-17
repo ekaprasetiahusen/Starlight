@@ -7,12 +7,12 @@ script = ExtResource("1_8i3ny")
 id = "store_bundle_starter_pet"
 display_name = "Starter Pet Care Pack"
 tab = "bundles"
-description = "1 Slime Egg + 5 Starlight Apple + 5 HP Potion (S)."
+description = "1 Starlight Bird Egg + 5 Starlight Apple + 5 HP Potion (S)."
 price_gold = 300
 price_starlight_coins = 20
 model_path = "res://assets/models/items/pet_egg.glb"
 grant_items = Array[Dictionary]([{
-"item_id": "egg_slime",
+"item_id": "egg_bird",
 "qty": 1
 }, {
 "item_id": "food_apple",

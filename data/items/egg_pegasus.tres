@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/ItemData.gd" id="1_a0uxl"]
+
+[resource]
+script = ExtResource("1_a0uxl")
+id = "egg_pegasus"
+display_name = "Starlight Pegasus Egg"
+category = "pet_egg"
+description = "Telur mutiara bersayap yang menetas menjadi Starlight Pegasus."
+price_gold = 2500
+sell_gold = 800
+model_path = "res://assets/models/items/pet_egg.glb"
+effects = {
+"pet_id": "pet_pegasus"
+}

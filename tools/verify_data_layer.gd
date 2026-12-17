@@ -40,8 +40,8 @@ func _run_all() -> void:
 	_assert(reg.jobs.size() == 21, "Expected 21 jobs, got %d" % reg.jobs.size())
 	_assert(reg.skills.size() == 45, "Expected 45 skills, got %d" % reg.skills.size())
 	_assert(reg.monsters.size() == 15, "Expected 15 monsters, got %d" % reg.monsters.size())
-	_assert(reg.pets.size() == 3, "Expected 3 pets, got %d" % reg.pets.size())
-	_assert(reg.items.size() == 13, "Expected 13 items, got %d" % reg.items.size())
+	_assert(reg.pets.size() == 4, "Expected 4 pets, got %d" % reg.pets.size())
+	_assert(reg.items.size() == 14, "Expected 14 items, got %d" % reg.items.size())
 	_assert(reg.quests.size() == 10, "Expected 10 quests (8 main + 2 daily), got %d" % reg.quests.size())
 	_assert(reg.store_items.size() == 6, "Expected 6 store items, got %d" % reg.store_items.size())
 	_assert(reg.is_feature_enabled("enable_pet_mount"), "FeatureFlag enable_pet_mount should be true")
@@ -118,8 +118,8 @@ func _run_all() -> void:
 	_assert(int(gs.player["level"]) == 2 and int(gs.player["stat_points"]) == 3 and int(gs.player["skill_points"]) == 1, "Level up Lv1->Lv2 failed")
 
 	# Test Pet Hatch + Evolve Stage 2 + Mount (+45% speed)
-	gs.add_item("egg_slime", 1)
-	_assert(gs.hatch_pet_egg("egg_slime", "Mochi"), "Hatch slime egg failed")
+	gs.add_item("egg_bird", 1)
+	_assert(gs.hatch_pet_egg("egg_bird", "Pipi"), "Hatch bird egg failed")
 	var pstate: Dictionary = gs.get_active_pet_state()
 	pstate["level"] = 25
 	_assert(gs.evolve_active_pet(), "Pet evolve to Stage 2 failed")
@@ -143,7 +143,7 @@ func _run_all() -> void:
 	_assert(String(preview["name"]) == "Kael" and int(preview["level"]) == 2, "Save preview mismatch")
 	gs.reset_to_defaults()
 	_assert(sm.load_game(tmp_save), "SaveManager.load_game failed")
-	_assert(String(gs.player["name"]) == "Kael" and int(gs.player["level"]) == 2 and gs.get_active_pet_state().get("nickname") == "Mochi", "Save/Load round-trip mismatch")
+	_assert(String(gs.player["name"]) == "Kael" and int(gs.player["level"]) == 2 and gs.get_active_pet_state().get("nickname") == "Pipi", "Save/Load round-trip mismatch")
 	sm.delete_save(tmp_save)
 
 	# Test merge_defaults / migrate_save against sparse legacy v0 dict
@@ -156,7 +156,7 @@ func _run_all() -> void:
 
 func _finish() -> void:
 	if _errors.is_empty():
-		print("ALL PHASE 2 CHECKS PASSED (21 Jobs, 45 Skills, 15 Monsters, 3 Universal Pets, 13 Items, 10 Quests, 6 Store, Formulas, Save/Migrate)!")
+		print("ALL PHASE 2 CHECKS PASSED (21 Jobs, 45 Skills, 15 Monsters, 4 Universal Pets, 14 Items, 10 Quests, 6 Store, Formulas, Save/Migrate)!")
 		quit(0)
 	else:
 		print("PHASE 2 VERIFICATION FAILED WITH %d ERRORS:" % _errors.size())

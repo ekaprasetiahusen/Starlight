@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="PetData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/PetData.gd" id="1_oecc8"]
+
+[resource]
+script = ExtResource("1_oecc8")
+id = "pet_pegasus"
+display_name = "Starlight Pegasus"
+theme = "Balanced / Aura"
+egg_item_id = "egg_pegasus"
+shop_price_gold = 2500
+passive_stat_type = "all_stats"
+passive_base_pct = 0.05
+passive_description = "+5% -> +24% All Stats & Move Speed (Universal semua Job)"
+active_skill_name = "Celestial Gallop"
+active_skill_description = "Memberi aura bintang (+15% Attack & +15% Move Speed) selama 6 detik."
+active_skill_effects = {
+"atk_pct": 0.15,
+"duration": 6.0,
+"move_speed_pct": 0.15
+}
+stage_names = Array[String](["Baby Starlight Pony", "Sky Wing Pegasus", "Celestial Alicorn Pegasus"])
+stage_model_paths = Array[String](["res://assets/models/pets/pet_pegasus_t1.glb", "res://assets/models/pets/pet_pegasus_t2.glb", "res://assets/models/pets/pet_pegasus_t3.glb"])
+mount_motion_style = "hover"

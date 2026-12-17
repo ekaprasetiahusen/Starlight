@@ -242,10 +242,11 @@ Setiap upgrade level skill (`Lv. 1` → `Lv. 10`) menaikkan `Multiplier` sebesar
 ### 5.1 Aturan Universal Pet
 - **Dapat Digunakan Seluruh Job:** **Semua 21 Job** (Fighter, Rogue, Mage beserta seluruh cabang Tier 2–4) bebas memakai, merawat, mengevolusikan, dan menunggangi **semua jenis Pet** tanpa pembatasan Job.
 
-### 5.2 Tiga Garis Keturunan Pet MVP *(Siap Ditambah Lewat `res://data/pets/`)*
+### 5.2 Empat Garis Keturunan Pet Universal *(Siap Ditambah Lewat `res://data/pets/`)*
 | Pet ID | Nama & Tema | Asal Telur | Passive Buff (Lv.1 → Lv.100) | Skill Aktif Pet (CD 10s) | Evolusi Visual & Tunggangan (Lv.1 → Lv.25 → Lv.60) |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `pet_slime` | **Pudding Slime** (Tank/Heal) | Pet Shop (250G) / Drop Slime | `+6% → +24% Max HP & VIT` | **Bubble Heal** (Pulihkan 12% HP Player) | Mini Blue Slime → **Crowned Aqua Slime** *(Mount)* → **Starlight King Slime** *(Bounce Mount)* |
+| `pet_bird` | **Starlight Bird** (Tank/Heal) | Pet Shop (250G) / Drop Hutan | `+6% → +24% Max HP & VIT` | **Feather Heal** (Pulihkan 12% HP Player) | Starlight Chick → **Sky Griffon Bird** *(Mount)* → **Celestial Starlight Phoenix** *(Hover Mount)* |
+| `pet_pegasus` | **Starlight Pegasus** (Balanced/Aura) | Pet Shop (2500G) / Drop Boss | `+5% → +24% All Stats & Speed` | **Celestial Gallop** (+15% ATK & Speed 6s) | Baby Starlight Pony → **Sky Wing Pegasus** *(Mount)* → **Celestial Alicorn Pegasus** *(Hover Mount)* |
 | `pet_bat` | **Moon Wing** (Speed/Crit) | Drop ShroomForest / Shop (1200G) | `+5% → +22% AGI & Crit` | **Sonic Spark** (Magic hit + Buff Speed 4s) | Baby Pastel Bat → **Winged Star Bat** *(Mount)* → **Radiant Astral Wing** *(Hover Mount)* |
 | `pet_dragon` | **Luna Drake** (Offense) | Drop Boss / Rare Egg (4000G) | `+6% → +26% PATK & MATK` | **Star Breath** (AoE napas bintang) | Tiny Hatchling Drake → **Sky Wing Drake** *(Mount)* → **Majestic Starlight Dragon** *(Hover Mount)* |
 
