@@ -41,7 +41,7 @@
 | Pet Universal & Mount (`slime`, `bat`, `dragon`, `puglin` T1–T3) | 12 | P0 | `[x] 3` | 4 lini Pet lengkap + `MountSeatSocket` di T2 & T3 |
 | Senjata & Perisai 4-Tier + **7 Senjata Mythic Naga** (`weapons/`) | 60 | P0 | `[★] 4` | 53 senjata 4-Tier (8 Quaternius telah dinormalisasi) + **7 Senjata Naga kustom (`weapon_dragon_sword`, `shield`, `greataxe`, `bow`, `dagger`, `staff`, `holy_staff`)**, skala seragam `1.28–2.55m` |
 | Item Drop, Material Tempa, Gem & Kunci (`items/`) | 21 | P0 | `[x] 3` | 11 item dasar + 5 material tempa/kunci + 5 gem socket |
-| Lingkungan 6 Zona Inti (`env_nature` 26, `env_town` 49, `env_ruins` 33) | 108 | P0 | `[x] 3` | Props 2017 BSDF-fixed + RTS Lv.2–3 sudah siap |
+| Lingkungan 6 Zona Inti (`env_nature` 26, `env_town` 49 **Cozy Chibi Smooth**, `env_ruins` 33) | 108 | P0 | `[x] 3` | Seluruh 49 bangunan & prop `env_town` sudah dihaluskan (Bevel+Subsurf, palet pastel SunnyHarbor, jembatan berlentera, skala 1:1 Hero Chibi `1.50m`) |
 | Lingkungan Ekspansi (`env_crops` 20, `env_biomes` 28, `env_interior` 23) | 71 | P2 | `[x] 3` | 20 tanaman Farm, 3 bioma (Autumn/Snow/Desert), & 23 interior Dungeon |
 
 ---
