@@ -33,3 +33,32 @@ reward_items = Array[Dictionary]([{
 "item_id": "potion_l",
 "qty": 4
 }])
+story_act = 3
+accept_dialogue = Array[Dictionary]([{
+"emotion": "excited",
+"npc_id": "npc_tower_wizard",
+"speaker": "Archmage Orin (Tower Wizard)",
+"text": "Aha! Tepat waktu, wahai Starborn! Aku telah mengurai mantra kuno di pintu gerbang dalam StarlightRuins!"
+}, {
+"emotion": "serious",
+"npc_id": "npc_tower_wizard",
+"speaker": "Archmage Orin (Tower Wizard)",
+"text": "Namun Ancient Ruin Lord membangkitkan 15 Ruin Skeleton untuk menahan siapa pun yang lewat. Bantu aku menumbangkan mereka agar segel kuil terbuka!"
+}])
+progress_dialogue = Array[Dictionary]([{
+"emotion": "serious",
+"npc_id": "npc_tower_wizard",
+"speaker": "Archmage Orin (Tower Wizard)",
+"text": "Kalahkan 15 Ruin Skeleton dan 1 Ancient Ruin Lord — aku akan menjaga lingkaran sihirnya tetap terbuka!"
+}])
+complete_dialogue = Array[Dictionary]([{
+"emotion": "happy",
+"npc_id": "npc_tower_wizard",
+"speaker": "Archmage Orin (Tower Wizard)",
+"text": "BRILIAN! Gerbang dalam Kuil Malam terbuka lebar, dan lihat — Starlight Core murni muncul dari reruntuhan!"
+}, {
+"emotion": "wise",
+"npc_id": "npc_tower_wizard",
+"speaker": "Archmage Orin (Tower Wizard)",
+"text": "Di balik gerbang ini bersarang Starlight Drake, penjaga ujian tertinggi para petualang. Temui Master Vance untuk Ujian Tier 4!"
+}])

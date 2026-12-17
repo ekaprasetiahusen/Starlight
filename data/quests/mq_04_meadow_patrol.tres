@@ -31,3 +31,32 @@ reward_items = Array[Dictionary]([{
 "item_id": "potion_s",
 "qty": 4
 }])
+story_act = 1
+accept_dialogue = Array[Dictionary]([{
+"emotion": "worried",
+"npc_id": "npc_governor",
+"speaker": "Governor Aldric",
+"text": "Jalur panen di SunnyMeadow sedang terganggu. Gerombolan Meadow Frog dan Field Rat menakuti para petani yang hendak membawa hasil kebun ke kota."
+}, {
+"emotion": "warm",
+"npc_id": "npc_governor",
+"speaker": "Governor Aldric",
+"text": "Pemerintah SunnyHarbor memercayakan patroli ini padamu. Kalahkan 8 Meadow Frog dan 4 Field Rat agar jalur tani kembali aman."
+}])
+progress_dialogue = Array[Dictionary]([{
+"emotion": "warm",
+"npc_id": "npc_governor",
+"speaker": "Governor Aldric",
+"text": "Para petani menunggu kabar baik dari SunnyMeadow. Semoga perjalanan patrolimu lancar!"
+}])
+complete_dialogue = Array[Dictionary]([{
+"emotion": "happy",
+"npc_id": "npc_governor",
+"speaker": "Governor Aldric",
+"text": "Kerja bagus! Kereta gandum dan apel sudah kembali masuk ke pasar SunnyHarbor dengan selamat."
+}, {
+"emotion": "warm",
+"npc_id": "npc_governor",
+"speaker": "Governor Aldric",
+"text": "Terimalah Starlight Coins ini sebagai penghargaan resmi Pemerintah. Oh ya, Pandai Besi Bram mencarimu soal batu bintang yang kamu temukan!"
+}])

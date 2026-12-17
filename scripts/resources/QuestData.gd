@@ -29,3 +29,10 @@ extends Resource
 @export var reward_citizen_title: String = ""
 @export var unlocks_zone_id: String = ""
 @export var advances_job_tier: int = 0
+
+# Story & Dialogue fields (06_STORY_LORE_AND_DIALOGUES.md)
+@export var story_act: int = 0
+# Each line: {"speaker": String, "npc_id": String, "emotion": String, "text": String}
+@export var accept_dialogue: Array[Dictionary] = []
+@export var progress_dialogue: Array[Dictionary] = []
+@export var complete_dialogue: Array[Dictionary] = []

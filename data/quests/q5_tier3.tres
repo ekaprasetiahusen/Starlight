@@ -34,3 +34,32 @@ reward_items = Array[Dictionary]([{
 reward_guild_rank = "B"
 unlocks_zone_id = "StarlightRuins"
 advances_job_tier = 3
+story_act = 2
+accept_dialogue = Array[Dictionary]([{
+"emotion": "proud",
+"npc_id": "npc_guild_master",
+"speaker": "Master Vance (Guild Master)",
+"text": "Kamu telah menaklukkan hutan, gua, hingga lembah api. Kini saatnya melangkah ke tingkat Master — Ujian Job Tier 3!"
+}, {
+"emotion": "serious",
+"npc_id": "npc_guild_master",
+"speaker": "Master Vance (Guild Master)",
+"text": "Capai Level 50, sapu bersih 12 Giant Wasp, dan kalahkan penguasa racun ShroomForest: Alpha Viper!"
+}])
+progress_dialogue = Array[Dictionary]([{
+"emotion": "serious",
+"npc_id": "npc_guild_master",
+"speaker": "Master Vance (Guild Master)",
+"text": "Alpha Viper sangat cepat dan mematikan. Pastikan Pet-mu aktif membantu heal dan buff selama pertarungan!"
+}])
+complete_dialogue = Array[Dictionary]([{
+"emotion": "excited",
+"npc_id": "npc_guild_master",
+"speaker": "Master Vance (Guild Master)",
+"text": "HEBAT! Alpha Viper telah tumbang! Kamu resmi naik ke Guild Rank B dan membuka kekuatan Job Tier 3 (Master)!"
+}, {
+"emotion": "serious",
+"npc_id": "npc_guild_master",
+"speaker": "Master Vance (Guild Master)",
+"text": "Jalan menuju Reruntuhan Bintang kuno — StarlightRuins — kini terbuka. Tetua Sihir Lyraen ingin mengungkap rahasia besar tentang asal-usulmu."
+}])

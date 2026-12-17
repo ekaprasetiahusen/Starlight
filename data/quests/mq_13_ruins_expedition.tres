@@ -33,3 +33,32 @@ reward_items = Array[Dictionary]([{
 }])
 reward_citizen_title = "Royal Protector"
 unlocks_zone_id = "FrostpeakPass"
+story_act = 3
+accept_dialogue = Array[Dictionary]([{
+"emotion": "serious",
+"npc_id": "npc_governor",
+"speaker": "Governor Aldric",
+"text": "Ekspedisi ke StarlightRuins adalah misi paling penting bagi keselamatan seluruh benua Starlight."
+}, {
+"emotion": "warm",
+"npc_id": "npc_governor",
+"speaker": "Governor Aldric",
+"text": "Bersihkan langit reruntuhan dari 12 Starlight Bat dan 1 Blood Bat Elite agar tim sarjana kita bisa memetakan jalan menuju Puncak Salju FrostpeakPass!"
+}])
+progress_dialogue = Array[Dictionary]([{
+"emotion": "serious",
+"npc_id": "npc_governor",
+"speaker": "Governor Aldric",
+"text": "StarlightRuins selalu diselimuti cahaya malam berbintang. Waspadalah terhadap serangan cepat Blood Bat Elite!"
+}])
+complete_dialogue = Array[Dictionary]([{
+"emotion": "proud",
+"npc_id": "npc_governor",
+"speaker": "Governor Aldric",
+"text": "Langit StarlightRuins kembali tenang! Atas jasamu yang luar biasa, aku anugerahkan gelar Royal Protector kepadamu!"
+}, {
+"emotion": "warm",
+"npc_id": "npc_governor",
+"speaker": "Governor Aldric",
+"text": "Jalur pegunungan salju FrostpeakPass kini terbuka — Sera sudah berangkat duluan mencari lokasi Segel Bintang Ketiga."
+}])

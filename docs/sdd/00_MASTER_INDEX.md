@@ -43,7 +43,8 @@ Baca dokumen sesuai kebutuhan fase agar hemat konteks:
 6. **`03_ASSET_AND_TOOL_PIPELINE.md`** — Inventaris eksak **346 model 3D `.glb`/`.gltf` terverifikasi (`103/103 PASS`)** di `Starlight Tales\assets\models\` (11 Player 12-anim, 18 NPC Chibi, 24 Monster Smooth+Elite, 12 Cute Pet & Mount, 60 Senjata incl. 7 Mythic Naga, 21 Item, 179 Lingkungan Cozy Chibi/Bioma/Crops/Interior), **4 shader**, **9 VFX**, **12 scene map**, **58 audio CC0 (`25 BGM + 33 SFX`)**, logo/ikon resmi, & **178 `.tres`**.
 7. **`04_UI_UX_AND_FIGMA_SPEC.md`** — Spesifikasi detail layout HUD & 12 frame modal UI untuk dibuat di Figma dan diimplementasikan sebagai `Control` scene di Godot.
 8. **`05_PHASED_EXECUTION_ROADMAP.md`** — Panduan eksekusi bertahap **Fase 0 s/d Fase 10** lengkap dengan daftar file acuan, langkah atomik, perintah verifikasi CLI, dan *Definition of Done (DoD)*.
-9. **`ASSET_CHECKLIST.md` & `PRE_PRODUCTION_AUDIT.md`** — Checklist pemantauan status kesiapan setiap domain aset 3D, shader, UI, audio CC0, & data layer.
+9. **`06_STORY_LORE_AND_DIALOGUES.md`** — World Lore (*The Shattered Starcore*), profil 14 NPC Chibi, Prolog 4-slide, naskah dialog lengkap **20 Chapter Main Quest (`Act I – Act V`)**, & Ending Epilogue (tertanam di `data/quests/*.tres` & `data/config/story_cutscenes.json`).
+10. **`ASSET_CHECKLIST.md` & `PRE_PRODUCTION_AUDIT.md`** — Checklist pemantauan status kesiapan setiap domain aset 3D, shader, UI, audio CC0, & data layer.
 
 ---
 

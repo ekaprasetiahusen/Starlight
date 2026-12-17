@@ -30,3 +30,32 @@ reward_items = Array[Dictionary]([{
 "item_id": "gem_diamond",
 "qty": 1
 }])
+story_act = 4
+accept_dialogue = Array[Dictionary]([{
+"emotion": "wise",
+"npc_id": "npc_arcane_elder",
+"speaker": "Tetua Lyraen (Arcane Elder)",
+"text": "Keempat Segel Bintang telah bersatu... namun badai astral di sekeliling Aurelion masih memanggil penjaga terakhirnya."
+}, {
+"emotion": "serious",
+"npc_id": "npc_arcane_elder",
+"speaker": "Tetua Lyraen (Arcane Elder)",
+"text": "Kalahkan 10 Ancient Ruin Lord dan 1 Starlight Drake di jembatan langit agar aku dapat menyalurkan cahaya keempat segel ke altar puncak!"
+}])
+progress_dialogue = Array[Dictionary]([{
+"emotion": "wise",
+"npc_id": "npc_arcane_elder",
+"speaker": "Tetua Lyraen (Arcane Elder)",
+"text": "Bersihkan jembatan AstralSanctum dari 10 Ancient Ruin Lord dan 1 Starlight Drake — altar puncak sudah di depan mata!"
+}])
+complete_dialogue = Array[Dictionary]([{
+"emotion": "happy",
+"npc_id": "npc_arcane_elder",
+"speaker": "Tetua Lyraen (Arcane Elder)",
+"text": "Jembatan bintang terbuka sepenuhnya! Terimalah Starlight Diamond suci ini sebagai berkah para leluhur."
+}, {
+"emotion": "warm",
+"npc_id": "npc_arcane_elder",
+"speaker": "Tetua Lyraen (Arcane Elder)",
+"text": "Aurelion bukanlah naga jahat — ia hanya tersesat dalam badai energi yang pecah. Pergilah, Starborn, dan tenangkan hatinya!"
+}])

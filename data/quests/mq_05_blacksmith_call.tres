@@ -33,3 +33,32 @@ reward_items = Array[Dictionary]([{
 "item_id": "gem_ruby",
 "qty": 1
 }])
+story_act = 1
+accept_dialogue = Array[Dictionary]([{
+"emotion": "excited",
+"npc_id": "npc_blacksmith",
+"speaker": "Bram (Blacksmith)",
+"text": "Haha! Akhirnya kamu datang juga! Aku dengar kamu menemukan Starlight Stone dari monster Elite!"
+}, {
+"emotion": "proud",
+"npc_id": "npc_blacksmith",
+"speaker": "Bram (Blacksmith)",
+"text": "Batu ini bukan batu biasa — jika ditempa bersama Monster Essence, senjatamu bisa naik ke +2, +4, bahkan sampai +7 menyala terang! Ayo kumpulkan 3 Monster Essence dan coba tempa senjatamu ke +2!"
+}])
+progress_dialogue = Array[Dictionary]([{
+"emotion": "cheerful",
+"npc_id": "npc_blacksmith",
+"speaker": "Bram (Blacksmith)",
+"text": "Kumpulkan 3 Monster Essence dari monster sekitar dan tempa senjatamu hingga +2 di landasanku!"
+}])
+complete_dialogue = Array[Dictionary]([{
+"emotion": "excited",
+"npc_id": "npc_blacksmith",
+"speaker": "Bram (Blacksmith)",
+"text": "WOOOW! Lihat kilau cahaya di bilah senjatamu! Itu baru permulaan — di +4 nanti cahayanya bakal menyala biru kristal!"
+}, {
+"emotion": "proud",
+"npc_id": "npc_blacksmith",
+"speaker": "Bram (Blacksmith)",
+"text": "Dengan senjata setajam itu, kamu sudah siap menghadap Master Vance untuk mengikuti Ujian Kenaikan Job Tier 2!"
+}])

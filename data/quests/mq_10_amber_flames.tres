@@ -34,3 +34,32 @@ reward_items = Array[Dictionary]([{
 "item_id": "protection_scroll",
 "qty": 1
 }])
+story_act = 2
+accept_dialogue = Array[Dictionary]([{
+"emotion": "excited",
+"npc_id": "npc_arena_captain",
+"speaker": "Kapten Leo (Arena Captain)",
+"text": "Haha, akhirnya rekan tanding yang sepadan tiba! Lihat hutan AmberGrove ini — serpihan Starcore api jatuh tepat di tengah lembah!"
+}, {
+"emotion": "determined",
+"npc_id": "npc_arena_captain",
+"speaker": "Kapten Leo (Arena Captain)",
+"text": "Amber Fire Imp dan Flame Viper Elite menyerap energinya dan mengamuk. Ayo padamkan kegilaan mereka — kalahkan 10 Amber Fire Imp dan 1 Flame Viper Elite!"
+}])
+progress_dialogue = Array[Dictionary]([{
+"emotion": "cheerful",
+"npc_id": "npc_arena_captain",
+"speaker": "Kapten Leo (Arena Captain)",
+"text": "Hati-hati dengan semburan panas Flame Viper Elite! Bawa Protection Scroll ini nanti kalau kamu mau tempa senjata tinggi ya!"
+}])
+complete_dialogue = Array[Dictionary]([{
+"emotion": "proud",
+"npc_id": "npc_arena_captain",
+"speaker": "Kapten Leo (Arena Captain)",
+"text": "BOOOOM! Api liar padam dan daun musim gugur kembali tenang berkilauan! Kamu benar-benar pahlawan sejati!"
+}, {
+"emotion": "smile",
+"npc_id": "npc_arena_captain",
+"speaker": "Kapten Leo (Arena Captain)",
+"text": "Master Vance mengirim pesan — kekuatanku saja belum tentu menandingimu sekarang. Waktunya kamu menantang Ujian Job Tier 3!"
+}])

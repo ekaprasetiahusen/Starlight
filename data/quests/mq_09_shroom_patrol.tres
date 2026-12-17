@@ -34,3 +34,32 @@ reward_items = Array[Dictionary]([{
 reward_guild_rank = "C"
 reward_citizen_title = "City Guardian"
 unlocks_zone_id = "AmberGrove"
+story_act = 2
+accept_dialogue = Array[Dictionary]([{
+"emotion": "serious",
+"npc_id": "npc_governor",
+"speaker": "Governor Aldric",
+"text": "Kafilah pedagang kota terjebak karena Shroom Spider dan seekor Venom Frog Elite berkeliaran di jalur tengah ShroomForest."
+}, {
+"emotion": "warm",
+"npc_id": "npc_governor",
+"speaker": "Governor Aldric",
+"text": "Bila kamu berhasil membersihkan ancaman ini, aku akan menganugerahkan gelar City Guardian dan izin memasuki hutan musim gugur AmberGrove!"
+}])
+progress_dialogue = Array[Dictionary]([{
+"emotion": "warm",
+"npc_id": "npc_governor",
+"speaker": "Governor Aldric",
+"text": "Kalahkan 10 Shroom Spider dan 1 Venom Frog Elite di ShroomForest. Seluruh warga kota mendoakan keselamatanmu."
+}])
+complete_dialogue = Array[Dictionary]([{
+"emotion": "proud",
+"npc_id": "npc_governor",
+"speaker": "Governor Aldric",
+"text": "Luar biasa! Jalur dagang ShroomForest kembali ramai! Dengan ini kamu resmi menyandang gelar City Guardian dan Guild Rank C!"
+}, {
+"emotion": "worried",
+"npc_id": "npc_governor",
+"speaker": "Governor Aldric",
+"text": "Namun langit di arah timur memerah... Kapten Leo melaporkan bara api aneh melahap pepohonan emas di AmberGrove."
+}])

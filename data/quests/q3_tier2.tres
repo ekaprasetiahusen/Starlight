@@ -34,3 +34,32 @@ reward_items = Array[Dictionary]([{
 reward_guild_rank = "D"
 unlocks_zone_id = "ShroomForest"
 advances_job_tier = 2
+story_act = 1
+accept_dialogue = Array[Dictionary]([{
+"emotion": "serious",
+"npc_id": "npc_guild_master",
+"speaker": "Master Vance (Guild Master)",
+"text": "Jadi kamulah Starborn yang terus dibicarakan seluruh SunnyHarbor. Bakatmu memang mengesankan, tapi petualang sejati harus lulus Ujian Tier 2."
+}, {
+"emotion": "determined",
+"npc_id": "npc_guild_master",
+"speaker": "Master Vance (Guild Master)",
+"text": "Capai Level 20, kalahkan 8 Field Rat, dan tumbangkan penguasa padang rumput: King Slime! Setelah itu, kamu berhak memilih cabang Job Tier 2!"
+}])
+progress_dialogue = Array[Dictionary]([{
+"emotion": "serious",
+"npc_id": "npc_guild_master",
+"speaker": "Master Vance (Guild Master)",
+"text": "King Slime akan melancarkan serangan area merah sebelum melompat. Gunakan Dash [Shift] untuk menghindar dengan gaya!"
+}])
+complete_dialogue = Array[Dictionary]([{
+"emotion": "proud",
+"npc_id": "npc_guild_master",
+"speaker": "Master Vance (Guild Master)",
+"text": "Sempurna! King Slime takluk di hadapanmu. Kamu resmi naik ke Guild Rank D dan membuka gerbang menuju Job Tier 2!"
+}, {
+"emotion": "warm",
+"npc_id": "npc_guild_master",
+"speaker": "Master Vance (Guild Master)",
+"text": "Buka panel Job [J] untuk memilih jalur spesialisasimu — dan terimalah Kunci Dungeon ini. Penjaga gerbang Rowan punya laporan darurat dari Gua Slime."
+}])

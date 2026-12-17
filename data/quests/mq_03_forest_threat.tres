@@ -30,3 +30,32 @@ reward_items = Array[Dictionary]([{
 "item_id": "starlight_stone",
 "qty": 2
 }])
+story_act = 1
+accept_dialogue = Array[Dictionary]([{
+"emotion": "worried",
+"npc_id": "npc_guild_receptionist",
+"speaker": "Mira (Resepsionis Guild)",
+"text": "Petualang baru, ada laporan mendesak dari pinggiran Hutan Starlight! Katak hutan mulai menyerang, dan muncul seekor Slime merah raksasa yang memancarkan aura aneh!"
+}, {
+"emotion": "determined",
+"npc_id": "npc_guild_receptionist",
+"speaker": "Mira (Resepsionis Guild)",
+"text": "Maukah kamu membantu membersihkan 6 Forest Frog dan menyelidiki Crimson Slime Elite itu?"
+}])
+progress_dialogue = Array[Dictionary]([{
+"emotion": "worried",
+"npc_id": "npc_guild_receptionist",
+"speaker": "Mira (Resepsionis Guild)",
+"text": "Hati-hati terhadap Crimson Slime Elite — ia jauh lebih kuat dari slime biru biasa. Siapkan HP Potion [Q] sebelum bertarung!"
+}])
+complete_dialogue = Array[Dictionary]([{
+"emotion": "surprised",
+"npc_id": "npc_guild_receptionist",
+"speaker": "Mira (Resepsionis Guild)",
+"text": "Luar biasa! Kamu menemukan serpihan batu berkilau dari Crimson Slime itu?! Itu... Starlight Stone!"
+}, {
+"emotion": "serious",
+"npc_id": "npc_guild_receptionist",
+"speaker": "Mira (Resepsionis Guild)",
+"text": "Sepertinya serpihan energi dari langit malam itu benar-benar membuat monster berubah menjadi varian Elite ganas. Simpan batu itu baik-baik!"
+}])

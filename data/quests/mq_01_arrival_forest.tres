@@ -26,3 +26,37 @@ reward_items = Array[Dictionary]([{
 "qty": 1
 }])
 unlocks_zone_id = "SunnyHarbor"
+story_act = 1
+accept_dialogue = Array[Dictionary]([{
+"emotion": "surprised",
+"npc_id": "npc_forest_guide",
+"speaker": "Lina (Pemandu Hutan)",
+"text": "Hei, kamu baik-baik saja?! Tadi malam bintang jatuh menerangi hutan ini, lalu aku menemukanmu terbaring di sini!"
+}, {
+"emotion": "happy",
+"npc_id": "npc_forest_guide",
+"speaker": "Lina (Pemandu Hutan)",
+"text": "Lihat punggung tanganmu — ada Tanda Bintang kecil yang bersinar! Wah, selamat datang di Dunia Starlight, pendatang baru!"
+}, {
+"emotion": "cheerful",
+"npc_id": "npc_forest_guide",
+"speaker": "Lina (Pemandu Hutan)",
+"text": "Slime di sekitar sini sedang agak gelisah sejak hujan bintang. Coba latih senjatamu melawan 3 Blue Slime, lalu ayo ikut aku ke Kota SunnyHarbor!"
+}])
+progress_dialogue = Array[Dictionary]([{
+"emotion": "cheerful",
+"npc_id": "npc_forest_guide",
+"speaker": "Lina (Pemandu Hutan)",
+"text": "Tekan klik kiri atau tombol skill [1-3] untuk menghadapi Blue Slime, lalu ikuti jalan batu ke gerbang Kota SunnyHarbor ya!"
+}])
+complete_dialogue = Array[Dictionary]([{
+"emotion": "happy",
+"npc_id": "npc_forest_guide",
+"speaker": "Lina (Pemandu Hutan)",
+"text": "Keren sekali! Gerakanmu luwes seperti petualang berpengalaman!"
+}, {
+"emotion": "smile",
+"npc_id": "npc_forest_guide",
+"speaker": "Lina (Pemandu Hutan)",
+"text": "Ini hadiah selamat datang dariku — sebutir Starlight Bird Egg! Semua Pet di dunia ini pasti langsung menyukai cahaya bintangmu."
+}])

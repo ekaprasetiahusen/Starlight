@@ -30,3 +30,32 @@ reward_items = Array[Dictionary]([{
 "item_id": "gem_sapphire",
 "qty": 1
 }])
+story_act = 3
+accept_dialogue = Array[Dictionary]([{
+"emotion": "wise",
+"npc_id": "npc_arcane_elder",
+"speaker": "Tetua Lyraen (Arcane Elder)",
+"text": "Salam, Starborn. Sudah saatnya kamu tahu kebenarannya: hujan bintang yang membawamu ke sini adalah retaknya Grand Starcore di puncak langit."
+}, {
+"emotion": "serious",
+"npc_id": "npc_arcane_elder",
+"speaker": "Tetua Lyraen (Arcane Elder)",
+"text": "Untuk menyatukannya kembali dan membangunkan naga penjaga Aurelion dari badai astral, kita harus menyalakan 4 Segel Bintang. Segel Kedua tersembunyi di Dungeon Viper Crypt, dijaga Abyss Viper Sovereign!"
+}])
+progress_dialogue = Array[Dictionary]([{
+"emotion": "wise",
+"npc_id": "npc_arcane_elder",
+"speaker": "Tetua Lyraen (Arcane Elder)",
+"text": "Masukilah Viper Crypt dan tenangkan Abyss Viper Sovereign agar Segel Bintang Kedua dapat bersinar lagi."
+}])
+complete_dialogue = Array[Dictionary]([{
+"emotion": "happy",
+"npc_id": "npc_arcane_elder",
+"speaker": "Tetua Lyraen (Arcane Elder)",
+"text": "Cahaya safir memancar ke langit malam! Segel Bintang Kedua telah pulih sepenuhnya!"
+}, {
+"emotion": "wise",
+"npc_id": "npc_arcane_elder",
+"speaker": "Tetua Lyraen (Arcane Elder)",
+"text": "Dua segel lagi tersisa. Temuilah Governor Aldric — pemerintah telah menyiapkan ekspedisi resmi menuju StarlightRuins."
+}])

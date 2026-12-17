@@ -34,3 +34,32 @@ reward_items = Array[Dictionary]([{
 reward_guild_rank = "E"
 reward_citizen_title = "Citizen"
 unlocks_zone_id = "SunnyMeadow"
+story_act = 1
+accept_dialogue = Array[Dictionary]([{
+"emotion": "warm",
+"npc_id": "npc_governor",
+"speaker": "Governor Aldric",
+"text": "Selamat datang di Balai Kota SunnyHarbor, nak. Lina sudah menceritakan tentang kehadiranmu yang misterius di Hutan Starlight."
+}, {
+"emotion": "serious",
+"npc_id": "npc_governor",
+"speaker": "Governor Aldric",
+"text": "Setiap pendatang baru berhak menjadi warga resmi kota kami. Silakan temui Mira di Balai Guild di seberang alun-alun agar namamu tercatat sebagai petualang resmi!"
+}])
+progress_dialogue = Array[Dictionary]([{
+"emotion": "warm",
+"npc_id": "npc_governor",
+"speaker": "Governor Aldric",
+"text": "Jangan lupa kunjungi Mira di Balai Guild SunnyHarbor agar izin perjalananmu menuju SunnyMeadow bisa langsung kuterbitkan."
+}])
+complete_dialogue = Array[Dictionary]([{
+"emotion": "cheerful",
+"npc_id": "npc_guild_receptionist",
+"speaker": "Mira (Resepsionis Guild)",
+"text": "Yeay! Resmi tercatat sebagai Petualang Rank E! Selamat bergabung di keluarga besar Adventurer's Guild!"
+}, {
+"emotion": "warm",
+"npc_id": "npc_governor",
+"speaker": "Governor Aldric",
+"text": "Dengan ini kamu resmi menyandang gelar Citizen of SunnyHarbor. Gerbang menuju Padang Rumput SunnyMeadow kini terbuka untukmu."
+}])

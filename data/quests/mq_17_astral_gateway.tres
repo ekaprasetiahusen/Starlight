@@ -34,3 +34,32 @@ reward_items = Array[Dictionary]([{
 "item_id": "dungeon_key",
 "qty": 1
 }])
+story_act = 4
+accept_dialogue = Array[Dictionary]([{
+"emotion": "warm",
+"npc_id": "npc_governor",
+"speaker": "Governor Aldric",
+"text": "Dulu kamu datang sebagai pendatang baru tanpa tahu apa-apa... sekarang seluruh SunnyHarbor menatap ke langit menaruh harapan padamu."
+}, {
+"emotion": "serious",
+"npc_id": "npc_governor",
+"speaker": "Governor Aldric",
+"text": "AstralSanctum telah terbuka. Bersihkan 12 Astral Wraith Bat dan 1 Imp Overlord Elite di pelataran langit agar kita bisa mencapai Celestial Citadel!"
+}])
+progress_dialogue = Array[Dictionary]([{
+"emotion": "warm",
+"npc_id": "npc_governor",
+"speaker": "Governor Aldric",
+"text": "Kalahkan 12 Astral Wraith Bat dan 1 Imp Overlord Elite di AstralSanctum. Cahaya bintang menyertaimu!"
+}])
+complete_dialogue = Array[Dictionary]([{
+"emotion": "happy",
+"npc_id": "npc_governor",
+"speaker": "Governor Aldric",
+"text": "Pelataran AstralSanctum berhasil diamankan! Seluruh aliansi Guild dan Pemerintah kini bisa mendirikan kemah di atas awan."
+}, {
+"emotion": "serious",
+"npc_id": "npc_governor",
+"speaker": "Governor Aldric",
+"text": "Kapten Leo sudah menunggu di depan Benteng Langit Celestial Citadel — tempat Segel Bintang Keempat berada!"
+}])

@@ -28,3 +28,32 @@ reward_items = Array[Dictionary]([{
 "qty": 3
 }])
 unlocks_zone_id = "SuncoastOasis"
+story_act = 2
+accept_dialogue = Array[Dictionary]([{
+"emotion": "serious",
+"npc_id": "npc_town_guard",
+"speaker": "Kapten Rowan (Penjaga Kota)",
+"text": "Bagus kamu sudah naik Tier 2! Di bawah bukit SunnyMeadow terdapat Dungeon Slime Cavern, sumber mata air bersih kota kita."
+}, {
+"emotion": "worried",
+"npc_id": "npc_town_guard",
+"speaker": "Kapten Rowan (Penjaga Kota)",
+"text": "Dua Crimson Slime Elite bersarang di dekat pilar cahaya kuno di dalamnya. Tolong gunakan Kunci Dungeon-mu dan bersihkan gua itu!"
+}])
+progress_dialogue = Array[Dictionary]([{
+"emotion": "serious",
+"npc_id": "npc_town_guard",
+"speaker": "Kapten Rowan (Penjaga Kota)",
+"text": "Pilar cahaya di dalam Slime Cavern berkedip tak stabil. Tumbangkan 2 Crimson Slime Elite di sana!"
+}])
+complete_dialogue = Array[Dictionary]([{
+"emotion": "surprised",
+"npc_id": "npc_town_guard",
+"speaker": "Kapten Rowan (Penjaga Kota)",
+"text": "Air mata air langsung jernih kembali! Dan lihat — cahaya di tanganmu menyalakan kembali Segel Bintang Pertama di dalam gua!"
+}, {
+"emotion": "warm",
+"npc_id": "npc_town_guard",
+"speaker": "Kapten Rowan (Penjaga Kota)",
+"text": "Sekarang jalan pantai SuncoastOasis aman dibuka, dan Pemburu Sera menunggumu di perbatasan Hutan Jamur ShroomForest!"
+}])

@@ -1,0 +1,68 @@
+{
+  "title": "Starlight Tales — Kisah Cahaya Bintang yang Terpecah",
+  "prologue": [
+    {
+      "slide": 1,
+      "speaker": "Narator",
+      "bg_hint": "starry_sky",
+      "text": "Jauh di atas awan biru, terbentang Dunia Starlight — negeri penuh padang bunga, pelabuhan ceria, dan makhluk bintang yang hidup berdampingan bersama para petualang."
+    },
+    {
+      "slide": 2,
+      "speaker": "Narator",
+      "bg_hint": "astral_sanctum",
+      "text": "Selama ratusan tahun, kedamaian dunia ini dijaga oleh Kristal Bintang Agung (Grand Starcore) dan sang naga penjaga suci, Aurelion — Celestial Starlight Dragon."
+    },
+    {
+      "slide": 3,
+      "speaker": "Narator",
+      "bg_hint": "starfall_rift",
+      "text": "Namun suatu malam, Hujan Bintang Retak memecah energi Grand Starcore ke seluruh penjuru benua. Monster-monster liar mulai gelisah, dan Aurelion tertidur dalam badai astral..."
+    },
+    {
+      "slide": 4,
+      "speaker": "Narator",
+      "bg_hint": "starlight_forest",
+      "text": "Di saat yang sama, sebutir cahaya bintang memanggil seorang pendatang baru berhati murni dari dunia luar — dirimu. Petualanganmu di Hutan Starlight pun dimulai!"
+    }
+  ],
+  "acts": [
+    { "act": 1, "title": "ACT I — Awal Sang Starborn", "subtitle": "Lv. 1–20 • Hutan Starlight, SunnyHarbor & Padang Rumput", "chapters": "Ch.1 – Ch.6" },
+    { "act": 2, "title": "ACT II — Segel Gua & Hutan Jamur", "subtitle": "Lv. 25–50 • Gua Slime, Hutan Jamur & Hutan Musim Gugur", "chapters": "Ch.7 – Ch.11" },
+    { "act": 3, "title": "ACT III — Kripta & Reruntuhan Malam", "subtitle": "Lv. 56–80 • Kripta Viper, Reruntuhan Bintang & Puncak Salju", "chapters": "Ch.12 – Ch.16" },
+    { "act": 4, "title": "ACT IV — Langit Astral & Benteng Bintang", "subtitle": "Lv. 85–95 • AstralSanctum & Celestial Citadel", "chapters": "Ch.17 – Ch.19" },
+    { "act": 5, "title": "ACT V — Legenda Langit Starlight", "subtitle": "Lv. 98–100 • Altar Naga Langit & Pemulihan Grand Starcore", "chapters": "Ch.20 (Final)" }
+  ],
+  "ending": [
+    {
+      "slide": 1,
+      "speaker": "Aurelion (Celestial Starlight Dragon)",
+      "npc_id": "dragon_boss",
+      "text": "Cahaya di tanganmu... hangat sekali, wahai Starborn. Badai astral yang membelengguku akhirnya mereda. Terima kasih telah menjaga dunia ini."
+    },
+    {
+      "slide": 2,
+      "speaker": "Tetua Lyraen (Arcane Elder)",
+      "npc_id": "npc_arcane_elder",
+      "text": "Lihat ke langit! Keempat Segel Bintang telah menyatu kembali dengan Grand Starcore! Hutan, gunung es, dan lautan kembali bersinar damai!"
+    },
+    {
+      "slide": 3,
+      "speaker": "Governor Aldric",
+      "npc_id": "npc_governor",
+      "text": "Atas nama seluruh rakyat SunnyHarbor dan Pemerintah Starlight, kami menganugerahkan gelar tertinggi kepadamu: Legend of Starlight!"
+    },
+    {
+      "slide": 4,
+      "speaker": "Lina & Master Vance",
+      "npc_id": "npc_forest_guide",
+      "text": "Haha! Dari pendatang baru yang tersesat di Hutan Starlight, sekarang kamu jadi petualang Rank S terhebat bersama Pet setiamu!"
+    },
+    {
+      "slide": 5,
+      "speaker": "Narator",
+      "bg_hint": "sunny_harbor_fireworks",
+      "text": "Kembang api bintang menghiasi langit SunnyHarbor. Namun dunia Starlight masih luas — Menara Starlight 50 Lantai, World Boss, dan petualangan barumu menanti!"
+    }
+  ]
+}

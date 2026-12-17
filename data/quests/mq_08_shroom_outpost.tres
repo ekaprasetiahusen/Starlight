@@ -30,3 +30,32 @@ reward_items = Array[Dictionary]([{
 "item_id": "potion_m",
 "qty": 4
 }])
+story_act = 2
+accept_dialogue = Array[Dictionary]([{
+"emotion": "cool",
+"npc_id": "npc_hunter_master",
+"speaker": "Sera (Hunter Master)",
+"text": "Jadi kamu yang menyalakan Segel Pertama di Slime Cavern? Selamat datang di ShroomForest — hutan jamur raksasa yang indah tapi licin."
+}, {
+"emotion": "determined",
+"npc_id": "npc_hunter_master",
+"speaker": "Sera (Hunter Master)",
+"text": "Ular hutan mulai mengepung pos pengintai kita. Bantu aku menyingkirkan 10 Forest Snake agar jalur pengintaian terbuka!"
+}])
+progress_dialogue = Array[Dictionary]([{
+"emotion": "cool",
+"npc_id": "npc_hunter_master",
+"speaker": "Sera (Hunter Master)",
+"text": "Amati pola gerak Forest Snake di antara jamur raksasa — jangan biarkan mereka mengepungmu!"
+}])
+complete_dialogue = Array[Dictionary]([{
+"emotion": "smile",
+"npc_id": "npc_hunter_master",
+"speaker": "Sera (Hunter Master)",
+"text": "Rapi dan cepat! Pos perbatasan ShroomForest kini aman dipakai para petualang."
+}, {
+"emotion": "serious",
+"npc_id": "npc_hunter_master",
+"speaker": "Sera (Hunter Master)",
+"text": "Tapi jauh di dalam hutan, laba-laba raksasa dan katak beracun mulai menutup jalan dagang. Governor Aldric sudah mengirim perintah resmi untukmu."
+}])

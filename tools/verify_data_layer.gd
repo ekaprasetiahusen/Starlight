@@ -94,6 +94,10 @@ func _run_all() -> void:
 	for qd: QuestData in reg.quests.values():
 		if qd.quest_category == "main":
 			main_q += 1
+			_assert(qd.story_act >= 1 and qd.story_act <= 5, "Main quest %s missing story_act 1..5" % qd.id)
+			_assert(qd.accept_dialogue.size() >= 2, "Main quest %s missing accept_dialogue" % qd.id)
+			_assert(qd.progress_dialogue.size() >= 1, "Main quest %s missing progress_dialogue" % qd.id)
+			_assert(qd.complete_dialogue.size() >= 2, "Main quest %s missing complete_dialogue" % qd.id)
 		elif qd.quest_category == "side":
 			side_q += 1
 		elif qd.quest_category == "daily":
@@ -109,6 +113,19 @@ func _run_all() -> void:
 		for ri: Dictionary in qd.reward_items:
 			_assert(reg.get_item(String(ri["item_id"])) != null, "Quest %s reward item missing: %s" % [qd.id, ri["item_id"]])
 	_assert(main_q == 20 and side_q == 18 and daily_q == 12, "Expected 20 main / 18 side / 12 daily quests, got %d/%d/%d" % [main_q, side_q, daily_q])
+
+	# Validate story_cutscenes.json (Prologue + 5 Acts + Ending)
+	var sf: FileAccess = FileAccess.open("res://data/config/story_cutscenes.json", FileAccess.READ)
+	_assert(sf != null, "Missing res://data/config/story_cutscenes.json")
+	if sf != null:
+		var parsed: Variant = JSON.parse_string(sf.get_as_text())
+		sf.close()
+		_assert(parsed is Dictionary, "story_cutscenes.json invalid JSON")
+		if parsed is Dictionary:
+			var sd: Dictionary = parsed as Dictionary
+			_assert((sd.get("prologue", []) as Array).size() == 4, "Expected 4 prologue slides")
+			_assert((sd.get("acts", []) as Array).size() == 5, "Expected 5 story acts")
+			_assert((sd.get("ending", []) as Array).size() == 5, "Expected 5 ending slides")
 	for st: StoreItemData in reg.store_items.values():
 		_assert(ResourceLoader.exists(st.model_path), "Store %s model missing: %s" % [st.id, st.model_path])
 		for gi: Dictionary in st.grant_items:

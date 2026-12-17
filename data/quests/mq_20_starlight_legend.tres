@@ -32,3 +32,37 @@ reward_items = Array[Dictionary]([{
 }])
 reward_guild_rank = "S"
 reward_citizen_title = "Legend of Starlight"
+story_act = 5
+accept_dialogue = Array[Dictionary]([{
+"emotion": "proud",
+"npc_id": "npc_governor",
+"speaker": "Governor Aldric",
+"text": "Ini adalah momen bersejarah bagi Dunia Starlight. Gabungan Balai Guild dan Pemerintah berdiri di belakangmu hari ini."
+}, {
+"emotion": "cheerful",
+"npc_id": "npc_guild_master",
+"speaker": "Master Vance (Guild Master)",
+"text": "Jangan lupa ajak Pet kesayanganmu! Kalian berdua sudah menempuh perjalanan dari Lv. 1 sampai puncak langit!"
+}, {
+"emotion": "happy",
+"npc_id": "npc_forest_guide",
+"speaker": "Lina (Pemandu Hutan)",
+"text": "Ayo selamatkan Aurelion — Celestial Starlight Dragon — dan bawa kembali senyum untuk seluruh Dunia Starlight! Kami tunggu di pesta SunnyHarbor!"
+}])
+progress_dialogue = Array[Dictionary]([{
+"emotion": "warm",
+"npc_id": "npc_governor",
+"speaker": "Governor Aldric",
+"text": "Celestial Starlight Dragon (Lv. 100) menantimu di puncak AstralSanctum. Waspadai lingkaran AoE merahnya dan lepaskan Ultimate-mu!"
+}])
+complete_dialogue = Array[Dictionary]([{
+"emotion": "serene",
+"npc_id": "dragon_boss",
+"speaker": "Aurelion (Celestial Starlight Dragon)",
+"text": "Cahaya bintang di tanganmu sungguh hangat, wahai Starborn... Badai astral telah sirna, dan Grand Starcore kembali utuh. Terima kasih!"
+}, {
+"emotion": "excited",
+"npc_id": "npc_governor",
+"speaker": "Governor Aldric",
+"text": "HOREE!! Langit SunnyHarbor kembali cerah bermandikan bintang! Dengan bangga kami anugerahkan Guild Rank S, Starlight Crown, Starlight Pegasus Egg, dan gelar abadi: LEGEND OF STARLIGHT!"
+}])

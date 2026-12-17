@@ -992,6 +992,7 @@ func _gen_quests() -> int:
 		},
 	]
 
+	var story_scripts: Dictionary = _get_main_story_scripts()
 	for s: Dictionary in specs:
 		var qd: QuestData = QuestData.new()
 		qd.id = s["id"]
@@ -1022,8 +1023,324 @@ func _gen_quests() -> int:
 		qd.reward_citizen_title = s["title"]
 		qd.unlocks_zone_id = s["unlock"]
 		qd.advances_job_tier = s["tier"]
+		if story_scripts.has(qd.id):
+			var sc: Dictionary = story_scripts[qd.id]
+			qd.story_act = int(sc["act"])
+			var a_lines: Array[Dictionary] = []
+			for ln: Dictionary in sc["accept"]:
+				a_lines.append(ln)
+			qd.accept_dialogue = a_lines
+			var p_lines: Array[Dictionary] = []
+			for ln: Dictionary in sc["progress"]:
+				p_lines.append(ln)
+			qd.progress_dialogue = p_lines
+			var c_lines: Array[Dictionary] = []
+			for ln: Dictionary in sc["complete"]:
+				c_lines.append(ln)
+			qd.complete_dialogue = c_lines
 		_save(qd, "res://data/quests/%s.tres" % qd.id)
 	return specs.size()
+
+
+func _dlg(speaker: String, npc_id: String, emotion: String, text: String) -> Dictionary:
+	return {"speaker": speaker, "npc_id": npc_id, "emotion": emotion, "text": text}
+
+
+func _get_main_story_scripts() -> Dictionary:
+	# Complete 5-Act, 20-Chapter Main Quest Dialogue Script ("The Shattered Starcore")
+	return {
+		# --- ACT I: AWAL SANG STARBORN (Ch.1 - Ch.6) ---
+		"mq_01_arrival_forest": {
+			"act": 1,
+			"accept": [
+				_dlg("Lina (Pemandu Hutan)", "npc_forest_guide", "surprised", "Hei, kamu baik-baik saja?! Tadi malam bintang jatuh menerangi hutan ini, lalu aku menemukanmu terbaring di sini!"),
+				_dlg("Lina (Pemandu Hutan)", "npc_forest_guide", "happy", "Lihat punggung tanganmu — ada Tanda Bintang kecil yang bersinar! Wah, selamat datang di Dunia Starlight, pendatang baru!"),
+				_dlg("Lina (Pemandu Hutan)", "npc_forest_guide", "cheerful", "Slime di sekitar sini sedang agak gelisah sejak hujan bintang. Coba latih senjatamu melawan 3 Blue Slime, lalu ayo ikut aku ke Kota SunnyHarbor!"),
+			],
+			"progress": [
+				_dlg("Lina (Pemandu Hutan)", "npc_forest_guide", "cheerful", "Tekan klik kiri atau tombol skill [1-3] untuk menghadapi Blue Slime, lalu ikuti jalan batu ke gerbang Kota SunnyHarbor ya!"),
+			],
+			"complete": [
+				_dlg("Lina (Pemandu Hutan)", "npc_forest_guide", "happy", "Keren sekali! Gerakanmu luwes seperti petualang berpengalaman!"),
+				_dlg("Lina (Pemandu Hutan)", "npc_forest_guide", "smile", "Ini hadiah selamat datang dariku — sebutir Starlight Bird Egg! Semua Pet di dunia ini pasti langsung menyukai cahaya bintangmu."),
+			],
+		},
+		"mq_02_citizen_register": {
+			"act": 1,
+			"accept": [
+				_dlg("Governor Aldric", "npc_governor", "warm", "Selamat datang di Balai Kota SunnyHarbor, nak. Lina sudah menceritakan tentang kehadiranmu yang misterius di Hutan Starlight."),
+				_dlg("Governor Aldric", "npc_governor", "serious", "Setiap pendatang baru berhak menjadi warga resmi kota kami. Silakan temui Mira di Balai Guild di seberang alun-alun agar namamu tercatat sebagai petualang resmi!"),
+			],
+			"progress": [
+				_dlg("Governor Aldric", "npc_governor", "warm", "Jangan lupa kunjungi Mira di Balai Guild SunnyHarbor agar izin perjalananmu menuju SunnyMeadow bisa langsung kuterbitkan."),
+			],
+			"complete": [
+				_dlg("Mira (Resepsionis Guild)", "npc_guild_receptionist", "cheerful", "Yeay! Resmi tercatat sebagai Petualang Rank E! Selamat bergabung di keluarga besar Adventurer's Guild!"),
+				_dlg("Governor Aldric", "npc_governor", "warm", "Dengan ini kamu resmi menyandang gelar Citizen of SunnyHarbor. Gerbang menuju Padang Rumput SunnyMeadow kini terbuka untukmu."),
+			],
+		},
+		"mq_03_forest_threat": {
+			"act": 1,
+			"accept": [
+				_dlg("Mira (Resepsionis Guild)", "npc_guild_receptionist", "worried", "Petualang baru, ada laporan mendesak dari pinggiran Hutan Starlight! Katak hutan mulai menyerang, dan muncul seekor Slime merah raksasa yang memancarkan aura aneh!"),
+				_dlg("Mira (Resepsionis Guild)", "npc_guild_receptionist", "determined", "Maukah kamu membantu membersihkan 6 Forest Frog dan menyelidiki Crimson Slime Elite itu?"),
+			],
+			"progress": [
+				_dlg("Mira (Resepsionis Guild)", "npc_guild_receptionist", "worried", "Hati-hati terhadap Crimson Slime Elite — ia jauh lebih kuat dari slime biru biasa. Siapkan HP Potion [Q] sebelum bertarung!"),
+			],
+			"complete": [
+				_dlg("Mira (Resepsionis Guild)", "npc_guild_receptionist", "surprised", "Luar biasa! Kamu menemukan serpihan batu berkilau dari Crimson Slime itu?! Itu... Starlight Stone!"),
+				_dlg("Mira (Resepsionis Guild)", "npc_guild_receptionist", "serious", "Sepertinya serpihan energi dari langit malam itu benar-benar membuat monster berubah menjadi varian Elite ganas. Simpan batu itu baik-baik!"),
+			],
+		},
+		"mq_04_meadow_patrol": {
+			"act": 1,
+			"accept": [
+				_dlg("Governor Aldric", "npc_governor", "worried", "Jalur panen di SunnyMeadow sedang terganggu. Gerombolan Meadow Frog dan Field Rat menakuti para petani yang hendak membawa hasil kebun ke kota."),
+				_dlg("Governor Aldric", "npc_governor", "warm", "Pemerintah SunnyHarbor memercayakan patroli ini padamu. Kalahkan 8 Meadow Frog dan 4 Field Rat agar jalur tani kembali aman."),
+			],
+			"progress": [
+				_dlg("Governor Aldric", "npc_governor", "warm", "Para petani menunggu kabar baik dari SunnyMeadow. Semoga perjalanan patrolimu lancar!"),
+			],
+			"complete": [
+				_dlg("Governor Aldric", "npc_governor", "happy", "Kerja bagus! Kereta gandum dan apel sudah kembali masuk ke pasar SunnyHarbor dengan selamat."),
+				_dlg("Governor Aldric", "npc_governor", "warm", "Terimalah Starlight Coins ini sebagai penghargaan resmi Pemerintah. Oh ya, Pandai Besi Bram mencarimu soal batu bintang yang kamu temukan!"),
+			],
+		},
+		"mq_05_blacksmith_call": {
+			"act": 1,
+			"accept": [
+				_dlg("Bram (Blacksmith)", "npc_blacksmith", "excited", "Haha! Akhirnya kamu datang juga! Aku dengar kamu menemukan Starlight Stone dari monster Elite!"),
+				_dlg("Bram (Blacksmith)", "npc_blacksmith", "proud", "Batu ini bukan batu biasa — jika ditempa bersama Monster Essence, senjatamu bisa naik ke +2, +4, bahkan sampai +7 menyala terang! Ayo kumpulkan 3 Monster Essence dan coba tempa senjatamu ke +2!"),
+			],
+			"progress": [
+				_dlg("Bram (Blacksmith)", "npc_blacksmith", "cheerful", "Kumpulkan 3 Monster Essence dari monster sekitar dan tempa senjatamu hingga +2 di landasanku!"),
+			],
+			"complete": [
+				_dlg("Bram (Blacksmith)", "npc_blacksmith", "excited", "WOOOW! Lihat kilau cahaya di bilah senjatamu! Itu baru permulaan — di +4 nanti cahayanya bakal menyala biru kristal!"),
+				_dlg("Bram (Blacksmith)", "npc_blacksmith", "proud", "Dengan senjata setajam itu, kamu sudah siap menghadap Master Vance untuk mengikuti Ujian Kenaikan Job Tier 2!"),
+			],
+		},
+		"q3_tier2": {
+			"act": 1,
+			"accept": [
+				_dlg("Master Vance (Guild Master)", "npc_guild_master", "serious", "Jadi kamulah Starborn yang terus dibicarakan seluruh SunnyHarbor. Bakatmu memang mengesankan, tapi petualang sejati harus lulus Ujian Tier 2."),
+				_dlg("Master Vance (Guild Master)", "npc_guild_master", "determined", "Capai Level 20, kalahkan 8 Field Rat, dan tumbangkan penguasa padang rumput: King Slime! Setelah itu, kamu berhak memilih cabang Job Tier 2!"),
+			],
+			"progress": [
+				_dlg("Master Vance (Guild Master)", "npc_guild_master", "serious", "King Slime akan melancarkan serangan area merah sebelum melompat. Gunakan Dash [Shift] untuk menghindar dengan gaya!"),
+			],
+			"complete": [
+				_dlg("Master Vance (Guild Master)", "npc_guild_master", "proud", "Sempurna! King Slime takluk di hadapanmu. Kamu resmi naik ke Guild Rank D dan membuka gerbang menuju Job Tier 2!"),
+				_dlg("Master Vance (Guild Master)", "npc_guild_master", "warm", "Buka panel Job [J] untuk memilih jalur spesialisasimu — dan terimalah Kunci Dungeon ini. Penjaga gerbang Rowan punya laporan darurat dari Gua Slime."),
+			],
+		},
+
+		# --- ACT II: SEGEL GUA & HUTAN JAMUR (Ch.7 - Ch.11) ---
+		"mq_07_slime_cavern_seal": {
+			"act": 2,
+			"accept": [
+				_dlg("Kapten Rowan (Penjaga Kota)", "npc_town_guard", "serious", "Bagus kamu sudah naik Tier 2! Di bawah bukit SunnyMeadow terdapat Dungeon Slime Cavern, sumber mata air bersih kota kita."),
+				_dlg("Kapten Rowan (Penjaga Kota)", "npc_town_guard", "worried", "Dua Crimson Slime Elite bersarang di dekat pilar cahaya kuno di dalamnya. Tolong gunakan Kunci Dungeon-mu dan bersihkan gua itu!"),
+			],
+			"progress": [
+				_dlg("Kapten Rowan (Penjaga Kota)", "npc_town_guard", "serious", "Pilar cahaya di dalam Slime Cavern berkedip tak stabil. Tumbangkan 2 Crimson Slime Elite di sana!"),
+			],
+			"complete": [
+				_dlg("Kapten Rowan (Penjaga Kota)", "npc_town_guard", "surprised", "Air mata air langsung jernih kembali! Dan lihat — cahaya di tanganmu menyalakan kembali Segel Bintang Pertama di dalam gua!"),
+				_dlg("Kapten Rowan (Penjaga Kota)", "npc_town_guard", "warm", "Sekarang jalan pantai SuncoastOasis aman dibuka, dan Pemburu Sera menunggumu di perbatasan Hutan Jamur ShroomForest!"),
+			],
+		},
+		"mq_08_shroom_outpost": {
+			"act": 2,
+			"accept": [
+				_dlg("Sera (Hunter Master)", "npc_hunter_master", "cool", "Jadi kamu yang menyalakan Segel Pertama di Slime Cavern? Selamat datang di ShroomForest — hutan jamur raksasa yang indah tapi licin."),
+				_dlg("Sera (Hunter Master)", "npc_hunter_master", "determined", "Ular hutan mulai mengepung pos pengintai kita. Bantu aku menyingkirkan 10 Forest Snake agar jalur pengintaian terbuka!"),
+			],
+			"progress": [
+				_dlg("Sera (Hunter Master)", "npc_hunter_master", "cool", "Amati pola gerak Forest Snake di antara jamur raksasa — jangan biarkan mereka mengepungmu!"),
+			],
+			"complete": [
+				_dlg("Sera (Hunter Master)", "npc_hunter_master", "smile", "Rapi dan cepat! Pos perbatasan ShroomForest kini aman dipakai para petualang."),
+				_dlg("Sera (Hunter Master)", "npc_hunter_master", "serious", "Tapi jauh di dalam hutan, laba-laba raksasa dan katak beracun mulai menutup jalan dagang. Governor Aldric sudah mengirim perintah resmi untukmu."),
+			],
+		},
+		"mq_09_shroom_patrol": {
+			"act": 2,
+			"accept": [
+				_dlg("Governor Aldric", "npc_governor", "serious", "Kafilah pedagang kota terjebak karena Shroom Spider dan seekor Venom Frog Elite berkeliaran di jalur tengah ShroomForest."),
+				_dlg("Governor Aldric", "npc_governor", "warm", "Bila kamu berhasil membersihkan ancaman ini, aku akan menganugerahkan gelar City Guardian dan izin memasuki hutan musim gugur AmberGrove!"),
+			],
+			"progress": [
+				_dlg("Governor Aldric", "npc_governor", "warm", "Kalahkan 10 Shroom Spider dan 1 Venom Frog Elite di ShroomForest. Seluruh warga kota mendoakan keselamatanmu."),
+			],
+			"complete": [
+				_dlg("Governor Aldric", "npc_governor", "proud", "Luar biasa! Jalur dagang ShroomForest kembali ramai! Dengan ini kamu resmi menyandang gelar City Guardian dan Guild Rank C!"),
+				_dlg("Governor Aldric", "npc_governor", "worried", "Namun langit di arah timur memerah... Kapten Leo melaporkan bara api aneh melahap pepohonan emas di AmberGrove."),
+			],
+		},
+		"mq_10_amber_flames": {
+			"act": 2,
+			"accept": [
+				_dlg("Kapten Leo (Arena Captain)", "npc_arena_captain", "excited", "Haha, akhirnya rekan tanding yang sepadan tiba! Lihat hutan AmberGrove ini — serpihan Starcore api jatuh tepat di tengah lembah!"),
+				_dlg("Kapten Leo (Arena Captain)", "npc_arena_captain", "determined", "Amber Fire Imp dan Flame Viper Elite menyerap energinya dan mengamuk. Ayo padamkan kegilaan mereka — kalahkan 10 Amber Fire Imp dan 1 Flame Viper Elite!"),
+			],
+			"progress": [
+				_dlg("Kapten Leo (Arena Captain)", "npc_arena_captain", "cheerful", "Hati-hati dengan semburan panas Flame Viper Elite! Bawa Protection Scroll ini nanti kalau kamu mau tempa senjata tinggi ya!"),
+			],
+			"complete": [
+				_dlg("Kapten Leo (Arena Captain)", "npc_arena_captain", "proud", "BOOOOM! Api liar padam dan daun musim gugur kembali tenang berkilauan! Kamu benar-benar pahlawan sejati!"),
+				_dlg("Kapten Leo (Arena Captain)", "npc_arena_captain", "smile", "Master Vance mengirim pesan — kekuatanku saja belum tentu menandingimu sekarang. Waktunya kamu menantang Ujian Job Tier 3!"),
+			],
+		},
+		"q5_tier3": {
+			"act": 2,
+			"accept": [
+				_dlg("Master Vance (Guild Master)", "npc_guild_master", "proud", "Kamu telah menaklukkan hutan, gua, hingga lembah api. Kini saatnya melangkah ke tingkat Master — Ujian Job Tier 3!"),
+				_dlg("Master Vance (Guild Master)", "npc_guild_master", "serious", "Capai Level 50, sapu bersih 12 Giant Wasp, dan kalahkan penguasa racun ShroomForest: Alpha Viper!"),
+			],
+			"progress": [
+				_dlg("Master Vance (Guild Master)", "npc_guild_master", "serious", "Alpha Viper sangat cepat dan mematikan. Pastikan Pet-mu aktif membantu heal dan buff selama pertarungan!"),
+			],
+			"complete": [
+				_dlg("Master Vance (Guild Master)", "npc_guild_master", "excited", "HEBAT! Alpha Viper telah tumbang! Kamu resmi naik ke Guild Rank B dan membuka kekuatan Job Tier 3 (Master)!"),
+				_dlg("Master Vance (Guild Master)", "npc_guild_master", "serious", "Jalan menuju Reruntuhan Bintang kuno — StarlightRuins — kini terbuka. Tetua Sihir Lyraen ingin mengungkap rahasia besar tentang asal-usulmu."),
+			],
+		},
+
+		# --- ACT III: KRIPTA & RERUNTUHAN MALAM (Ch.12 - Ch.16) ---
+		"mq_12_viper_crypt_raid": {
+			"act": 3,
+			"accept": [
+				_dlg("Tetua Lyraen (Arcane Elder)", "npc_arcane_elder", "wise", "Salam, Starborn. Sudah saatnya kamu tahu kebenarannya: hujan bintang yang membawamu ke sini adalah retaknya Grand Starcore di puncak langit."),
+				_dlg("Tetua Lyraen (Arcane Elder)", "npc_arcane_elder", "serious", "Untuk menyatukannya kembali dan membangunkan naga penjaga Aurelion dari badai astral, kita harus menyalakan 4 Segel Bintang. Segel Kedua tersembunyi di Dungeon Viper Crypt, dijaga Abyss Viper Sovereign!"),
+			],
+			"progress": [
+				_dlg("Tetua Lyraen (Arcane Elder)", "npc_arcane_elder", "wise", "Masukilah Viper Crypt dan tenangkan Abyss Viper Sovereign agar Segel Bintang Kedua dapat bersinar lagi."),
+			],
+			"complete": [
+				_dlg("Tetua Lyraen (Arcane Elder)", "npc_arcane_elder", "happy", "Cahaya safir memancar ke langit malam! Segel Bintang Kedua telah pulih sepenuhnya!"),
+				_dlg("Tetua Lyraen (Arcane Elder)", "npc_arcane_elder", "wise", "Dua segel lagi tersisa. Temuilah Governor Aldric — pemerintah telah menyiapkan ekspedisi resmi menuju StarlightRuins."),
+			],
+		},
+		"mq_13_ruins_expedition": {
+			"act": 3,
+			"accept": [
+				_dlg("Governor Aldric", "npc_governor", "serious", "Ekspedisi ke StarlightRuins adalah misi paling penting bagi keselamatan seluruh benua Starlight."),
+				_dlg("Governor Aldric", "npc_governor", "warm", "Bersihkan langit reruntuhan dari 12 Starlight Bat dan 1 Blood Bat Elite agar tim sarjana kita bisa memetakan jalan menuju Puncak Salju FrostpeakPass!"),
+			],
+			"progress": [
+				_dlg("Governor Aldric", "npc_governor", "serious", "StarlightRuins selalu diselimuti cahaya malam berbintang. Waspadalah terhadap serangan cepat Blood Bat Elite!"),
+			],
+			"complete": [
+				_dlg("Governor Aldric", "npc_governor", "proud", "Langit StarlightRuins kembali tenang! Atas jasamu yang luar biasa, aku anugerahkan gelar Royal Protector kepadamu!"),
+				_dlg("Governor Aldric", "npc_governor", "warm", "Jalur pegunungan salju FrostpeakPass kini terbuka — Sera sudah berangkat duluan mencari lokasi Segel Bintang Ketiga."),
+			],
+		},
+		"mq_14_frostpeak_trial": {
+			"act": 3,
+			"accept": [
+				_dlg("Sera (Hunter Master)", "npc_hunter_master", "serious", "Brrr! Selamat datang di FrostpeakPass! Serpihan Starcore es membekukan altar Segel Ketiga di puncak ini."),
+				_dlg("Sera (Hunter Master)", "npc_hunter_master", "determined", "Pasukan tengkorak reruntuhan dan seekor Frost Spider Elite menjaga altarnya. Kalahkan 10 Ruin Skeleton dan 1 Frost Spider Elite bersamaku!"),
+			],
+			"progress": [
+				_dlg("Sera (Hunter Master)", "npc_hunter_master", "cool", "Jangan berhenti bergerak di salju! Kalahkan 10 Ruin Skeleton dan 1 Frost Spider Elite agar altar es mencair."),
+			],
+			"complete": [
+				_dlg("Sera (Hunter Master)", "npc_hunter_master", "happy", "Hangat sekali! Cahaya emas dari tanganmu mencairkan es abadi dan menyalakan Segel Bintang Ketiga!"),
+				_dlg("Sera (Hunter Master)", "npc_hunter_master", "smile", "Tiga dari empat segel sudah menyala! Segera kembali ke StarlightRuins — Archmage Orin menemukan gerbang tersembunyi di Kuil Malam."),
+			],
+		},
+		"mq_15_skeleton_citadel": {
+			"act": 3,
+			"accept": [
+				_dlg("Archmage Orin (Tower Wizard)", "npc_tower_wizard", "excited", "Aha! Tepat waktu, wahai Starborn! Aku telah mengurai mantra kuno di pintu gerbang dalam StarlightRuins!"),
+				_dlg("Archmage Orin (Tower Wizard)", "npc_tower_wizard", "serious", "Namun Ancient Ruin Lord membangkitkan 15 Ruin Skeleton untuk menahan siapa pun yang lewat. Bantu aku menumbangkan mereka agar segel kuil terbuka!"),
+			],
+			"progress": [
+				_dlg("Archmage Orin (Tower Wizard)", "npc_tower_wizard", "serious", "Kalahkan 15 Ruin Skeleton dan 1 Ancient Ruin Lord — aku akan menjaga lingkaran sihirnya tetap terbuka!"),
+			],
+			"complete": [
+				_dlg("Archmage Orin (Tower Wizard)", "npc_tower_wizard", "happy", "BRILIAN! Gerbang dalam Kuil Malam terbuka lebar, dan lihat — Starlight Core murni muncul dari reruntuhan!"),
+				_dlg("Archmage Orin (Tower Wizard)", "npc_tower_wizard", "wise", "Di balik gerbang ini bersarang Starlight Drake, penjaga ujian tertinggi para petualang. Temui Master Vance untuk Ujian Tier 4!"),
+			],
+		},
+		"q7_tier4": {
+			"act": 3,
+			"accept": [
+				_dlg("Master Vance (Guild Master)", "npc_guild_master", "proud", "Hanya segelintir pahlawan dalam satu abad yang sampai di titik ini. Ini adalah Ujian Kebangkitan Starlight — gerbang menuju Job Tier 4 Ascended!"),
+				_dlg("Master Vance (Guild Master)", "npc_guild_master", "determined", "Capai Level 80, kalahkan 15 Ruin Skeleton, dan taklukkan naga penjaga reruntuhan: Starlight Drake! Bangkitkan Ultimate Skill [R]-mu!"),
+			],
+			"progress": [
+				_dlg("Master Vance (Guild Master)", "npc_guild_master", "serious", "Starlight Drake adalah ujian sejati sebelum langit Astral. Pastikan gear dan Pet Mount-mu berada di kondisi terbaik!"),
+			],
+			"complete": [
+				_dlg("Master Vance (Guild Master)", "npc_guild_master", "excited", "MENAKJUBKAN! Langit bergemuruh menyambut kebangkitanmu! Kamu resmi meraih Guild Rank A dan membuka Job Tier 4 Ascended!"),
+				_dlg("Master Vance (Guild Master)", "npc_guild_master", "proud", "Kini gerbang langit menuju AstralSanctum terbuka! Takdir Dunia Starlight ada di tanganmu, pahlawan!"),
+			],
+		},
+
+		# --- ACT IV: LANGIT ASTRAL & BENTENG BINTANG (Ch.17 - Ch.19) ---
+		"mq_17_astral_gateway": {
+			"act": 4,
+			"accept": [
+				_dlg("Governor Aldric", "npc_governor", "warm", "Dulu kamu datang sebagai pendatang baru tanpa tahu apa-apa... sekarang seluruh SunnyHarbor menatap ke langit menaruh harapan padamu."),
+				_dlg("Governor Aldric", "npc_governor", "serious", "AstralSanctum telah terbuka. Bersihkan 12 Astral Wraith Bat dan 1 Imp Overlord Elite di pelataran langit agar kita bisa mencapai Celestial Citadel!"),
+			],
+			"progress": [
+				_dlg("Governor Aldric", "npc_governor", "warm", "Kalahkan 12 Astral Wraith Bat dan 1 Imp Overlord Elite di AstralSanctum. Cahaya bintang menyertaimu!"),
+			],
+			"complete": [
+				_dlg("Governor Aldric", "npc_governor", "happy", "Pelataran AstralSanctum berhasil diamankan! Seluruh aliansi Guild dan Pemerintah kini bisa mendirikan kemah di atas awan."),
+				_dlg("Governor Aldric", "npc_governor", "serious", "Kapten Leo sudah menunggu di depan Benteng Langit Celestial Citadel — tempat Segel Bintang Keempat berada!"),
+			],
+		},
+		"mq_18_citadel_vanguard": {
+			"act": 4,
+			"accept": [
+				_dlg("Kapten Leo (Arena Captain)", "npc_arena_captain", "excited", "Lihat benteng kristal ini! Ini dia Dungeon terakhir: Celestial Citadel!"),
+				_dlg("Kapten Leo (Arena Captain)", "npc_arena_captain", "determined", "Dua Ancient Ruin Lord dan Puglin Berserker Elite menghalangi altar Segel Keempat. Ayo tunjukkan kekuatan Ultimate Tier 4-mu!"),
+			],
+			"progress": [
+				_dlg("Kapten Leo (Arena Captain)", "npc_arena_captain", "cheerful", "Serang habis-habisan! Kalahkan 2 Ancient Ruin Lord dan 1 Puglin Berserker Elite di Celestial Citadel!"),
+			],
+			"complete": [
+				_dlg("Kapten Leo (Arena Captain)", "npc_arena_captain", "excited", "WOOHOO!! EMPAT SEGEL BINTANG AKHIRNYA MENYALA SEMUA! Lihat pilar cahaya pelangi yang membelah awan itu!"),
+				_dlg("Kapten Leo (Arena Captain)", "npc_arena_captain", "proud", "Cepat temui Tetua Lyraen di depan Altar Langit — jembatan menuju sang Naga Langit Aurelion mulai terbentuk!"),
+			],
+		},
+		"mq_19_ancient_guardians": {
+			"act": 4,
+			"accept": [
+				_dlg("Tetua Lyraen (Arcane Elder)", "npc_arcane_elder", "wise", "Keempat Segel Bintang telah bersatu... namun badai astral di sekeliling Aurelion masih memanggil penjaga terakhirnya."),
+				_dlg("Tetua Lyraen (Arcane Elder)", "npc_arcane_elder", "serious", "Kalahkan 10 Ancient Ruin Lord dan 1 Starlight Drake di jembatan langit agar aku dapat menyalurkan cahaya keempat segel ke altar puncak!"),
+			],
+			"progress": [
+				_dlg("Tetua Lyraen (Arcane Elder)", "npc_arcane_elder", "wise", "Bersihkan jembatan AstralSanctum dari 10 Ancient Ruin Lord dan 1 Starlight Drake — altar puncak sudah di depan mata!"),
+			],
+			"complete": [
+				_dlg("Tetua Lyraen (Arcane Elder)", "npc_arcane_elder", "happy", "Jembatan bintang terbuka sepenuhnya! Terimalah Starlight Diamond suci ini sebagai berkah para leluhur."),
+				_dlg("Tetua Lyraen (Arcane Elder)", "npc_arcane_elder", "warm", "Aurelion bukanlah naga jahat — ia hanya tersesat dalam badai energi yang pecah. Pergilah, Starborn, dan tenangkan hatinya!"),
+			],
+		},
+
+		# --- ACT V: LEGENDA LANGIT STARLIGHT (Ch.20 - FINAL) ---
+		"mq_20_starlight_legend": {
+			"act": 5,
+			"accept": [
+				_dlg("Governor Aldric", "npc_governor", "proud", "Ini adalah momen bersejarah bagi Dunia Starlight. Gabungan Balai Guild dan Pemerintah berdiri di belakangmu hari ini."),
+				_dlg("Master Vance (Guild Master)", "npc_guild_master", "cheerful", "Jangan lupa ajak Pet kesayanganmu! Kalian berdua sudah menempuh perjalanan dari Lv. 1 sampai puncak langit!"),
+				_dlg("Lina (Pemandu Hutan)", "npc_forest_guide", "happy", "Ayo selamatkan Aurelion — Celestial Starlight Dragon — dan bawa kembali senyum untuk seluruh Dunia Starlight! Kami tunggu di pesta SunnyHarbor!"),
+			],
+			"progress": [
+				_dlg("Governor Aldric", "npc_governor", "warm", "Celestial Starlight Dragon (Lv. 100) menantimu di puncak AstralSanctum. Waspadai lingkaran AoE merahnya dan lepaskan Ultimate-mu!"),
+			],
+			"complete": [
+				_dlg("Aurelion (Celestial Starlight Dragon)", "dragon_boss", "serene", "Cahaya bintang di tanganmu sungguh hangat, wahai Starborn... Badai astral telah sirna, dan Grand Starcore kembali utuh. Terima kasih!"),
+				_dlg("Governor Aldric", "npc_governor", "excited", "HOREE!! Langit SunnyHarbor kembali cerah bermandikan bintang! Dengan bangga kami anugerahkan Guild Rank S, Starlight Crown, Starlight Pegasus Egg, dan gelar abadi: LEGEND OF STARLIGHT!"),
+			],
+		},
+	}
 
 
 func _gen_store() -> int:

@@ -34,3 +34,32 @@ reward_items = Array[Dictionary]([{
 "item_id": "gem_emerald",
 "qty": 1
 }])
+story_act = 3
+accept_dialogue = Array[Dictionary]([{
+"emotion": "serious",
+"npc_id": "npc_hunter_master",
+"speaker": "Sera (Hunter Master)",
+"text": "Brrr! Selamat datang di FrostpeakPass! Serpihan Starcore es membekukan altar Segel Ketiga di puncak ini."
+}, {
+"emotion": "determined",
+"npc_id": "npc_hunter_master",
+"speaker": "Sera (Hunter Master)",
+"text": "Pasukan tengkorak reruntuhan dan seekor Frost Spider Elite menjaga altarnya. Kalahkan 10 Ruin Skeleton dan 1 Frost Spider Elite bersamaku!"
+}])
+progress_dialogue = Array[Dictionary]([{
+"emotion": "cool",
+"npc_id": "npc_hunter_master",
+"speaker": "Sera (Hunter Master)",
+"text": "Jangan berhenti bergerak di salju! Kalahkan 10 Ruin Skeleton dan 1 Frost Spider Elite agar altar es mencair."
+}])
+complete_dialogue = Array[Dictionary]([{
+"emotion": "happy",
+"npc_id": "npc_hunter_master",
+"speaker": "Sera (Hunter Master)",
+"text": "Hangat sekali! Cahaya emas dari tanganmu mencairkan es abadi dan menyalakan Segel Bintang Ketiga!"
+}, {
+"emotion": "smile",
+"npc_id": "npc_hunter_master",
+"speaker": "Sera (Hunter Master)",
+"text": "Tiga dari empat segel sudah menyala! Segera kembali ke StarlightRuins — Archmage Orin menemukan gerbang tersembunyi di Kuil Malam."
+}])

@@ -34,3 +34,32 @@ reward_items = Array[Dictionary]([{
 "item_id": "protection_scroll",
 "qty": 1
 }])
+story_act = 4
+accept_dialogue = Array[Dictionary]([{
+"emotion": "excited",
+"npc_id": "npc_arena_captain",
+"speaker": "Kapten Leo (Arena Captain)",
+"text": "Lihat benteng kristal ini! Ini dia Dungeon terakhir: Celestial Citadel!"
+}, {
+"emotion": "determined",
+"npc_id": "npc_arena_captain",
+"speaker": "Kapten Leo (Arena Captain)",
+"text": "Dua Ancient Ruin Lord dan Puglin Berserker Elite menghalangi altar Segel Keempat. Ayo tunjukkan kekuatan Ultimate Tier 4-mu!"
+}])
+progress_dialogue = Array[Dictionary]([{
+"emotion": "cheerful",
+"npc_id": "npc_arena_captain",
+"speaker": "Kapten Leo (Arena Captain)",
+"text": "Serang habis-habisan! Kalahkan 2 Ancient Ruin Lord dan 1 Puglin Berserker Elite di Celestial Citadel!"
+}])
+complete_dialogue = Array[Dictionary]([{
+"emotion": "excited",
+"npc_id": "npc_arena_captain",
+"speaker": "Kapten Leo (Arena Captain)",
+"text": "WOOHOO!! EMPAT SEGEL BINTANG AKHIRNYA MENYALA SEMUA! Lihat pilar cahaya pelangi yang membelah awan itu!"
+}, {
+"emotion": "proud",
+"npc_id": "npc_arena_captain",
+"speaker": "Kapten Leo (Arena Captain)",
+"text": "Cepat temui Tetua Lyraen di depan Altar Langit — jembatan menuju sang Naga Langit Aurelion mulai terbentuk!"
+}])

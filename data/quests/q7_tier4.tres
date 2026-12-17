@@ -34,3 +34,32 @@ reward_items = Array[Dictionary]([{
 reward_guild_rank = "A"
 unlocks_zone_id = "AstralSanctum"
 advances_job_tier = 4
+story_act = 3
+accept_dialogue = Array[Dictionary]([{
+"emotion": "proud",
+"npc_id": "npc_guild_master",
+"speaker": "Master Vance (Guild Master)",
+"text": "Hanya segelintir pahlawan dalam satu abad yang sampai di titik ini. Ini adalah Ujian Kebangkitan Starlight — gerbang menuju Job Tier 4 Ascended!"
+}, {
+"emotion": "determined",
+"npc_id": "npc_guild_master",
+"speaker": "Master Vance (Guild Master)",
+"text": "Capai Level 80, kalahkan 15 Ruin Skeleton, dan taklukkan naga penjaga reruntuhan: Starlight Drake! Bangkitkan Ultimate Skill [R]-mu!"
+}])
+progress_dialogue = Array[Dictionary]([{
+"emotion": "serious",
+"npc_id": "npc_guild_master",
+"speaker": "Master Vance (Guild Master)",
+"text": "Starlight Drake adalah ujian sejati sebelum langit Astral. Pastikan gear dan Pet Mount-mu berada di kondisi terbaik!"
+}])
+complete_dialogue = Array[Dictionary]([{
+"emotion": "excited",
+"npc_id": "npc_guild_master",
+"speaker": "Master Vance (Guild Master)",
+"text": "MENAKJUBKAN! Langit bergemuruh menyambut kebangkitanmu! Kamu resmi meraih Guild Rank A dan membuka Job Tier 4 Ascended!"
+}, {
+"emotion": "proud",
+"npc_id": "npc_guild_master",
+"speaker": "Master Vance (Guild Master)",
+"text": "Kini gerbang langit menuju AstralSanctum terbuka! Takdir Dunia Starlight ada di tanganmu, pahlawan!"
+}])
