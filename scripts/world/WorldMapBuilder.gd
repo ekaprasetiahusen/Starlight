@@ -54,8 +54,12 @@ static func populate_zone(zone: WorldZoneScene, zone_id: String) -> void:
 	# 1. Atmosphere, Sky, Fog, Sun & Ambient Particles
 	_build_atmosphere(zone, cfg["env"])
 
-	# 2. Contoured 3D Terrain Mesh + Concave Collision + Vertex-Painted Winding Roads
+	# 2. Contoured 3D Terrain Mesh (96x96 smooth grid) + Concave Collision + Vertex-Painted Winding Roads
 	_build_contoured_terrain(zone, cfg)
+
+	# 2b. Solid Physical Perimeter Boundary Colliders (impassable world edge on all 12 maps!)
+	var b_half: float = zone.map_size * 0.5 - 6.0
+	MapBoundaryBuilder.build_perimeter_colliders(zone, b_half, 16.0, cfg.get("custom_bounds", {}))
 
 	# 3. Animated Stylized Water (River / Harbor / Oasis / Cavern Pool)
 	if not water_cfg.is_empty():
@@ -254,7 +258,7 @@ static func _sample_height(x: float, z: float, cfg: Dictionary) -> float:
 static func _build_contoured_terrain(zone: WorldZoneScene, cfg: Dictionary) -> void:
 	var size: float = float(cfg.get("size", 150.0))
 	var half: float = size * 0.5
-	var segs: int = 64
+	var segs: int = 96
 	var step: float = size / float(segs)
 
 	var heights: PackedFloat32Array = PackedFloat32Array()
