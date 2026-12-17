@@ -142,15 +142,16 @@ static func build_cliff_ring(
 	return root
 
 
-## Builds a massive 600m x 600m animated ocean stretching to the horizon + coastal reef boulders & wooden fence railing.
+## Builds a massive 640m x 640m animated ocean stretching to the horizon + coastal pier railings & flanking reef rocks.
 static func build_ocean_horizon(
 	parent: Node3D,
-	water_y: float = -0.38,
+	water_y: float = -0.35,
 	shallow_col: Color = Color("#2ED2FA"),
 	deep_col: Color = Color("#1364AD"),
 	shore_side: String = "S",
 	shore_coord: float = 48.0,
-	fence_span: float = 140.0
+	fence_span: float = 124.0,
+	pier_gaps: Array[Dictionary] = []
 ) -> Node3D:
 	var root: Node3D = Node3D.new()
 	root.name = "OceanHorizonBoundary"
@@ -159,104 +160,223 @@ static func build_ocean_horizon(
 	var wmi: MeshInstance3D = MeshInstance3D.new()
 	wmi.name = "EndlessOceanMesh"
 	var pm: PlaneMesh = PlaneMesh.new()
-	pm.size = Vector2(640.0, 640.0)
-	pm.subdivide_width = 48
-	pm.subdivide_depth = 48
+	pm.size = Vector2(680.0, 680.0)
+	pm.subdivide_width = 56
+	pm.subdivide_depth = 56
 
 	var wmat: ShaderMaterial = ShaderMaterial.new()
 	wmat.shader = WATER_SHADER
 	wmat.set_shader_parameter("shallow_color", shallow_col)
 	wmat.set_shader_parameter("deep_color", deep_col)
-	wmat.set_shader_parameter("wave_speed", 0.95)
-	wmat.set_shader_parameter("wave_scale", 0.28)
-	wmat.set_shader_parameter("alpha_val", 0.94)
+	wmat.set_shader_parameter("wave_speed", 0.85)
+	wmat.set_shader_parameter("wave_scale", 0.22)
+	wmat.set_shader_parameter("alpha_val", 0.96)
 	pm.material = wmat
 	wmi.mesh = pm
 
 	var offset_v: Vector3 = Vector3(0.0, water_y, 0.0)
 	match shore_side:
-		"S": offset_v.z = shore_coord + 305.0
-		"N": offset_v.z = shore_coord - 305.0
-		"W": offset_v.x = shore_coord - 305.0
-		"E": offset_v.x = shore_coord + 305.0
+		"S": offset_v.z = shore_coord + 325.0
+		"N": offset_v.z = shore_coord - 325.0
+		"W": offset_v.x = shore_coord - 325.0
+		"E": offset_v.x = shore_coord + 325.0
 	wmi.position = offset_v
 	root.add_child(wmi)
 
-	# Coastal wooden pier railing posts along the shoreline so players clearly see the impassable sea edge
+	# Coastal wooden pier railing posts + double horizontal rails along the shoreline
 	var wood_mat: StandardMaterial3D = StandardMaterial3D.new()
-	wood_mat.albedo_color = Color("#8C5D32")
+	wood_mat.albedo_color = Color("#8D5B30")
 	wood_mat.roughness = 0.72
+	var cap_mat: StandardMaterial3D = StandardMaterial3D.new()
+	cap_mat.albedo_color = Color("#D9B277")
+	cap_mat.roughness = 0.58
+
 	var post_m: CylinderMesh = CylinderMesh.new()
-	post_m.top_radius = 0.14
+	post_m.top_radius = 0.13
 	post_m.bottom_radius = 0.16
-	post_m.height = 1.45
+	post_m.height = 1.40
 	post_m.material = wood_mat
 
+	var post_cap: SphereMesh = SphereMesh.new()
+	post_cap.radius = 0.16
+	post_cap.height = 0.24
+	post_cap.material = cap_mat
+
+	var seg_step: float = 4.0
+	var n_posts: int = int(floor(fence_span / seg_step))
+	var actual_step: float = fence_span / float(maxi(1, n_posts))
+	var rail_m: BoxMesh = BoxMesh.new()
+	rail_m.size = Vector3(actual_step + 0.10, 0.13, 0.11)
+	rail_m.material = wood_mat
+
 	var post_xforms: Array[Transform3D] = []
-	var n_posts: int = int(floor(fence_span / 5.5))
+	var cap_xforms: Array[Transform3D] = []
+	var rail_xforms: Array[Transform3D] = []
+	var is_ns: bool = (shore_side == "S" or shore_side == "N")
+	var rail_rot: Basis = Basis.IDENTITY if is_ns else Basis(Vector3.UP, PI * 0.5)
+
 	for i: int in range(n_posts + 1):
-		var c: float = -fence_span * 0.5 + float(i) * (fence_span / float(maxi(1, n_posts)))
-		var pos: Vector3 = Vector3(c, 0.65, shore_coord - 1.5)
+		var c: float = -fence_span * 0.5 + float(i) * actual_step
+		var pos: Vector3 = Vector3(c, 0.60, shore_coord - 3.6)
 		if shore_side == "N":
-			pos = Vector3(c, 0.65, shore_coord + 1.5)
+			pos = Vector3(c, 0.60, shore_coord + 3.6)
 		elif shore_side == "W":
-			pos = Vector3(shore_coord + 1.5, 0.65, c)
+			pos = Vector3(shore_coord + 3.6, 0.60, c)
 		elif shore_side == "E":
-			pos = Vector3(shore_coord - 1.5, 0.65, c)
+			pos = Vector3(shore_coord - 3.6, 0.60, c)
+		if _is_in_gate_gap(Vector2(pos.x, pos.z), pier_gaps):
+			continue
 		post_xforms.append(Transform3D(Basis.IDENTITY, pos))
+		cap_xforms.append(Transform3D(Basis.IDENTITY, pos + Vector3(0.0, 0.72, 0.0)))
+
+		if i < n_posts:
+			var next_c: float = c + actual_step
+			var mid_c: float = (c + next_c) * 0.5
+			var mpos: Vector3 = Vector3(mid_c, 0.0, pos.z) if is_ns else Vector3(pos.x, 0.0, mid_c)
+			var npos: Vector3 = Vector3(next_c, 0.0, pos.z) if is_ns else Vector3(pos.x, 0.0, next_c)
+			if not _is_in_gate_gap(Vector2(mpos.x, mpos.z), pier_gaps) and not _is_in_gate_gap(Vector2(npos.x, npos.z), pier_gaps):
+				rail_xforms.append(Transform3D(rail_rot, Vector3(mpos.x, 0.52, mpos.z)))
+				rail_xforms.append(Transform3D(rail_rot, Vector3(mpos.x, 1.02, mpos.z)))
+
 	_attach_mm(root, "ShorePostsMM", post_m, post_xforms)
+	_attach_mm(root, "ShorePostCapsMM", post_cap, cap_xforms)
+	_attach_mm(root, "ShoreRailsMM", rail_m, rail_xforms)
+
+	# Coastal stone quay wall along the shoreline + flanking seaside reef headlands framing the horizon!
+	var quay_mat: StandardMaterial3D = StandardMaterial3D.new()
+	quay_mat.albedo_color = Color("#B7B2A6")
+	quay_mat.roughness = 0.78
+	var quay_m: BoxMesh = BoxMesh.new()
+	quay_m.size = Vector3(fence_span + 16.0, 1.6, 3.2) if is_ns else Vector3(3.2, 1.6, fence_span + 16.0)
+	quay_m.material = quay_mat
+	var quay_mi: MeshInstance3D = MeshInstance3D.new()
+	quay_mi.name = "HarborStoneQuay"
+	quay_mi.mesh = quay_m
+	match shore_side:
+		"S": quay_mi.position = Vector3(0.0, -0.78, shore_coord - 3.6)
+		"N": quay_mi.position = Vector3(0.0, -0.78, shore_coord + 3.6)
+		"W": quay_mi.position = Vector3(shore_coord + 3.6, -0.78, 0.0)
+		"E": quay_mi.position = Vector3(shore_coord - 3.6, -0.78, 0.0)
+	root.add_child(quay_mi)
+
+	# Smooth pastel reef boulders flanking the outer left/right edges of the harbor coast
+	var reef_mat: StandardMaterial3D = StandardMaterial3D.new()
+	reef_mat.albedo_color = Color("#7A8694")
+	reef_mat.roughness = 0.85
+	var reef_mesh: SphereMesh = SphereMesh.new()
+	reef_mesh.radial_segments = 12
+	reef_mesh.rings = 8
+	reef_mesh.radius = 1.0
+	reef_mesh.height = 1.6
+	reef_mesh.material = reef_mat
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 4042
+	var reef_xforms: Array[Transform3D] = []
+	for side_s: float in [-1.0, 1.0]:
+		for k: int in range(12):
+			var lat: float = side_s * (fence_span * 0.5 + 3.0 + float(k) * 5.2 + rng.randf_range(-1.5, 1.5))
+			var sea_d: float = rng.randf_range(-2.0, 26.0)
+			var rpos: Vector3 = Vector3(lat, rng.randf_range(-0.6, 0.4), shore_coord + sea_d)
+			if shore_side == "N":
+				rpos = Vector3(lat, rng.randf_range(-0.6, 0.4), shore_coord - sea_d)
+			elif shore_side == "W":
+				rpos = Vector3(shore_coord - sea_d, rng.randf_range(-0.6, 0.4), lat)
+			elif shore_side == "E":
+				rpos = Vector3(shore_coord + sea_d, rng.randf_range(-0.6, 0.4), lat)
+			var sx: float = rng.randf_range(3.2, 7.5)
+			var sy: float = rng.randf_range(1.6, 5.2)
+			var sz: float = rng.randf_range(3.2, 7.0)
+			reef_xforms.append(Transform3D(Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3(sx, sy, sz)), rpos))
+	_attach_mm(root, "CoastalReefRocksMM", reef_mesh, reef_xforms)
 
 	return root
 
 
-## Builds towering fortified castle/town perimeter walls with watchtowers & clean openings at portal gates.
+## Builds towering fortified castle/town perimeter walls with crenellations, watchtowers & clean openings at portal gates.
 static func build_castle_wall_ring(
 	parent: Node3D,
 	map_size: float,
 	sides: Array[String] = ["N", "W", "E"],
 	gate_gaps: Array[Dictionary] = [],
-	wall_color: Color = Color("#AEB6C2"),
-	roof_color: Color = Color("#3478D6"),
-	wall_height: float = 8.5
+	wall_color: Color = Color("#C2C7D0"),
+	roof_color: Color = Color("#3A82DE"),
+	wall_height: float = 8.5,
+	max_z_limit: float = 9999.0
 ) -> Node3D:
 	var root: Node3D = Node3D.new()
 	root.name = "CastleWallBoundary"
 	parent.add_child(root)
 
-	var half: float = map_size * 0.5 - 6.0
+	var half: float = map_size * 0.5 - 12.0
 	var stone_mat: StandardMaterial3D = StandardMaterial3D.new()
 	stone_mat.albedo_color = wall_color
 	stone_mat.roughness = 0.72
+	var cap_stone_mat: StandardMaterial3D = StandardMaterial3D.new()
+	cap_stone_mat.albedo_color = wall_color.lightened(0.14)
+	cap_stone_mat.roughness = 0.66
 	var trim_mat: StandardMaterial3D = StandardMaterial3D.new()
 	trim_mat.albedo_color = roof_color
-	trim_mat.roughness = 0.58
+	trim_mat.roughness = 0.52
+	var gold_mat: StandardMaterial3D = StandardMaterial3D.new()
+	gold_mat.albedo_color = Color("#F5C84B")
+	gold_mat.metallic = 0.65
+	gold_mat.roughness = 0.30
 
 	var wall_seg: BoxMesh = BoxMesh.new()
-	wall_seg.size = Vector3(10.2, wall_height, 2.4)
+	wall_seg.size = Vector3(10.2, wall_height, 2.5)
 	wall_seg.material = stone_mat
 
+	var cornice_seg: BoxMesh = BoxMesh.new()
+	cornice_seg.size = Vector3(10.3, 0.55, 3.0)
+	cornice_seg.material = cap_stone_mat
+
+	var merlon_m: BoxMesh = BoxMesh.new()
+	merlon_m.size = Vector3(1.5, 1.15, 0.95)
+	merlon_m.material = cap_stone_mat
+
 	var tower_m: CylinderMesh = CylinderMesh.new()
-	tower_m.radial_segments = 12
-	tower_m.top_radius = 2.6
-	tower_m.bottom_radius = 2.9
-	tower_m.height = wall_height + 4.2
+	tower_m.radial_segments = 16
+	tower_m.top_radius = 2.75
+	tower_m.bottom_radius = 3.15
+	tower_m.height = wall_height + 4.4
 	tower_m.material = stone_mat
 
+	var tower_rim_m: CylinderMesh = CylinderMesh.new()
+	tower_rim_m.radial_segments = 16
+	tower_rim_m.top_radius = 3.25
+	tower_rim_m.bottom_radius = 2.90
+	tower_rim_m.height = 0.95
+	tower_rim_m.material = cap_stone_mat
+
 	var cone_m: CylinderMesh = CylinderMesh.new()
-	cone_m.radial_segments = 12
-	cone_m.top_radius = 0.25
-	cone_m.bottom_radius = 3.35
-	cone_m.height = 4.0
+	cone_m.radial_segments = 16
+	cone_m.top_radius = 0.18
+	cone_m.bottom_radius = 3.65
+	cone_m.height = 4.4
 	cone_m.material = trim_mat
 
+	var finial_m: SphereMesh = SphereMesh.new()
+	finial_m.radius = 0.38
+	finial_m.height = 0.76
+	finial_m.material = gold_mat
+
 	var wall_xforms: Array[Transform3D] = []
+	var cornice_xforms: Array[Transform3D] = []
+	var merlon_xforms: Array[Transform3D] = []
 	var tower_xforms: Array[Transform3D] = []
+	var rim_xforms: Array[Transform3D] = []
 	var roof_xforms: Array[Transform3D] = []
+	var finial_xforms: Array[Transform3D] = []
 
 	for side: String in sides:
-		var seg_count: int = int(ceil((half * 2.0) / 10.0))
+		var c_min: float = -half
+		var c_max: float = half
+		if (side == "W" or side == "E") and max_z_limit < half:
+			c_max = max_z_limit
+		var span: float = c_max - c_min
+		var seg_count: int = int(ceil(span / 9.8))
 		for i: int in range(seg_count + 1):
-			var coord: float = -half + float(i) * ((half * 2.0) / float(maxi(1, seg_count)))
+			var coord: float = c_min + float(i) * (span / float(maxi(1, seg_count)))
 			var px: float = 0.0
 			var pz: float = 0.0
 			var rot_y: float = 0.0
@@ -269,14 +389,27 @@ static func build_castle_wall_ring(
 			if _is_in_gate_gap(Vector2(px, pz), gate_gaps):
 				continue
 
+			var b_rot: Basis = Basis(Vector3.UP, rot_y)
 			if i % 3 == 0 or i == seg_count:
-				tower_xforms.append(Transform3D(Basis.IDENTITY, Vector3(px, (wall_height + 4.2) * 0.5 - 0.5, pz)))
-				roof_xforms.append(Transform3D(Basis.IDENTITY, Vector3(px, wall_height + 5.2, pz)))
-			wall_xforms.append(Transform3D(Basis(Vector3.UP, rot_y), Vector3(px, wall_height * 0.5 - 0.5, pz)))
+				tower_xforms.append(Transform3D(Basis.IDENTITY, Vector3(px, (wall_height + 4.4) * 0.5 - 0.5, pz)))
+				rim_xforms.append(Transform3D(Basis.IDENTITY, Vector3(px, wall_height + 3.6, pz)))
+				roof_xforms.append(Transform3D(Basis.IDENTITY, Vector3(px, wall_height + 6.1, pz)))
+				finial_xforms.append(Transform3D(Basis.IDENTITY, Vector3(px, wall_height + 8.45, pz)))
+			wall_xforms.append(Transform3D(b_rot, Vector3(px, wall_height * 0.5 - 0.5, pz)))
+			cornice_xforms.append(Transform3D(b_rot, Vector3(px, wall_height - 0.35, pz)))
+			for m_off: float in [-3.4, -1.15, 1.15, 3.4]:
+				var local_m: Vector3 = b_rot * Vector3(m_off, wall_height + 0.45, 0.85)
+				var local_m2: Vector3 = b_rot * Vector3(m_off, wall_height + 0.45, -0.85)
+				merlon_xforms.append(Transform3D(b_rot, Vector3(px, 0.0, pz) + local_m))
+				merlon_xforms.append(Transform3D(b_rot, Vector3(px, 0.0, pz) + local_m2))
 
 	_attach_mm(root, "CastleWallSegsMM", wall_seg, wall_xforms)
+	_attach_mm(root, "CastleWallCorniceMM", cornice_seg, cornice_xforms)
+	_attach_mm(root, "CastleWallMerlonsMM", merlon_m, merlon_xforms)
 	_attach_mm(root, "CastleTowersMM", tower_m, tower_xforms)
+	_attach_mm(root, "CastleTowerRimsMM", tower_rim_m, rim_xforms)
 	_attach_mm(root, "CastleTowerRoofsMM", cone_m, roof_xforms)
+	_attach_mm(root, "CastleTowerFinialsMM", finial_m, finial_xforms)
 	return root
 
 

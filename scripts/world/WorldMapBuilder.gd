@@ -260,8 +260,12 @@ static func _sample_height(x: float, z: float, cfg: Dictionary) -> float:
 		+ cos((x - z) * 0.032) * 0.35
 	) * hill_amp
 
-	# Gentle perimeter hills to frame the horizon organically
+	# Gentle perimeter hills to frame the horizon organically (skip ocean side for coastal harbor maps!)
+	var water_cfg_early: Dictionary = cfg.get("water", {})
+	var is_south_harbor: bool = String(water_cfg_early.get("kind", "")) == "harbor_south"
 	var edge_d: float = maxf(absf(x), absf(z)) / half
+	if is_south_harbor and z > float(water_cfg_early.get("shore_z", 48.0)) - 10.0:
+		edge_d = absf(x) / half
 	if edge_d > 0.76:
 		var rim_t: float = smoothstep(0.76, 1.0, edge_d)
 		h += rim_t * float(cfg.get("rim_height", 5.5))
@@ -427,6 +431,8 @@ static func _build_contoured_terrain(zone: WorldZoneScene, cfg: Dictionary) -> v
 
 
 static func _build_water_surface(zone: WorldZoneScene, water_cfg: Dictionary) -> void:
+	if bool(water_cfg.get("skip_small_plane", false)):
+		return
 	var wmi: MeshInstance3D = MeshInstance3D.new()
 	wmi.name = "StylizedWater"
 	var pm: PlaneMesh = PlaneMesh.new()
@@ -780,6 +786,8 @@ static func _build_zone_boundaries_and_polish(zone: WorldZoneScene, zone_id: Str
 	match zone_id:
 		"StarlightForest":
 			_polish_starlight_forest(zone, cfg)
+		"SunnyHarbor":
+			_polish_sunny_harbor(zone, cfg)
 		_:
 			pass
 
@@ -1119,105 +1127,379 @@ static func _cfg_starlight_forest() -> Dictionary:
 	}
 
 
+static func _polish_sunny_harbor(zone: WorldZoneScene, cfg: Dictionary) -> void:
+	# 1) Endless Animated Ocean Horizon (680m x 680m) to the South + Stone Quay + Wooden Pier Railing + Flanking Reefs
+	var pier_gaps: Array[Dictionary] = [
+		{"xz": Vector2(-20.0, 44.4), "r": 5.5},
+		{"xz": Vector2(20.0, 44.4),  "r": 5.5},
+		{"xz": Vector2(0.0, 44.4),   "r": 4.2},
+	]
+	MapBoundaryBuilder.build_ocean_horizon(zone, -0.35, Color("#2ED4FC"), Color("#125EA8"), "S", 48.0, 128.0, pier_gaps)
+
+	# 2) Towering Fortified Town Walls on North, West & East (stopping cleanly at harbor edge z = 44.5)
+	var gate_gaps: Array[Dictionary] = [
+		{"xz": Vector2(0.0, -64.0),  "r": 8.5},  # North Gate -> SlimeCavern Dungeon
+		{"xz": Vector2(64.0, 0.0),   "r": 8.5},  # East Gate -> SunnyMeadow
+		{"xz": Vector2(-64.0, 0.0),  "r": 8.5},  # West Gate -> SuncoastOasis
+	]
+	MapBoundaryBuilder.build_castle_wall_ring(zone, 152.0, ["N", "W", "E"], gate_gaps, Color("#C6CBD4"), Color("#3880E0"), 9.2, 44.5)
+
+	# 3) Distant Green Foothills & Trees OUTSIDE the city walls (N, W, E) so horizon is lush & framed 360°!
+	MapBoundaryBuilder.build_cliff_ring(zone, 174.0, ["N", "W", "E"], Color("#5D737C"), Color("#4B9449"), 14.0, 25.0, 2021)
+
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 2099
+	var pine_ex: Dictionary = _extract_mesh_and_xform("res://assets/models/env_nature/pinetree_2.glb")
+	var oak_ex: Dictionary = _extract_mesh_and_xform("res://assets/models/env_nature/commontree_1.glb")
+	if not pine_ex.is_empty() and not oak_ex.is_empty():
+		var pxforms: Array[Transform3D] = []
+		var oxforms: Array[Transform3D] = []
+		var p_lxf: Transform3D = pine_ex["xform"] as Transform3D
+		var o_lxf: Transform3D = oak_ex["xform"] as Transform3D
+		for i: int in range(96):
+			var side_i: int = i % 3
+			var px: float = 0.0
+			var pz: float = 0.0
+			if side_i == 0: # Outside North wall
+				px = rng.randf_range(-74.0, 74.0)
+				if absf(px) < 12.0:
+					px += 16.0 if px >= 0.0 else -16.0
+				pz = rng.randf_range(-79.0, -69.0)
+			elif side_i == 1: # Outside West wall (above ocean shore)
+				px = rng.randf_range(-79.0, -69.0)
+				pz = rng.randf_range(-68.0, 34.0)
+			else: # Outside East wall (above ocean shore)
+				px = rng.randf_range(69.0, 79.0)
+				pz = rng.randf_range(-68.0, 34.0)
+			var py: float = _sample_height(px, pz, cfg) - 0.25
+			var sc: float = rng.randf_range(2.6, 4.0)
+			var b: Basis = Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3.ONE * sc)
+			if i % 2 == 0:
+				pxforms.append(Transform3D(b, Vector3(px, py, pz)) * p_lxf)
+			else:
+				oxforms.append(Transform3D(b, Vector3(px, py, pz)) * o_lxf)
+		_add_multimesh_node(zone, "MM_OutsideWallPines", pine_ex["mesh"] as Mesh, pxforms)
+		_add_multimesh_node(zone, "MM_OutsideWallOaks", oak_ex["mesh"] as Mesh, oxforms)
+		zone.total_tree_instances += pxforms.size() + oxforms.size()
+
+	# 4) Twin Chibi WatchTowers & Royal Banners flanking all 3 Town Gates + 2 Harbor Lighthouse Corners!
+	var gate_towers: Array[Dictionary] = [
+		# North Gate (SlimeCavern)
+		{"path": "res://assets/models/env_town/WatchTower_FirstAge_Level1.gltf", "xz": Vector2(-8.2, -62.5), "rot": 0.0,   "scale": 1.38},
+		{"path": "res://assets/models/env_town/WatchTower_FirstAge_Level1.gltf", "xz": Vector2(8.2, -62.5),  "rot": 0.0,   "scale": 1.38},
+		{"path": "res://assets/models/env_town/town_banner_2017.glb",            "xz": Vector2(-5.2, -57.0), "rot": 0.0,   "scale": 1.25},
+		{"path": "res://assets/models/env_town/town_banner_2017.glb",            "xz": Vector2(5.2, -57.0),  "rot": 0.0,   "scale": 1.25},
+		# East Gate (SunnyMeadow)
+		{"path": "res://assets/models/env_town/WatchTower_FirstAge_Level1.gltf", "xz": Vector2(62.5, -8.2),  "rot": -90.0, "scale": 1.38},
+		{"path": "res://assets/models/env_town/WatchTower_FirstAge_Level1.gltf", "xz": Vector2(62.5, 8.2),   "rot": -90.0, "scale": 1.38},
+		{"path": "res://assets/models/env_town/town_banner_2017.glb",            "xz": Vector2(57.0, -5.0),  "rot": -90.0, "scale": 1.25},
+		{"path": "res://assets/models/env_town/town_banner_2017.glb",            "xz": Vector2(57.0, 5.0),   "rot": -90.0, "scale": 1.25},
+		# West Gate (SuncoastOasis)
+		{"path": "res://assets/models/env_town/WatchTower_FirstAge_Level1.gltf", "xz": Vector2(-62.5, -8.2), "rot": 90.0,  "scale": 1.38},
+		{"path": "res://assets/models/env_town/WatchTower_FirstAge_Level1.gltf", "xz": Vector2(-62.5, 8.2),  "rot": 90.0,  "scale": 1.38},
+		{"path": "res://assets/models/env_town/town_banner_2017.glb",            "xz": Vector2(-57.0, -5.0), "rot": 90.0,  "scale": 1.25},
+		{"path": "res://assets/models/env_town/town_banner_2017.glb",            "xz": Vector2(-57.0, 5.0),  "rot": 90.0,  "scale": 1.25},
+		# Guild Hall & Harbor Banners
+		{"path": "res://assets/models/env_town/town_banner_2017.glb",            "xz": Vector2(-6.5, -24.5), "rot": 0.0,   "scale": 1.20},
+		{"path": "res://assets/models/env_town/town_banner_2017.glb",            "xz": Vector2(6.5, -24.5),  "rot": 0.0,   "scale": 1.20},
+		{"path": "res://assets/models/env_town/town_banner_2017.glb",            "xz": Vector2(-5.0, 39.5),  "rot": 180.0, "scale": 1.15},
+		{"path": "res://assets/models/env_town/town_banner_2017.glb",            "xz": Vector2(5.0, 39.5),   "rot": 180.0, "scale": 1.15},
+	]
+	for gt: Dictionary in gate_towers:
+		var p2: Vector2 = gt["xz"] as Vector2
+		_spawn_static_prop(zone, String(gt["path"]), Vector3(p2.x, _sample_height(p2.x, p2.y, cfg), p2.y), float(gt["rot"]), float(gt["scale"]), false)
+
+	# 5) Wooden Coastal Boardwalk Piers extending from Stone Quay cleanly out over the ocean + Plaza Benches & Starlight Farm Fence!
+	var detail_root: Node3D = Node3D.new()
+	detail_root.name = "SunnyHarborHandcraftedDetails"
+	zone.add_child(detail_root)
+
+	var wood_mat: StandardMaterial3D = StandardMaterial3D.new()
+	wood_mat.albedo_color = Color("#A8733E")
+	wood_mat.roughness = 0.68
+	var dark_wood: StandardMaterial3D = StandardMaterial3D.new()
+	dark_wood.albedo_color = Color("#6D4624")
+	dark_wood.roughness = 0.74
+	var glow_mat: StandardMaterial3D = StandardMaterial3D.new()
+	glow_mat.albedo_color = Color("#FFE28A")
+	glow_mat.emission_enabled = true
+	glow_mat.emission = Color("#FFD666")
+	glow_mat.emission_energy_multiplier = 2.6
+
+	# Central Ferry Viewing Pier (x=0, z=43.2..53.5) + West/East Waterfront Piers cleanly aligned under Port & Dock!
+	for pier_x: float in [-20.0, 0.0, 20.0]:
+		var is_center: bool = absf(pier_x) < 1.0
+		var deck_len: float = 10.5 if is_center else 8.2
+		var deck_w: float = 6.2 if is_center else 8.0
+		var deck_m: BoxMesh = BoxMesh.new()
+		deck_m.size = Vector3(deck_w, 0.34, deck_len)
+		deck_m.material = wood_mat
+		var deck_mi: MeshInstance3D = MeshInstance3D.new()
+		deck_mi.mesh = deck_m
+		deck_mi.position = Vector3(pier_x, 0.06, 43.0 + deck_len * 0.5)
+		detail_root.add_child(deck_mi)
+
+		# Support pilings + glowing harbor pier lanterns at the ocean end
+		var piling_m: CylinderMesh = CylinderMesh.new()
+		piling_m.top_radius = 0.20; piling_m.bottom_radius = 0.24; piling_m.height = 2.6; piling_m.material = dark_wood
+		var lamp_orb: SphereMesh = SphereMesh.new()
+		lamp_orb.radius = 0.24; lamp_orb.height = 0.44; lamp_orb.material = glow_mat
+		for sx: float in [-1.0, 1.0]:
+			for pz_off: float in [2.2, deck_len - 0.5]:
+				var pil: MeshInstance3D = MeshInstance3D.new()
+				pil.mesh = piling_m
+				pil.position = Vector3(pier_x + sx * (deck_w * 0.44), -0.35, 43.0 + pz_off)
+				detail_root.add_child(pil)
+			if is_center:
+				# Harbor lantern post + side rope rail along central ferry pier
+				var lp: MeshInstance3D = MeshInstance3D.new()
+				lp.mesh = piling_m
+				lp.position = Vector3(pier_x + sx * (deck_w * 0.44), 1.35, 43.0 + deck_len - 0.5)
+				detail_root.add_child(lp)
+				var orb: MeshInstance3D = MeshInstance3D.new()
+				orb.mesh = lamp_orb
+				orb.position = Vector3(pier_x + sx * (deck_w * 0.44), 2.75, 43.0 + deck_len - 0.5)
+				detail_root.add_child(orb)
+				var side_rail: BoxMesh = BoxMesh.new()
+				side_rail.size = Vector3(0.12, 0.14, deck_len - 1.0)
+				side_rail.material = wood_mat
+				var sr_mi: MeshInstance3D = MeshInstance3D.new()
+				sr_mi.mesh = side_rail
+				sr_mi.position = Vector3(pier_x + sx * (deck_w * 0.44), 0.96, 43.0 + deck_len * 0.5)
+				detail_root.add_child(sr_mi)
+
+	# 5b) Curated Urban Park Trees & Flowerbeds INSIDE the fortified town (so neighborhoods feel lush & cozy, never empty!)
+	var birch_ex: Dictionary = _extract_mesh_and_xform("res://assets/models/env_nature/birchtree_2.glb")
+	var bush_ex: Dictionary = _extract_mesh_and_xform("res://assets/models/env_nature/bush_2.glb")
+	var flw_ex: Dictionary = _extract_mesh_and_xform("res://assets/models/env_nature/flowers.glb")
+	var park_tree_pts: Array[Vector2] = [
+		# Around Central Plaza corners & Garden Pockets
+		Vector2(-15, -14), Vector2(15, -14), Vector2(-15, 19), Vector2(15, 19),
+		# North Guild Courtyard flanks
+		Vector2(-12, -36), Vector2(12, -36), Vector2(-30, -34), Vector2(30, -34),
+		Vector2(-48, -46), Vector2(-28, -50), Vector2(28, -50), Vector2(48, -46),
+		Vector2(-52, -32), Vector2(52, -32), Vector2(-46, -18), Vector2(46, -18),
+		# West Market & Cottage Gardens
+		Vector2(-28, -16), Vector2(-42, -8), Vector2(-54, -14), Vector2(-52, 12),
+		Vector2(-24, 24), Vector2(-38, 28), Vector2(-52, 28), Vector2(-18, 32),
+		Vector2(-30, 32), Vector2(-48, 34), Vector2(-10, 31),
+		# East Blacksmith, Windmill & Starlight Farm perimeter
+		Vector2(26, -24), Vector2(48, -26), Vector2(54, -10), Vector2(28, -8),
+		Vector2(54, 14), Vector2(54, 26), Vector2(24, 30), Vector2(12, 32),
+		Vector2(34, 35), Vector2(46, 35), Vector2(24, 18), Vector2(14, 16),
+		# Outer harbor promenade shade trees (keeping central portal waterfront vista wide open!)
+		Vector2(-44, 40), Vector2(-13, 33), Vector2(13, 33), Vector2(44, 40),
+	]
+	if not birch_ex.is_empty() and not oak_ex.is_empty():
+		var bxforms: Array[Transform3D] = []
+		var oxforms2: Array[Transform3D] = []
+		var bsh_xforms: Array[Transform3D] = []
+		var flw_xforms: Array[Transform3D] = []
+		var b_lxf: Transform3D = birch_ex["xform"] as Transform3D
+		var o_lxf2: Transform3D = oak_ex["xform"] as Transform3D
+		var bs_lxf: Transform3D = bush_ex["xform"] as Transform3D if not bush_ex.is_empty() else Transform3D.IDENTITY
+		var fl_lxf: Transform3D = flw_ex["xform"] as Transform3D if not flw_ex.is_empty() else Transform3D.IDENTITY
+		for ti: int in range(park_tree_pts.size()):
+			var tp: Vector2 = park_tree_pts[ti]
+			var py: float = _sample_height(tp.x, tp.y, cfg) - 0.06
+			var sc: float = rng.randf_range(1.65, 2.35)
+			var tb: Basis = Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3.ONE * sc)
+			if ti % 2 == 0:
+				bxforms.append(Transform3D(tb, Vector3(tp.x, py, tp.y)) * b_lxf)
+			else:
+				oxforms2.append(Transform3D(tb, Vector3(tp.x, py, tp.y)) * o_lxf2)
+			# Cluster decorative garden bushes & flowers right around each town tree!
+			if not bush_ex.is_empty():
+				for k: int in range(2):
+					var ang_b: float = rng.randf_range(0.0, TAU)
+					var bp: Vector2 = tp + Vector2(cos(ang_b), sin(ang_b)) * rng.randf_range(1.4, 2.3)
+					bsh_xforms.append(Transform3D(Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3.ONE * rng.randf_range(0.75, 1.15)), Vector3(bp.x, _sample_height(bp.x, bp.y, cfg) - 0.04, bp.y)) * bs_lxf)
+			if not flw_ex.is_empty():
+				for k: int in range(3):
+					var ang_f: float = rng.randf_range(0.0, TAU)
+					var fp: Vector2 = tp + Vector2(cos(ang_f), sin(ang_f)) * rng.randf_range(1.6, 3.0)
+					flw_xforms.append(Transform3D(Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3.ONE * rng.randf_range(1.0, 1.45)), Vector3(fp.x, _sample_height(fp.x, fp.y, cfg) - 0.02, fp.y)) * fl_lxf)
+		_add_multimesh_node(zone, "MM_TownParkBirches", birch_ex["mesh"] as Mesh, bxforms)
+		_add_multimesh_node(zone, "MM_TownParkOaks", oak_ex["mesh"] as Mesh, oxforms2)
+		if not bsh_xforms.is_empty():
+			_add_multimesh_node(zone, "MM_TownParkBushes", bush_ex["mesh"] as Mesh, bsh_xforms)
+			zone.total_clutter_instances += bsh_xforms.size()
+		if not flw_xforms.is_empty():
+			_add_multimesh_node(zone, "MM_TownParkFlowers", flw_ex["mesh"] as Mesh, flw_xforms)
+			zone.total_clutter_instances += flw_xforms.size()
+		zone.total_tree_instances += bxforms.size() + oxforms2.size()
+
+	# 4 Cozy Town Plaza Benches circling the Central Fountain Ring (r = 12.2m)
+	var bench_seat: BoxMesh = BoxMesh.new(); bench_seat.size = Vector3(2.4, 0.14, 0.65); bench_seat.material = wood_mat
+	var bench_back: BoxMesh = BoxMesh.new(); bench_back.size = Vector3(2.4, 0.55, 0.12); bench_back.material = wood_mat
+	var bench_leg: BoxMesh = BoxMesh.new(); bench_leg.size = Vector3(0.16, 0.52, 0.58); bench_leg.material = dark_wood
+	for bi: int in range(4):
+		var ang: float = deg_to_rad(45.0 + float(bi) * 90.0)
+		var bx: float = cos(ang) * 12.6
+		var bz: float = sin(ang) * 12.6
+		var bench: Node3D = Node3D.new()
+		bench.position = Vector3(bx, _sample_height(bx, bz, cfg), bz)
+		bench.rotation.y = -ang + PI * 0.5
+		var seat_mi: MeshInstance3D = MeshInstance3D.new(); seat_mi.mesh = bench_seat; seat_mi.position = Vector3(0.0, 0.48, 0.0); bench.add_child(seat_mi)
+		var back_mi: MeshInstance3D = MeshInstance3D.new(); back_mi.mesh = bench_back; back_mi.position = Vector3(0.0, 0.80, -0.28); bench.add_child(back_mi)
+		for lx: float in [-0.95, 0.95]:
+			var leg_mi: MeshInstance3D = MeshInstance3D.new(); leg_mi.mesh = bench_leg; leg_mi.position = Vector3(lx, 0.25, 0.0); bench.add_child(leg_mi)
+		detail_root.add_child(bench)
+
+	# Cozy Wooden Fence neatly framing the Starlight Farm (x: 28..50, z: 14..32) with an open West gate!
+	var f_post: CylinderMesh = CylinderMesh.new(); f_post.top_radius = 0.09; f_post.bottom_radius = 0.11; f_post.height = 1.1; f_post.material = dark_wood
+	var f_rail: BoxMesh = BoxMesh.new(); f_rail.size = Vector3(3.1, 0.12, 0.09); f_rail.material = wood_mat
+	var farm_segs: Array = [
+		[Vector2(28, 14), Vector2(50, 14)],
+		[Vector2(50, 14), Vector2(50, 32)],
+		[Vector2(50, 32), Vector2(28, 32)],
+		[Vector2(28, 14), Vector2(28, 20)],
+		[Vector2(28, 26), Vector2(28, 32)],
+	]
+	for seg in farm_segs:
+		var a: Vector2 = seg[0] as Vector2
+		var b: Vector2 = seg[1] as Vector2
+		var dist: float = a.distance_to(b)
+		var steps_f: int = maxi(1, int(round(dist / 3.0)))
+		var ang_f: float = -atan2(b.y - a.y, b.x - a.x)
+		for k: int in range(steps_f + 1):
+			var p: Vector2 = a.lerp(b, float(k) / float(steps_f))
+			var py: float = _sample_height(p.x, p.y, cfg)
+			var po: MeshInstance3D = MeshInstance3D.new(); po.mesh = f_post; po.position = Vector3(p.x, py + 0.52, p.y); detail_root.add_child(po)
+			if k < steps_f:
+				var p2: Vector2 = a.lerp(b, float(k + 1) / float(steps_f))
+				var mid: Vector2 = p.lerp(p2, 0.5)
+				for ry: float in [0.40, 0.80]:
+					var rl: MeshInstance3D = MeshInstance3D.new(); rl.mesh = f_rail
+					rl.position = Vector3(mid.x, py + ry, mid.y); rl.rotation.y = ang_f
+					detail_root.add_child(rl)
+
+
 static func _cfg_sunny_harbor() -> Dictionary:
-	# 160x160m Grand Cozy Chibi Coastal Harbor Town: cobblestone ring plaza + 4 avenues (Guild N, Harbor S, Market W, Farm & Meadow E)
-	var ns_ave: PackedVector2Array = PackedVector2Array([Vector2(0, 48), Vector2(0, 22), Vector2(0, 0), Vector2(0, -24), Vector2(0, -56)])
-	var ew_ave: PackedVector2Array = PackedVector2Array([Vector2(-56, 0), Vector2(-26, 0), Vector2(0, 0), Vector2(26, 0), Vector2(56, 0)])
+	# 160x160m Grand Cozy Chibi Coastal Harbor Town: organic cobblestone plaza + 4 avenues + seaside promenade + 5 lively districts
+	var ns_ave: PackedVector2Array = PackedVector2Array([Vector2(0, 44), Vector2(0, 22), Vector2(0, 0), Vector2(0, -24), Vector2(0, -60)])
+	var ew_ave: PackedVector2Array = PackedVector2Array([Vector2(-60, 0), Vector2(-26, 0), Vector2(0, 0), Vector2(26, 0), Vector2(60, 0)])
 	var ring: PackedVector2Array = PackedVector2Array([
 		Vector2(0, -18), Vector2(13, -13), Vector2(18, 0), Vector2(13, 13),
 		Vector2(0, 18), Vector2(-13, 13), Vector2(-18, 0), Vector2(-13, -13), Vector2(0, -18)
 	])
+	var promenade: PackedVector2Array = PackedVector2Array([
+		Vector2(-48, 36), Vector2(-24, 38), Vector2(0, 39), Vector2(24, 38), Vector2(48, 36)
+	])
 	return {
-		"size": 160.0, "seed": 2002, "hill_amp": 1.4, "rim_height": 4.2,
-		"spawns": {"default": Vector3(0, 0, 28), "from_forest": Vector3(0, 0, 34), "from_meadow": Vector3(46, 0, 0)},
+		"size": 160.0, "seed": 2002, "hill_amp": 1.2, "rim_height": 4.0,
+		"custom_bounds": {"min_x": -60.0, "max_x": 60.0, "min_z": -60.0, "max_z": 43.2},
+		"spawns": {"default": Vector3(0, 0, 28), "from_forest": Vector3(0, 0, 34), "from_meadow": Vector3(48, 0, 0)},
 		"roads": [
-			{"pts": ns_ave, "half_w": 4.6},
-			{"pts": ew_ave, "half_w": 4.4},
-			{"pts": ring, "half_w": 4.0},
+			{"pts": ns_ave, "half_w": 4.8},
+			{"pts": ew_ave, "half_w": 4.6},
+			{"pts": ring, "half_w": 4.2},
+			{"pts": promenade, "half_w": 3.8},
 		],
 		"clearings": [
-			{"xz": Vector2(0, 0), "r": 42.0}, # Cozy bustling town core framed by lush perimeter forest
+			{"xz": Vector2(0, 0), "r": 58.0}, # Flat bustling fortified town plateau
 		],
 		"water": {
-			"kind": "harbor_south", "shore_z": 48.0,
+			"kind": "harbor_south", "shore_z": 48.0, "skip_small_plane": true,
 			"plane_size": Vector2(160.0, 38.0), "plane_pos": Vector3(0.0, -0.35, 62.0),
-			"shallow": Color("#2CCEF5"), "deep": Color("#196EB8")
+			"shallow": Color("#2ED4FC"), "deep": Color("#125EA8")
 		},
 		"terrain_pal": {
-			"grass_a": Color("#468C44"), "grass_b": Color("#5CA650"), "hill": Color("#38743A"),
-			"road_a": Color("#B8A488"), "road_b": Color("#8E7B62"), "bank": Color("#DCC898"), "cobble": 1.0
+			"grass_a": Color("#499446"), "grass_b": Color("#62AE54"), "hill": Color("#3B7A3D"),
+			"road_a": Color("#C2B198"), "road_b": Color("#9A886F"), "bank": Color("#DFCC9E"), "cobble": 1.0
 		},
 		"env": {
 			"sky_top": Color("#2E8CE4"), "sky_hor": Color("#BCE6FF"), "gnd_bot": Color("#468646"),
-			"fog_col": Color("#BEE6FA"), "fog_dens": 0.0028, "amb": 0.76, "sun_energy": 1.16,
+			"fog_col": Color("#BEE6FA"), "fog_dens": 0.0020, "amb": 0.80, "sun_energy": 1.28,
 			"sun_col": Color("#FFF5DE"), "particle_col": Color("#FFF5B8"), "particle_fall": false
 		},
 		"trees": [
-			{"path": "res://assets/models/env_nature/commontree_1.glb", "count": 72, "s_min": 1.6, "s_max": 2.5, "road_pad": 5.2},
-			{"path": "res://assets/models/env_nature/birchtree_2.glb",  "count": 58, "s_min": 1.6, "s_max": 2.4, "road_pad": 5.2},
-			{"path": "res://assets/models/env_nature/pinetree_2.glb",   "count": 48, "s_min": 1.7, "s_max": 2.6, "road_pad": 5.2},
+			{"path": "res://assets/models/env_nature/commontree_1.glb", "count": 64, "s_min": 1.7, "s_max": 2.6, "road_pad": 5.5},
+			{"path": "res://assets/models/env_nature/birchtree_2.glb",  "count": 52, "s_min": 1.7, "s_max": 2.5, "road_pad": 5.5},
+			{"path": "res://assets/models/env_nature/pinetree_2.glb",   "count": 44, "s_min": 1.8, "s_max": 2.6, "road_pad": 5.5},
 		],
 		"clutter": [
-			{"path": "res://assets/models/env_nature/flowers.glb", "count": 150, "s_min": 1.0, "s_max": 1.45, "hug_road": true},
-			{"path": "res://assets/models/env_nature/bush_2.glb",  "count": 75,  "s_min": 0.8, "s_max": 1.35},
-			{"path": "res://assets/models/env_nature/grass_2.glb", "count": 140, "s_min": 0.9, "s_max": 1.35, "hug_road": true},
+			{"path": "res://assets/models/env_nature/flowers.glb", "count": 190, "s_min": 1.0, "s_max": 1.5, "hug_road": true},
+			{"path": "res://assets/models/env_nature/bush_2.glb",  "count": 85,  "s_min": 0.8, "s_max": 1.35},
+			{"path": "res://assets/models/env_nature/grass_2.glb", "count": 130, "s_min": 0.85, "s_max": 1.25, "hug_road": true},
 		],
 		"props": [
 			# Central Fountain Plaza
-			{"path": "res://assets/models/env_town/TownCenter_SecondAge_Level3.gltf", "xz": Vector2(0, 0), "rot": 0.0, "scale": 1.18},
-			# North District: Adventurer's Guild & Government Hall
-			{"path": "res://assets/models/env_town/Barracks_SecondAge_Level3.gltf", "xz": Vector2(0, -28), "rot": 0.0, "scale": 1.25, "collider": true},
-			{"path": "res://assets/models/env_town/Archery_SecondAge_Level1.gltf", "xz": Vector2(-19, -20), "rot": 28.0, "scale": 1.15, "collider": true},
-			{"path": "res://assets/models/env_town/Temple_FirstAge_Level1.gltf", "xz": Vector2(19, -20), "rot": -28.0, "scale": 1.08, "collider": true},
-			{"path": "res://assets/models/env_town/WallTowers_FirstAge.gltf", "xz": Vector2(-34, -34), "rot": 35.0, "scale": 1.25},
-			{"path": "res://assets/models/env_town/WallTowers_FirstAge.gltf", "xz": Vector2(34, -34), "rot": -35.0, "scale": 1.25},
-			# West District: Market & Cozy Houses
-			{"path": "res://assets/models/env_town/Market_FirstAge_Level3.gltf", "xz": Vector2(-19, 12), "rot": 20.0, "scale": 1.08},
-			{"path": "res://assets/models/env_town/Market_SecondAge_Level2.gltf", "xz": Vector2(-24, -10), "rot": -15.0, "scale": 1.08},
-			{"path": "res://assets/models/env_town/Houses_SecondAge_2_Level1.gltf", "xz": Vector2(-30, 18), "rot": 55.0, "scale": 1.15, "collider": true},
-			{"path": "res://assets/models/env_town/Houses_SecondAge_1_Level1.gltf", "xz": Vector2(-34, -18), "rot": 110.0, "scale": 1.15, "collider": true},
-			{"path": "res://assets/models/env_town/Houses_SecondAge_2_Level1.gltf", "xz": Vector2(-14, 24), "rot": 15.0, "scale": 1.1, "collider": true},
-			# East District: Training Ground, Blacksmith, Windmill & Starlight Farm
-			{"path": "res://assets/models/env_town/Windmill_FirstAge.gltf", "xz": Vector2(30, -14), "rot": -35.0, "scale": 1.18},
-			{"path": "res://assets/models/env_town/Houses_SecondAge_2_Level1.gltf", "xz": Vector2(20, 14), "rot": -45.0, "scale": 1.12, "collider": true},
-			{"path": "res://assets/models/env_town/Houses_SecondAge_1_Level1.gltf", "xz": Vector2(14, 24), "rot": -15.0, "scale": 1.1, "collider": true},
-			{"path": "res://assets/models/env_town/Farm_SecondAge_Level1.gltf", "xz": Vector2(34, 20), "rot": -20.0, "scale": 1.08},
-			{"path": "res://assets/models/env_town/archery_target_arrows.glb", "xz": Vector2(21, -10), "rot": -90.0, "scale": 1.08},
-			{"path": "res://assets/models/env_town/town_well.glb", "xz": Vector2(12, 11), "rot": 0.0, "scale": 1.05},
-			# South Harbor: Port, Dock & Cozy Lantern Bridge
-			{"path": "res://assets/models/env_town/Port_FirstAge_Level2.gltf", "xz": Vector2(-18, 46), "rot": 0.0, "scale": 1.12},
-			{"path": "res://assets/models/env_town/Dock_FirstAge.gltf", "xz": Vector2(16, 49), "rot": 0.0, "scale": 1.18},
-			{"path": "res://assets/models/env_town/town_bridge.glb", "xz": Vector2(0, 44), "rot": 90.0, "scale": 1.45},
-			{"path": "res://assets/models/env_town/Barrel.gltf", "xz": Vector2(-12, 16), "rot": 0.0, "scale": 1.0},
-			{"path": "res://assets/models/env_town/Crate_Stack1.gltf", "xz": Vector2(-14, 15), "rot": 20.0, "scale": 1.0},
+			{"path": "res://assets/models/env_town/TownCenter_SecondAge_Level3.gltf", "xz": Vector2(0, 0), "rot": 0.0, "scale": 1.24},
+			# North District: Adventurer's Guild, Quest Hall & Government Hall
+			{"path": "res://assets/models/env_town/Barracks_SecondAge_Level3.gltf", "xz": Vector2(0, -32), "rot": 0.0, "scale": 1.30, "collider": true},
+			{"path": "res://assets/models/env_town/Archery_SecondAge_Level1.gltf", "xz": Vector2(-21, -22), "rot": 26.0, "scale": 1.18, "collider": true},
+			{"path": "res://assets/models/env_town/TownCenter_FirstAge_Level3.gltf", "xz": Vector2(21, -22), "rot": -28.0, "scale": 1.12, "collider": true},
+			{"path": "res://assets/models/env_town/Houses_SecondAge_1_Level1.gltf", "xz": Vector2(-18, -44), "rot": 15.0, "scale": 1.16, "collider": true},
+			{"path": "res://assets/models/env_town/Houses_SecondAge_2_Level1.gltf", "xz": Vector2(18, -44), "rot": -15.0, "scale": 1.16, "collider": true},
+			{"path": "res://assets/models/env_town/Houses_FirstAge_3_Level1.gltf", "xz": Vector2(-34, -46), "rot": 25.0, "scale": 1.15, "collider": true},
+			{"path": "res://assets/models/env_town/Houses_FirstAge_2_Level1.gltf", "xz": Vector2(34, -46), "rot": -25.0, "scale": 1.15, "collider": true},
+			{"path": "res://assets/models/env_town/WallTowers_FirstAge.gltf", "xz": Vector2(-46, -42), "rot": 35.0, "scale": 1.28},
+			{"path": "res://assets/models/env_town/WallTowers_FirstAge.gltf", "xz": Vector2(46, -42), "rot": -35.0, "scale": 1.28},
+			# West District: Bustling Market Stalls, Storage & Cozy Chibi Cottages
+			{"path": "res://assets/models/env_town/Market_FirstAge_Level3.gltf", "xz": Vector2(-20, 12), "rot": 22.0, "scale": 1.14},
+			{"path": "res://assets/models/env_town/Market_SecondAge_Level2.gltf", "xz": Vector2(-24, -10), "rot": -15.0, "scale": 1.14},
+			{"path": "res://assets/models/env_town/Market_FirstAge_Level2.gltf", "xz": Vector2(-34, 10), "rot": 5.0, "scale": 1.10},
+			{"path": "res://assets/models/env_town/Market_SecondAge_Level1.gltf", "xz": Vector2(-36, -10), "rot": -10.0, "scale": 1.10},
+			{"path": "res://assets/models/env_town/Storage_FirstAge_Level2.gltf", "xz": Vector2(-48, -14), "rot": 40.0, "scale": 1.14, "collider": true},
+			{"path": "res://assets/models/env_town/Houses_SecondAge_2_Level1.gltf", "xz": Vector2(-30, 24), "rot": 45.0, "scale": 1.18, "collider": true},
+			{"path": "res://assets/models/env_town/Houses_SecondAge_1_Level1.gltf", "xz": Vector2(-38, -26), "rot": 115.0, "scale": 1.18, "collider": true},
+			{"path": "res://assets/models/env_town/Houses_FirstAge_2_Level1.gltf", "xz": Vector2(-14, 24), "rot": 15.0, "scale": 1.14, "collider": true},
+			{"path": "res://assets/models/env_town/Houses_FirstAge_3_Level1.gltf", "xz": Vector2(-46, 20), "rot": 20.0, "scale": 1.16, "collider": true},
+			{"path": "res://assets/models/env_town/Houses_FirstAge_1_Level1.gltf", "xz": Vector2(-48, 8), "rot": 80.0, "scale": 1.14, "collider": true},
+			{"path": "res://assets/models/env_town/Barrel.gltf", "xz": Vector2(-14, 15), "rot": 0.0, "scale": 1.05},
+			{"path": "res://assets/models/env_town/Crate_Stack1.gltf", "xz": Vector2(-16, 14), "rot": 20.0, "scale": 1.05},
+			{"path": "res://assets/models/env_town/Barrel.gltf", "xz": Vector2(-29, 14), "rot": 35.0, "scale": 1.05},
+			{"path": "res://assets/models/env_town/Crate_Stack1.gltf", "xz": Vector2(-31, 13), "rot": -15.0, "scale": 1.05},
+			# East District: Blacksmith Forge, Training Ground, Windmill & Starlight Farm
+			{"path": "res://assets/models/env_town/Windmill_FirstAge.gltf", "xz": Vector2(36, -16), "rot": -35.0, "scale": 1.24},
+			{"path": "res://assets/models/env_town/Houses_SecondAge_2_Level1.gltf", "xz": Vector2(20, 12), "rot": -45.0, "scale": 1.16, "collider": true},
+			{"path": "res://assets/models/env_town/Houses_SecondAge_1_Level1.gltf", "xz": Vector2(14, 25), "rot": -15.0, "scale": 1.14, "collider": true},
+			{"path": "res://assets/models/env_town/Houses_FirstAge_1_Level1.gltf", "xz": Vector2(44, -30), "rot": -60.0, "scale": 1.16, "collider": true},
+			{"path": "res://assets/models/env_town/Houses_FirstAge_3_Level1.gltf", "xz": Vector2(48, -10), "rot": -85.0, "scale": 1.14, "collider": true},
+			{"path": "res://assets/models/env_town/Farm_SecondAge_Level1.gltf", "xz": Vector2(44, 18), "rot": -20.0, "scale": 1.10},
+			{"path": "res://assets/models/env_town/archery_target_arrows.glb", "xz": Vector2(22, -10), "rot": -90.0, "scale": 1.12},
+			{"path": "res://assets/models/env_town/archery_target.glb", "xz": Vector2(22, -14), "rot": -90.0, "scale": 1.12},
+			{"path": "res://assets/models/env_town/town_well.glb", "xz": Vector2(11, 11), "rot": 0.0, "scale": 1.06},
+			{"path": "res://assets/models/env_town/Crate_Stack1.gltf", "xz": Vector2(18, 8.5), "rot": 15.0, "scale": 1.0},
+			# South Harbor Waterfront: Port & Dock cleanly seated at the seaward tips of the West & East Piers!
+			{"path": "res://assets/models/env_town/Port_FirstAge_Level2.gltf", "xz": Vector2(-20, 48.0), "rot": 180.0, "scale": 1.18, "flat_y": true, "y_off": 0.12},
+			{"path": "res://assets/models/env_town/Dock_FirstAge.gltf", "xz": Vector2(20, 48.2), "rot": 180.0, "scale": 1.24, "flat_y": true, "y_off": 0.12},
+			{"path": "res://assets/models/env_town/Storage_FirstAge_Level1.gltf", "xz": Vector2(-36, 31), "rot": 10.0, "scale": 1.08},
+			{"path": "res://assets/models/env_town/Barrel.gltf", "xz": Vector2(-12, 41), "rot": 0.0, "scale": 1.05},
+			{"path": "res://assets/models/env_town/Crate_Stack1.gltf", "xz": Vector2(13, 41), "rot": -25.0, "scale": 1.05},
 		],
 		"dummies": [
-			{"name": "Training Dummy (Uji DPS)", "xz": Vector2(18, -8), "rot": -110.0},
-			{"name": "Heavy Armor Dummy", "xz": Vector2(20, -13), "rot": -125.0},
+			{"name": "Training Dummy (Uji DPS)", "xz": Vector2(17.5, -8.5), "rot": -110.0},
+			{"name": "Heavy Armor Dummy", "xz": Vector2(19.5, -13.5), "rot": -125.0},
 		],
 		"chests": [
-			{"id": "sh_dock", "name": "Peti Dermaga SunnyHarbor", "xz": Vector2(-24, 44), "rarity": "rare", "gold": 120, "item": "potion_m", "qty": 2, "rot": 25.0},
-			{"id": "sh_mill", "name": "Peti Kincir Angin", "xz": Vector2(42, -18), "rarity": "uncommon", "gold": 90, "item": "food_apple", "qty": 4, "rot": -60.0},
+			{"id": "sh_dock", "name": "Peti Dermaga SunnyHarbor", "xz": Vector2(-28, 41), "rarity": "rare", "gold": 120, "item": "potion_m", "qty": 2, "rot": 25.0},
+			{"id": "sh_mill", "name": "Peti Kincir Angin", "xz": Vector2(44, -22), "rarity": "uncommon", "gold": 90, "item": "food_apple", "qty": 4, "rot": -60.0},
 		],
 		"gather_nodes": [
-			{"name": "Gandum Starlight Farm", "xz": Vector2(32, 22), "item": "food_apple", "model": "res://assets/models/env_crops/wheat_3.glb", "scale": 1.3},
-			{"name": "Jagung Manis", "xz": Vector2(35, 26), "item": "food_apple", "model": "res://assets/models/env_crops/corn_3.glb", "scale": 1.1},
-			{"name": "Semangka Segar", "xz": Vector2(40, 28), "item": "food_apple", "model": "res://assets/models/env_crops/watermelon_3.glb", "scale": 1.15},
-			{"name": "Tomat Merah", "xz": Vector2(31, 28), "item": "food_apple", "model": "res://assets/models/env_crops/tomato_3.glb", "scale": 1.0},
-			{"name": "Labu Emas", "xz": Vector2(44, 24), "item": "food_apple", "model": "res://assets/models/env_crops/pumpkin_crop.glb", "scale": 1.1},
-			{"name": "Pohon Jeruk", "xz": Vector2(44, 16), "item": "food_apple", "model": "res://assets/models/env_crops/orange_3.glb", "scale": 0.9},
+			{"name": "Gandum Starlight Farm", "xz": Vector2(31, 17), "item": "food_apple", "model": "res://assets/models/env_crops/wheat_3.glb", "scale": 1.35},
+			{"name": "Jagung Manis", "xz": Vector2(35, 17), "item": "food_apple", "model": "res://assets/models/env_crops/corn_3.glb", "scale": 1.15},
+			{"name": "Padi Emas", "xz": Vector2(39, 17), "item": "food_apple", "model": "res://assets/models/env_crops/rice_3.glb", "scale": 1.3},
+			{"name": "Semangka Segar", "xz": Vector2(31, 22), "item": "food_apple", "model": "res://assets/models/env_crops/watermelon_3.glb", "scale": 1.2},
+			{"name": "Tomat Merah", "xz": Vector2(35, 22), "item": "food_apple", "model": "res://assets/models/env_crops/tomato_3.glb", "scale": 1.1},
+			{"name": "Selada Hijau", "xz": Vector2(39, 22), "item": "food_apple", "model": "res://assets/models/env_crops/lettuce_3.glb", "scale": 1.25},
+			{"name": "Bit Merah", "xz": Vector2(31, 27), "item": "food_apple", "model": "res://assets/models/env_crops/beet_3.glb", "scale": 1.25},
+			{"name": "Labu Emas", "xz": Vector2(36, 28), "item": "food_apple", "model": "res://assets/models/env_crops/pumpkin_crop.glb", "scale": 1.15},
+			{"name": "Pohon Jeruk", "xz": Vector2(44, 26), "item": "food_apple", "model": "res://assets/models/env_crops/orange_3.glb", "scale": 0.95},
+			{"name": "Apel Starlight", "xz": Vector2(45, 30), "item": "food_apple", "model": "res://assets/models/env_crops/apple_crop.glb", "scale": 1.5},
 		],
 		"campfires": [
-			{"name": "Perapian Alun-Alun", "xz": Vector2(-12, 10)},
+			{"name": "Perapian Alun-Alun", "xz": Vector2(-11, 11)},
 		],
 		"signposts": [
-			{"title": "Peta Kota SunnyHarbor", "xz": Vector2(5, 18), "msg": "Utara: Balai Guild & Pemerintah | Barat: Pasar & Oasis | Timur: Training, Farm & SunnyMeadow | Selatan: Hutan Starlight", "rot": 0.0},
+			{"title": "Peta Kota SunnyHarbor", "xz": Vector2(5.5, 19), "msg": "Utara: Balai Guild & Pemerintah | Barat: Pasar & Oasis | Timur: Training, Farm & SunnyMeadow | Selatan: Pelabuhan & Hutan Starlight", "rot": 0.0},
 		],
 		"portals": [
-			{"target": "StarlightForest", "label": "Hutan Starlight (Lv.1-10)", "xz": Vector2(0, 38), "tag": "from_town", "color": Color("#5EE896"), "rot": 180.0},
-			{"target": "SunnyMeadow", "label": "Sunny Meadow (Lv.10-25)", "xz": Vector2(56, 0), "tag": "default", "color": Color("#FFD859"), "rot": 90.0},
-			{"target": "SuncoastOasis", "label": "Suncoast Oasis (Lv.15-22)", "xz": Vector2(-56, 0), "tag": "default", "color": Color("#45E4FF"), "rot": -90.0},
-			{"target": "SlimeCavern", "label": "Dungeon: Slime Cavern (Lv.25)", "xz": Vector2(0, -56), "tag": "default", "color": Color("#A974FF"), "rot": 0.0},
+			{"target": "StarlightForest", "label": "Hutan Starlight (Lv.1-10)", "xz": Vector2(0, 40.5), "tag": "from_town", "color": Color("#5EE896"), "rot": 180.0},
+			{"target": "SunnyMeadow", "label": "Sunny Meadow (Lv.10-25)", "xz": Vector2(58, 0), "tag": "default", "color": Color("#FFD859"), "rot": 90.0},
+			{"target": "SuncoastOasis", "label": "Suncoast Oasis (Lv.15-22)", "xz": Vector2(-58, 0), "tag": "default", "color": Color("#45E4FF"), "rot": -90.0},
+			{"target": "SlimeCavern", "label": "Dungeon: Slime Cavern (Lv.25)", "xz": Vector2(0, -58), "tag": "default", "color": Color("#A974FF"), "rot": 0.0},
 		],
 		"npcs": [
 			{"name": "Master Aldric", "role": "Guild Master & Job Master", "xz": Vector2(-3.5, -24.0), "rot": 15.0, "model": "res://assets/models/npcs/npc_guild_master.glb", "line": "Selamat datang di Balai Guild! Capai Lv.20/50/80 untuk naik Tier Job bersama kami!"},
