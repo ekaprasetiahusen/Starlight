@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/MonsterData.gd" id="1_bm7st"]
+
+[resource]
+script = ExtResource("1_bm7st")
+id = "spider_frost"
+display_name = "Frost Spider Elite"
+zone_id = "FrostpeakPass"
+level = 68
+is_mini_boss = true
+max_hp = 16800
+atk = 278
+def = 108
+exp_reward = 23000
+gold_reward = 1800
+starlight_coins_reward = 25
+starlight_coins_chance = 1.0
+model_path = "res://assets/models/monsters/spider_frost.glb"
+respawn_time = 45.0
+drops = Array[Dictionary]([{
+"chance": 0.35,
+"item_id": "protection_scroll",
+"max_qty": 1,
+"min_qty": 1
+}, {
+"chance": 0.3,
+"item_id": "gem_sapphire",
+"max_qty": 1,
+"min_qty": 1
+}])

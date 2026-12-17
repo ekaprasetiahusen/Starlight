@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/QuestData.gd" id="1_ffvlm"]
+
+[resource]
+script = ExtResource("1_ffvlm")
+id = "mq_19_ancient_guardians"
+display_name = "Ch.19: Penjaga Terakhir Bintang"
+issuer_npc_id = "npc_arcane_elder"
+zone_id = "AstralSanctum"
+required_level = 95
+recommended_level = 95
+prerequisite_quest_id = "mq_18_citadel_vanguard"
+description = "Hancurkan barisan terakhir sebelum altar naga: kalahkan 10 Ancient Ruin Lord & 1 Starlight Drake."
+objectives = Array[Dictionary]([{
+"required": 10,
+"target_id": "skeleton_lord",
+"type": "kill"
+}, {
+"required": 1,
+"target_id": "drake_boss",
+"type": "kill"
+}])
+reward_exp = 150000
+reward_gold = 13500
+reward_starlight_coins = 90
+guild_exp_reward = 600
+gov_rep_reward = 300
+reward_items = Array[Dictionary]([{
+"item_id": "gem_diamond",
+"qty": 1
+}])

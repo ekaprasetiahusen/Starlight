@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/ItemData.gd" id="1_5a0x3"]
+
+[resource]
+script = ExtResource("1_5a0x3")
+id = "monster_essence"
+display_name = "Monster Essence"
+category = "material"
+description = "Intisari monster untuk crafting Blacksmith & riset Pemerintah SunnyHarbor."
+price_gold = 80
+sell_gold = 25
+model_path = "res://assets/models/items/monster_essence.glb"
+effects = {
+"craft_essence": 1
+}

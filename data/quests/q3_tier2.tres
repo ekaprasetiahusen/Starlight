@@ -5,14 +5,16 @@
 [resource]
 script = ExtResource("1_y6yyr")
 id = "q3_tier2"
-display_name = "Kontrak Padang Rumput & Ujian Tier 2"
+display_name = "Ch.6: Kontrak Padang Rumput & Ujian Job Tier 2"
 issuer_type = "guild"
-issuer_npc_id = "npc_job_master"
+issuer_npc_id = "npc_guild_master"
 zone_id = "SunnyMeadow"
 required_level = 20
-description = "Capai Lv. 20 lalu kalahkan 5 Field Rat & 1 King Slime di SunnyMeadow untuk lulus ujian Tier 2 Job."
+recommended_level = 20
+prerequisite_quest_id = "mq_05_blacksmith_call"
+description = "Capai Lv. 20 lalu kalahkan 8 Field Rat & 1 King Slime di SunnyMeadow untuk lulus ujian naik ke Tier 2 Job!"
 objectives = Array[Dictionary]([{
-"required": 5,
+"required": 8,
 "target_id": "rat_field",
 "type": "kill"
 }, {
@@ -21,8 +23,14 @@ objectives = Array[Dictionary]([{
 "type": "kill"
 }])
 reward_exp = 4500
-reward_gold = 500
-reward_starlight_coins = 15
+reward_gold = 900
+reward_starlight_coins = 20
+guild_exp_reward = 150
+gov_rep_reward = 30
+reward_items = Array[Dictionary]([{
+"item_id": "dungeon_key",
+"qty": 1
+}])
 reward_guild_rank = "D"
 unlocks_zone_id = "ShroomForest"
 advances_job_tier = 2

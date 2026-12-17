@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/QuestData.gd" id="1_7traw"]
+
+[resource]
+script = ExtResource("1_7traw")
+id = "sq_03_training_arena"
+display_name = "[Side] Uji Kombo di Arena Latihan"
+quest_category = "side"
+issuer_type = "guild"
+issuer_npc_id = "npc_arena_captain"
+required_level = 10
+recommended_level = 10
+description = "Kapten Arena ingin menguji teknik bertarungmu. Kalahkan 6 Forest Frog lalu lapor kembali ke Arena SunnyHarbor."
+objectives = Array[Dictionary]([{
+"required": 6,
+"target_id": "frog_forest",
+"type": "kill"
+}, {
+"required": 1,
+"target_id": "npc_arena_captain",
+"type": "talk"
+}])
+reward_exp = 1100
+reward_gold = 420
+reward_starlight_coins = 10
+guild_exp_reward = 60
+reward_items = Array[Dictionary]([{
+"item_id": "starlight_stone",
+"qty": 1
+}])

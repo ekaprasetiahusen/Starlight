@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/ItemData.gd" id="1_jj2ag"]
+
+[resource]
+script = ExtResource("1_jj2ag")
+id = "gem_diamond"
+display_name = "Starlight Diamond"
+category = "gem"
+description = "Berlian kosmik langka untuk socket gear (+10 All Stats, +8% EXP)."
+price_gold = 5000
+sell_gold = 1500
+model_path = "res://assets/models/items/gem_diamond.glb"
+effects = {
+"all_stats": 10,
+"exp_pct": 0.08
+}

@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/QuestData.gd" id="1_8icq3"]
+
+[resource]
+script = ExtResource("1_8icq3")
+id = "sq_13_frost_crystal_hunt"
+display_name = "[Side] Kristal Beku Puncak Frostpeak"
+quest_category = "side"
+issuer_type = "guild"
+issuer_npc_id = "npc_dwarf_smith"
+zone_id = "FrostpeakPass"
+required_level = 66
+recommended_level = 66
+description = "Dwarf Smith butuh kristal es murni dari 1 Frost Spider Elite di FrostpeakPass."
+objectives = Array[Dictionary]([{
+"required": 1,
+"target_id": "spider_frost",
+"type": "kill"
+}])
+reward_exp = 54000
+reward_gold = 5500
+reward_starlight_coins = 30
+guild_exp_reward = 220
+gov_rep_reward = 60
+reward_items = Array[Dictionary]([{
+"item_id": "starlight_stone",
+"qty": 5
+}, {
+"item_id": "protection_scroll",
+"qty": 1
+}])

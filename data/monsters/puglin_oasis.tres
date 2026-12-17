@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/MonsterData.gd" id="1_ffjgw"]
+
+[resource]
+script = ExtResource("1_ffjgw")
+id = "puglin_oasis"
+display_name = "Oasis Puglin"
+zone_id = "SuncoastOasis"
+level = 26
+max_hp = 860
+atk = 74
+def = 28
+exp_reward = 980
+gold_reward = 120
+model_path = "res://assets/models/monsters/puglin.glb"
+drops = Array[Dictionary]([{
+"chance": 0.2,
+"item_id": "starlight_stone",
+"max_qty": 1,
+"min_qty": 1
+}, {
+"chance": 0.25,
+"item_id": "monster_essence",
+"max_qty": 1,
+"min_qty": 1
+}])

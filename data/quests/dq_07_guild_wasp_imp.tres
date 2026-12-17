@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/QuestData.gd" id="1_f8u2j"]
+
+[resource]
+script = ExtResource("1_f8u2j")
+id = "dq_07_guild_wasp_imp"
+display_name = "[Harian Guild] Sapu Bersih Tawon & Imp"
+quest_category = "daily"
+issuer_type = "guild"
+issuer_npc_id = "npc_guild_receptionist"
+zone_id = "AmberGrove"
+required_level = 45
+recommended_level = 46
+is_repeatable = true
+description = "Kontrak harian Lv. 45+: kalahkan 10 Giant Wasp & 6 Amber Fire Imp."
+objectives = Array[Dictionary]([{
+"required": 10,
+"target_id": "wasp_giant",
+"type": "kill"
+}, {
+"required": 6,
+"target_id": "imp_amber",
+"type": "kill"
+}])
+reward_exp = 15000
+reward_gold = 2100
+reward_starlight_coins = 20
+guild_exp_reward = 160
+reward_items = Array[Dictionary]([{
+"item_id": "starlight_stone",
+"qty": 2
+}])

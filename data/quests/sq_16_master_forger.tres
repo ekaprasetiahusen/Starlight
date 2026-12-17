@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/QuestData.gd" id="1_hf5pq"]
+
+[resource]
+script = ExtResource("1_hf5pq")
+id = "sq_16_master_forger"
+display_name = "[Side] Menuju Cahaya Kosmik +7"
+quest_category = "side"
+issuer_npc_id = "npc_blacksmith"
+zone_id = "SunnyHarbor"
+required_level = 84
+recommended_level = 84
+prerequisite_quest_id = "sq_09_smith_plus5"
+description = "Serahkan 5 Monster Essence & 2 Starlight Core untuk menempa mahakarya +7 bersama Blacksmith!"
+objectives = Array[Dictionary]([{
+"required": 5,
+"target_id": "monster_essence",
+"type": "deliver"
+}, {
+"required": 2,
+"target_id": "starlight_core",
+"type": "deliver"
+}])
+reward_exp = 94000
+reward_gold = 9000
+reward_starlight_coins = 55
+guild_exp_reward = 280
+gov_rep_reward = 100
+reward_items = Array[Dictionary]([{
+"item_id": "protection_scroll",
+"qty": 2
+}, {
+"item_id": "gem_diamond",
+"qty": 1
+}])

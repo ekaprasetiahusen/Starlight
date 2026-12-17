@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/ItemData.gd" id="1_7iwpn"]
+
+[resource]
+script = ExtResource("1_7iwpn")
+id = "protection_scroll"
+display_name = "Blessed Protection Scroll"
+category = "scroll"
+description = "Melindungi senjata agar tidak turun level saat gagal tempa (+4 ke atas)."
+price_gold = 1200
+sell_gold = 300
+model_path = "res://assets/models/items/protection_scroll.glb"
+effects = {
+"prevent_downgrade": true
+}

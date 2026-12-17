@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/ItemData.gd" id="1_e7ken"]
+
+[resource]
+script = ExtResource("1_e7ken")
+id = "starlight_core"
+display_name = "Starlight Core"
+category = "material"
+description = "Inti energi kosmik untuk tempa tingkat tinggi (+8 s/d +10) & craft Mythic."
+price_gold = 1800
+sell_gold = 500
+model_path = "res://assets/models/items/starlight_core.glb"
+effects = {
+"enhance_tier": 2
+}

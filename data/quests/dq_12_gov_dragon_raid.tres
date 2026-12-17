@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/QuestData.gd" id="1_rg478"]
+
+[resource]
+script = ExtResource("1_rg478")
+id = "dq_12_gov_dragon_raid"
+display_name = "[Harian Puncak] Tantangan Naga Langit"
+quest_category = "daily"
+issuer_type = "guild_government"
+issuer_npc_id = "npc_governor"
+zone_id = "AstralSanctum"
+required_level = 92
+recommended_level = 96
+is_repeatable = true
+description = "Misi harian gabungan Lv. 92+: kalahkan 1 Starlight Drake & kirim 5 Monster Essence untuk 2 Starlight Core!"
+objectives = Array[Dictionary]([{
+"required": 1,
+"target_id": "drake_boss",
+"type": "kill"
+}, {
+"required": 5,
+"target_id": "monster_essence",
+"type": "deliver"
+}])
+reward_exp = 110000
+reward_gold = 11000
+reward_starlight_coins = 65
+guild_exp_reward = 550
+gov_rep_reward = 300
+reward_items = Array[Dictionary]([{
+"item_id": "starlight_core",
+"qty": 2
+}, {
+"item_id": "potion_l",
+"qty": 2
+}])

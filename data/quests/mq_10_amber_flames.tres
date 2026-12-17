@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/QuestData.gd" id="1_1ig7o"]
+
+[resource]
+script = ExtResource("1_1ig7o")
+id = "mq_10_amber_flames"
+display_name = "Ch.10: Bara Api di Hutan Musim Gugur"
+issuer_type = "guild"
+issuer_npc_id = "npc_arena_captain"
+zone_id = "AmberGrove"
+required_level = 43
+recommended_level = 43
+prerequisite_quest_id = "mq_09_shroom_patrol"
+description = "Hutan AmberGrove membara oleh serbuan monster api! Kalahkan 10 Amber Fire Imp & 1 Flame Viper Elite."
+objectives = Array[Dictionary]([{
+"required": 10,
+"target_id": "imp_amber",
+"type": "kill"
+}, {
+"required": 1,
+"target_id": "snake_flame",
+"type": "kill"
+}])
+reward_exp = 20000
+reward_gold = 2400
+reward_starlight_coins = 25
+guild_exp_reward = 180
+gov_rep_reward = 60
+reward_items = Array[Dictionary]([{
+"item_id": "starlight_stone",
+"qty": 4
+}, {
+"item_id": "protection_scroll",
+"qty": 1
+}])

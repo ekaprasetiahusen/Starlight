@@ -5,12 +5,14 @@
 [resource]
 script = ExtResource("1_xfxs2")
 id = "q7_tier4"
-display_name = "Ujian Kebangkitan Starlight (Tier 4)"
+display_name = "Ch.16: Ujian Kebangkitan Starlight (Tier 4)"
 issuer_type = "guild"
-issuer_npc_id = "npc_job_master"
+issuer_npc_id = "npc_guild_master"
 zone_id = "StarlightRuins"
 required_level = 80
-description = "Capai Lv. 80 lalu kalahkan 15 Ruin Skeleton & 1 Starlight Drake di StarlightRuins untuk naik ke Tier 4 Ascended Job."
+recommended_level = 80
+prerequisite_quest_id = "mq_15_skeleton_citadel"
+description = "Capai Lv. 80 lalu kalahkan 15 Ruin Skeleton & 1 Starlight Drake di StarlightRuins untuk naik ke Tier 4 Ascended Job!"
 objectives = Array[Dictionary]([{
 "required": 15,
 "target_id": "skeleton_guard",
@@ -20,8 +22,15 @@ objectives = Array[Dictionary]([{
 "target_id": "drake_boss",
 "type": "kill"
 }])
-reward_exp = 75000
-reward_gold = 6000
+reward_exp = 82000
+reward_gold = 7200
 reward_starlight_coins = 60
+guild_exp_reward = 450
+gov_rep_reward = 150
+reward_items = Array[Dictionary]([{
+"item_id": "starlight_core",
+"qty": 1
+}])
 reward_guild_rank = "A"
+unlocks_zone_id = "AstralSanctum"
 advances_job_tier = 4

@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/QuestData.gd" id="1_oyiva"]
+
+[resource]
+script = ExtResource("1_oyiva")
+id = "mq_18_citadel_vanguard"
+display_name = "Ch.18: Penaklukan Benteng Langit (Dungeon III)"
+issuer_type = "guild"
+issuer_npc_id = "npc_arena_captain"
+zone_id = "CelestialCitadel"
+required_level = 90
+recommended_level = 90
+prerequisite_quest_id = "mq_17_astral_gateway"
+description = "Serbu Dungeon Celestial Citadel! Kalahkan 2 Ancient Ruin Lord & 1 Puglin Berserker Elite."
+objectives = Array[Dictionary]([{
+"required": 2,
+"target_id": "skeleton_lord",
+"type": "kill"
+}, {
+"required": 1,
+"target_id": "puglin_berserker",
+"type": "kill"
+}])
+reward_exp = 120000
+reward_gold = 10500
+reward_starlight_coins = 75
+guild_exp_reward = 500
+gov_rep_reward = 200
+reward_items = Array[Dictionary]([{
+"item_id": "starlight_core",
+"qty": 2
+}, {
+"item_id": "protection_scroll",
+"qty": 1
+}])

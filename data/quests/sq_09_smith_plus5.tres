@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/QuestData.gd" id="1_4xfjj"]
+
+[resource]
+script = ExtResource("1_4xfjj")
+id = "sq_09_smith_plus5"
+display_name = "[Side] Cahaya Ungu Tempa +5"
+quest_category = "side"
+issuer_npc_id = "npc_blacksmith"
+zone_id = "SunnyHarbor"
+required_level = 40
+recommended_level = 40
+prerequisite_quest_id = "mq_05_blacksmith_call"
+description = "Buktikan keahlian tempamu! Tempa senjata hingga +4/+5 dan serahkan 3 Monster Essence kepada Blacksmith."
+objectives = Array[Dictionary]([{
+"required": 1,
+"target_id": "weapon_plus_5",
+"type": "enhance"
+}, {
+"required": 3,
+"target_id": "monster_essence",
+"type": "deliver"
+}])
+reward_exp = 17500
+reward_gold = 2500
+reward_starlight_coins = 25
+guild_exp_reward = 100
+gov_rep_reward = 40
+reward_items = Array[Dictionary]([{
+"item_id": "starlight_stone",
+"qty": 4
+}, {
+"item_id": "protection_scroll",
+"qty": 1
+}])

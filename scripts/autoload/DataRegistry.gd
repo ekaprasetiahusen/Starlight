@@ -182,5 +182,23 @@ func get_quests_by_issuer(issuer_type: String) -> Array[QuestData]:
 	return result
 
 
+func get_quests_by_category(category: String) -> Array[QuestData]:
+	var result: Array[QuestData] = []
+	for qd: QuestData in quests.values():
+		if qd.quest_category == category:
+			result.append(qd)
+	result.sort_custom(func(a: QuestData, b: QuestData) -> bool: return a.required_level < b.required_level)
+	return result
+
+
+func get_quests_by_npc(npc_id: String) -> Array[QuestData]:
+	var result: Array[QuestData] = []
+	for qd: QuestData in quests.values():
+		if qd.issuer_npc_id == npc_id:
+			result.append(qd)
+	result.sort_custom(func(a: QuestData, b: QuestData) -> bool: return a.required_level < b.required_level)
+	return result
+
+
 func is_feature_enabled(flag_name: String) -> bool:
 	return feature_flags.is_enabled(flag_name)

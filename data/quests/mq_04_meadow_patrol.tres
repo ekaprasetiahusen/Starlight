@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/QuestData.gd" id="1_wa88d"]
+
+[resource]
+script = ExtResource("1_wa88d")
+id = "mq_04_meadow_patrol"
+display_name = "Ch.4: Patroli Padang Rumput SunnyMeadow"
+issuer_type = "government"
+issuer_npc_id = "npc_governor"
+zone_id = "SunnyMeadow"
+required_level = 12
+recommended_level = 12
+prerequisite_quest_id = "mq_03_forest_threat"
+description = "Amankan jalur pertanian SunnyMeadow dengan mengalahkan 8 Meadow Frog dan 4 Field Rat."
+objectives = Array[Dictionary]([{
+"required": 8,
+"target_id": "frog_meadow",
+"type": "kill"
+}, {
+"required": 4,
+"target_id": "rat_field",
+"type": "kill"
+}])
+reward_exp = 1600
+reward_gold = 500
+reward_starlight_coins = 15
+guild_exp_reward = 50
+gov_rep_reward = 60
+reward_items = Array[Dictionary]([{
+"item_id": "potion_s",
+"qty": 4
+}])

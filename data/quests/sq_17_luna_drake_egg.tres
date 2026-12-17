@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/QuestData.gd" id="1_bwd17"]
+
+[resource]
+script = ExtResource("1_bwd17")
+id = "sq_17_luna_drake_egg"
+display_name = "[Side] Warisan Telur Naga Bintang"
+quest_category = "side"
+issuer_npc_id = "npc_arcane_elder"
+zone_id = "AstralSanctum"
+required_level = 90
+recommended_level = 90
+description = "Kalahkan 1 Starlight Drake & 1 Imp Overlord Elite untuk membuktikan kelayakan merawat Luna Drake Egg!"
+objectives = Array[Dictionary]([{
+"required": 1,
+"target_id": "drake_boss",
+"type": "kill"
+}, {
+"required": 1,
+"target_id": "imp_overlord",
+"type": "kill"
+}])
+reward_exp = 125000
+reward_gold = 11000
+reward_starlight_coins = 60
+guild_exp_reward = 400
+gov_rep_reward = 180
+reward_items = Array[Dictionary]([{
+"item_id": "egg_dragon",
+"qty": 1
+}])

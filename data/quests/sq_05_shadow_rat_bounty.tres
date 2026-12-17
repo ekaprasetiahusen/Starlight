@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/QuestData.gd" id="1_a8wmq"]
+
+[resource]
+script = ExtResource("1_a8wmq")
+id = "sq_05_shadow_rat_bounty"
+display_name = "[Side] Buronan Tikus Bayangan"
+quest_category = "side"
+issuer_type = "guild"
+issuer_npc_id = "npc_guild_receptionist"
+zone_id = "SunnyMeadow"
+required_level = 19
+recommended_level = 19
+description = "Papan Buronan Guild: tumbangkan 1 Shadow Rat Elite yang mencuri karung gandum di SunnyMeadow!"
+objectives = Array[Dictionary]([{
+"required": 1,
+"target_id": "rat_shadow",
+"type": "kill"
+}])
+reward_exp = 3600
+reward_gold = 950
+reward_starlight_coins = 15
+guild_exp_reward = 110
+gov_rep_reward = 20
+reward_items = Array[Dictionary]([{
+"item_id": "starlight_stone",
+"qty": 2
+}])

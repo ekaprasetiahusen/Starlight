@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/QuestData.gd" id="1_82pcs"]
+
+[resource]
+script = ExtResource("1_82pcs")
+id = "sq_12_pegasus_feathers"
+display_name = "[Side] Legenda Kuda Terbang Bintang"
+quest_category = "side"
+issuer_npc_id = "npc_village_elder"
+zone_id = "StarlightRuins"
+required_level = 60
+recommended_level = 60
+description = "Kalahkan 1 Blood Bat Elite untuk merebut bulu bintang suci dan menerima hadiah 1 Starlight Pegasus Egg!"
+objectives = Array[Dictionary]([{
+"required": 1,
+"target_id": "bat_blood",
+"type": "kill"
+}, {
+"required": 1,
+"target_id": "npc_village_elder",
+"type": "talk"
+}])
+reward_exp = 45000
+reward_gold = 5000
+reward_starlight_coins = 35
+guild_exp_reward = 180
+gov_rep_reward = 120
+reward_items = Array[Dictionary]([{
+"item_id": "egg_pegasus",
+"qty": 1
+}])

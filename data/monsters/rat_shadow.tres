@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/MonsterData.gd" id="1_q2lv0"]
+
+[resource]
+script = ExtResource("1_q2lv0")
+id = "rat_shadow"
+display_name = "Shadow Rat Elite"
+zone_id = "SunnyMeadow"
+level = 19
+is_mini_boss = true
+max_hp = 1800
+atk = 68
+def = 24
+exp_reward = 1950
+gold_reward = 280
+starlight_coins_reward = 8
+starlight_coins_chance = 0.8
+model_path = "res://assets/models/monsters/rat_shadow.glb"
+respawn_time = 35.0
+drops = Array[Dictionary]([{
+"chance": 0.7,
+"item_id": "starlight_stone",
+"max_qty": 2,
+"min_qty": 1
+}, {
+"chance": 0.2,
+"item_id": "gem_topaz",
+"max_qty": 1,
+"min_qty": 1
+}])

@@ -16,7 +16,7 @@ gold_reward = 850
 starlight_coins_reward = 3
 starlight_coins_chance = 0.15
 model_path = "res://assets/models/monsters/bat.glb"
-model_scale = 1.2
+model_scale = 1.15
 drops = Array[Dictionary]([{
 "chance": 0.3,
 "item_id": "potion_l",

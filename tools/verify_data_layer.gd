@@ -39,10 +39,10 @@ func _run_all() -> void:
 	# 1. Exact registry counts
 	_assert(reg.jobs.size() == 21, "Expected 21 jobs, got %d" % reg.jobs.size())
 	_assert(reg.skills.size() == 45, "Expected 45 skills, got %d" % reg.skills.size())
-	_assert(reg.monsters.size() == 15, "Expected 15 monsters, got %d" % reg.monsters.size())
+	_assert(reg.monsters.size() == 27, "Expected 27 monsters, got %d" % reg.monsters.size())
 	_assert(reg.pets.size() == 4, "Expected 4 pets, got %d" % reg.pets.size())
-	_assert(reg.items.size() == 14, "Expected 14 items, got %d" % reg.items.size())
-	_assert(reg.quests.size() == 10, "Expected 10 quests (8 main + 2 daily), got %d" % reg.quests.size())
+	_assert(reg.items.size() == 24, "Expected 24 items, got %d" % reg.items.size())
+	_assert(reg.quests.size() == 50, "Expected 50 quests (20 main + 18 side + 12 daily), got %d" % reg.quests.size())
 	_assert(reg.store_items.size() == 6, "Expected 6 store items, got %d" % reg.store_items.size())
 	_assert(reg.is_feature_enabled("enable_pet_mount"), "FeatureFlag enable_pet_mount should be true")
 
@@ -88,7 +88,19 @@ func _run_all() -> void:
 	# 5. Cross-reference integrity: Items, Quests, Store
 	for it: ItemData in reg.items.values():
 		_assert(ResourceLoader.exists(it.model_path), "Item %s model missing: %s" % [it.id, it.model_path])
+	var main_q: int = 0
+	var side_q: int = 0
+	var daily_q: int = 0
 	for qd: QuestData in reg.quests.values():
+		if qd.quest_category == "main":
+			main_q += 1
+		elif qd.quest_category == "side":
+			side_q += 1
+		elif qd.quest_category == "daily":
+			daily_q += 1
+			_assert(qd.is_repeatable, "Daily quest %s must be repeatable" % qd.id)
+		if not qd.prerequisite_quest_id.is_empty():
+			_assert(reg.get_quest(qd.prerequisite_quest_id) != null, "Quest %s missing prerequisite %s" % [qd.id, qd.prerequisite_quest_id])
 		for obj: Dictionary in qd.objectives:
 			if String(obj["type"]) == "kill":
 				_assert(reg.get_monster(String(obj["target_id"])) != null, "Quest %s kill target missing: %s" % [qd.id, obj["target_id"]])
@@ -96,6 +108,7 @@ func _run_all() -> void:
 				_assert(reg.get_item(String(obj["target_id"])) != null, "Quest %s deliver item missing: %s" % [qd.id, obj["target_id"]])
 		for ri: Dictionary in qd.reward_items:
 			_assert(reg.get_item(String(ri["item_id"])) != null, "Quest %s reward item missing: %s" % [qd.id, ri["item_id"]])
+	_assert(main_q == 20 and side_q == 18 and daily_q == 12, "Expected 20 main / 18 side / 12 daily quests, got %d/%d/%d" % [main_q, side_q, daily_q])
 	for st: StoreItemData in reg.store_items.values():
 		_assert(ResourceLoader.exists(st.model_path), "Store %s model missing: %s" % [st.id, st.model_path])
 		for gi: Dictionary in st.grant_items:
@@ -156,7 +169,7 @@ func _run_all() -> void:
 
 func _finish() -> void:
 	if _errors.is_empty():
-		print("ALL PHASE 2 CHECKS PASSED (21 Jobs, 45 Skills, 15 Monsters, 4 Universal Pets, 14 Items, 10 Quests, 6 Store, Formulas, Save/Migrate)!")
+		print("ALL PHASE 2 CHECKS PASSED (21 Jobs, 45 Skills, 27 Monsters, 4 Universal Pets, 24 Items, 50 Quests [20 Main / 18 Side / 12 Daily], 6 Store, Formulas, Save/Migrate)!")
 		quit(0)
 	else:
 		print("PHASE 2 VERIFICATION FAILED WITH %d ERRORS:" % _errors.size())

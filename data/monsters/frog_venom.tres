@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/MonsterData.gd" id="1_kryf1"]
+
+[resource]
+script = ExtResource("1_kryf1")
+id = "frog_venom"
+display_name = "Venom Frog Elite"
+zone_id = "ShroomForest"
+level = 36
+is_mini_boss = true
+max_hp = 4600
+atk = 135
+def = 50
+exp_reward = 5800
+gold_reward = 560
+starlight_coins_reward = 12
+starlight_coins_chance = 0.8
+model_path = "res://assets/models/monsters/frog_venom.glb"
+respawn_time = 35.0
+drops = Array[Dictionary]([{
+"chance": 0.75,
+"item_id": "starlight_stone",
+"max_qty": 3,
+"min_qty": 2
+}, {
+"chance": 0.2,
+"item_id": "gem_emerald",
+"max_qty": 1,
+"min_qty": 1
+}])

@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/QuestData.gd" id="1_cuum7"]
+
+[resource]
+script = ExtResource("1_cuum7")
+id = "mq_05_blacksmith_call"
+display_name = "Ch.5: Api Pertama di Landasan Tempa"
+issuer_npc_id = "npc_blacksmith"
+zone_id = "SunnyHarbor"
+required_level = 16
+recommended_level = 16
+prerequisite_quest_id = "mq_04_meadow_patrol"
+description = "Kumpulkan 3 Monster Essence dan tempa senjatamu hingga +2 di Blacksmith untuk bersiap menghadapi ujian Tier 2."
+objectives = Array[Dictionary]([{
+"required": 3,
+"target_id": "monster_essence",
+"type": "deliver"
+}, {
+"required": 1,
+"target_id": "weapon_plus_2",
+"type": "enhance"
+}])
+reward_exp = 2400
+reward_gold = 650
+reward_starlight_coins = 15
+guild_exp_reward = 70
+gov_rep_reward = 20
+reward_items = Array[Dictionary]([{
+"item_id": "starlight_stone",
+"qty": 3
+}, {
+"item_id": "gem_ruby",
+"qty": 1
+}])

@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/QuestData.gd" id="1_x7jvd"]
+
+[resource]
+script = ExtResource("1_x7jvd")
+id = "mq_15_skeleton_citadel"
+display_name = "Ch.15: Pecahkan Segel Kuil Malam"
+issuer_npc_id = "npc_tower_wizard"
+zone_id = "StarlightRuins"
+required_level = 74
+recommended_level = 74
+prerequisite_quest_id = "mq_14_frostpeak_trial"
+description = "Bantu Tower Wizard memecahkan segel kuno dengan mengalahkan 15 Ruin Skeleton & 1 Ancient Ruin Lord."
+objectives = Array[Dictionary]([{
+"required": 15,
+"target_id": "skeleton_guard",
+"type": "kill"
+}, {
+"required": 1,
+"target_id": "skeleton_lord",
+"type": "kill"
+}])
+reward_exp = 68000
+reward_gold = 6000
+reward_starlight_coins = 45
+guild_exp_reward = 300
+gov_rep_reward = 120
+reward_items = Array[Dictionary]([{
+"item_id": "starlight_core",
+"qty": 1
+}, {
+"item_id": "potion_l",
+"qty": 4
+}])

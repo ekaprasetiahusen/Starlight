@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/QuestData.gd" id="1_4ecxh"]
+
+[resource]
+script = ExtResource("1_4ecxh")
+id = "sq_14_tower_challenge"
+display_name = "[Side] Undangan Menara Starlight"
+quest_category = "side"
+issuer_npc_id = "npc_tower_wizard"
+zone_id = "StarlightRuins"
+required_level = 72
+recommended_level = 72
+description = "Penyihir Menara menguji kesiapanmu menuju Endless Tower: kalahkan 12 Ruin Skeleton dan lapor kembali."
+objectives = Array[Dictionary]([{
+"required": 12,
+"target_id": "skeleton_guard",
+"type": "kill"
+}, {
+"required": 1,
+"target_id": "npc_tower_wizard",
+"type": "talk"
+}])
+reward_exp = 66000
+reward_gold = 6500
+reward_starlight_coins = 45
+guild_exp_reward = 260
+gov_rep_reward = 80
+reward_items = Array[Dictionary]([{
+"item_id": "starlight_core",
+"qty": 1
+}])

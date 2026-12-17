@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/ItemData.gd" id="1_u0wld"]
+
+[resource]
+script = ExtResource("1_u0wld")
+id = "gem_topaz"
+display_name = "Topaz Socket Gem"
+category = "gem"
+description = "Batu permata kuning untuk socket armor (+180 Max HP, +15 DEF)."
+price_gold = 1500
+sell_gold = 400
+model_path = "res://assets/models/items/gem_topaz.glb"
+effects = {
+"def": 15,
+"max_hp": 180
+}

@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/QuestData.gd" id="1_wflui"]
+
+[resource]
+script = ExtResource("1_wflui")
+id = "mq_13_ruins_expedition"
+display_name = "Ch.13: Ekspedisi Reruntuhan Bintang"
+issuer_type = "government"
+issuer_npc_id = "npc_governor"
+zone_id = "StarlightRuins"
+required_level = 62
+recommended_level = 62
+prerequisite_quest_id = "mq_12_viper_crypt_raid"
+description = "Misi resmi Pemerintah: kalahkan 12 Starlight Bat & 1 Blood Bat Elite di StarlightRuins untuk gelar Royal Protector."
+objectives = Array[Dictionary]([{
+"required": 12,
+"target_id": "bat_star",
+"type": "kill"
+}, {
+"required": 1,
+"target_id": "bat_blood",
+"type": "kill"
+}])
+reward_exp = 44000
+reward_gold = 4400
+reward_starlight_coins = 50
+guild_exp_reward = 220
+gov_rep_reward = 220
+reward_items = Array[Dictionary]([{
+"item_id": "potion_l",
+"qty": 4
+}])
+reward_citizen_title = "Royal Protector"
+unlocks_zone_id = "FrostpeakPass"

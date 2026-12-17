@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/MonsterData.gd" id="1_2dkqo"]
+
+[resource]
+script = ExtResource("1_2dkqo")
+id = "imp_overlord"
+display_name = "Imp Overlord Elite"
+zone_id = "AstralSanctum"
+level = 88
+is_mini_boss = true
+max_hp = 32000
+atk = 415
+def = 158
+exp_reward = 46000
+gold_reward = 3800
+starlight_coins_reward = 45
+starlight_coins_chance = 1.0
+model_path = "res://assets/models/monsters/imp_overlord.glb"
+model_scale = 1.1
+respawn_time = 60.0
+drops = Array[Dictionary]([{
+"chance": 0.75,
+"item_id": "starlight_core",
+"max_qty": 2,
+"min_qty": 1
+}, {
+"chance": 0.25,
+"item_id": "gem_diamond",
+"max_qty": 1,
+"min_qty": 1
+}])

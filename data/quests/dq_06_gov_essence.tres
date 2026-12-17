@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/QuestData.gd" id="1_v86ab"]
+
+[resource]
+script = ExtResource("1_v86ab")
+id = "dq_06_gov_essence"
+display_name = "[Harian Pemerintah] Riset Monster Essence"
+quest_category = "daily"
+issuer_type = "government"
+issuer_npc_id = "npc_governor"
+zone_id = "SunnyHarbor"
+required_level = 35
+recommended_level = 38
+is_repeatable = true
+description = "Kirim 3 Monster Essence kepada tim riset Pemerintah SunnyHarbor."
+objectives = Array[Dictionary]([{
+"required": 3,
+"target_id": "monster_essence",
+"type": "deliver"
+}])
+reward_exp = 8500
+reward_gold = 1400
+reward_starlight_coins = 20
+gov_rep_reward = 90
+reward_items = Array[Dictionary]([{
+"item_id": "potion_m",
+"qty": 2
+}])

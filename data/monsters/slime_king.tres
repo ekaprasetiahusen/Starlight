@@ -17,7 +17,7 @@ gold_reward = 350
 starlight_coins_reward = 15
 starlight_coins_chance = 1.0
 model_path = "res://assets/models/monsters/slime.glb"
-model_scale = 2.0
+model_scale = 1.7
 respawn_time = 45.0
 drops = Array[Dictionary]([{
 "chance": 0.35,
@@ -29,4 +29,9 @@ drops = Array[Dictionary]([{
 "item_id": "egg_pegasus",
 "max_qty": 1,
 "min_qty": 1
+}, {
+"chance": 0.8,
+"item_id": "starlight_stone",
+"max_qty": 3,
+"min_qty": 2
 }])

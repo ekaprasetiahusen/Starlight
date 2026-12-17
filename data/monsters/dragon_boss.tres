@@ -16,8 +16,8 @@ exp_reward = 95000
 gold_reward = 8500
 starlight_coins_reward = 150
 starlight_coins_chance = 1.0
-model_path = "res://assets/models/monsters/dragon.glb"
-model_scale = 2.5
+model_path = "res://assets/models/monsters/dragon_celestial.glb"
+model_scale = 1.8
 respawn_time = 90.0
 drops = Array[Dictionary]([{
 "chance": 0.75,
@@ -27,6 +27,11 @@ drops = Array[Dictionary]([{
 }, {
 "chance": 1.0,
 "item_id": "starlight_crown",
+"max_qty": 1,
+"min_qty": 1
+}, {
+"chance": 0.6,
+"item_id": "gem_diamond",
 "max_qty": 1,
 "min_qty": 1
 }])

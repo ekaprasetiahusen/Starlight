@@ -1,16 +1,18 @@
 [gd_resource type="Resource" script_class="QuestData" format=3]
 
-[ext_resource type="Script" path="res://scripts/resources/QuestData.gd" id="1_vksn3"]
+[ext_resource type="Script" path="res://scripts/resources/QuestData.gd" id="1_7nh57"]
 
 [resource]
-script = ExtResource("1_vksn3")
-id = "q2_citizen_registration"
-display_name = "Registrasi Warga Baru"
+script = ExtResource("1_7nh57")
+id = "mq_02_citizen_register"
+display_name = "Ch.2: Registrasi Warga Baru SunnyHarbor"
 issuer_type = "government"
 issuer_npc_id = "npc_governor"
 zone_id = "SunnyHarbor"
-required_level = 5
-description = "Lapor ke Pejabat Pemerintah di Balai Kota SunnyHarbor dan daftarkan diri ke Balai Guild."
+required_level = 4
+recommended_level = 4
+prerequisite_quest_id = "mq_01_arrival_forest"
+description = "Lapor ke Pejabat Pemerintah di Balai Kota SunnyHarbor dan daftarkan dirimu sebagai petualang resmi di Balai Guild."
 objectives = Array[Dictionary]([{
 "required": 1,
 "target_id": "npc_governor",
@@ -21,8 +23,10 @@ objectives = Array[Dictionary]([{
 "type": "talk"
 }])
 reward_exp = 320
-reward_gold = 200
+reward_gold = 220
 reward_starlight_coins = 20
+guild_exp_reward = 30
+gov_rep_reward = 40
 reward_items = Array[Dictionary]([{
 "item_id": "potion_s",
 "qty": 3

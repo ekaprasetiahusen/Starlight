@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/QuestData.gd" id="1_07ptp"]
+
+[resource]
+script = ExtResource("1_07ptp")
+id = "sq_06_mount_license"
+display_name = "[Side] Izin Tunggangan Langit (Mount)"
+quest_category = "side"
+issuer_type = "government"
+issuer_npc_id = "npc_governor"
+zone_id = "SunnyHarbor"
+required_level = 25
+recommended_level = 25
+prerequisite_quest_id = "mq_02_citizen_register"
+description = "Evolusikan Pet-mu ke Stage 2 (Lv. 25) agar bisa ditunggangi, lalu lapor ke Governor untuk izin tunggangan kota!"
+objectives = Array[Dictionary]([{
+"required": 1,
+"target_id": "stage_2",
+"type": "pet_evolve"
+}, {
+"required": 1,
+"target_id": "npc_governor",
+"type": "talk"
+}])
+reward_exp = 6000
+reward_gold = 1200
+reward_starlight_coins = 25
+guild_exp_reward = 40
+gov_rep_reward = 100
+reward_items = Array[Dictionary]([{
+"item_id": "food_pumpkin",
+"qty": 5
+}])

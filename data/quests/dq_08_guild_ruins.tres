@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/QuestData.gd" id="1_bvqt4"]
+
+[resource]
+script = ExtResource("1_bvqt4")
+id = "dq_08_guild_ruins"
+display_name = "[Harian Guild] Patroli Reruntuhan Malam"
+quest_category = "daily"
+issuer_type = "guild"
+issuer_npc_id = "npc_guild_receptionist"
+zone_id = "StarlightRuins"
+required_level = 58
+recommended_level = 62
+is_repeatable = true
+description = "Kontrak harian Lv. 58+: kalahkan 10 Starlight Bat & 8 Ruin Skeleton di StarlightRuins."
+objectives = Array[Dictionary]([{
+"required": 10,
+"target_id": "bat_star",
+"type": "kill"
+}, {
+"required": 8,
+"target_id": "skeleton_guard",
+"type": "kill"
+}])
+reward_exp = 28000
+reward_gold = 3200
+reward_starlight_coins = 25
+guild_exp_reward = 220
+reward_items = Array[Dictionary]([{
+"item_id": "starlight_stone",
+"qty": 3
+}])

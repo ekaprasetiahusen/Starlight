@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/QuestData.gd" id="1_iv7rf"]
+
+[resource]
+script = ExtResource("1_iv7rf")
+id = "sq_04_dwarf_ore_hunt"
+display_name = "[Side] Rahasia Batu Bintang Dwarf"
+quest_category = "side"
+issuer_npc_id = "npc_dwarf_smith"
+zone_id = "SunnyMeadow"
+required_level = 15
+recommended_level = 15
+description = "Pandai Besi Dwarf sedang meneliti batu socket. Kalahkan 8 Field Rat & kirim 2 Monster Essence."
+objectives = Array[Dictionary]([{
+"required": 8,
+"target_id": "rat_field",
+"type": "kill"
+}, {
+"required": 2,
+"target_id": "monster_essence",
+"type": "deliver"
+}])
+reward_exp = 2200
+reward_gold = 680
+reward_starlight_coins = 10
+guild_exp_reward = 40
+gov_rep_reward = 20
+reward_items = Array[Dictionary]([{
+"item_id": "starlight_stone",
+"qty": 3
+}, {
+"item_id": "gem_topaz",
+"qty": 1
+}])

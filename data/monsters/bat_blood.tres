@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/MonsterData.gd" id="1_7v2nk"]
+
+[resource]
+script = ExtResource("1_7v2nk")
+id = "bat_blood"
+display_name = "Blood Bat Elite"
+zone_id = "StarlightRuins"
+level = 64
+is_mini_boss = true
+max_hp = 14000
+atk = 255
+def = 96
+exp_reward = 19500
+gold_reward = 1550
+starlight_coins_reward = 22
+starlight_coins_chance = 1.0
+model_path = "res://assets/models/monsters/bat_blood.glb"
+respawn_time = 45.0
+drops = Array[Dictionary]([{
+"chance": 0.12,
+"item_id": "egg_pegasus",
+"max_qty": 1,
+"min_qty": 1
+}, {
+"chance": 0.85,
+"item_id": "starlight_stone",
+"max_qty": 4,
+"min_qty": 3
+}])

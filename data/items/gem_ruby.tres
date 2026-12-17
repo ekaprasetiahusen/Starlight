@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/ItemData.gd" id="1_bdu6c"]
+
+[resource]
+script = ExtResource("1_bdu6c")
+id = "gem_ruby"
+display_name = "Ruby Socket Gem"
+category = "gem"
+description = "Batu permata merah untuk socket senjata/gear (+25 PATK)."
+price_gold = 1500
+sell_gold = 400
+model_path = "res://assets/models/items/gem_ruby.glb"
+effects = {
+"patk": 25
+}

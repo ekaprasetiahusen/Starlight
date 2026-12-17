@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/MonsterData.gd" id="1_ueko8"]
+
+[resource]
+script = ExtResource("1_ueko8")
+id = "imp_amber"
+display_name = "Amber Fire Imp"
+zone_id = "AmberGrove"
+level = 42
+max_hp = 1980
+atk = 136
+def = 48
+exp_reward = 2650
+gold_reward = 210
+model_path = "res://assets/models/monsters/imp.glb"
+drops = Array[Dictionary]([{
+"chance": 0.22,
+"item_id": "starlight_stone",
+"max_qty": 1,
+"min_qty": 1
+}, {
+"chance": 0.08,
+"item_id": "gem_ruby",
+"max_qty": 1,
+"min_qty": 1
+}])

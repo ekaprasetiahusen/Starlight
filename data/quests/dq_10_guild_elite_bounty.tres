@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/QuestData.gd" id="1_n57dy"]
+
+[resource]
+script = ExtResource("1_n57dy")
+id = "dq_10_guild_elite_bounty"
+display_name = "[Harian Bounty] Perburuan Monster Elite"
+quest_category = "daily"
+issuer_type = "guild"
+issuer_npc_id = "npc_hunter_master"
+zone_id = "StarlightRuins"
+required_level = 70
+recommended_level = 72
+is_repeatable = true
+description = "Bounty harian Hunter Master: tumbangkan 1 Blood Bat Elite & 1 Frost Spider Elite untuk Protection Scroll!"
+objectives = Array[Dictionary]([{
+"required": 1,
+"target_id": "bat_blood",
+"type": "kill"
+}, {
+"required": 1,
+"target_id": "spider_frost",
+"type": "kill"
+}])
+reward_exp = 48000
+reward_gold = 5000
+reward_starlight_coins = 35
+guild_exp_reward = 320
+gov_rep_reward = 50
+reward_items = Array[Dictionary]([{
+"item_id": "protection_scroll",
+"qty": 1
+}])

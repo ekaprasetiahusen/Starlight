@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/ItemData.gd" id="1_hdo8j"]
+
+[resource]
+script = ExtResource("1_hdo8j")
+id = "dungeon_key"
+display_name = "Starlight Dungeon Key"
+category = "key"
+description = "Kunci emas kuno untuk memasuki Instanced Dungeon & membuka peti harta."
+price_gold = 600
+sell_gold = 150
+model_path = "res://assets/models/items/dungeon_key.glb"
+effects = {
+"unlock_dungeon": true
+}

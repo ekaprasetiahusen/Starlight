@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/ItemData.gd" id="1_tkin4"]
+
+[resource]
+script = ExtResource("1_tkin4")
+id = "gem_emerald"
+display_name = "Emerald Socket Gem"
+category = "gem"
+description = "Batu permata hijau untuk socket gear (+8 AGI, +4% Crit Rate)."
+price_gold = 1500
+sell_gold = 400
+model_path = "res://assets/models/items/gem_emerald.glb"
+effects = {
+"agi": 8,
+"crit_rate": 4.0
+}

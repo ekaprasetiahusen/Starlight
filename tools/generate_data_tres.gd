@@ -400,23 +400,38 @@ func _gen_skills() -> int:
 
 
 func _gen_monsters() -> int:
-	# Exact 15 Monsters & Bosses Lv. 2 - Lv. 100 (01_GAME_DESIGN_AND_SYSTEMS.md Section 6.2)
+	# Full-Scale 27 Monsters & Bosses Lv. 2 - Lv. 100 (15 Core + 2 Biome Base + 10 Fierce Elites, using all 24 GLBs!)
 	var specs: Array[Dictionary] = [
-		{"id": "slime_blue", "name": "Blue Slime", "zone": "StarlightForest", "lv": 2, "mb": false, "boss": false, "hp": 85, "atk": 10, "def": 3, "exp": 42, "gold": 12, "sc": 0, "scc": 0.0, "model": "slime.glb", "scale": 1.0, "respawn": 8.0, "drops": [{"item_id": "food_apple", "chance": 0.25, "min_qty": 1, "max_qty": 1}, {"item_id": "egg_bird", "chance": 0.02, "min_qty": 1, "max_qty": 1}]},
+		# --- 15 Core Progression Monsters & Bosses ---
+		{"id": "slime_blue", "name": "Blue Slime", "zone": "StarlightForest", "lv": 2, "mb": false, "boss": false, "hp": 85, "atk": 10, "def": 3, "exp": 42, "gold": 12, "sc": 0, "scc": 0.0, "model": "slime.glb", "scale": 1.0, "respawn": 8.0, "drops": [{"item_id": "food_apple", "chance": 0.25, "min_qty": 1, "max_qty": 1}, {"item_id": "monster_essence", "chance": 0.15, "min_qty": 1, "max_qty": 1}, {"item_id": "egg_bird", "chance": 0.02, "min_qty": 1, "max_qty": 1}]},
 		{"id": "frog_forest", "name": "Forest Frog", "zone": "StarlightForest", "lv": 6, "mb": false, "boss": false, "hp": 150, "atk": 18, "def": 6, "exp": 95, "gold": 22, "sc": 0, "scc": 0.0, "model": "frog.glb", "scale": 1.0, "respawn": 8.0, "drops": [{"item_id": "food_carrot", "chance": 0.25, "min_qty": 1, "max_qty": 1}, {"item_id": "potion_s", "chance": 0.18, "min_qty": 1, "max_qty": 1}]},
-		{"id": "frog_meadow", "name": "Meadow Frog", "zone": "SunnyMeadow", "lv": 12, "mb": false, "boss": false, "hp": 290, "atk": 30, "def": 11, "exp": 210, "gold": 36, "sc": 0, "scc": 0.0, "model": "frog.glb", "scale": 1.05, "respawn": 8.0, "drops": [{"item_id": "food_carrot", "chance": 0.25, "min_qty": 1, "max_qty": 1}, {"item_id": "potion_s", "chance": 0.20, "min_qty": 1, "max_qty": 1}]},
-		{"id": "rat_field", "name": "Field Rat", "zone": "SunnyMeadow", "lv": 18, "mb": false, "boss": false, "hp": 520, "atk": 48, "def": 18, "exp": 490, "gold": 65, "sc": 0, "scc": 0.0, "model": "rat.glb", "scale": 1.0, "respawn": 8.0, "drops": [{"item_id": "food_berries", "chance": 0.30, "min_qty": 1, "max_qty": 1}, {"item_id": "egg_bird", "chance": 0.03, "min_qty": 1, "max_qty": 1}]},
-		{"id": "slime_king", "name": "King Slime", "zone": "SunnyMeadow", "lv": 22, "mb": true, "boss": false, "hp": 2600, "atk": 76, "def": 26, "exp": 2800, "gold": 350, "sc": 15, "scc": 1.0, "model": "slime.glb", "scale": 2.0, "respawn": 45.0, "drops": [{"item_id": "egg_bird", "chance": 0.35, "min_qty": 1, "max_qty": 1}, {"item_id": "egg_pegasus", "chance": 0.15, "min_qty": 1, "max_qty": 1}]},
+		{"id": "frog_meadow", "name": "Meadow Frog", "zone": "SunnyMeadow", "lv": 12, "mb": false, "boss": false, "hp": 290, "atk": 30, "def": 11, "exp": 210, "gold": 36, "sc": 0, "scc": 0.0, "model": "frog.glb", "scale": 1.05, "respawn": 8.0, "drops": [{"item_id": "food_carrot", "chance": 0.25, "min_qty": 1, "max_qty": 1}, {"item_id": "potion_s", "chance": 0.20, "min_qty": 1, "max_qty": 1}, {"item_id": "starlight_stone", "chance": 0.12, "min_qty": 1, "max_qty": 1}]},
+		{"id": "rat_field", "name": "Field Rat", "zone": "SunnyMeadow", "lv": 18, "mb": false, "boss": false, "hp": 520, "atk": 48, "def": 18, "exp": 490, "gold": 65, "sc": 0, "scc": 0.0, "model": "rat.glb", "scale": 1.0, "respawn": 8.0, "drops": [{"item_id": "food_berries", "chance": 0.30, "min_qty": 1, "max_qty": 1}, {"item_id": "monster_essence", "chance": 0.20, "min_qty": 1, "max_qty": 1}, {"item_id": "egg_bird", "chance": 0.03, "min_qty": 1, "max_qty": 1}]},
+		{"id": "slime_king", "name": "King Slime", "zone": "SunnyMeadow", "lv": 22, "mb": true, "boss": false, "hp": 2600, "atk": 76, "def": 26, "exp": 2800, "gold": 350, "sc": 15, "scc": 1.0, "model": "slime.glb", "scale": 1.7, "respawn": 45.0, "drops": [{"item_id": "egg_bird", "chance": 0.35, "min_qty": 1, "max_qty": 1}, {"item_id": "egg_pegasus", "chance": 0.15, "min_qty": 1, "max_qty": 1}, {"item_id": "starlight_stone", "chance": 0.80, "min_qty": 2, "max_qty": 3}]},
 		{"id": "snake_green", "name": "Forest Snake", "zone": "ShroomForest", "lv": 28, "mb": false, "boss": false, "hp": 980, "atk": 82, "def": 30, "exp": 1150, "gold": 110, "sc": 0, "scc": 0.0, "model": "snake.glb", "scale": 1.0, "respawn": 8.0, "drops": [{"item_id": "food_berries", "chance": 0.25, "min_qty": 1, "max_qty": 1}, {"item_id": "potion_m", "chance": 0.20, "min_qty": 1, "max_qty": 1}]},
-		{"id": "spider_shroom", "name": "Shroom Spider", "zone": "ShroomForest", "lv": 38, "mb": false, "boss": false, "hp": 1650, "atk": 118, "def": 44, "exp": 2100, "gold": 175, "sc": 0, "scc": 0.0, "model": "spider.glb", "scale": 1.05, "respawn": 8.0, "drops": [{"item_id": "food_pumpkin", "chance": 0.25, "min_qty": 1, "max_qty": 1}, {"item_id": "egg_bat", "chance": 0.025, "min_qty": 1, "max_qty": 1}]},
+		{"id": "spider_shroom", "name": "Shroom Spider", "zone": "ShroomForest", "lv": 38, "mb": false, "boss": false, "hp": 1650, "atk": 118, "def": 44, "exp": 2100, "gold": 175, "sc": 0, "scc": 0.0, "model": "spider.glb", "scale": 1.05, "respawn": 8.0, "drops": [{"item_id": "food_pumpkin", "chance": 0.25, "min_qty": 1, "max_qty": 1}, {"item_id": "egg_bat", "chance": 0.025, "min_qty": 1, "max_qty": 1}, {"item_id": "starlight_stone", "chance": 0.18, "min_qty": 1, "max_qty": 1}]},
 		{"id": "wasp_giant", "name": "Giant Wasp", "zone": "ShroomForest", "lv": 46, "mb": false, "boss": false, "hp": 2350, "atk": 148, "def": 54, "exp": 3150, "gold": 240, "sc": 0, "scc": 0.0, "model": "wasp.glb", "scale": 1.1, "respawn": 8.0, "drops": [{"item_id": "potion_m", "chance": 0.25, "min_qty": 1, "max_qty": 1}, {"item_id": "egg_bat", "chance": 0.03, "min_qty": 1, "max_qty": 1}]},
-		{"id": "snake_boss", "name": "Alpha Viper", "zone": "ShroomForest", "lv": 52, "mb": true, "boss": false, "hp": 11500, "atk": 210, "def": 72, "exp": 16000, "gold": 1200, "sc": 35, "scc": 1.0, "model": "snake_boss.glb", "scale": 1.8, "respawn": 45.0, "drops": [{"item_id": "egg_bat", "chance": 0.35, "min_qty": 1, "max_qty": 1}]},
-		{"id": "bat_star", "name": "Starlight Bat", "zone": "StarlightRuins", "lv": 58, "mb": false, "boss": false, "hp": 3600, "atk": 195, "def": 72, "exp": 5200, "gold": 360, "sc": 0, "scc": 0.0, "model": "bat.glb", "scale": 1.0, "respawn": 8.0, "drops": [{"item_id": "food_pumpkin", "chance": 0.30, "min_qty": 1, "max_qty": 1}, {"item_id": "potion_l", "chance": 0.20, "min_qty": 1, "max_qty": 1}]},
-		{"id": "skeleton_guard", "name": "Ruin Skeleton", "zone": "StarlightRuins", "lv": 68, "mb": false, "boss": false, "hp": 5400, "atk": 245, "def": 95, "exp": 7900, "gold": 510, "sc": 0, "scc": 0.0, "model": "skeleton.glb", "scale": 1.05, "respawn": 8.0, "drops": [{"item_id": "potion_l", "chance": 0.25, "min_qty": 1, "max_qty": 1}, {"item_id": "egg_dragon", "chance": 0.02, "min_qty": 1, "max_qty": 1}]},
-		{"id": "drake_boss", "name": "Starlight Drake", "zone": "StarlightRuins", "lv": 80, "mb": false, "boss": true, "hp": 28000, "atk": 340, "def": 125, "exp": 42000, "gold": 3200, "sc": 60, "scc": 1.0, "model": "dragon.glb", "scale": 1.8, "respawn": 90.0, "drops": [{"item_id": "egg_dragon", "chance": 0.40, "min_qty": 1, "max_qty": 1}]},
-		{"id": "bat_astral", "name": "Astral Wraith Bat", "zone": "AstralSanctum", "lv": 86, "mb": false, "boss": false, "hp": 8800, "atk": 335, "def": 132, "exp": 14500, "gold": 850, "sc": 3, "scc": 0.15, "model": "bat.glb", "scale": 1.2, "respawn": 8.0, "drops": [{"item_id": "potion_l", "chance": 0.30, "min_qty": 1, "max_qty": 1}, {"item_id": "egg_pegasus", "chance": 0.04, "min_qty": 1, "max_qty": 1}]},
-		{"id": "skeleton_lord", "name": "Ancient Ruin Lord", "zone": "AstralSanctum", "lv": 94, "mb": false, "boss": false, "hp": 13500, "atk": 410, "def": 160, "exp": 21000, "gold": 1250, "sc": 0, "scc": 0.0, "model": "skeleton.glb", "scale": 1.3, "respawn": 8.0, "drops": [{"item_id": "potion_l", "chance": 0.35, "min_qty": 1, "max_qty": 1}, {"item_id": "egg_dragon", "chance": 0.04, "min_qty": 1, "max_qty": 1}]},
-		{"id": "dragon_boss", "name": "Celestial Starlight Dragon", "zone": "AstralSanctum", "lv": 100, "mb": false, "boss": true, "hp": 65000, "atk": 520, "def": 195, "exp": 95000, "gold": 8500, "sc": 150, "scc": 1.0, "model": "dragon.glb", "scale": 2.5, "respawn": 90.0, "drops": [{"item_id": "egg_dragon", "chance": 0.75, "min_qty": 1, "max_qty": 1}, {"item_id": "starlight_crown", "chance": 1.0, "min_qty": 1, "max_qty": 1}]},
+		{"id": "snake_boss", "name": "Alpha Viper", "zone": "ShroomForest", "lv": 52, "mb": true, "boss": false, "hp": 11500, "atk": 210, "def": 72, "exp": 16000, "gold": 1200, "sc": 35, "scc": 1.0, "model": "snake_boss.glb", "scale": 1.5, "respawn": 45.0, "drops": [{"item_id": "egg_bat", "chance": 0.35, "min_qty": 1, "max_qty": 1}, {"item_id": "dungeon_key", "chance": 0.65, "min_qty": 1, "max_qty": 1}]},
+		{"id": "bat_star", "name": "Starlight Bat", "zone": "StarlightRuins", "lv": 58, "mb": false, "boss": false, "hp": 3600, "atk": 195, "def": 72, "exp": 5200, "gold": 360, "sc": 0, "scc": 0.0, "model": "bat.glb", "scale": 1.0, "respawn": 8.0, "drops": [{"item_id": "food_pumpkin", "chance": 0.30, "min_qty": 1, "max_qty": 1}, {"item_id": "potion_l", "chance": 0.20, "min_qty": 1, "max_qty": 1}, {"item_id": "monster_essence", "chance": 0.30, "min_qty": 1, "max_qty": 1}]},
+		{"id": "skeleton_guard", "name": "Ruin Skeleton", "zone": "StarlightRuins", "lv": 68, "mb": false, "boss": false, "hp": 5400, "atk": 245, "def": 95, "exp": 7900, "gold": 510, "sc": 0, "scc": 0.0, "model": "skeleton.glb", "scale": 1.05, "respawn": 8.0, "drops": [{"item_id": "potion_l", "chance": 0.25, "min_qty": 1, "max_qty": 1}, {"item_id": "egg_dragon", "chance": 0.02, "min_qty": 1, "max_qty": 1}, {"item_id": "starlight_stone", "chance": 0.25, "min_qty": 1, "max_qty": 2}]},
+		{"id": "drake_boss", "name": "Starlight Drake", "zone": "StarlightRuins", "lv": 80, "mb": false, "boss": true, "hp": 28000, "atk": 340, "def": 125, "exp": 42000, "gold": 3200, "sc": 60, "scc": 1.0, "model": "dragon.glb", "scale": 1.6, "respawn": 90.0, "drops": [{"item_id": "egg_dragon", "chance": 0.40, "min_qty": 1, "max_qty": 1}, {"item_id": "starlight_core", "chance": 0.70, "min_qty": 1, "max_qty": 2}]},
+		{"id": "bat_astral", "name": "Astral Wraith Bat", "zone": "AstralSanctum", "lv": 86, "mb": false, "boss": false, "hp": 8800, "atk": 335, "def": 132, "exp": 14500, "gold": 850, "sc": 3, "scc": 0.15, "model": "bat.glb", "scale": 1.15, "respawn": 8.0, "drops": [{"item_id": "potion_l", "chance": 0.30, "min_qty": 1, "max_qty": 1}, {"item_id": "egg_pegasus", "chance": 0.04, "min_qty": 1, "max_qty": 1}]},
+		{"id": "skeleton_lord", "name": "Ancient Ruin Lord", "zone": "AstralSanctum", "lv": 94, "mb": true, "boss": false, "hp": 18500, "atk": 410, "def": 160, "exp": 24000, "gold": 1450, "sc": 15, "scc": 0.5, "model": "skeleton_lord.glb", "scale": 1.15, "respawn": 20.0, "drops": [{"item_id": "potion_l", "chance": 0.35, "min_qty": 1, "max_qty": 1}, {"item_id": "egg_dragon", "chance": 0.05, "min_qty": 1, "max_qty": 1}, {"item_id": "starlight_core", "chance": 0.35, "min_qty": 1, "max_qty": 1}]},
+		{"id": "dragon_boss", "name": "Celestial Starlight Dragon", "zone": "AstralSanctum", "lv": 100, "mb": false, "boss": true, "hp": 65000, "atk": 520, "def": 195, "exp": 95000, "gold": 8500, "sc": 150, "scc": 1.0, "model": "dragon_celestial.glb", "scale": 1.8, "respawn": 90.0, "drops": [{"item_id": "egg_dragon", "chance": 0.75, "min_qty": 1, "max_qty": 1}, {"item_id": "starlight_crown", "chance": 1.0, "min_qty": 1, "max_qty": 1}, {"item_id": "gem_diamond", "chance": 0.60, "min_qty": 1, "max_qty": 1}]},
+		# --- 2 Expansion Biome Base Monsters ---
+		{"id": "puglin_oasis", "name": "Oasis Puglin", "zone": "SuncoastOasis", "lv": 26, "mb": false, "boss": false, "hp": 860, "atk": 74, "def": 28, "exp": 980, "gold": 120, "sc": 0, "scc": 0.0, "model": "puglin.glb", "scale": 1.0, "respawn": 8.0, "drops": [{"item_id": "starlight_stone", "chance": 0.20, "min_qty": 1, "max_qty": 1}, {"item_id": "monster_essence", "chance": 0.25, "min_qty": 1, "max_qty": 1}]},
+		{"id": "imp_amber", "name": "Amber Fire Imp", "zone": "AmberGrove", "lv": 42, "mb": false, "boss": false, "hp": 1980, "atk": 136, "def": 48, "exp": 2650, "gold": 210, "sc": 0, "scc": 0.0, "model": "imp.glb", "scale": 1.0, "respawn": 8.0, "drops": [{"item_id": "starlight_stone", "chance": 0.22, "min_qty": 1, "max_qty": 1}, {"item_id": "gem_ruby", "chance": 0.08, "min_qty": 1, "max_qty": 1}]},
+		# --- 10 Fierce Elite Monster Variants (Side Quest, Dungeon & Bounty Targets!) ---
+		{"id": "slime_crimson", "name": "Crimson Slime Elite", "zone": "SlimeCavern", "lv": 10, "mb": true, "boss": false, "hp": 680, "atk": 32, "def": 12, "exp": 620, "gold": 120, "sc": 5, "scc": 0.5, "model": "slime_crimson.glb", "scale": 1.0, "respawn": 30.0, "drops": [{"item_id": "starlight_stone", "chance": 0.60, "min_qty": 1, "max_qty": 2}, {"item_id": "monster_essence", "chance": 0.80, "min_qty": 1, "max_qty": 2}]},
+		{"id": "rat_shadow", "name": "Shadow Rat Elite", "zone": "SunnyMeadow", "lv": 19, "mb": true, "boss": false, "hp": 1800, "atk": 68, "def": 24, "exp": 1950, "gold": 280, "sc": 8, "scc": 0.8, "model": "rat_shadow.glb", "scale": 1.0, "respawn": 35.0, "drops": [{"item_id": "starlight_stone", "chance": 0.70, "min_qty": 1, "max_qty": 2}, {"item_id": "gem_topaz", "chance": 0.20, "min_qty": 1, "max_qty": 1}]},
+		{"id": "frog_venom", "name": "Venom Frog Elite", "zone": "ShroomForest", "lv": 36, "mb": true, "boss": false, "hp": 4600, "atk": 135, "def": 50, "exp": 5800, "gold": 560, "sc": 12, "scc": 0.8, "model": "frog_venom.glb", "scale": 1.0, "respawn": 35.0, "drops": [{"item_id": "starlight_stone", "chance": 0.75, "min_qty": 2, "max_qty": 3}, {"item_id": "gem_emerald", "chance": 0.20, "min_qty": 1, "max_qty": 1}]},
+		{"id": "snake_flame", "name": "Flame Viper Elite", "zone": "AmberGrove", "lv": 44, "mb": true, "boss": false, "hp": 7200, "atk": 168, "def": 62, "exp": 9200, "gold": 840, "sc": 15, "scc": 1.0, "model": "snake_flame.glb", "scale": 1.0, "respawn": 40.0, "drops": [{"item_id": "protection_scroll", "chance": 0.25, "min_qty": 1, "max_qty": 1}, {"item_id": "gem_ruby", "chance": 0.25, "min_qty": 1, "max_qty": 1}]},
+		{"id": "wasp_crimson", "name": "Crimson Wasp Elite", "zone": "ShroomForest", "lv": 48, "mb": true, "boss": false, "hp": 8400, "atk": 185, "def": 66, "exp": 11000, "gold": 960, "sc": 18, "scc": 1.0, "model": "wasp_crimson.glb", "scale": 1.0, "respawn": 40.0, "drops": [{"item_id": "dungeon_key", "chance": 0.50, "min_qty": 1, "max_qty": 1}, {"item_id": "starlight_stone", "chance": 0.80, "min_qty": 2, "max_qty": 4}]},
+		{"id": "snake_boss_abyss", "name": "Abyss Viper Sovereign", "zone": "ViperCrypt", "lv": 56, "mb": false, "boss": true, "hp": 18500, "atk": 248, "def": 88, "exp": 26000, "gold": 2100, "sc": 40, "scc": 1.0, "model": "snake_boss_abyss.glb", "scale": 1.15, "respawn": 60.0, "drops": [{"item_id": "protection_scroll", "chance": 0.45, "min_qty": 1, "max_qty": 1}, {"item_id": "gem_sapphire", "chance": 0.40, "min_qty": 1, "max_qty": 1}]},
+		{"id": "bat_blood", "name": "Blood Bat Elite", "zone": "StarlightRuins", "lv": 64, "mb": true, "boss": false, "hp": 14000, "atk": 255, "def": 96, "exp": 19500, "gold": 1550, "sc": 22, "scc": 1.0, "model": "bat_blood.glb", "scale": 1.0, "respawn": 45.0, "drops": [{"item_id": "egg_pegasus", "chance": 0.12, "min_qty": 1, "max_qty": 1}, {"item_id": "starlight_stone", "chance": 0.85, "min_qty": 3, "max_qty": 4}]},
+		{"id": "spider_frost", "name": "Frost Spider Elite", "zone": "FrostpeakPass", "lv": 68, "mb": true, "boss": false, "hp": 16800, "atk": 278, "def": 108, "exp": 23000, "gold": 1800, "sc": 25, "scc": 1.0, "model": "spider_frost.glb", "scale": 1.0, "respawn": 45.0, "drops": [{"item_id": "protection_scroll", "chance": 0.35, "min_qty": 1, "max_qty": 1}, {"item_id": "gem_sapphire", "chance": 0.30, "min_qty": 1, "max_qty": 1}]},
+		{"id": "puglin_berserker", "name": "Puglin Berserker Elite", "zone": "CelestialCitadel", "lv": 78, "mb": true, "boss": false, "hp": 24000, "atk": 345, "def": 130, "exp": 34000, "gold": 2700, "sc": 35, "scc": 1.0, "model": "puglin_berserker.glb", "scale": 1.05, "respawn": 50.0, "drops": [{"item_id": "starlight_core", "chance": 0.55, "min_qty": 1, "max_qty": 2}, {"item_id": "gem_ruby", "chance": 0.35, "min_qty": 1, "max_qty": 1}]},
+		{"id": "imp_overlord", "name": "Imp Overlord Elite", "zone": "AstralSanctum", "lv": 88, "mb": true, "boss": false, "hp": 32000, "atk": 415, "def": 158, "exp": 46000, "gold": 3800, "sc": 45, "scc": 1.0, "model": "imp_overlord.glb", "scale": 1.1, "respawn": 60.0, "drops": [{"item_id": "starlight_core", "chance": 0.75, "min_qty": 1, "max_qty": 2}, {"item_id": "gem_diamond", "chance": 0.25, "min_qty": 1, "max_qty": 1}]},
 	]
 
 	for s: Dictionary in specs:
@@ -534,6 +549,17 @@ func _gen_items() -> int:
 		{"id": "scroll_stat_reset", "name": "Stat Reset Scroll", "cat": "scroll", "price": 1000, "sell": 250, "model": ITEM_DIR + "reset_scroll.glb", "fx": {"action": "reset_stats"}, "desc": "Mengembalikan seluruh Stat Point bebas untuk dialokasikan ulang."},
 		{"id": "scroll_job_reset", "name": "Job Branch Reset Scroll", "cat": "scroll", "price": 5000, "sell": 1000, "model": ITEM_DIR + "reset_scroll.glb", "fx": {"action": "reset_job_branch"}, "desc": "Berpindah cabang Job dalam Base Job yang sama tanpa kehilangan level."},
 		{"id": "starlight_crown", "name": "Starlight Crown", "cat": "cosmetic", "price": 0, "sell": 5000, "model": ITEM_DIR + "starlight_gems.glb", "fx": {"cosmetic_slot": "head"}, "desc": "Mahkota kehormatan dari Celestial Starlight Dragon (Lv. 100)."},
+		# --- 10 SDD v3.0 Enhance, Craft, Dungeon & Socket Gem Items ---
+		{"id": "starlight_stone", "name": "Starlight Stone", "cat": "material", "price": 200, "sell": 60, "model": ITEM_DIR + "starlight_stone.glb", "fx": {"enhance_tier": 1}, "desc": "Batu tempa berkilau untuk upgrade senjata & armor (+1 s/d +7)."},
+		{"id": "starlight_core", "name": "Starlight Core", "cat": "material", "price": 1800, "sell": 500, "model": ITEM_DIR + "starlight_core.glb", "fx": {"enhance_tier": 2}, "desc": "Inti energi kosmik untuk tempa tingkat tinggi (+8 s/d +10) & craft Mythic."},
+		{"id": "protection_scroll", "name": "Blessed Protection Scroll", "cat": "scroll", "price": 1200, "sell": 300, "model": ITEM_DIR + "protection_scroll.glb", "fx": {"prevent_downgrade": true}, "desc": "Melindungi senjata agar tidak turun level saat gagal tempa (+4 ke atas)."},
+		{"id": "dungeon_key", "name": "Starlight Dungeon Key", "cat": "key", "price": 600, "sell": 150, "model": ITEM_DIR + "dungeon_key.glb", "fx": {"unlock_dungeon": true}, "desc": "Kunci emas kuno untuk memasuki Instanced Dungeon & membuka peti harta."},
+		{"id": "monster_essence", "name": "Monster Essence", "cat": "material", "price": 80, "sell": 25, "model": ITEM_DIR + "monster_essence.glb", "fx": {"craft_essence": 1}, "desc": "Intisari monster untuk crafting Blacksmith & riset Pemerintah SunnyHarbor."},
+		{"id": "gem_ruby", "name": "Ruby Socket Gem", "cat": "gem", "price": 1500, "sell": 400, "model": ITEM_DIR + "gem_ruby.glb", "fx": {"patk": 25}, "desc": "Batu permata merah untuk socket senjata/gear (+25 PATK)."},
+		{"id": "gem_sapphire", "name": "Sapphire Socket Gem", "cat": "gem", "price": 1500, "sell": 400, "model": ITEM_DIR + "gem_sapphire.glb", "fx": {"matk": 25}, "desc": "Batu permata biru untuk socket senjata/gear (+25 MATK)."},
+		{"id": "gem_emerald", "name": "Emerald Socket Gem", "cat": "gem", "price": 1500, "sell": 400, "model": ITEM_DIR + "gem_emerald.glb", "fx": {"agi": 8, "crit_rate": 4.0}, "desc": "Batu permata hijau untuk socket gear (+8 AGI, +4% Crit Rate)."},
+		{"id": "gem_topaz", "name": "Topaz Socket Gem", "cat": "gem", "price": 1500, "sell": 400, "model": ITEM_DIR + "gem_topaz.glb", "fx": {"max_hp": 180, "def": 15}, "desc": "Batu permata kuning untuk socket armor (+180 Max HP, +15 DEF)."},
+		{"id": "gem_diamond", "name": "Starlight Diamond", "cat": "gem", "price": 5000, "sell": 1500, "model": ITEM_DIR + "gem_diamond.glb", "fx": {"all_stats": 10, "exp_pct": 0.08}, "desc": "Berlian kosmik langka untuk socket gear (+10 All Stats, +8% EXP)."},
 	]
 
 	for s: Dictionary in specs:
@@ -551,86 +577,417 @@ func _gen_items() -> int:
 
 
 func _gen_quests() -> int:
-	# 8 Main Quests + 2 Repeatable Daily Quests (01_GAME_DESIGN_AND_SYSTEMS.md Section 7.2)
+	# Full-Scale Lv. 1 -> Lv. 100 Quest System: 50 Quests (20 Main + 18 Side + 12 Daily Repeatable)
 	var specs: Array[Dictionary] = [
+		# =========================================================================
+		# A. MAIN QUESTS (20 Chapters: Lv. 1 -> Lv. 100, Chain Progression!)
+		# =========================================================================
 		{
-			"id": "q1_newcomer_forest", "name": "Pendatang Baru di Dunia Starlight", "issuer": "story",
-			"npc": "npc_forest_guide", "zone": "StarlightForest", "lv": 1, "rep": false,
+			"id": "mq_01_arrival_forest", "name": "Ch.1: Pendatang Baru di Dunia Starlight", "cat": "main", "issuer": "story",
+			"npc": "npc_forest_guide", "zone": "StarlightForest", "lv": 1, "rlv": 1, "prereq": "", "rep": false,
 			"desc": "Bicara dengan Pemandu Hutan di StarlightForest, kalahkan 3 Blue Slime, lalu berjalan menuju gerbang Kota SunnyHarbor.",
 			"obj": [{"type": "kill", "target_id": "slime_blue", "required": 3}, {"type": "visit", "target_id": "SunnyHarbor", "required": 1}],
-			"exp": 180, "gold": 150, "sc": 0, "items": [{"item_id": "egg_bird", "qty": 1}],
+			"exp": 180, "gold": 150, "sc": 0, "gexp": 20, "grep": 10, "items": [{"item_id": "egg_bird", "qty": 1}],
 			"grank": "", "title": "", "unlock": "SunnyHarbor", "tier": 0,
 		},
 		{
-			"id": "q2_citizen_registration", "name": "Registrasi Warga Baru", "issuer": "government",
-			"npc": "npc_governor", "zone": "SunnyHarbor", "lv": 5, "rep": false,
-			"desc": "Lapor ke Pejabat Pemerintah di Balai Kota SunnyHarbor dan daftarkan diri ke Balai Guild.",
+			"id": "mq_02_citizen_register", "name": "Ch.2: Registrasi Warga Baru SunnyHarbor", "cat": "main", "issuer": "government",
+			"npc": "npc_governor", "zone": "SunnyHarbor", "lv": 4, "rlv": 4, "prereq": "mq_01_arrival_forest", "rep": false,
+			"desc": "Lapor ke Pejabat Pemerintah di Balai Kota SunnyHarbor dan daftarkan dirimu sebagai petualang resmi di Balai Guild.",
 			"obj": [{"type": "talk", "target_id": "npc_governor", "required": 1}, {"type": "talk", "target_id": "npc_guild_receptionist", "required": 1}],
-			"exp": 320, "gold": 200, "sc": 20, "items": [{"item_id": "potion_s", "qty": 3}],
+			"exp": 320, "gold": 220, "sc": 20, "gexp": 30, "grep": 40, "items": [{"item_id": "potion_s", "qty": 3}],
 			"grank": "E", "title": "Citizen", "unlock": "SunnyMeadow", "tier": 0,
 		},
 		{
-			"id": "q3_tier2", "name": "Kontrak Padang Rumput & Ujian Tier 2", "issuer": "guild",
-			"npc": "npc_job_master", "zone": "SunnyMeadow", "lv": 20, "rep": false,
-			"desc": "Capai Lv. 20 lalu kalahkan 5 Field Rat & 1 King Slime di SunnyMeadow untuk lulus ujian Tier 2 Job.",
-			"obj": [{"type": "kill", "target_id": "rat_field", "required": 5}, {"type": "kill", "target_id": "slime_king", "required": 1}],
-			"exp": 4500, "gold": 500, "sc": 15, "items": [],
-			"grank": "D", "title": "", "unlock": "ShroomForest", "tier": 2,
-		},
-		{
-			"id": "q4_shroom_patrol", "name": "Pengamanan Jalur Hutan Jamur", "issuer": "government",
-			"npc": "npc_governor", "zone": "ShroomForest", "lv": 35, "rep": false,
-			"desc": "Misi resmi Pemerintah: kalahkan 8 Shroom Spider di ShroomForest untuk mengamankan jalur perdagangan.",
-			"obj": [{"type": "kill", "target_id": "spider_shroom", "required": 8}],
-			"exp": 12000, "gold": 1500, "sc": 35, "items": [{"item_id": "potion_m", "qty": 3}],
-			"grank": "C", "title": "City Guardian", "unlock": "", "tier": 0,
-		},
-		{
-			"id": "q5_tier3", "name": "Perburuan Alpha Viper & Ujian Tier 3", "issuer": "guild",
-			"npc": "npc_job_master", "zone": "ShroomForest", "lv": 50, "rep": false,
-			"desc": "Capai Lv. 50 lalu kalahkan 10 Giant Wasp & 1 Alpha Viper di ShroomForest untuk naik ke Tier 3 Master Job.",
-			"obj": [{"type": "kill", "target_id": "wasp_giant", "required": 10}, {"type": "kill", "target_id": "snake_boss", "required": 1}],
-			"exp": 26000, "gold": 2500, "sc": 30, "items": [],
-			"grank": "B", "title": "", "unlock": "StarlightRuins", "tier": 3,
-		},
-		{
-			"id": "q6_ruins_expedition", "name": "Ekspedisi Reruntuhan Bintang", "issuer": "government",
-			"npc": "npc_governor", "zone": "StarlightRuins", "lv": 65, "rep": false,
-			"desc": "Misi resmi Pemerintah: kalahkan 10 Starlight Bat di StarlightRuins untuk membuka izin masuk AstralSanctum.",
-			"obj": [{"type": "kill", "target_id": "bat_star", "required": 10}],
-			"exp": 40000, "gold": 4000, "sc": 50, "items": [{"item_id": "potion_l", "qty": 3}],
-			"grank": "", "title": "Royal Protector", "unlock": "AstralSanctum", "tier": 0,
-		},
-		{
-			"id": "q7_tier4", "name": "Ujian Kebangkitan Starlight (Tier 4)", "issuer": "guild",
-			"npc": "npc_job_master", "zone": "StarlightRuins", "lv": 80, "rep": false,
-			"desc": "Capai Lv. 80 lalu kalahkan 15 Ruin Skeleton & 1 Starlight Drake di StarlightRuins untuk naik ke Tier 4 Ascended Job.",
-			"obj": [{"type": "kill", "target_id": "skeleton_guard", "required": 15}, {"type": "kill", "target_id": "drake_boss", "required": 1}],
-			"exp": 75000, "gold": 6000, "sc": 60, "items": [],
-			"grank": "A", "title": "", "unlock": "", "tier": 4,
-		},
-		{
-			"id": "q8_starlight_legend", "name": "Penguasa Langit Starlight", "issuer": "guild_government",
-			"npc": "npc_governor", "zone": "AstralSanctum", "lv": 95, "rep": false,
-			"desc": "Misi puncak gabungan Guild & Pemerintah: taklukkan Celestial Starlight Dragon (Lv. 100) di AstralSanctum.",
-			"obj": [{"type": "kill", "target_id": "dragon_boss", "required": 1}],
-			"exp": 150000, "gold": 15000, "sc": 200, "items": [{"item_id": "starlight_crown", "qty": 1}],
-			"grank": "S", "title": "Legend of Starlight", "unlock": "", "tier": 0,
-		},
-		{
-			"id": "qr_guild_slime_hunt", "name": "[Harian Guild] Kontrak Pembersihan Slime", "issuer": "guild",
-			"npc": "npc_guild_receptionist", "zone": "StarlightForest", "lv": 2, "rep": true,
-			"desc": "Kontrak berulang Balai Guild: kalahkan 5 Blue Slime untuk hadiah EXP & Gold.",
-			"obj": [{"type": "kill", "target_id": "slime_blue", "required": 5}],
-			"exp": 260, "gold": 140, "sc": 5, "items": [],
+			"id": "mq_03_forest_threat", "name": "Ch.3: Gangguan di Hutan Starlight", "cat": "main", "issuer": "guild",
+			"npc": "npc_guild_receptionist", "zone": "StarlightForest", "lv": 8, "rlv": 8, "prereq": "mq_02_citizen_register", "rep": false,
+			"desc": "Balai Guild menerima laporan monster agresif. Kalahkan 6 Forest Frog dan 1 Crimson Slime Elite di pinggiran hutan.",
+			"obj": [{"type": "kill", "target_id": "frog_forest", "required": 6}, {"type": "kill", "target_id": "slime_crimson", "required": 1}],
+			"exp": 750, "gold": 350, "sc": 10, "gexp": 60, "grep": 15, "items": [{"item_id": "starlight_stone", "qty": 2}],
 			"grank": "", "title": "", "unlock": "", "tier": 0,
 		},
 		{
-			"id": "qr_gov_supply_apples", "name": "[Harian Pemerintah] Pasokan Apel Kota", "issuer": "government",
-			"npc": "npc_governor", "zone": "SunnyHarbor", "lv": 5, "rep": true,
+			"id": "mq_04_meadow_patrol", "name": "Ch.4: Patroli Padang Rumput SunnyMeadow", "cat": "main", "issuer": "government",
+			"npc": "npc_governor", "zone": "SunnyMeadow", "lv": 12, "rlv": 12, "prereq": "mq_03_forest_threat", "rep": false,
+			"desc": "Amankan jalur pertanian SunnyMeadow dengan mengalahkan 8 Meadow Frog dan 4 Field Rat.",
+			"obj": [{"type": "kill", "target_id": "frog_meadow", "required": 8}, {"type": "kill", "target_id": "rat_field", "required": 4}],
+			"exp": 1600, "gold": 500, "sc": 15, "gexp": 50, "grep": 60, "items": [{"item_id": "potion_s", "qty": 4}],
+			"grank": "", "title": "", "unlock": "", "tier": 0,
+		},
+		{
+			"id": "mq_05_blacksmith_call", "name": "Ch.5: Api Pertama di Landasan Tempa", "cat": "main", "issuer": "story",
+			"npc": "npc_blacksmith", "zone": "SunnyHarbor", "lv": 16, "rlv": 16, "prereq": "mq_04_meadow_patrol", "rep": false,
+			"desc": "Kumpulkan 3 Monster Essence dan tempa senjatamu hingga +2 di Blacksmith untuk bersiap menghadapi ujian Tier 2.",
+			"obj": [{"type": "deliver", "target_id": "monster_essence", "required": 3}, {"type": "enhance", "target_id": "weapon_plus_2", "required": 1}],
+			"exp": 2400, "gold": 650, "sc": 15, "gexp": 70, "grep": 20, "items": [{"item_id": "starlight_stone", "qty": 3}, {"item_id": "gem_ruby", "qty": 1}],
+			"grank": "", "title": "", "unlock": "", "tier": 0,
+		},
+		{
+			"id": "q3_tier2", "name": "Ch.6: Kontrak Padang Rumput & Ujian Job Tier 2", "cat": "main", "issuer": "guild",
+			"npc": "npc_guild_master", "zone": "SunnyMeadow", "lv": 20, "rlv": 20, "prereq": "mq_05_blacksmith_call", "rep": false,
+			"desc": "Capai Lv. 20 lalu kalahkan 8 Field Rat & 1 King Slime di SunnyMeadow untuk lulus ujian naik ke Tier 2 Job!",
+			"obj": [{"type": "kill", "target_id": "rat_field", "required": 8}, {"type": "kill", "target_id": "slime_king", "required": 1}],
+			"exp": 4500, "gold": 900, "sc": 20, "gexp": 150, "grep": 30, "items": [{"item_id": "dungeon_key", "qty": 1}],
+			"grank": "D", "title": "", "unlock": "ShroomForest", "tier": 2,
+		},
+		{
+			"id": "mq_07_slime_cavern_seal", "name": "Ch.7: Misteri Gua Slime (Dungeon I)", "cat": "main", "issuer": "government",
+			"npc": "npc_town_guard", "zone": "SlimeCavern", "lv": 25, "rlv": 25, "prereq": "q3_tier2", "rep": false,
+			"desc": "Masuki Dungeon Slime Cavern dan hentikan penyebaran 2 Crimson Slime Elite yang mengancam mata air kota.",
+			"obj": [{"type": "kill", "target_id": "slime_crimson", "required": 2}],
+			"exp": 6500, "gold": 1200, "sc": 25, "gexp": 100, "grep": 80, "items": [{"item_id": "starlight_stone", "qty": 3}],
+			"grank": "", "title": "", "unlock": "SuncoastOasis", "tier": 0,
+		},
+		{
+			"id": "mq_08_shroom_outpost", "name": "Ch.8: Pos Perbatasan Hutan Jamur", "cat": "main", "issuer": "story",
+			"npc": "npc_hunter_master", "zone": "ShroomForest", "lv": 30, "rlv": 30, "prereq": "mq_07_slime_cavern_seal", "rep": false,
+			"desc": "Buka jalur pos pengintai di ShroomForest dengan mengalahkan 10 Forest Snake lalu lapor ke Hunter Master.",
+			"obj": [{"type": "kill", "target_id": "snake_green", "required": 10}, {"type": "talk", "target_id": "npc_hunter_master", "required": 1}],
+			"exp": 9500, "gold": 1450, "sc": 20, "gexp": 120, "grep": 40, "items": [{"item_id": "potion_m", "qty": 4}],
+			"grank": "", "title": "", "unlock": "", "tier": 0,
+		},
+		{
+			"id": "mq_09_shroom_patrol", "name": "Ch.9: Pengamanan Jalur Hutan Jamur", "cat": "main", "issuer": "government",
+			"npc": "npc_governor", "zone": "ShroomForest", "lv": 36, "rlv": 36, "prereq": "mq_08_shroom_outpost", "rep": false,
+			"desc": "Misi resmi Pemerintah: kalahkan 10 Shroom Spider & 1 Venom Frog Elite untuk mengamankan jalur perdagangan.",
+			"obj": [{"type": "kill", "target_id": "spider_shroom", "required": 10}, {"type": "kill", "target_id": "frog_venom", "required": 1}],
+			"exp": 14000, "gold": 1900, "sc": 35, "gexp": 120, "grep": 140, "items": [{"item_id": "potion_m", "qty": 4}],
+			"grank": "C", "title": "City Guardian", "unlock": "AmberGrove", "tier": 0,
+		},
+		{
+			"id": "mq_10_amber_flames", "name": "Ch.10: Bara Api di Hutan Musim Gugur", "cat": "main", "issuer": "guild",
+			"npc": "npc_arena_captain", "zone": "AmberGrove", "lv": 43, "rlv": 43, "prereq": "mq_09_shroom_patrol", "rep": false,
+			"desc": "Hutan AmberGrove membara oleh serbuan monster api! Kalahkan 10 Amber Fire Imp & 1 Flame Viper Elite.",
+			"obj": [{"type": "kill", "target_id": "imp_amber", "required": 10}, {"type": "kill", "target_id": "snake_flame", "required": 1}],
+			"exp": 20000, "gold": 2400, "sc": 25, "gexp": 180, "grep": 60, "items": [{"item_id": "starlight_stone", "qty": 4}, {"item_id": "protection_scroll", "qty": 1}],
+			"grank": "", "title": "", "unlock": "", "tier": 0,
+		},
+		{
+			"id": "q5_tier3", "name": "Ch.11: Perburuan Alpha Viper & Ujian Tier 3", "cat": "main", "issuer": "guild",
+			"npc": "npc_guild_master", "zone": "ShroomForest", "lv": 50, "rlv": 50, "prereq": "mq_10_amber_flames", "rep": false,
+			"desc": "Capai Lv. 50 lalu kalahkan 12 Giant Wasp & 1 Alpha Viper di ShroomForest untuk naik ke Tier 3 Master Job!",
+			"obj": [{"type": "kill", "target_id": "wasp_giant", "required": 12}, {"type": "kill", "target_id": "snake_boss", "required": 1}],
+			"exp": 28000, "gold": 3000, "sc": 35, "gexp": 260, "grep": 80, "items": [{"item_id": "dungeon_key", "qty": 1}],
+			"grank": "B", "title": "", "unlock": "StarlightRuins", "tier": 3,
+		},
+		{
+			"id": "mq_12_viper_crypt_raid", "name": "Ch.12: Ekspedisi Kripta Viper (Dungeon II)", "cat": "main", "issuer": "government",
+			"npc": "npc_arcane_elder", "zone": "ViperCrypt", "lv": 56, "rlv": 56, "prereq": "q5_tier3", "rep": false,
+			"desc": "Masuki Dungeon Viper Crypt bersama segel sihir Arcane Elder dan tumbangkan Abyss Viper Sovereign.",
+			"obj": [{"type": "kill", "target_id": "snake_boss_abyss", "required": 1}],
+			"exp": 34000, "gold": 3600, "sc": 45, "gexp": 200, "grep": 150, "items": [{"item_id": "protection_scroll", "qty": 1}, {"item_id": "gem_sapphire", "qty": 1}],
+			"grank": "", "title": "", "unlock": "", "tier": 0,
+		},
+		{
+			"id": "mq_13_ruins_expedition", "name": "Ch.13: Ekspedisi Reruntuhan Bintang", "cat": "main", "issuer": "government",
+			"npc": "npc_governor", "zone": "StarlightRuins", "lv": 62, "rlv": 62, "prereq": "mq_12_viper_crypt_raid", "rep": false,
+			"desc": "Misi resmi Pemerintah: kalahkan 12 Starlight Bat & 1 Blood Bat Elite di StarlightRuins untuk gelar Royal Protector.",
+			"obj": [{"type": "kill", "target_id": "bat_star", "required": 12}, {"type": "kill", "target_id": "bat_blood", "required": 1}],
+			"exp": 44000, "gold": 4400, "sc": 50, "gexp": 220, "grep": 220, "items": [{"item_id": "potion_l", "qty": 4}],
+			"grank": "", "title": "Royal Protector", "unlock": "FrostpeakPass", "tier": 0,
+		},
+		{
+			"id": "mq_14_frostpeak_trial", "name": "Ch.14: Badai Es di Puncak Frostpeak", "cat": "main", "issuer": "guild",
+			"npc": "npc_hunter_master", "zone": "FrostpeakPass", "lv": 68, "rlv": 68, "prereq": "mq_13_ruins_expedition", "rep": false,
+			"desc": "Hawa dingin aneh menyelimuti FrostpeakPass. Kalahkan 10 Ruin Skeleton & 1 Frost Spider Elite.",
+			"obj": [{"type": "kill", "target_id": "skeleton_guard", "required": 10}, {"type": "kill", "target_id": "spider_frost", "required": 1}],
+			"exp": 56000, "gold": 5200, "sc": 40, "gexp": 280, "grep": 100, "items": [{"item_id": "starlight_stone", "qty": 5}, {"item_id": "gem_emerald", "qty": 1}],
+			"grank": "", "title": "", "unlock": "", "tier": 0,
+		},
+		{
+			"id": "mq_15_skeleton_citadel", "name": "Ch.15: Pecahkan Segel Kuil Malam", "cat": "main", "issuer": "story",
+			"npc": "npc_tower_wizard", "zone": "StarlightRuins", "lv": 74, "rlv": 74, "prereq": "mq_14_frostpeak_trial", "rep": false,
+			"desc": "Bantu Tower Wizard memecahkan segel kuno dengan mengalahkan 15 Ruin Skeleton & 1 Ancient Ruin Lord.",
+			"obj": [{"type": "kill", "target_id": "skeleton_guard", "required": 15}, {"type": "kill", "target_id": "skeleton_lord", "required": 1}],
+			"exp": 68000, "gold": 6000, "sc": 45, "gexp": 300, "grep": 120, "items": [{"item_id": "starlight_core", "qty": 1}, {"item_id": "potion_l", "qty": 4}],
+			"grank": "", "title": "", "unlock": "", "tier": 0,
+		},
+		{
+			"id": "q7_tier4", "name": "Ch.16: Ujian Kebangkitan Starlight (Tier 4)", "cat": "main", "issuer": "guild",
+			"npc": "npc_guild_master", "zone": "StarlightRuins", "lv": 80, "rlv": 80, "prereq": "mq_15_skeleton_citadel", "rep": false,
+			"desc": "Capai Lv. 80 lalu kalahkan 15 Ruin Skeleton & 1 Starlight Drake di StarlightRuins untuk naik ke Tier 4 Ascended Job!",
+			"obj": [{"type": "kill", "target_id": "skeleton_guard", "required": 15}, {"type": "kill", "target_id": "drake_boss", "required": 1}],
+			"exp": 82000, "gold": 7200, "sc": 60, "gexp": 450, "grep": 150, "items": [{"item_id": "starlight_core", "qty": 1}],
+			"grank": "A", "title": "", "unlock": "AstralSanctum", "tier": 4,
+		},
+		{
+			"id": "mq_17_astral_gateway", "name": "Ch.17: Gerbang Suci AstralSanctum", "cat": "main", "issuer": "government",
+			"npc": "npc_governor", "zone": "AstralSanctum", "lv": 85, "rlv": 85, "prereq": "q7_tier4", "rep": false,
+			"desc": "Masuki AstralSanctum dan bersihkan 12 Astral Wraith Bat serta 1 Imp Overlord Elite yang menjaga gerbang langit.",
+			"obj": [{"type": "kill", "target_id": "bat_astral", "required": 12}, {"type": "kill", "target_id": "imp_overlord", "required": 1}],
+			"exp": 98000, "gold": 8500, "sc": 65, "gexp": 380, "grep": 260, "items": [{"item_id": "starlight_core", "qty": 1}, {"item_id": "dungeon_key", "qty": 1}],
+			"grank": "", "title": "", "unlock": "", "tier": 0,
+		},
+		{
+			"id": "mq_18_citadel_vanguard", "name": "Ch.18: Penaklukan Benteng Langit (Dungeon III)", "cat": "main", "issuer": "guild",
+			"npc": "npc_arena_captain", "zone": "CelestialCitadel", "lv": 90, "rlv": 90, "prereq": "mq_17_astral_gateway", "rep": false,
+			"desc": "Serbu Dungeon Celestial Citadel! Kalahkan 2 Ancient Ruin Lord & 1 Puglin Berserker Elite.",
+			"obj": [{"type": "kill", "target_id": "skeleton_lord", "required": 2}, {"type": "kill", "target_id": "puglin_berserker", "required": 1}],
+			"exp": 120000, "gold": 10500, "sc": 75, "gexp": 500, "grep": 200, "items": [{"item_id": "starlight_core", "qty": 2}, {"item_id": "protection_scroll", "qty": 1}],
+			"grank": "", "title": "", "unlock": "", "tier": 0,
+		},
+		{
+			"id": "mq_19_ancient_guardians", "name": "Ch.19: Penjaga Terakhir Bintang", "cat": "main", "issuer": "story",
+			"npc": "npc_arcane_elder", "zone": "AstralSanctum", "lv": 95, "rlv": 95, "prereq": "mq_18_citadel_vanguard", "rep": false,
+			"desc": "Hancurkan barisan terakhir sebelum altar naga: kalahkan 10 Ancient Ruin Lord & 1 Starlight Drake.",
+			"obj": [{"type": "kill", "target_id": "skeleton_lord", "required": 10}, {"type": "kill", "target_id": "drake_boss", "required": 1}],
+			"exp": 150000, "gold": 13500, "sc": 90, "gexp": 600, "grep": 300, "items": [{"item_id": "gem_diamond", "qty": 1}],
+			"grank": "", "title": "", "unlock": "", "tier": 0,
+		},
+		{
+			"id": "mq_20_starlight_legend", "name": "Ch.20: Penguasa Langit Starlight (Final)", "cat": "main", "issuer": "guild_government",
+			"npc": "npc_governor", "zone": "AstralSanctum", "lv": 98, "rlv": 100, "prereq": "mq_19_ancient_guardians", "rep": false,
+			"desc": "Misi puncak gabungan Guild & Pemerintah: taklukkan Celestial Starlight Dragon (Lv. 100) untuk menjadi Legenda Starlight!",
+			"obj": [{"type": "kill", "target_id": "dragon_boss", "required": 1}],
+			"exp": 220000, "gold": 25000, "sc": 250, "gexp": 1000, "grep": 1000, "items": [{"item_id": "starlight_crown", "qty": 1}, {"item_id": "egg_pegasus", "qty": 1}],
+			"grank": "S", "title": "Legend of Starlight", "unlock": "", "tier": 0,
+		},
+
+		# =========================================================================
+		# B. SIDE QUESTS (18 Quests: Lv. 3 -> Lv. 96 — NPC Lore, Pet, Farm, Forge, Elites!)
+		# =========================================================================
+		{
+			"id": "sq_01_apple_harvest", "name": "[Side] Panen Apel Pertama", "cat": "side", "issuer": "story",
+			"npc": "npc_village_elder", "zone": "SunnyHarbor", "lv": 3, "rlv": 3, "prereq": "", "rep": false,
+			"desc": "Tetua Desa membutuhkan 3 Starlight Apple segar dari hutan untuk menyambut pendatang baru.",
+			"obj": [{"type": "deliver", "target_id": "food_apple", "required": 3}],
+			"exp": 220, "gold": 180, "sc": 5, "gexp": 15, "grep": 25, "items": [{"item_id": "food_carrot", "qty": 3}],
+			"grank": "", "title": "", "unlock": "", "tier": 0,
+		},
+		{
+			"id": "sq_02_first_pet_bond", "name": "[Side] Ikatan Pertama dengan Pet", "cat": "side", "issuer": "story",
+			"npc": "npc_potion_merchant", "zone": "StarlightForest", "lv": 7, "rlv": 7, "prereq": "mq_01_arrival_forest", "rep": false,
+			"desc": "Ajak Pet barumu berburu 5 Blue Slime & siapkan 2 Starlight Apple sebagai camilan favoritnya.",
+			"obj": [{"type": "kill", "target_id": "slime_blue", "required": 5}, {"type": "deliver", "target_id": "food_apple", "required": 2}],
+			"exp": 520, "gold": 300, "sc": 10, "gexp": 25, "grep": 15, "items": [{"item_id": "food_apple", "qty": 5}, {"item_id": "food_berries", "qty": 3}],
+			"grank": "", "title": "", "unlock": "", "tier": 0,
+		},
+		{
+			"id": "sq_03_training_arena", "name": "[Side] Uji Kombo di Arena Latihan", "cat": "side", "issuer": "guild",
+			"npc": "npc_arena_captain", "zone": "StarlightForest", "lv": 10, "rlv": 10, "prereq": "", "rep": false,
+			"desc": "Kapten Arena ingin menguji teknik bertarungmu. Kalahkan 6 Forest Frog lalu lapor kembali ke Arena SunnyHarbor.",
+			"obj": [{"type": "kill", "target_id": "frog_forest", "required": 6}, {"type": "talk", "target_id": "npc_arena_captain", "required": 1}],
+			"exp": 1100, "gold": 420, "sc": 10, "gexp": 60, "grep": 0, "items": [{"item_id": "starlight_stone", "qty": 1}],
+			"grank": "", "title": "", "unlock": "", "tier": 0,
+		},
+		{
+			"id": "sq_04_dwarf_ore_hunt", "name": "[Side] Rahasia Batu Bintang Dwarf", "cat": "side", "issuer": "story",
+			"npc": "npc_dwarf_smith", "zone": "SunnyMeadow", "lv": 15, "rlv": 15, "prereq": "", "rep": false,
+			"desc": "Pandai Besi Dwarf sedang meneliti batu socket. Kalahkan 8 Field Rat & kirim 2 Monster Essence.",
+			"obj": [{"type": "kill", "target_id": "rat_field", "required": 8}, {"type": "deliver", "target_id": "monster_essence", "required": 2}],
+			"exp": 2200, "gold": 680, "sc": 10, "gexp": 40, "grep": 20, "items": [{"item_id": "starlight_stone", "qty": 3}, {"item_id": "gem_topaz", "qty": 1}],
+			"grank": "", "title": "", "unlock": "", "tier": 0,
+		},
+		{
+			"id": "sq_05_shadow_rat_bounty", "name": "[Side] Buronan Tikus Bayangan", "cat": "side", "issuer": "guild",
+			"npc": "npc_guild_receptionist", "zone": "SunnyMeadow", "lv": 19, "rlv": 19, "prereq": "", "rep": false,
+			"desc": "Papan Buronan Guild: tumbangkan 1 Shadow Rat Elite yang mencuri karung gandum di SunnyMeadow!",
+			"obj": [{"type": "kill", "target_id": "rat_shadow", "required": 1}],
+			"exp": 3600, "gold": 950, "sc": 15, "gexp": 110, "grep": 20, "items": [{"item_id": "starlight_stone", "qty": 2}],
+			"grank": "", "title": "", "unlock": "", "tier": 0,
+		},
+		{
+			"id": "sq_06_mount_license", "name": "[Side] Izin Tunggangan Langit (Mount)", "cat": "side", "issuer": "government",
+			"npc": "npc_governor", "zone": "SunnyHarbor", "lv": 25, "rlv": 25, "prereq": "mq_02_citizen_register", "rep": false,
+			"desc": "Evolusikan Pet-mu ke Stage 2 (Lv. 25) agar bisa ditunggangi, lalu lapor ke Governor untuk izin tunggangan kota!",
+			"obj": [{"type": "pet_evolve", "target_id": "stage_2", "required": 1}, {"type": "talk", "target_id": "npc_governor", "required": 1}],
+			"exp": 6000, "gold": 1200, "sc": 25, "gexp": 40, "grep": 100, "items": [{"item_id": "food_pumpkin", "qty": 5}],
+			"grank": "", "title": "", "unlock": "", "tier": 0,
+		},
+		{
+			"id": "sq_07_suncoast_oasis", "name": "[Side] Ekspedisi Oasis Pantai Tropis", "cat": "side", "issuer": "story",
+			"npc": "npc_relic_trader", "zone": "SuncoastOasis", "lv": 28, "rlv": 28, "prereq": "", "rep": false,
+			"desc": "Pedagang Relik kehilangan muatan di SuncoastOasis. Kalahkan 8 Oasis Puglin untuk mengamankan jalur pantai.",
+			"obj": [{"type": "kill", "target_id": "puglin_oasis", "required": 8}],
+			"exp": 8200, "gold": 1500, "sc": 15, "gexp": 90, "grep": 30, "items": [{"item_id": "starlight_stone", "qty": 2}, {"item_id": "gem_emerald", "qty": 1}],
+			"grank": "", "title": "", "unlock": "", "tier": 0,
+		},
+		{
+			"id": "sq_08_moon_wing_legend", "name": "[Side] Bisikan Telur Sayap Bulan", "cat": "side", "issuer": "story",
+			"npc": "npc_arcane_elder", "zone": "ShroomForest", "lv": 34, "rlv": 34, "prereq": "", "rep": false,
+			"desc": "Kalahkan 10 Shroom Spider di Hutan Jamur untuk membantu Arcane Elder menyelamatkan 1 telur Moon Wing langka.",
+			"obj": [{"type": "kill", "target_id": "spider_shroom", "required": 10}],
+			"exp": 12500, "gold": 1800, "sc": 20, "gexp": 110, "grep": 40, "items": [{"item_id": "egg_bat", "qty": 1}],
+			"grank": "", "title": "", "unlock": "", "tier": 0,
+		},
+		{
+			"id": "sq_09_smith_plus5", "name": "[Side] Cahaya Ungu Tempa +5", "cat": "side", "issuer": "story",
+			"npc": "npc_blacksmith", "zone": "SunnyHarbor", "lv": 40, "rlv": 40, "prereq": "mq_05_blacksmith_call", "rep": false,
+			"desc": "Buktikan keahlian tempamu! Tempa senjata hingga +4/+5 dan serahkan 3 Monster Essence kepada Blacksmith.",
+			"obj": [{"type": "enhance", "target_id": "weapon_plus_5", "required": 1}, {"type": "deliver", "target_id": "monster_essence", "required": 3}],
+			"exp": 17500, "gold": 2500, "sc": 25, "gexp": 100, "grep": 40, "items": [{"item_id": "starlight_stone", "qty": 4}, {"item_id": "protection_scroll", "qty": 1}],
+			"grank": "", "title": "", "unlock": "", "tier": 0,
+		},
+		{
+			"id": "sq_10_crimson_wasp_hive", "name": "[Side] Sarang Tawon Merah Elite", "cat": "side", "issuer": "guild",
+			"npc": "npc_hunter_master", "zone": "ShroomForest", "lv": 46, "rlv": 46, "prereq": "", "rep": false,
+			"desc": "Buru 1 Crimson Wasp Elite dan 8 Giant Wasp di jantung Hutan Jamur untuk mendapatkan kunci Dungeon.",
+			"obj": [{"type": "kill", "target_id": "wasp_crimson", "required": 1}, {"type": "kill", "target_id": "wasp_giant", "required": 8}],
+			"exp": 24000, "gold": 3100, "sc": 25, "gexp": 180, "grep": 40, "items": [{"item_id": "dungeon_key", "qty": 1}],
+			"grank": "", "title": "", "unlock": "", "tier": 0,
+		},
+		{
+			"id": "sq_11_relic_trade_route", "name": "[Side] Relik Kuno Reruntuhan", "cat": "side", "issuer": "story",
+			"npc": "npc_relic_trader", "zone": "StarlightRuins", "lv": 54, "rlv": 54, "prereq": "", "rep": false,
+			"desc": "Kalahkan 10 Starlight Bat di Reruntuhan dan kirim 3 Monster Essence kepada Relic Trader.",
+			"obj": [{"type": "kill", "target_id": "bat_star", "required": 10}, {"type": "deliver", "target_id": "monster_essence", "required": 3}],
+			"exp": 33000, "gold": 3800, "sc": 30, "gexp": 150, "grep": 60, "items": [{"item_id": "gem_sapphire", "qty": 1}],
+			"grank": "", "title": "", "unlock": "", "tier": 0,
+		},
+		{
+			"id": "sq_12_pegasus_feathers", "name": "[Side] Legenda Kuda Terbang Bintang", "cat": "side", "issuer": "story",
+			"npc": "npc_village_elder", "zone": "StarlightRuins", "lv": 60, "rlv": 60, "prereq": "", "rep": false,
+			"desc": "Kalahkan 1 Blood Bat Elite untuk merebut bulu bintang suci dan menerima hadiah 1 Starlight Pegasus Egg!",
+			"obj": [{"type": "kill", "target_id": "bat_blood", "required": 1}, {"type": "talk", "target_id": "npc_village_elder", "required": 1}],
+			"exp": 45000, "gold": 5000, "sc": 35, "gexp": 180, "grep": 120, "items": [{"item_id": "egg_pegasus", "qty": 1}],
+			"grank": "", "title": "", "unlock": "", "tier": 0,
+		},
+		{
+			"id": "sq_13_frost_crystal_hunt", "name": "[Side] Kristal Beku Puncak Frostpeak", "cat": "side", "issuer": "guild",
+			"npc": "npc_dwarf_smith", "zone": "FrostpeakPass", "lv": 66, "rlv": 66, "prereq": "", "rep": false,
+			"desc": "Dwarf Smith butuh kristal es murni dari 1 Frost Spider Elite di FrostpeakPass.",
+			"obj": [{"type": "kill", "target_id": "spider_frost", "required": 1}],
+			"exp": 54000, "gold": 5500, "sc": 30, "gexp": 220, "grep": 60, "items": [{"item_id": "starlight_stone", "qty": 5}, {"item_id": "protection_scroll", "qty": 1}],
+			"grank": "", "title": "", "unlock": "", "tier": 0,
+		},
+		{
+			"id": "sq_14_tower_challenge", "name": "[Side] Undangan Menara Starlight", "cat": "side", "issuer": "story",
+			"npc": "npc_tower_wizard", "zone": "StarlightRuins", "lv": 72, "rlv": 72, "prereq": "", "rep": false,
+			"desc": "Penyihir Menara menguji kesiapanmu menuju Endless Tower: kalahkan 12 Ruin Skeleton dan lapor kembali.",
+			"obj": [{"type": "kill", "target_id": "skeleton_guard", "required": 12}, {"type": "talk", "target_id": "npc_tower_wizard", "required": 1}],
+			"exp": 66000, "gold": 6500, "sc": 45, "gexp": 260, "grep": 80, "items": [{"item_id": "starlight_core", "qty": 1}],
+			"grank": "", "title": "", "unlock": "", "tier": 0,
+		},
+		{
+			"id": "sq_15_berserker_duel", "name": "[Side] Duel Puglin Berserker", "cat": "side", "issuer": "guild",
+			"npc": "npc_arena_captain", "zone": "CelestialCitadel", "lv": 78, "rlv": 78, "prereq": "", "rep": false,
+			"desc": "Buktikan ketangguhanmu kepada Kapten Arena dengan menaklukkan 1 Puglin Berserker Elite!",
+			"obj": [{"type": "kill", "target_id": "puglin_berserker", "required": 1}],
+			"exp": 78000, "gold": 7500, "sc": 40, "gexp": 320, "grep": 60, "items": [{"item_id": "gem_ruby", "qty": 1}, {"item_id": "protection_scroll", "qty": 1}],
+			"grank": "", "title": "", "unlock": "", "tier": 0,
+		},
+		{
+			"id": "sq_16_master_forger", "name": "[Side] Menuju Cahaya Kosmik +7", "cat": "side", "issuer": "story",
+			"npc": "npc_blacksmith", "zone": "SunnyHarbor", "lv": 84, "rlv": 84, "prereq": "sq_09_smith_plus5", "rep": false,
+			"desc": "Serahkan 5 Monster Essence & 2 Starlight Core untuk menempa mahakarya +7 bersama Blacksmith!",
+			"obj": [{"type": "deliver", "target_id": "monster_essence", "required": 5}, {"type": "deliver", "target_id": "starlight_core", "required": 2}],
+			"exp": 94000, "gold": 9000, "sc": 55, "gexp": 280, "grep": 100, "items": [{"item_id": "protection_scroll", "qty": 2}, {"item_id": "gem_diamond", "qty": 1}],
+			"grank": "", "title": "", "unlock": "", "tier": 0,
+		},
+		{
+			"id": "sq_17_luna_drake_egg", "name": "[Side] Warisan Telur Naga Bintang", "cat": "side", "issuer": "story",
+			"npc": "npc_arcane_elder", "zone": "AstralSanctum", "lv": 90, "rlv": 90, "prereq": "", "rep": false,
+			"desc": "Kalahkan 1 Starlight Drake & 1 Imp Overlord Elite untuk membuktikan kelayakan merawat Luna Drake Egg!",
+			"obj": [{"type": "kill", "target_id": "drake_boss", "required": 1}, {"type": "kill", "target_id": "imp_overlord", "required": 1}],
+			"exp": 125000, "gold": 11000, "sc": 60, "gexp": 400, "grep": 180, "items": [{"item_id": "egg_dragon", "qty": 1}],
+			"grank": "", "title": "", "unlock": "", "tier": 0,
+		},
+		{
+			"id": "sq_18_celestial_hunter", "name": "[Side] Pemburu Elite Starlight (Endgame)", "cat": "side", "issuer": "guild",
+			"npc": "npc_guild_master", "zone": "AstralSanctum", "lv": 96, "rlv": 96, "prereq": "", "rep": false,
+			"desc": "Kontrak kehormatan tertinggi Guild Master: kalahkan 1 Ancient Ruin Lord & 1 Abyss Viper Sovereign.",
+			"obj": [{"type": "kill", "target_id": "skeleton_lord", "required": 1}, {"type": "kill", "target_id": "snake_boss_abyss", "required": 1}],
+			"exp": 160000, "gold": 18000, "sc": 120, "gexp": 750, "grep": 250, "items": [{"item_id": "starlight_core", "qty": 3}, {"item_id": "gem_diamond", "qty": 1}],
+			"grank": "", "title": "", "unlock": "", "tier": 0,
+		},
+
+		# =========================================================================
+		# C. DAILY / REPEATABLE QUESTS (12 Quests: Lv. 2 -> Lv. 92+ Guild & Gov!)
+		# =========================================================================
+		{
+			"id": "dq_01_guild_slime", "name": "[Harian Guild] Pembersihan Slime", "cat": "daily", "issuer": "guild",
+			"npc": "npc_guild_receptionist", "zone": "StarlightForest", "lv": 2, "rlv": 2, "prereq": "", "rep": true,
+			"desc": "Kontrak harian Balai Guild: kalahkan 5 Blue Slime di Hutan Starlight untuk EXP & Gold rutin.",
+			"obj": [{"type": "kill", "target_id": "slime_blue", "required": 5}],
+			"exp": 280, "gold": 150, "sc": 5, "gexp": 30, "grep": 0, "items": [],
+			"grank": "", "title": "", "unlock": "", "tier": 0,
+		},
+		{
+			"id": "dq_02_gov_apples", "name": "[Harian Pemerintah] Pasokan Apel Kota", "cat": "daily", "issuer": "government",
+			"npc": "npc_governor", "zone": "SunnyHarbor", "lv": 5, "rlv": 5, "prereq": "", "rep": true,
 			"desc": "Misi harian Pemerintah: kirim 3 Starlight Apple ke Balai Kota SunnyHarbor.",
 			"obj": [{"type": "deliver", "target_id": "food_apple", "required": 3}],
-			"exp": 300, "gold": 180, "sc": 10, "items": [],
+			"exp": 340, "gold": 200, "sc": 10, "gexp": 0, "grep": 35, "items": [],
+			"grank": "", "title": "", "unlock": "", "tier": 0,
+		},
+		{
+			"id": "dq_03_guild_meadow", "name": "[Harian Guild] Patroli Padang Rumput", "cat": "daily", "issuer": "guild",
+			"npc": "npc_guild_receptionist", "zone": "SunnyMeadow", "lv": 12, "rlv": 15, "prereq": "", "rep": true,
+			"desc": "Kontrak harian Lv. 12+: kalahkan 8 Meadow Frog & 5 Field Rat di SunnyMeadow.",
+			"obj": [{"type": "kill", "target_id": "frog_meadow", "required": 8}, {"type": "kill", "target_id": "rat_field", "required": 5}],
+			"exp": 1400, "gold": 450, "sc": 10, "gexp": 60, "grep": 0, "items": [{"item_id": "starlight_stone", "qty": 1}],
+			"grank": "", "title": "", "unlock": "", "tier": 0,
+		},
+		{
+			"id": "dq_04_gov_carrots", "name": "[Harian Pemerintah] Logistik Wortel Kota", "cat": "daily", "issuer": "government",
+			"npc": "npc_governor", "zone": "SunnyHarbor", "lv": 15, "rlv": 15, "prereq": "", "rep": true,
+			"desc": "Misi harian logistik pangan Pemerintah: kirim 4 Crunchy Carrot ke Balai Kota.",
+			"obj": [{"type": "deliver", "target_id": "food_carrot", "required": 4}],
+			"exp": 1600, "gold": 520, "sc": 15, "gexp": 0, "grep": 55, "items": [{"item_id": "potion_s", "qty": 2}],
+			"grank": "", "title": "", "unlock": "", "tier": 0,
+		},
+		{
+			"id": "dq_05_guild_shroom", "name": "[Harian Guild] Perburuan Hutan Jamur", "cat": "daily", "issuer": "guild",
+			"npc": "npc_guild_receptionist", "zone": "ShroomForest", "lv": 28, "rlv": 32, "prereq": "", "rep": true,
+			"desc": "Kontrak harian Lv. 28+: kalahkan 10 Forest Snake & 6 Shroom Spider di ShroomForest.",
+			"obj": [{"type": "kill", "target_id": "snake_green", "required": 10}, {"type": "kill", "target_id": "spider_shroom", "required": 6}],
+			"exp": 6200, "gold": 1100, "sc": 15, "gexp": 110, "grep": 0, "items": [{"item_id": "starlight_stone", "qty": 2}],
+			"grank": "", "title": "", "unlock": "", "tier": 0,
+		},
+		{
+			"id": "dq_06_gov_essence", "name": "[Harian Pemerintah] Riset Monster Essence", "cat": "daily", "issuer": "government",
+			"npc": "npc_governor", "zone": "SunnyHarbor", "lv": 35, "rlv": 38, "prereq": "", "rep": true,
+			"desc": "Kirim 3 Monster Essence kepada tim riset Pemerintah SunnyHarbor.",
+			"obj": [{"type": "deliver", "target_id": "monster_essence", "required": 3}],
+			"exp": 8500, "gold": 1400, "sc": 20, "gexp": 0, "grep": 90, "items": [{"item_id": "potion_m", "qty": 2}],
+			"grank": "", "title": "", "unlock": "", "tier": 0,
+		},
+		{
+			"id": "dq_07_guild_wasp_imp", "name": "[Harian Guild] Sapu Bersih Tawon & Imp", "cat": "daily", "issuer": "guild",
+			"npc": "npc_guild_receptionist", "zone": "AmberGrove", "lv": 45, "rlv": 46, "prereq": "", "rep": true,
+			"desc": "Kontrak harian Lv. 45+: kalahkan 10 Giant Wasp & 6 Amber Fire Imp.",
+			"obj": [{"type": "kill", "target_id": "wasp_giant", "required": 10}, {"type": "kill", "target_id": "imp_amber", "required": 6}],
+			"exp": 15000, "gold": 2100, "sc": 20, "gexp": 160, "grep": 0, "items": [{"item_id": "starlight_stone", "qty": 2}],
+			"grank": "", "title": "", "unlock": "", "tier": 0,
+		},
+		{
+			"id": "dq_08_guild_ruins", "name": "[Harian Guild] Patroli Reruntuhan Malam", "cat": "daily", "issuer": "guild",
+			"npc": "npc_guild_receptionist", "zone": "StarlightRuins", "lv": 58, "rlv": 62, "prereq": "", "rep": true,
+			"desc": "Kontrak harian Lv. 58+: kalahkan 10 Starlight Bat & 8 Ruin Skeleton di StarlightRuins.",
+			"obj": [{"type": "kill", "target_id": "bat_star", "required": 10}, {"type": "kill", "target_id": "skeleton_guard", "required": 8}],
+			"exp": 28000, "gold": 3200, "sc": 25, "gexp": 220, "grep": 0, "items": [{"item_id": "starlight_stone", "qty": 3}],
+			"grank": "", "title": "", "unlock": "", "tier": 0,
+		},
+		{
+			"id": "dq_09_gov_pumpkins", "name": "[Harian Pemerintah] Festival Labu Emas", "cat": "daily", "issuer": "government",
+			"npc": "npc_governor", "zone": "SunnyHarbor", "lv": 60, "rlv": 60, "prereq": "", "rep": true,
+			"desc": "Misi harian Pemerintah: kirim 4 Golden Pumpkin untuk jamuan kota & hadiah Dungeon Key!",
+			"obj": [{"type": "deliver", "target_id": "food_pumpkin", "required": 4}],
+			"exp": 30000, "gold": 3500, "sc": 30, "gexp": 0, "grep": 140, "items": [{"item_id": "dungeon_key", "qty": 1}],
+			"grank": "", "title": "", "unlock": "", "tier": 0,
+		},
+		{
+			"id": "dq_10_guild_elite_bounty", "name": "[Harian Bounty] Perburuan Monster Elite", "cat": "daily", "issuer": "guild",
+			"npc": "npc_hunter_master", "zone": "StarlightRuins", "lv": 70, "rlv": 72, "prereq": "", "rep": true,
+			"desc": "Bounty harian Hunter Master: tumbangkan 1 Blood Bat Elite & 1 Frost Spider Elite untuk Protection Scroll!",
+			"obj": [{"type": "kill", "target_id": "bat_blood", "required": 1}, {"type": "kill", "target_id": "spider_frost", "required": 1}],
+			"exp": 48000, "gold": 5000, "sc": 35, "gexp": 320, "grep": 50, "items": [{"item_id": "protection_scroll", "qty": 1}],
+			"grank": "", "title": "", "unlock": "", "tier": 0,
+		},
+		{
+			"id": "dq_11_guild_astral", "name": "[Harian Guild] Penjaga Sanctum Astral", "cat": "daily", "issuer": "guild",
+			"npc": "npc_guild_receptionist", "zone": "AstralSanctum", "lv": 85, "rlv": 88, "prereq": "", "rep": true,
+			"desc": "Kontrak harian Endgame (Lv. 85+): kalahkan 10 Astral Wraith Bat & 6 Ancient Ruin Lord.",
+			"obj": [{"type": "kill", "target_id": "bat_astral", "required": 10}, {"type": "kill", "target_id": "skeleton_lord", "required": 6}],
+			"exp": 75000, "gold": 7500, "sc": 45, "gexp": 420, "grep": 0, "items": [{"item_id": "starlight_core", "qty": 1}],
+			"grank": "", "title": "", "unlock": "", "tier": 0,
+		},
+		{
+			"id": "dq_12_gov_dragon_raid", "name": "[Harian Puncak] Tantangan Naga Langit", "cat": "daily", "issuer": "guild_government",
+			"npc": "npc_governor", "zone": "AstralSanctum", "lv": 92, "rlv": 96, "prereq": "", "rep": true,
+			"desc": "Misi harian gabungan Lv. 92+: kalahkan 1 Starlight Drake & kirim 5 Monster Essence untuk 2 Starlight Core!",
+			"obj": [{"type": "kill", "target_id": "drake_boss", "required": 1}, {"type": "deliver", "target_id": "monster_essence", "required": 5}],
+			"exp": 110000, "gold": 11000, "sc": 65, "gexp": 550, "grep": 300, "items": [{"item_id": "starlight_core", "qty": 2}, {"item_id": "potion_l", "qty": 2}],
 			"grank": "", "title": "", "unlock": "", "tier": 0,
 		},
 	]
@@ -639,10 +996,13 @@ func _gen_quests() -> int:
 		var qd: QuestData = QuestData.new()
 		qd.id = s["id"]
 		qd.display_name = s["name"]
+		qd.quest_category = s["cat"]
 		qd.issuer_type = s["issuer"]
 		qd.issuer_npc_id = s["npc"]
 		qd.zone_id = s["zone"]
 		qd.required_level = s["lv"]
+		qd.recommended_level = s["rlv"]
+		qd.prerequisite_quest_id = s["prereq"]
 		qd.is_repeatable = s["rep"]
 		qd.description = s["desc"]
 		var objs: Array[Dictionary] = []
@@ -652,6 +1012,8 @@ func _gen_quests() -> int:
 		qd.reward_exp = s["exp"]
 		qd.reward_gold = s["gold"]
 		qd.reward_starlight_coins = s["sc"]
+		qd.guild_exp_reward = s["gexp"]
+		qd.gov_rep_reward = s["grep"]
 		var ritems: Array[Dictionary] = []
 		for ri: Dictionary in s["items"]:
 			ritems.append(ri)

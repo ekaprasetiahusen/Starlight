@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/QuestData.gd" id="1_jddsh"]
+
+[resource]
+script = ExtResource("1_jddsh")
+id = "sq_15_berserker_duel"
+display_name = "[Side] Duel Puglin Berserker"
+quest_category = "side"
+issuer_type = "guild"
+issuer_npc_id = "npc_arena_captain"
+zone_id = "CelestialCitadel"
+required_level = 78
+recommended_level = 78
+description = "Buktikan ketangguhanmu kepada Kapten Arena dengan menaklukkan 1 Puglin Berserker Elite!"
+objectives = Array[Dictionary]([{
+"required": 1,
+"target_id": "puglin_berserker",
+"type": "kill"
+}])
+reward_exp = 78000
+reward_gold = 7500
+reward_starlight_coins = 40
+guild_exp_reward = 320
+gov_rep_reward = 60
+reward_items = Array[Dictionary]([{
+"item_id": "gem_ruby",
+"qty": 1
+}, {
+"item_id": "protection_scroll",
+"qty": 1
+}])

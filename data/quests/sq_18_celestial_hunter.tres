@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/QuestData.gd" id="1_6utet"]
+
+[resource]
+script = ExtResource("1_6utet")
+id = "sq_18_celestial_hunter"
+display_name = "[Side] Pemburu Elite Starlight (Endgame)"
+quest_category = "side"
+issuer_type = "guild"
+issuer_npc_id = "npc_guild_master"
+zone_id = "AstralSanctum"
+required_level = 96
+recommended_level = 96
+description = "Kontrak kehormatan tertinggi Guild Master: kalahkan 1 Ancient Ruin Lord & 1 Abyss Viper Sovereign."
+objectives = Array[Dictionary]([{
+"required": 1,
+"target_id": "skeleton_lord",
+"type": "kill"
+}, {
+"required": 1,
+"target_id": "snake_boss_abyss",
+"type": "kill"
+}])
+reward_exp = 160000
+reward_gold = 18000
+reward_starlight_coins = 120
+guild_exp_reward = 750
+gov_rep_reward = 250
+reward_items = Array[Dictionary]([{
+"item_id": "starlight_core",
+"qty": 3
+}, {
+"item_id": "gem_diamond",
+"qty": 1
+}])

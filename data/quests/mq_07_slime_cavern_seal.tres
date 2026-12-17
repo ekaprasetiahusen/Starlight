@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="QuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/QuestData.gd" id="1_bqto5"]
+
+[resource]
+script = ExtResource("1_bqto5")
+id = "mq_07_slime_cavern_seal"
+display_name = "Ch.7: Misteri Gua Slime (Dungeon I)"
+issuer_type = "government"
+issuer_npc_id = "npc_town_guard"
+zone_id = "SlimeCavern"
+required_level = 25
+recommended_level = 25
+prerequisite_quest_id = "q3_tier2"
+description = "Masuki Dungeon Slime Cavern dan hentikan penyebaran 2 Crimson Slime Elite yang mengancam mata air kota."
+objectives = Array[Dictionary]([{
+"required": 2,
+"target_id": "slime_crimson",
+"type": "kill"
+}])
+reward_exp = 6500
+reward_gold = 1200
+reward_starlight_coins = 25
+guild_exp_reward = 100
+gov_rep_reward = 80
+reward_items = Array[Dictionary]([{
+"item_id": "starlight_stone",
+"qty": 3
+}])
+unlocks_zone_id = "SuncoastOasis"

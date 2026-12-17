@@ -310,17 +310,38 @@ Setiap upgrade level skill (`Lv. 1` → `Lv. 10`) menaikkan `Multiplier` sebesar
 | **Balai Guild (*Adventurer's Guild*)** | Gedung Guild (`Barracks/Hall`) — **Guild Receptionist** & **Job Master** | Kontrak berburu monster (*repeatable* & utama), perburuan Mini-Boss/Boss, serta **Ujian Naik Tier Job** | **Guild Rank** (`E → D → C → B → A → S`), EXP besar, Gold, & diskon Pet/Potion |
 | **Kantor Pemerintah (*Starlight Government*)** | Balai Kota (`TownCenter`) — **Governor / Pejabat Kota** | Registrasi pendatang baru, patroli keamanan jalur antar-zona, pasokan warga, & misi resmi pembersihan reruntuhan | **Gelar Resmi** (*Newcomer → Citizen → Guardian → Royal Protector → Legend of Starlight*), **Starlight Coins** (untuk Store), & **Izin Akses Zona** |
 
-### 7.2 Daftar Quest Utama & Lembaga
-1. **Q1 [Story — Hutan Starlight] — Pendatang Baru di Dunia Starlight (Lv. 1):** Bicara dengan *Pemandu Hutan* di `StarlightForest`, kalahkan `3 Blue Slime`, lalu ikuti jalan menuju gerbang **Kota `SunnyHarbor`** → Hadiah: `180 EXP`, `150 Gold`, `1 Slime Egg` gratis!
-2. **Q2 [Government — Balai Kota] — Registrasi Warga Baru (Lv. 5):** Lapor ke **Pejabat Pemerintah** di Kantor Pemerintah `SunnyHarbor` untuk mendaftar sebagai pendatang baru & kunjungi **Balai Guild** → Hadiah: Gelar *Citizen*, `200 Gold`, `20 Starlight Coins`, & `3 HP Potion S`.
-3. **Q3 [Guild — Ujian Tier 2] — Kontrak Padang Rumput & Ujian Tier 2 (Lv. 20):** Ambil dari *Guild/Job Master*: capai Lv. 20, kalahkan `5 Field Rat` & `1 King Slime` di `SunnyMeadow` → Naik ke **Tier 2 Job** + **Guild Rank D**.
-4. **Q4 [Government — Balai Kota] — Pengamanan Jalur Hutan Jamur (Lv. 35):** Misi resmi Pemerintah: kalahkan `8 Shroom Spider` di `ShroomForest` → Hadiah: `1.500 Gold`, `12.000 EXP`, `35 Starlight Coins`, Gelar *City Guardian*.
-5. **Q5 [Guild — Ujian Tier 3] — Perburuan Alpha Viper & Ujian Tier 3 (Lv. 50):** Capai Lv. 50, kalahkan `10 Giant Wasp` & `1 Alpha Viper` di `ShroomForest` → Naik ke **Tier 3 Master Job** + **Guild Rank B**.
-6. **Q6 [Government — Balai Kota] — Ekspedisi Reruntuhan Bintang (Lv. 65):** Misi resmi Pemerintah: kalahkan `10 Starlight Bat` di `StarlightRuins` → Hadiah: `4.000 Gold`, `40.000 EXP`, `50 Starlight Coins`, izin masuk ke `AstralSanctum` (*Royal Protector*).
-7. **Q7 [Guild — Ujian Tier 4] — Ujian Kebangkitan Starlight (Lv. 80):** Capai Lv. 80, kalahkan `15 Ruin Skeleton` & `1 Starlight Drake` di `StarlightRuins` → Naik ke **Tier 4 Ascended Job** + buka *Ultimate Skill `[R]`* + **Guild Rank A**.
-8. **Q8 [Guild + Government — Misi Puncak] — Penguasa Langit Starlight (Lv. 95–100):** Misi gabungan Pemerintah & Guild: kalahkan **Celestial Starlight Dragon (Lv. 100)** di `AstralSanctum` → Hadiah: **Guild Rank S**, Gelar *Legend of Starlight*, `15.000 Gold`, & `200 Starlight Coins`.
+### 7.2 Struktur 50 Quest Lengkap Lv. 1 → Lv. 100 (`20 Main` + `18 Side` + `12 Daily`)
+Seluruh 50 quest sudah terdaftar di `res://data/quests/*.tres` menggunakan [QuestData.gd](file:///C:/Users/ADMIN/Documents/Create%20Game/Ide%20Game/Starlight%20Tales/scripts/resources/QuestData.gd) dengan 3 kategori tab (`quest_category`: `main` | `side` | `daily`), rantai prasyarat (`prerequisite_quest_id`), Guild EXP, & Government Reputation:
 
-*Selain 8 quest utama di atas, **Papan Quest Guild** & **Loket Pemerintah** masing-masing menyediakan **Quest Harian / Repeatable** (berburu monster zona aktif atau kirim buah/drop) agar grinding Lv. 1–100 terasa variatif dan selalu memberi bonus EXP, Gold, dan Starlight Coins.*
+#### A. Main Quest — 20 Chapter Utama (`Lv. 1 → Lv. 100`, berantai `Ch.1` → `Ch.20`)
+| Ch | ID Quest | Lv | Lembaga & NPC | Zona & Objektif Utama | Hadiah Kunci & Unlock |
+| :-: | :--- | :-: | :--- | :--- | :--- |
+| 1 | `mq_01_arrival_forest` | 1 | Story (`npc_forest_guide`) | 3 Blue Slime + kunjungi `SunnyHarbor` | **1 Starlight Bird Egg**, buka `SunnyHarbor` |
+| 2 | `mq_02_citizen_register` | 4 | Gov (`npc_governor`) | Lapor Governor + Balai Guild | **Gelar *Citizen***, Guild Rank `E`, buka `SunnyMeadow` |
+| 3 | `mq_03_forest_threat` | 8 | Guild (`npc_guild_receptionist`) | 6 Forest Frog + 1 Crimson Slime Elite | 2 Starlight Stone, 750 EXP |
+| 4 | `mq_04_meadow_patrol` | 12 | Gov (`npc_governor`) | 8 Meadow Frog + 4 Field Rat | 15 SC, 4 HP Potion S |
+| 5 | `mq_05_blacksmith_call` | 16 | Story (`npc_blacksmith`) | 3 Monster Essence + Tempa senjata `+2` | 3 Starlight Stone, 1 Ruby Gem |
+| 6 | `q3_tier2` | 20 | Guild (`npc_guild_master`) | 8 Field Rat + 1 **King Slime** | **Ujian Job Tier 2**, Guild Rank `D`, Dungeon Key, buka `ShroomForest` |
+| 7 | `mq_07_slime_cavern_seal` | 25 | Gov (`npc_town_guard`) | 2 Crimson Slime Elite (`SlimeCavern` Dungeon I) | 25 SC, 3 Starlight Stone, buka `SuncoastOasis` |
+| 8 | `mq_08_shroom_outpost` | 30 | Story (`npc_hunter_master`) | 10 Forest Snake + lapor Hunter Master | 9.500 EXP, 4 HP Potion M |
+| 9 | `mq_09_shroom_patrol` | 36 | Gov (`npc_governor`) | 10 Shroom Spider + 1 Venom Frog Elite | **Gelar *City Guardian***, Guild Rank `C`, buka `AmberGrove` |
+| 10 | `mq_10_amber_flames` | 43 | Guild (`npc_arena_captain`) | 10 Amber Fire Imp + 1 Flame Viper Elite (`AmberGrove`) | 4 Starlight Stone, **1 Protection Scroll** |
+| 11 | `q5_tier3` | 50 | Guild (`npc_guild_master`) | 12 Giant Wasp + 1 **Alpha Viper** | **Ujian Job Tier 3**, Guild Rank `B`, Dungeon Key, buka `StarlightRuins` |
+| 12 | `mq_12_viper_crypt_raid` | 56 | Gov (`npc_arcane_elder`) | 1 **Abyss Viper Sovereign** (`ViperCrypt` Dungeon II) | 45 SC, Protection Scroll, Sapphire Gem |
+| 13 | `mq_13_ruins_expedition` | 62 | Gov (`npc_governor`) | 12 Starlight Bat + 1 Blood Bat Elite | **Gelar *Royal Protector***, 50 SC, buka `FrostpeakPass` |
+| 14 | `mq_14_frostpeak_trial` | 68 | Guild (`npc_hunter_master`) | 10 Ruin Skeleton + 1 Frost Spider Elite (`FrostpeakPass`) | 5 Starlight Stone, Emerald Gem |
+| 15 | `mq_15_skeleton_citadel` | 74 | Story (`npc_tower_wizard`) | 15 Ruin Skeleton + 1 Ancient Ruin Lord | **1 Starlight Core**, 4 HP Potion L |
+| 16 | `q7_tier4` | 80 | Guild (`npc_guild_master`) | 15 Ruin Skeleton + 1 **Starlight Drake** | **Ujian Job Tier 4 (+Ultimate)**, Guild Rank `A`, buka `AstralSanctum` |
+| 17 | `mq_17_astral_gateway` | 85 | Gov (`npc_governor`) | 12 Astral Wraith Bat + 1 Imp Overlord Elite | 65 SC, Starlight Core, Dungeon Key |
+| 18 | `mq_18_citadel_vanguard` | 90 | Guild (`npc_arena_captain`) | 2 Ancient Ruin Lord + 1 Puglin Berserker (`CelestialCitadel`) | 2 Starlight Core, Protection Scroll |
+| 19 | `mq_19_ancient_guardians` | 95 | Story (`npc_arcane_elder`) | 10 Ancient Ruin Lord + 1 Starlight Drake | 90 SC, **1 Starlight Diamond** |
+| 20 | `mq_20_starlight_legend` | 98–100 | Guild + Gov (`npc_governor`) | **Celestial Starlight Dragon (Lv. 100)** | **Guild Rank S**, *Legend of Starlight*, **Starlight Crown**, **Starlight Pegasus Egg** |
+
+#### B. Side Quest — 18 Quest Sampingan (`sq_01` → `sq_18`, `Lv. 3 → Lv. 96`)
+Menghubungkan seluruh **14 NPC Chibi**, tutorial fitur besar (Pet, Mount Lv.25, Tempa `+5`/`+7`, Bioma Oasis/Frostpeak, Menara Starlight), perburuan **Monster Elite**, serta hadiah telur Pet langka (`sq_08` → *Moon Wing Egg*, `sq_12` → *Starlight Pegasus Egg*, `sq_17` → *Luna Drake Egg*), Socket Gems, Dungeon Key, & Protection Scroll.
+
+#### C. Daily / Repeatable Quest — 12 Quest Harian (`dq_01` → `dq_12`, `Lv. 2 → Lv. 92+`)
+Tersedia di setiap bracket level (`Lv. 2`, `5`, `12`, `15`, `28`, `35`, `45`, `58`, `60`, `70`, `85`, `92+`), terdiri dari **Kontrak Berburu & Bounty Elite (Balai Guild / Hunter Master)** dan **Misi Logistik Panen & Riset Essence (Kantor Pemerintah)** dengan hadiah rutin EXP, Gold, Starlight Coins, `Starlight Stone`, `Protection Scroll`, `Dungeon Key`, dan `Starlight Core`.
 
 ---
 

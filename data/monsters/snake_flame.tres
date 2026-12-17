@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/MonsterData.gd" id="1_bbuf0"]
+
+[resource]
+script = ExtResource("1_bbuf0")
+id = "snake_flame"
+display_name = "Flame Viper Elite"
+zone_id = "AmberGrove"
+level = 44
+is_mini_boss = true
+max_hp = 7200
+atk = 168
+def = 62
+exp_reward = 9200
+gold_reward = 840
+starlight_coins_reward = 15
+starlight_coins_chance = 1.0
+model_path = "res://assets/models/monsters/snake_flame.glb"
+respawn_time = 40.0
+drops = Array[Dictionary]([{
+"chance": 0.25,
+"item_id": "protection_scroll",
+"max_qty": 1,
+"min_qty": 1
+}, {
+"chance": 0.25,
+"item_id": "gem_ruby",
+"max_qty": 1,
+"min_qty": 1
+}])

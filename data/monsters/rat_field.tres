@@ -20,6 +20,11 @@ drops = Array[Dictionary]([{
 "max_qty": 1,
 "min_qty": 1
 }, {
+"chance": 0.2,
+"item_id": "monster_essence",
+"max_qty": 1,
+"min_qty": 1
+}, {
 "chance": 0.03,
 "item_id": "egg_bird",
 "max_qty": 1,
