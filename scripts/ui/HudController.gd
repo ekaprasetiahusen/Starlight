@@ -196,7 +196,7 @@ func _build_hud() -> void:
 	var bl: PanelContainer = PanelContainer.new()
 	bl.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	bl.offset_left = 16
-	bl.offset_right = 330
+	bl.offset_right = 304
 	bl.offset_top = -112
 	bl.offset_bottom = -16
 	bl.add_theme_stylebox_override("panel", StarlightThemeHelper.make_panel_style(StarlightThemeHelper.DARK_GLASS, StarlightThemeHelper.GOLD_BORDER, 10, 1, 8))
@@ -211,8 +211,8 @@ func _build_hud() -> void:
 	# --- BOTTOM-CENTER: RPG Icon Action Hotbar ---
 	var bc: PanelContainer = PanelContainer.new()
 	bc.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	bc.offset_left = -318
-	bc.offset_right = 318
+	bc.offset_left = -290
+	bc.offset_right = 290
 	bc.offset_top = -84
 	bc.offset_bottom = -14
 	bc.add_theme_stylebox_override("panel", StarlightThemeHelper.make_panel_style(StarlightThemeHelper.DARK_GLASS, StarlightThemeHelper.GOLD_BORDER, 12, 2, 7))
