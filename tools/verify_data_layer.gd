@@ -186,7 +186,7 @@ func _run_all() -> void:
 	# Test merge_defaults / migrate_save against sparse legacy v0 dict
 	var legacy: Dictionary = {"version": 0, "player": {"name": "OldHero", "level": 15}}
 	var migrated: Dictionary = sm.migrate_save(legacy)
-	_assert(int(migrated["version"]) == 1 and String(migrated["player"]["name"]) == "OldHero" and String(migrated["player"]["appearance"]["gender"]) == "male" and String(migrated["zone"]) == "StarlightForest", "Legacy save migration failed")
+	_assert(int(migrated["version"]) == int(sm.CURRENT_SAVE_VERSION) and String(migrated["player"]["name"]) == "OldHero" and String(migrated["player"]["appearance"]["gender"]) == "male" and String(migrated["zone"]) == "StarlightForest", "Legacy save migration failed")
 
 	_finish()
 

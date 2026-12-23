@@ -596,13 +596,13 @@ func _gen_quests() -> int:
 			"id": "mq_02_citizen_register", "name": "Ch.2: Registrasi Warga Baru SunnyHarbor", "cat": "main", "issuer": "government",
 			"npc": "npc_governor", "zone": "SunnyHarbor", "lv": 4, "rlv": 4, "prereq": "mq_01_arrival_forest", "rep": false,
 			"desc": "Lapor ke Pejabat Pemerintah di Balai Kota SunnyHarbor dan daftarkan dirimu sebagai petualang resmi di Balai Guild.",
-			"obj": [{"type": "talk", "target_id": "npc_governor", "required": 1}, {"type": "talk", "target_id": "npc_guild_receptionist", "required": 1}],
+			"obj": [{"type": "talk", "target_id": "npc_governor", "required": 1}, {"type": "talk", "target_id": "npc_quest_receptionist", "required": 1}],
 			"exp": 320, "gold": 220, "sc": 20, "gexp": 30, "grep": 40, "items": [{"item_id": "potion_s", "qty": 3}],
 			"grank": "E", "title": "Citizen", "unlock": "SunnyMeadow", "tier": 0,
 		},
 		{
 			"id": "mq_03_forest_threat", "name": "Ch.3: Gangguan di Hutan Starlight", "cat": "main", "issuer": "guild",
-			"npc": "npc_guild_receptionist", "zone": "StarlightForest", "lv": 8, "rlv": 8, "prereq": "mq_02_citizen_register", "rep": false,
+			"npc": "npc_quest_receptionist", "zone": "StarlightForest", "lv": 8, "rlv": 8, "prereq": "mq_02_citizen_register", "rep": false,
 			"desc": "Balai Guild menerima laporan monster agresif. Kalahkan 6 Forest Frog dan 1 Crimson Slime Elite di pinggiran hutan.",
 			"obj": [{"type": "kill", "target_id": "frog_forest", "required": 6}, {"type": "kill", "target_id": "slime_crimson", "required": 1}],
 			"exp": 750, "gold": 350, "sc": 10, "gexp": 60, "grep": 15, "items": [{"item_id": "starlight_stone", "qty": 2}],
@@ -626,7 +626,7 @@ func _gen_quests() -> int:
 		},
 		{
 			"id": "q3_tier2", "name": "Ch.6: Kontrak Padang Rumput & Ujian Job Tier 2", "cat": "main", "issuer": "guild",
-			"npc": "npc_guild_master", "zone": "SunnyMeadow", "lv": 20, "rlv": 20, "prereq": "mq_05_blacksmith_call", "rep": false,
+			"npc": "npc_guild_master", "zone": "SunnyMeadow", "lv": 20, "rlv": 20, "prereq": "", "rep": false,
 			"desc": "Capai Lv. 20 lalu kalahkan 8 Field Rat & 1 King Slime di SunnyMeadow untuk lulus ujian naik ke Tier 2 Job!",
 			"obj": [{"type": "kill", "target_id": "rat_field", "required": 8}, {"type": "kill", "target_id": "slime_king", "required": 1}],
 			"exp": 4500, "gold": 900, "sc": 20, "gexp": 150, "grep": 30, "items": [{"item_id": "dungeon_key", "qty": 1}],
@@ -666,7 +666,7 @@ func _gen_quests() -> int:
 		},
 		{
 			"id": "q5_tier3", "name": "Ch.11: Perburuan Alpha Viper & Ujian Tier 3", "cat": "main", "issuer": "guild",
-			"npc": "npc_guild_master", "zone": "ShroomForest", "lv": 50, "rlv": 50, "prereq": "mq_10_amber_flames", "rep": false,
+			"npc": "npc_guild_master", "zone": "ShroomForest", "lv": 50, "rlv": 50, "prereq": "", "rep": false,
 			"desc": "Capai Lv. 50 lalu kalahkan 12 Giant Wasp & 1 Alpha Viper di ShroomForest untuk naik ke Tier 3 Master Job!",
 			"obj": [{"type": "kill", "target_id": "wasp_giant", "required": 12}, {"type": "kill", "target_id": "snake_boss", "required": 1}],
 			"exp": 28000, "gold": 3000, "sc": 35, "gexp": 260, "grep": 80, "items": [{"item_id": "dungeon_key", "qty": 1}],
@@ -706,7 +706,7 @@ func _gen_quests() -> int:
 		},
 		{
 			"id": "q7_tier4", "name": "Ch.16: Ujian Kebangkitan Starlight (Tier 4)", "cat": "main", "issuer": "guild",
-			"npc": "npc_guild_master", "zone": "StarlightRuins", "lv": 80, "rlv": 80, "prereq": "mq_15_skeleton_citadel", "rep": false,
+			"npc": "npc_guild_master", "zone": "StarlightRuins", "lv": 80, "rlv": 80, "prereq": "", "rep": false,
 			"desc": "Capai Lv. 80 lalu kalahkan 15 Ruin Skeleton & 1 Starlight Drake di StarlightRuins untuk naik ke Tier 4 Ascended Job!",
 			"obj": [{"type": "kill", "target_id": "skeleton_guard", "required": 15}, {"type": "kill", "target_id": "drake_boss", "required": 1}],
 			"exp": 82000, "gold": 7200, "sc": 60, "gexp": 450, "grep": 150, "items": [{"item_id": "starlight_core", "qty": 1}],
@@ -782,7 +782,7 @@ func _gen_quests() -> int:
 		},
 		{
 			"id": "sq_05_shadow_rat_bounty", "name": "[Side] Buronan Tikus Bayangan", "cat": "side", "issuer": "guild",
-			"npc": "npc_guild_receptionist", "zone": "SunnyMeadow", "lv": 19, "rlv": 19, "prereq": "", "rep": false,
+			"npc": "npc_quest_receptionist", "zone": "SunnyMeadow", "lv": 19, "rlv": 19, "prereq": "", "rep": false,
 			"desc": "Papan Buronan Guild: tumbangkan 1 Shadow Rat Elite yang mencuri karung gandum di SunnyMeadow!",
 			"obj": [{"type": "kill", "target_id": "rat_shadow", "required": 1}],
 			"exp": 3600, "gold": 950, "sc": 15, "gexp": 110, "grep": 20, "items": [{"item_id": "starlight_stone", "qty": 2}],
@@ -898,7 +898,7 @@ func _gen_quests() -> int:
 		# =========================================================================
 		{
 			"id": "dq_01_guild_slime", "name": "[Harian Guild] Pembersihan Slime", "cat": "daily", "issuer": "guild",
-			"npc": "npc_guild_receptionist", "zone": "StarlightForest", "lv": 2, "rlv": 2, "prereq": "", "rep": true,
+			"npc": "npc_quest_receptionist", "zone": "StarlightForest", "lv": 2, "rlv": 2, "prereq": "", "rep": true,
 			"desc": "Kontrak harian Balai Guild: kalahkan 5 Blue Slime di Hutan Starlight untuk EXP & Gold rutin.",
 			"obj": [{"type": "kill", "target_id": "slime_blue", "required": 5}],
 			"exp": 280, "gold": 150, "sc": 5, "gexp": 30, "grep": 0, "items": [],
@@ -914,7 +914,7 @@ func _gen_quests() -> int:
 		},
 		{
 			"id": "dq_03_guild_meadow", "name": "[Harian Guild] Patroli Padang Rumput", "cat": "daily", "issuer": "guild",
-			"npc": "npc_guild_receptionist", "zone": "SunnyMeadow", "lv": 12, "rlv": 15, "prereq": "", "rep": true,
+			"npc": "npc_quest_receptionist", "zone": "SunnyMeadow", "lv": 12, "rlv": 15, "prereq": "", "rep": true,
 			"desc": "Kontrak harian Lv. 12+: kalahkan 8 Meadow Frog & 5 Field Rat di SunnyMeadow.",
 			"obj": [{"type": "kill", "target_id": "frog_meadow", "required": 8}, {"type": "kill", "target_id": "rat_field", "required": 5}],
 			"exp": 1400, "gold": 450, "sc": 10, "gexp": 60, "grep": 0, "items": [{"item_id": "starlight_stone", "qty": 1}],
@@ -930,7 +930,7 @@ func _gen_quests() -> int:
 		},
 		{
 			"id": "dq_05_guild_shroom", "name": "[Harian Guild] Perburuan Hutan Jamur", "cat": "daily", "issuer": "guild",
-			"npc": "npc_guild_receptionist", "zone": "ShroomForest", "lv": 28, "rlv": 32, "prereq": "", "rep": true,
+			"npc": "npc_quest_receptionist", "zone": "ShroomForest", "lv": 28, "rlv": 32, "prereq": "", "rep": true,
 			"desc": "Kontrak harian Lv. 28+: kalahkan 10 Forest Snake & 6 Shroom Spider di ShroomForest.",
 			"obj": [{"type": "kill", "target_id": "snake_green", "required": 10}, {"type": "kill", "target_id": "spider_shroom", "required": 6}],
 			"exp": 6200, "gold": 1100, "sc": 15, "gexp": 110, "grep": 0, "items": [{"item_id": "starlight_stone", "qty": 2}],
@@ -946,7 +946,7 @@ func _gen_quests() -> int:
 		},
 		{
 			"id": "dq_07_guild_wasp_imp", "name": "[Harian Guild] Sapu Bersih Tawon & Imp", "cat": "daily", "issuer": "guild",
-			"npc": "npc_guild_receptionist", "zone": "AmberGrove", "lv": 45, "rlv": 46, "prereq": "", "rep": true,
+			"npc": "npc_quest_receptionist", "zone": "AmberGrove", "lv": 45, "rlv": 46, "prereq": "", "rep": true,
 			"desc": "Kontrak harian Lv. 45+: kalahkan 10 Giant Wasp & 6 Amber Fire Imp.",
 			"obj": [{"type": "kill", "target_id": "wasp_giant", "required": 10}, {"type": "kill", "target_id": "imp_amber", "required": 6}],
 			"exp": 15000, "gold": 2100, "sc": 20, "gexp": 160, "grep": 0, "items": [{"item_id": "starlight_stone", "qty": 2}],
@@ -954,7 +954,7 @@ func _gen_quests() -> int:
 		},
 		{
 			"id": "dq_08_guild_ruins", "name": "[Harian Guild] Patroli Reruntuhan Malam", "cat": "daily", "issuer": "guild",
-			"npc": "npc_guild_receptionist", "zone": "StarlightRuins", "lv": 58, "rlv": 62, "prereq": "", "rep": true,
+			"npc": "npc_quest_receptionist", "zone": "StarlightRuins", "lv": 58, "rlv": 62, "prereq": "", "rep": true,
 			"desc": "Kontrak harian Lv. 58+: kalahkan 10 Starlight Bat & 8 Ruin Skeleton di StarlightRuins.",
 			"obj": [{"type": "kill", "target_id": "bat_star", "required": 10}, {"type": "kill", "target_id": "skeleton_guard", "required": 8}],
 			"exp": 28000, "gold": 3200, "sc": 25, "gexp": 220, "grep": 0, "items": [{"item_id": "starlight_stone", "qty": 3}],
@@ -978,7 +978,7 @@ func _gen_quests() -> int:
 		},
 		{
 			"id": "dq_11_guild_astral", "name": "[Harian Guild] Penjaga Sanctum Astral", "cat": "daily", "issuer": "guild",
-			"npc": "npc_guild_receptionist", "zone": "AstralSanctum", "lv": 85, "rlv": 88, "prereq": "", "rep": true,
+			"npc": "npc_quest_receptionist", "zone": "AstralSanctum", "lv": 85, "rlv": 88, "prereq": "", "rep": true,
 			"desc": "Kontrak harian Endgame (Lv. 85+): kalahkan 10 Astral Wraith Bat & 6 Ancient Ruin Lord.",
 			"obj": [{"type": "kill", "target_id": "bat_astral", "required": 10}, {"type": "kill", "target_id": "skeleton_lord", "required": 6}],
 			"exp": 75000, "gold": 7500, "sc": 45, "gexp": 420, "grep": 0, "items": [{"item_id": "starlight_core", "qty": 1}],
@@ -1077,22 +1077,22 @@ func _get_main_story_scripts() -> Dictionary:
 				_dlg("Governor Aldric", "npc_governor", "warm", "Jangan lupa kunjungi Mira di Balai Guild SunnyHarbor agar izin perjalananmu menuju SunnyMeadow bisa langsung kuterbitkan."),
 			],
 			"complete": [
-				_dlg("Mira (Resepsionis Guild)", "npc_guild_receptionist", "cheerful", "Yeay! Resmi tercatat sebagai Petualang Rank E! Selamat bergabung di keluarga besar Adventurer's Guild!"),
+				_dlg("Mira (Resepsionis Guild)", "npc_quest_receptionist", "cheerful", "Yeay! Resmi tercatat sebagai Petualang Rank E! Selamat bergabung di keluarga besar Adventurer's Guild!"),
 				_dlg("Governor Aldric", "npc_governor", "warm", "Dengan ini kamu resmi menyandang gelar Citizen of SunnyHarbor. Gerbang menuju Padang Rumput SunnyMeadow kini terbuka untukmu."),
 			],
 		},
 		"mq_03_forest_threat": {
 			"act": 1,
 			"accept": [
-				_dlg("Mira (Resepsionis Guild)", "npc_guild_receptionist", "worried", "Petualang baru, ada laporan mendesak dari pinggiran Hutan Starlight! Katak hutan mulai menyerang, dan muncul seekor Slime merah raksasa yang memancarkan aura aneh!"),
-				_dlg("Mira (Resepsionis Guild)", "npc_guild_receptionist", "determined", "Maukah kamu membantu membersihkan 6 Forest Frog dan menyelidiki Crimson Slime Elite itu?"),
+				_dlg("Mira (Resepsionis Guild)", "npc_quest_receptionist", "worried", "Petualang baru, ada laporan mendesak dari pinggiran Hutan Starlight! Katak hutan mulai menyerang, dan muncul seekor Slime merah raksasa yang memancarkan aura aneh!"),
+				_dlg("Mira (Resepsionis Guild)", "npc_quest_receptionist", "determined", "Maukah kamu membantu membersihkan 6 Forest Frog dan menyelidiki Crimson Slime Elite itu?"),
 			],
 			"progress": [
-				_dlg("Mira (Resepsionis Guild)", "npc_guild_receptionist", "worried", "Hati-hati terhadap Crimson Slime Elite — ia jauh lebih kuat dari slime biru biasa. Siapkan HP Potion [Q] sebelum bertarung!"),
+				_dlg("Mira (Resepsionis Guild)", "npc_quest_receptionist", "worried", "Hati-hati terhadap Crimson Slime Elite — ia jauh lebih kuat dari slime biru biasa. Siapkan HP Potion [Q] sebelum bertarung!"),
 			],
 			"complete": [
-				_dlg("Mira (Resepsionis Guild)", "npc_guild_receptionist", "surprised", "Luar biasa! Kamu menemukan serpihan batu berkilau dari Crimson Slime itu?! Itu... Starlight Stone!"),
-				_dlg("Mira (Resepsionis Guild)", "npc_guild_receptionist", "serious", "Sepertinya serpihan energi dari langit malam itu benar-benar membuat monster berubah menjadi varian Elite ganas. Simpan batu itu baik-baik!"),
+				_dlg("Mira (Resepsionis Guild)", "npc_quest_receptionist", "surprised", "Luar biasa! Kamu menemukan serpihan batu berkilau dari Crimson Slime itu?! Itu... Starlight Stone!"),
+				_dlg("Mira (Resepsionis Guild)", "npc_quest_receptionist", "serious", "Sepertinya serpihan energi dari langit malam itu benar-benar membuat monster berubah menjadi varian Elite ganas. Simpan batu itu baik-baik!"),
 			],
 		},
 		"mq_04_meadow_patrol": {

@@ -7,6 +7,7 @@ const PAUSE_SCENE: PackedScene = preload("res://scenes/ui/PauseModal.tscn")
 const FLOATING_DMG_SCENE: PackedScene = preload("res://scenes/vfx/FloatingDamage.tscn")
 const LEVELUP_FX_SCENE: PackedScene = preload("res://scenes/vfx/LevelUpFx.tscn")
 const LOOT_BEAM_SCENE: PackedScene = preload("res://scenes/vfx/LootBeam.tscn")
+const PROLOGUE_SCRIPT: String = "res://scripts/ui/PrologueOverlay.gd"
 
 const ITEM_RARITY_MAP: Dictionary = {
 	"food_apple": "common",
@@ -62,7 +63,14 @@ func _ready() -> void:
 	EventBus.zone_change_requested.connect(_on_zone_change_requested)
 
 	var start_zone: String = GameState.current_zone if not GameState.current_zone.is_empty() else "StarlightForest"
+	QuestManager.on_game_loaded()
 	load_zone(start_zone, "default")
+
+	# Game baru: Prolog 4 slide (bisa dilewati) lalu otomatis menerima mq_01_arrival_forest.
+	if not bool(GameState.quest_meta.get("prologue_seen", true)):
+		var prologue: Control = (load(PROLOGUE_SCRIPT) as GDScript).new() as Control
+		prologue.name = "PrologueOverlay"
+		ui_layer.add_child(prologue)
 
 
 func load_zone(zone_id: String, spawn_tag: String = "default") -> void:
@@ -105,6 +113,7 @@ func load_zone(zone_id: String, spawn_tag: String = "default") -> void:
 	if _hud != null:
 		_hud.set_zone_info(zone_id, String(meta["name"]), String(meta["lv"]))
 	AudioManager.play_zone_bgm(String(meta.get("bgm", zone_id)))
+	EventBus.zone_loaded.emit(zone_id)
 
 
 func _on_zone_change_requested(target_zone: String, spawn_tag: String) -> void:
@@ -168,16 +177,14 @@ func _update_active_drops(delta: float) -> void:
 					GameState.player["gold"] = int(GameState.player.get("gold", 0)) + bonus_gold
 				AudioManager.play_sfx_id("loot_legendary" if rarity in ["epic", "legendary"] else "coin")
 				EventBus.loot_collected.emit(item_id, 1, bonus_gold)
-				var enh_s: String = (" +%d" % eq_enh) if eq_enh > 0 else ""
-				EventBus.ui_toast_requested.emit("Equipment [%s]: %s%s masuk Tas [C]!" % [rarity.to_upper(), String(drop["label"]), enh_s])
+				# HUD shows an icon loot card + icon line in the combat log via EventBus.loot_collected
 			else:
 				GameState.add_item(item_id, qty)
 				if bonus_gold > 0:
 					GameState.player["gold"] = int(GameState.player.get("gold", 0)) + bonus_gold
 				AudioManager.play_sfx_id("loot_legendary" if rarity in ["epic", "legendary"] else "coin")
 				EventBus.loot_collected.emit(item_id, qty, bonus_gold)
-				var gold_txt: String = (" (+%d G)" % bonus_gold) if bonus_gold > 0 else ""
-				EventBus.ui_toast_requested.emit("Loot [%s]: %s x%d%s" % [rarity.to_upper(), String(drop["label"]), qty, gold_txt])
+				# HUD shows an icon loot card + icon line in the combat log via EventBus.loot_collected
 			node.queue_free()
 			_active_drops.remove_at(i)
 		elif float(drop["ttl"]) <= 0.0:

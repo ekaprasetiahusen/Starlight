@@ -1,6 +1,10 @@
 extends Node
 
-const SAVE_SCHEMA_VERSION: int = 1
+const SAVE_SCHEMA_VERSION: int = 2
+# Stat reset: memakai 1 item ini (dari Store `store_bundle_reset_pack`) atau membayar Gold seharga price_gold item tersebut.
+const STAT_RESET_ITEM_ID: String = "scroll_stat_reset"
+const STAT_POINTS_PER_LEVEL: int = 3
+const SKILL_POINTS_PER_LEVEL: int = 1
 
 var current_zone: String = "StarlightForest"
 var is_mounted: bool = false
@@ -12,6 +16,8 @@ var store: Dictionary = {}
 var inventory: Array[Dictionary] = []
 var pets: Dictionary = {}
 var quests: Dictionary = {}
+# Quest meta (save v2): {"tracked_quest_id": String, "last_daily_reset": "YYYY-MM-DD", "prologue_seen": bool}
+var quest_meta: Dictionary = {}
 
 
 func _ready() -> void:
@@ -81,6 +87,11 @@ static func create_default_save_dict() -> Dictionary:
 			"owned": [],
 		},
 		"quests": {},
+		"quest_meta": {
+			"tracked_quest_id": "",
+			"last_daily_reset": "",
+			"prologue_seen": false,
+		},
 	}
 
 
@@ -170,8 +181,8 @@ func add_exp(amount: int) -> void:
 			player["exp"] = int(player["exp"]) - req
 			lv += 1
 			player["level"] = lv
-			player["stat_points"] = int(player["stat_points"]) + 3
-			player["skill_points"] = int(player["skill_points"]) + 1
+			player["stat_points"] = int(player["stat_points"]) + STAT_POINTS_PER_LEVEL
+			player["skill_points"] = int(player["skill_points"]) + SKILL_POINTS_PER_LEVEL
 			leveled_up = true
 			EventBus.player_leveled_up.emit(lv)
 		if lv >= StatCalculator.MAX_LEVEL:
@@ -227,6 +238,36 @@ func reset_stats() -> void:
 		s[k] = 5
 	player["stat_points"] = int(player["stat_points"]) + spent
 	EventBus.player_stats_changed.emit()
+
+
+func get_stat_reset_gold_cost() -> int:
+	var item: ItemData = DataRegistry.get_item(STAT_RESET_ITEM_ID)
+	return item.price_gold if item != null else 1000
+
+
+func get_spent_stat_points() -> int:
+	var s: Dictionary = player.get("stats", {})
+	var spent: int = 0
+	for k: String in ["str", "agi", "int", "vit"]:
+		spent += maxi(0, int(s.get(k, 5)) - 5)
+	return spent
+
+
+# Reset stat berbayar: use_item=true memakai Stat Reset Scroll, selain itu membayar Gold.
+func reset_stats_paid(use_item: bool) -> Dictionary:
+	if get_spent_stat_points() <= 0:
+		return {"ok": false, "reason": "Belum ada stat point yang dibagikan."}
+	if use_item:
+		if not remove_item(STAT_RESET_ITEM_ID, 1):
+			return {"ok": false, "reason": "Stat Reset Scroll tidak ada di tas (dapatkan dari Adventurer Reset Bundle di Store)."}
+	else:
+		var cost: int = get_stat_reset_gold_cost()
+		if int(player.get("gold", 0)) < cost:
+			return {"ok": false, "reason": "Gold tidak cukup (%d G)." % cost}
+		player["gold"] = int(player.get("gold", 0)) - cost
+	reset_stats()
+	_clamp_hp_mp_after_stat_change()
+	return {"ok": true, "reason": "Stat berhasil direset. Bagikan ulang stat point-mu!"}
 
 
 func can_advance_job(target_job_id: String) -> Dictionary:
@@ -578,6 +619,7 @@ func to_save_dict() -> Dictionary:
 		"inventory": inventory.duplicate(true),
 		"pets": pets.duplicate(true),
 		"quests": quests.duplicate(true),
+		"quest_meta": quest_meta.duplicate(true),
 	}
 
 
@@ -595,4 +637,10 @@ func from_save_dict(data: Dictionary) -> void:
 			inventory.append((item_entry as Dictionary).duplicate(true))
 	pets = (data.get("pets", {}) as Dictionary).duplicate(true)
 	quests = (data.get("quests", {}) as Dictionary).duplicate(true)
+	quest_meta = (data.get("quest_meta", {}) as Dictionary).duplicate(true)
+	for mk: String in ["tracked_quest_id", "last_daily_reset"]:
+		if not quest_meta.has(mk):
+			quest_meta[mk] = ""
+	if not quest_meta.has("prologue_seen"):
+		quest_meta["prologue_seen"] = true
 	is_mounted = false

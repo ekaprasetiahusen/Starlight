@@ -19,7 +19,7 @@ objectives = Array[Dictionary]([{
 "type": "talk"
 }, {
 "required": 1,
-"target_id": "npc_guild_receptionist",
+"target_id": "npc_quest_receptionist",
 "type": "talk"
 }])
 reward_exp = 320
@@ -54,7 +54,7 @@ progress_dialogue = Array[Dictionary]([{
 }])
 complete_dialogue = Array[Dictionary]([{
 "emotion": "cheerful",
-"npc_id": "npc_guild_receptionist",
+"npc_id": "npc_quest_receptionist",
 "speaker": "Mira (Resepsionis Guild)",
 "text": "Yeay! Resmi tercatat sebagai Petualang Rank E! Selamat bergabung di keluarga besar Adventurer's Guild!"
 }, {

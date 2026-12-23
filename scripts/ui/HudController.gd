@@ -38,6 +38,19 @@ var _player_ref: PlayerController
 var _active_target: Node3D
 var _equip_modal: EquipmentModalController
 
+# Phase 4: modal mandiri (Buku Quest [J], Status [K], Job Master, Pet [P], Dialog NPC) + pelacak quest & badge stat point.
+const PROGRESS_MODAL_SCENES: Dictionary = {
+	"quest_log": "res://scenes/ui/QuestLogModal.tscn",
+	"stats": "res://scenes/ui/StatsModal.tscn",
+	"job_master": "res://scenes/ui/JobMasterModal.tscn",
+	"pet": "res://scenes/ui/PetModal.tscn",
+	"npc_dialog": "res://scenes/ui/NpcDialogModal.tscn",
+}
+const PROGRESS_MODAL_NODE: String = "ProgressModal"
+var _quest_tracker_lbl: Label
+var _stat_point_lbl: Label
+var _status_badge: Label
+
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -47,6 +60,7 @@ func _ready() -> void:
 	add_child(_equip_modal)
 	_connect_events()
 	_refresh_player_panel()
+	_refresh_quest_tracker()
 	_push_log("Selamat datang di Hutan Starlight! WASD gerak, LMB/1-5 serang, E Gear, T Auto-Battle.")
 
 
@@ -69,6 +83,19 @@ func _connect_events() -> void:
 	)
 	EventBus.ui_toast_requested.connect(func(msg: String) -> void: _push_log(msg))
 	EventBus.inventory_changed.connect(_refresh_hotbar)
+	EventBus.quest_updated.connect(_on_quest_changed_for_tracker)
+	EventBus.quest_tracking_changed.connect(_on_quest_changed_for_tracker)
+	EventBus.inventory_changed.connect(_refresh_quest_tracker)
+	EventBus.npc_dialog_requested.connect(_on_npc_dialog_requested)
+	EventBus.ui_modal_requested.connect(_on_ui_modal_requested)
+
+
+func _on_quest_changed_for_tracker(_qid: String) -> void:
+	_refresh_quest_tracker()
+
+
+func _on_ui_modal_requested(modal_id: String) -> void:
+	open_progress_modal(modal_id, false)
 
 
 func _build_hud() -> void:
@@ -134,6 +161,12 @@ func _build_hud() -> void:
 	_gold_lbl.add_theme_font_size_override("font_size", 12)
 	_gold_lbl.add_theme_color_override("font_color", StarlightThemeHelper.TEXT_LIGHT)
 	tl_root.add_child(_gold_lbl)
+
+	_stat_point_lbl = Label.new()
+	_stat_point_lbl.add_theme_font_size_override("font_size", 11)
+	_stat_point_lbl.add_theme_color_override("font_color", StarlightThemeHelper.GOLD_BRIGHT)
+	_stat_point_lbl.visible = false
+	tl_root.add_child(_stat_point_lbl)
 
 	_pet_status_lbl = Label.new()
 	_pet_status_lbl.add_theme_font_size_override("font_size", 11)
@@ -238,12 +271,11 @@ func _build_hud() -> void:
 	q_box.add_theme_stylebox_override("panel", StarlightThemeHelper.make_panel_style(StarlightThemeHelper.ROYAL_CARD, Color(0.34, 0.84, 1.0, 0.55), 7, 1, 7))
 	trv.add_child(q_box)
 
-	var q_lbl: Label = Label.new()
-	q_lbl.text = "Quest Aktif: Ch.1 Pendatang Baru\n• [WASD] Gerak • [F/E] Interaksi\n• [LMB / 1–5 / R] Serang & Skill"
-	q_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	q_lbl.add_theme_font_size_override("font_size", 11)
-	q_lbl.add_theme_color_override("font_color", StarlightThemeHelper.TEXT_LIGHT)
-	q_box.add_child(q_lbl)
+	_quest_tracker_lbl = Label.new()
+	_quest_tracker_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_quest_tracker_lbl.add_theme_font_size_override("font_size", 11)
+	_quest_tracker_lbl.add_theme_color_override("font_color", StarlightThemeHelper.TEXT_LIGHT)
+	q_box.add_child(_quest_tracker_lbl)
 
 	# --- CENTER-BOTTOM (ABOVE HOTBAR): Floating [F] Interaction Prompt ---
 	_interact_panel = PanelContainer.new()
@@ -347,7 +379,7 @@ func _build_hud() -> void:
 	# --- RIGHT DOCK (BELOW ZONE PANEL): Tactile RPG Icon Menu Dock (Karakter / Tas / Quest / Pet / Tempa) ---
 	var dock: HBoxContainer = HBoxContainer.new()
 	dock.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	dock.offset_left = -352
+	dock.offset_left = -422
 	dock.offset_right = -16
 	dock.offset_top = 186
 	dock.offset_bottom = 242
@@ -357,6 +389,7 @@ func _build_hud() -> void:
 
 	for dm: Array in [
 		["character", "character", "Karakter", "Buka Status Karakter [C]"],
+		["stats",     "skill",     "Status",   "Bagi Stat Point & Naik Job [K]"],
 		["bag",       "bag",       "Tas",      "Buka Tas & Item [I]"],
 		["quest",     "quest",     "Quest",    "Buka Daftar Quest [J]"],
 		["pet",       "pet",       "Pet",      "Buka Pet & Mount [P]"],
@@ -365,8 +398,33 @@ func _build_hud() -> void:
 		var db: Button = Button.new()
 		db.tooltip_text = String(dm[3])
 		StarlightThemeHelper.style_icon_dock_button(db, String(dm[1]), String(dm[2]), false)
-		db.pressed.connect(func() -> void: _open_rpg_hub(String(dm[0])))
+		var dock_id: String = String(dm[0])
+		db.pressed.connect(func() -> void:
+			if dock_id in ["stats", "quest", "pet"]:
+				open_progress_modal("quest_log" if dock_id == "quest" else dock_id)
+			else:
+				_open_rpg_hub(dock_id)
+		)
 		dock.add_child(db)
+		if dock_id == "stats":
+			_status_badge = Label.new()
+			_status_badge.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+			_status_badge.offset_left = -22
+			_status_badge.offset_top = -4
+			_status_badge.offset_right = 2
+			_status_badge.offset_bottom = 16
+			_status_badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			_status_badge.add_theme_font_size_override("font_size", 11)
+			_status_badge.add_theme_color_override("font_color", Color.WHITE)
+			var bsb: StyleBoxFlat = StyleBoxFlat.new()
+			bsb.bg_color = StarlightThemeHelper.HP_RED
+			bsb.set_corner_radius_all(9)
+			bsb.border_color = StarlightThemeHelper.GOLD_BRIGHT
+			bsb.set_border_width_all(1)
+			_status_badge.add_theme_stylebox_override("normal", bsb)
+			_status_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			_status_badge.visible = false
+			db.add_child(_status_badge)
 
 	# --- BOTTOM-RIGHT: Save & Menu (Unified Royal Crest + Medallion Icons) ---
 	var br: HBoxContainer = HBoxContainer.new()
@@ -414,9 +472,72 @@ func _unhandled_input(event: InputEvent) -> void:
 					if _equip_modal != null:
 						_equip_modal.toggle_modal()
 				KEY_I: _open_rpg_hub("bag")
-				KEY_J: _open_rpg_hub("quest")
-				KEY_P: _open_rpg_hub("pet")
 				KEY_B: _open_rpg_hub("forge")
+	if event.is_action_pressed("ui_quest_log"):
+		open_progress_modal("quest_log")
+	elif event.is_action_pressed("ui_stats"):
+		open_progress_modal("stats")
+	elif event.is_action_pressed("ui_pet"):
+		open_progress_modal("pet")
+
+
+# Buka modal progres mandiri. toggle=true: menekan hotkey yang sama menutup modal yang sedang terbuka.
+func open_progress_modal(modal_id: String, toggle: bool = true) -> Node:
+	var existing: Node = get_node_or_null(PROGRESS_MODAL_NODE)
+	if existing != null:
+		var same: bool = String(existing.get_meta("modal_id", "")) == modal_id
+		remove_child(existing)
+		existing.queue_free()
+		if same and toggle:
+			AudioManager.play_ui_click()
+			return null
+	var path: String = String(PROGRESS_MODAL_SCENES.get(modal_id, ""))
+	if path.is_empty() or not ResourceLoader.exists(path):
+		# Modal belum tersedia: pakai tab InGameMenu lama.
+		_open_rpg_hub({"quest_log": "quest", "stats": "character", "job_master": "character"}.get(modal_id, modal_id))
+		return null
+	AudioManager.play_sfx_id("ui_panel")
+	var m: Node = (load(path) as PackedScene).instantiate()
+	m.name = PROGRESS_MODAL_NODE
+	m.set_meta("modal_id", modal_id)
+	add_child(m)
+	return m
+
+
+func _on_npc_dialog_requested(npc_id: String, npc_name: String, npc_role: String, idle_line: String, is_shop: bool) -> void:
+	var existing: Node = get_node_or_null(PROGRESS_MODAL_NODE)
+	if existing != null:
+		remove_child(existing)
+		existing.queue_free()
+	var path: String = String(PROGRESS_MODAL_SCENES["npc_dialog"])
+	if not ResourceLoader.exists(path):
+		EventBus.ui_toast_requested.emit("%s: \"%s\"" % [npc_name, idle_line])
+		return
+	var m: Node = (load(path) as PackedScene).instantiate()
+	if m.has_method("setup"):
+		m.call("setup", npc_id, npc_name, npc_role, idle_line, is_shop)
+	m.name = PROGRESS_MODAL_NODE
+	m.set_meta("modal_id", "npc_dialog")
+	add_child(m)
+
+
+func _refresh_quest_tracker() -> void:
+	if _quest_tracker_lbl == null:
+		return
+	var qid: String = QuestManager.get_hud_quest_id()
+	var qd: QuestData = DataRegistry.get_quest(qid)
+	if qd == null:
+		_quest_tracker_lbl.text = "Quest Aktif: -\nBuru monster untuk naik level, atau bicara dengan NPC bertanda [!].\n[J] Buku Quest • [K] Status • [P] Pet"
+		return
+	var lines: Array[String] = []
+	var ready: bool = QuestManager.get_display_status(qid) == QuestManager.STATUS_READY
+	lines.append(("★ " if QuestManager.get_tracked_quest_id() == qid else "") + qd.display_name)
+	if ready:
+		lines.append("✔ Siap diserahkan ke %s" % QuestManager.get_npc_name(qd.issuer_npc_id))
+	else:
+		for row: Dictionary in QuestManager.get_objective_rows(qid):
+			lines.append("%s %s %d/%d" % ["✔" if bool(row["done"]) else "•", String(row["label"]), int(row["current"]), int(row["required"])])
+	_quest_tracker_lbl.text = "\n".join(lines)
 
 
 func _open_rpg_hub(tab_id: String) -> void:
@@ -552,6 +673,13 @@ func _refresh_player_panel() -> void:
 	_exp_lbl.text = "EXP %d / %d" % [exp_v, exp_req]
 
 	_gold_lbl.text = "Gold: %d G  |  SC: %d  |  Rank %s" % [int(p.get("gold", 0)), int(p.get("starlight_coins", 0)), String(p.get("guild_rank", "E"))]
+	var free_pts: int = int(p.get("stat_points", 0))
+	if _stat_point_lbl != null:
+		_stat_point_lbl.visible = free_pts > 0
+		_stat_point_lbl.text = "★ %d Stat Point belum dibagi — tekan [K]" % free_pts
+	if _status_badge != null:
+		_status_badge.visible = free_pts > 0
+		_status_badge.text = str(free_pts) if free_pts < 100 else "99+"
 	if _job_emblem != null and jd != null and not jd.unlocked_skill_ids.is_empty():
 		var first_sd: SkillData = DataRegistry.get_skill(jd.unlocked_skill_ids[0])
 		if first_sd != null:

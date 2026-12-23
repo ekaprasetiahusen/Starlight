@@ -11,7 +11,6 @@ issuer_npc_id = "npc_guild_master"
 zone_id = "SunnyMeadow"
 required_level = 20
 recommended_level = 20
-prerequisite_quest_id = "mq_05_blacksmith_call"
 description = "Capai Lv. 20 lalu kalahkan 8 Field Rat & 1 King Slime di SunnyMeadow untuk lulus ujian naik ke Tier 2 Job!"
 objectives = Array[Dictionary]([{
 "required": 8,

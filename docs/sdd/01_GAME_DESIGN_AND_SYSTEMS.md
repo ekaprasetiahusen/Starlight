@@ -320,7 +320,7 @@ Seluruh 50 quest sudah terdaftar di `res://data/quests/*.tres` menggunakan [Ques
 | :-: | :--- | :-: | :--- | :--- | :--- |
 | 1 | `mq_01_arrival_forest` | 1 | Story (`npc_forest_guide`) | 3 Blue Slime + kunjungi `SunnyHarbor` | **1 Starlight Bird Egg**, buka `SunnyHarbor` |
 | 2 | `mq_02_citizen_register` | 4 | Gov (`npc_governor`) | Lapor Governor + Balai Guild | **Gelar *Citizen***, Guild Rank `E`, buka `SunnyMeadow` |
-| 3 | `mq_03_forest_threat` | 8 | Guild (`npc_guild_receptionist`) | 6 Forest Frog + 1 Crimson Slime Elite | 2 Starlight Stone, 750 EXP |
+| 3 | `mq_03_forest_threat` | 8 | Guild (`npc_quest_receptionist`) | 6 Forest Frog + 1 Crimson Slime Elite | 2 Starlight Stone, 750 EXP |
 | 4 | `mq_04_meadow_patrol` | 12 | Gov (`npc_governor`) | 8 Meadow Frog + 4 Field Rat | 15 SC, 4 HP Potion S |
 | 5 | `mq_05_blacksmith_call` | 16 | Story (`npc_blacksmith`) | 3 Monster Essence + Tempa senjata `+2` | 3 Starlight Stone, 1 Ruby Gem |
 | 6 | `q3_tier2` | 20 | Guild (`npc_guild_master`) | 8 Field Rat + 1 **King Slime** | **Ujian Job Tier 2**, Guild Rank `D`, Dungeon Key, buka `ShroomForest` |

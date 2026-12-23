@@ -2,7 +2,7 @@ extends Node
 
 const SAVE_PATH: String = "user://starlight_save.json"
 const SETTINGS_PATH: String = "user://starlight_settings.json"
-const CURRENT_SAVE_VERSION: int = 1
+const CURRENT_SAVE_VERSION: int = 2
 
 var current_settings: Dictionary = {}
 
@@ -37,6 +37,21 @@ static func migrate_save(data: Dictionary) -> Dictionary:
 	# Forward migration hooks for mid-dev schema changes
 	if version < 1:
 		migrated["version"] = 1
+	if version < 2:
+		# v2: QuestManager memakai GameState.quests {id: {status, progress[], completed_at}} + quest_meta.
+		# Save lama tidak pernah mencatat progres quest, jadi entri tak valid dibuang, dan prolog dianggap sudah dilihat.
+		var old_quests: Variant = migrated.get("quests", {})
+		var clean_quests: Dictionary = {}
+		if old_quests is Dictionary:
+			for qid: Variant in (old_quests as Dictionary).keys():
+				var entry: Variant = (old_quests as Dictionary)[qid]
+				if entry is Dictionary and String((entry as Dictionary).get("status", "")) in ["active", "ready", "completed"]:
+					clean_quests[String(qid)] = entry
+		migrated["quests"] = clean_quests
+		var meta: Dictionary = migrated.get("quest_meta", {}) if migrated.get("quest_meta", {}) is Dictionary else {}
+		meta["prologue_seen"] = true
+		migrated["quest_meta"] = meta
+		migrated["version"] = 2
 	migrated = merge_defaults(migrated, GameState.create_default_save_dict())
 	migrated["version"] = CURRENT_SAVE_VERSION
 	return migrated

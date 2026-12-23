@@ -142,6 +142,7 @@ static func populate_zone(zone: WorldZoneScene, zone_id: String) -> void:
 	for npc_d: Dictionary in cfg.get("npcs", []):
 		var p2: Vector2 = npc_d["xz"] as Vector2
 		var npc: NpcInteractable = NpcInteractable.new()
+		npc.npc_id = String(npc_d.get("id", ""))
 		npc.npc_name = String(npc_d["name"])
 		npc.npc_role = String(npc_d["role"])
 		npc.dialogue_line = String(npc_d["line"])
@@ -1288,8 +1289,8 @@ static func _cfg_starlight_forest() -> Dictionary:
 			{"target": "SunnyHarbor", "label": "Kota SunnyHarbor (Safe)", "xz": Vector2(0, -56), "tag": "from_forest", "color": Color("#45D8FF"), "rot": 0.0},
 		],
 		"npcs": [
-			{"name": "Lina", "role": "Pemandu Hutan", "xz": Vector2(-6.5, 24.5), "rot": 30.0, "model": "res://assets/models/npcs/npc_forest_guide.glb", "line": "Selamat datang di Hutan Starlight! Seberangi jembatan berlentera di utara untuk menuju Kota SunnyHarbor."},
-			{"name": "Kaelen", "role": "Pengintai Rimba", "xz": Vector2(6.5, -14.0), "rot": -40.0, "model": "res://assets/models/npcs/npc_hunter_master.glb", "line": "Hati-hati dengan Blue Slime & Forest Frog di padang depan. Jangan lupa cek peti harta di cabang jalan barat!"},
+			{"id": "npc_forest_guide", "name": "Lina", "role": "Pemandu Hutan", "xz": Vector2(-6.5, 24.5), "rot": 30.0, "model": "res://assets/models/npcs/npc_forest_guide.glb", "line": "Selamat datang di Hutan Starlight! Seberangi jembatan berlentera di utara untuk menuju Kota SunnyHarbor."},
+			{"id": "npc_hunter_master", "name": "Sera", "role": "Master Pemburu", "xz": Vector2(6.5, -14.0), "rot": -40.0, "model": "res://assets/models/npcs/npc_hunter_master.glb", "line": "Hati-hati dengan Blue Slime & Forest Frog di padang depan. Jangan lupa cek peti harta di cabang jalan barat!"},
 		],
 		"spots": [
 			{"spot_name": "Lembah Slime Pemula",   "id": "slime_blue",  "xz": Vector2(-8, -18),  "count": 4, "level": 2, "name": "Blue Slime"},
@@ -2004,13 +2005,13 @@ static func _cfg_sunny_harbor() -> Dictionary:
 			{"target": "SlimeCavern", "label": "Dungeon: Slime Cavern (Lv.25)", "xz": Vector2(0, -58), "tag": "default", "color": Color("#A974FF"), "rot": 0.0},
 		],
 		"npcs": [
-			{"name": "Master Aldric", "role": "Guild Master & Job Master", "xz": Vector2(-16.5, -26.5), "y_off": 2.2, "rot": 10.0, "model": "res://assets/models/npcs/npc_guild_master.glb", "line": "Selamat datang di Balai Guild! Capai Lv.20/50/80 untuk naik Tier Job bersama kami!"},
-			{"name": "Governor Valen", "role": "Kantor Pemerintah", "xz": Vector2(16.5, -26.5), "y_off": 2.2, "rot": -10.0, "model": "res://assets/models/npcs/npc_governor.glb", "line": "Atas nama Pemerintah Starlight, kami mendaftarkanmu sebagai Warga Resmi SunnyHarbor!"},
-			{"name": "Mira", "role": "Resepsionis Quest Guild", "xz": Vector2(-22.0, -25.5), "y_off": 2.2, "rot": 25.0, "model": "res://assets/models/npcs/npc_quest_receptionist.glb", "line": "Papan Quest harian siap diambil! Kalahkan monster untuk naik Guild Rank E -> S."},
-			{"name": "Gromm", "role": "Blacksmith Tempa (+1..+7)", "xz": Vector2(18.0, 6.0), "rot": -55.0, "model": "res://assets/models/npcs/Orc_Male.glb", "line": "Bawa Starlight Stone kemari! Aku akan menempa senjatamu hingga menyala +7!"},
-			{"name": "Tia", "role": "Potion & Pet Merchant", "xz": Vector2(-20.0, 8.0), "rot": 50.0, "model": "res://assets/models/npcs/npc_potion_merchant.glb", "line": "Stok HP Potion, makanan Pet, dan Telur Pet Universal lengkap di tokoku!"},
-			{"name": "Captain Vex", "role": "Kapten Penjaga Kota", "xz": Vector2(6.5, 26.0), "rot": -25.0, "model": "res://assets/models/npcs/npc_town_guard.glb", "line": "SunnyHarbor adalah zona aman. Uji jurus barumu pada Training Dummy di sebelah timur!"},
-			{"name": "Elder Rowan", "role": "Tetua Pelabuhan", "xz": Vector2(-10.0, -8.0), "rot": 40.0, "model": "res://assets/models/npcs/npc_village_elder.glb", "line": "Legenda mengatakan Naga Langit bersemayam di puncak Astral Sanctum..."},
+			{"id": "npc_guild_master", "name": "Master Vance", "role": "Guild Master & Job Master", "xz": Vector2(-16.5, -26.5), "y_off": 2.2, "rot": 10.0, "model": "res://assets/models/npcs/npc_guild_master.glb", "line": "Selamat datang di Balai Guild! Capai Lv.20/50/80 untuk naik Tier Job bersama kami!"},
+			{"id": "npc_governor", "name": "Governor Aldric", "role": "Kantor Pemerintah", "xz": Vector2(16.5, -26.5), "y_off": 2.2, "rot": -10.0, "model": "res://assets/models/npcs/npc_governor.glb", "line": "Atas nama Pemerintah Starlight, kami mendaftarkanmu sebagai Warga Resmi SunnyHarbor!"},
+			{"id": "npc_quest_receptionist", "name": "Mira", "role": "Resepsionis Quest Guild", "xz": Vector2(-22.0, -25.5), "y_off": 2.2, "rot": 25.0, "model": "res://assets/models/npcs/npc_quest_receptionist.glb", "line": "Papan Quest harian siap diambil! Kalahkan monster untuk naik Guild Rank E -> S."},
+			{"id": "npc_blacksmith", "name": "Bram", "role": "Blacksmith Tempa (+1..+7)", "xz": Vector2(18.0, 6.0), "rot": -55.0, "model": "res://assets/models/npcs/Orc_Male.glb", "line": "Bawa Starlight Stone kemari! Aku akan menempa senjatamu hingga menyala +7!"},
+			{"id": "npc_potion_merchant", "name": "Tobi", "role": "Potion & Pet Merchant", "xz": Vector2(-20.0, 8.0), "rot": 50.0, "model": "res://assets/models/npcs/npc_potion_merchant.glb", "line": "Stok HP Potion, makanan Pet, dan Telur Pet Universal lengkap di tokoku!"},
+			{"id": "npc_town_guard", "name": "Kapten Rowan", "role": "Kapten Penjaga Kota", "xz": Vector2(6.5, 26.0), "rot": -25.0, "model": "res://assets/models/npcs/npc_town_guard.glb", "line": "SunnyHarbor adalah zona aman. Uji jurus barumu pada Training Dummy di sebelah timur!"},
+			{"id": "npc_village_elder", "name": "Tetua Barnaby", "role": "Tetua Pelabuhan", "xz": Vector2(-10.0, -8.0), "rot": 40.0, "model": "res://assets/models/npcs/npc_village_elder.glb", "line": "Legenda mengatakan Naga Langit bersemayam di puncak Astral Sanctum..."},
 		],
 		"monsters": [],
 	}
@@ -2340,7 +2341,7 @@ static func _cfg_sunny_meadow() -> Dictionary:
 			{"target": "AmberGrove",   "label": "Amber Grove (Lv.35-48)",  "xz": Vector2(0, -56), "tag": "default",     "color": Color("#FFA94D"), "rot": 0.0},
 		],
 		"npcs": [
-			{"name": "Bram", "role": "Petani Meadow", "xz": Vector2(-25, 13.5), "rot": 15.0, "model": "res://assets/models/npcs/npc_relic_trader.glb", "line": "King Slime raksasa sedang mengamuk di arena batu utara! Hati-hati bila belum mencapai Lv.20."},
+			{"id": "npc_relic_trader", "name": "Kira", "role": "Pedagang Relik Meadow", "xz": Vector2(-25, 13.5), "rot": 15.0, "model": "res://assets/models/npcs/npc_relic_trader.glb", "line": "King Slime raksasa sedang mengamuk di arena batu utara! Hati-hati bila belum mencapai Lv.20."},
 		],
 		"spots": [
 			{"spot_name": "Padang Kodok Barat",   "id": "frog_meadow", "xz": Vector2(-10, 12),  "count": 4, "level": 12, "name": "Meadow Frog"},
@@ -2830,8 +2831,8 @@ static func _cfg_shroom_forest() -> Dictionary:
 			{"target": "ViperCrypt",    "label": "Dungeon: Viper Crypt (Lv.55)","xz": Vector2(6, 106),  "tag": "default",     "color": Color("#34D399"), "rot": 180.0},
 		],
 		"npcs": [
-			{"name": "Sylva",  "role": "Peneliti Jamur Elf", "xz": Vector2(-80, 11.5), "rot": 25.0,  "model": "res://assets/models/npcs/Elf_Female.glb", "line": "Selamat datang di Desa Peneliti Lembah Jamur! Seberangi dua jembatan sungai spora di utara untuk menjelajahi kanopi kuno."},
-			{"name": "Theron", "role": "Penjaga Pos Rimba",  "xz": Vector2(-75, 16.5), "rot": -30.0, "model": "res://assets/models/npcs/Elf_Male.glb",   "line": "Monster semakin banyak di sisi utara dan timur lembah. Pastikan bekal potion cukup sebelum menuju Kawah Alpha Viper!"},
+			{"id": "npc_shroom_researcher", "name": "Sylva",  "role": "Peneliti Jamur Elf", "xz": Vector2(-80, 11.5), "rot": 25.0,  "model": "res://assets/models/npcs/Elf_Female.glb", "line": "Selamat datang di Desa Peneliti Lembah Jamur! Seberangi dua jembatan sungai spora di utara untuk menjelajahi kanopi kuno."},
+			{"id": "npc_shroom_ranger", "name": "Theron", "role": "Penjaga Pos Rimba",  "xz": Vector2(-75, 16.5), "rot": -30.0, "model": "res://assets/models/npcs/Elf_Male.glb",   "line": "Monster semakin banyak di sisi utara dan timur lembah. Pastikan bekal potion cukup sebelum menuju Kawah Alpha Viper!"},
 		],
 		# 22 Active Monsters organized across 5 spacious hunting zones!
 		"spots": [
@@ -3149,8 +3150,8 @@ static func _cfg_starlight_ruins() -> Dictionary:
 			{"target": "FrostpeakPass", "label": "Frostpeak Pass (Lv.68-80)", "xz": Vector2(-104, -4), "tag": "default", "color": Color("#93C5FD"), "rot": -90.0},
 		],
 		"npcs": [
-			{"name": "Archmage Orion", "role": "Penjaga Reruntuhan",       "xz": Vector2(-10.5, 86.5), "rot": 30.0,  "model": "res://assets/models/npcs/npc_arcane_elder.glb",    "line": "Akropolis 3 tingkat ini dulunya pusat observasi bintang. Kalahkan Starlight Drake di puncak untuk ujian naik Tier 4!"},
-			{"name": "Lyra",           "role": "Penjaga Suplai Ekspedisi", "xz": Vector2(-15.5, 84.0), "rot": 45.0,  "model": "res://assets/models/npcs/npc_potion_merchant.glb", "line": "Beristirahatlah di api unggun kamp sebelum naik ke Tier 2 atau menantang naga di puncak altar."},
+			{"id": "npc_arcane_elder", "name": "Tetua Lyraen", "role": "Penjaga Reruntuhan",       "xz": Vector2(-10.5, 86.5), "rot": 30.0,  "model": "res://assets/models/npcs/npc_arcane_elder.glb",    "line": "Akropolis 3 tingkat ini dulunya pusat observasi bintang. Kalahkan Starlight Drake di puncak untuk ujian naik Tier 4!"},
+			{"id": "npc_ruins_supply", "name": "Lyra",           "role": "Penjaga Suplai Ekspedisi", "xz": Vector2(-15.5, 84.0), "rot": 45.0,  "model": "res://assets/models/npcs/npc_potion_merchant.glb", "line": "Beristirahatlah di api unggun kamp sebelum naik ke Tier 2 atau menantang naga di puncak altar."},
 		],
 		# 22 Active Monsters spread across 5 rich Acropolis hunting sectors!
 		"spots": [
@@ -3383,8 +3384,8 @@ static func _cfg_astral_sanctum() -> Dictionary:
 			{"target": "CelestialCitadel", "label": "Celestial Citadel Raid (Lv.90)","xz": Vector2(84, 2),  "tag": "default", "color": Color("#FACC15"), "rot": 90.0},
 		],
 		"npcs": [
-			{"name": "Seraphina",    "role": "Penjaga Altar Langit", "xz": Vector2(-11, 78.5), "rot": 25.0,  "model": "res://assets/models/npcs/npc_tower_wizard.glb", "line": "Selamat datang di pulau langit Astral Sanctum! Celestial Starlight Dragon menanti pahlawan terkuat di puncak utara."},
-			{"name": "Paladin Kael", "role": "Ksatria Penjaga Raid", "xz": Vector2(11, 78.5),  "rot": -25.0, "model": "res://assets/models/npcs/npc_town_guard.glb",   "line": "Naiklah ke Tier 2 lalu belok timur bila kamu ingin menantang Raid Celestial Citadel!"},
+			{"id": "npc_tower_wizard", "name": "Archmage Orin", "role": "Penjaga Altar Langit", "xz": Vector2(-11, 78.5), "rot": 25.0,  "model": "res://assets/models/npcs/npc_tower_wizard.glb", "line": "Selamat datang di pulau langit Astral Sanctum! Celestial Starlight Dragon menanti pahlawan terkuat di puncak utara."},
+			{"id": "npc_raid_paladin", "name": "Paladin Kael", "role": "Ksatria Penjaga Raid", "xz": Vector2(11, 78.5),  "rot": -25.0, "model": "res://assets/models/npcs/npc_town_guard.glb",   "line": "Naiklah ke Tier 2 lalu belok timur bila kamu ingin menantang Raid Celestial Citadel!"},
 		],
 		# 18 Active Endgame Monsters across 4 Sanctum Wings + Final Boss Summit!
 		"spots": [
@@ -3622,8 +3623,8 @@ static func _cfg_suncoast_oasis() -> Dictionary:
 			{"target": "SunnyHarbor", "label": "Kota SunnyHarbor (Safe)", "xz": Vector2(102, 0), "tag": "default", "color": Color("#45D8FF"), "rot": 90.0},
 		],
 		"npcs": [
-			{"name": "Zara",  "role": "Pedagang Pasar Oase",    "xz": Vector2(27, 25), "rot": -35.0, "model": "res://assets/models/npcs/npc_potion_merchant.glb", "line": "Selamat datang di Pasar Oase Suncoast! Nikmati angin laut selatan dan hati-hati di sekitar Piramida barat laut."},
-			{"name": "Farid", "role": "Pemandu Karavan Gurun",  "xz": Vector2(35, 20), "rot": 25.0,  "model": "res://assets/models/npcs/npc_relic_trader.glb",    "line": "Konon ada peti harta kuno di depan tangga Piramida Batu Pasir — tapi dijaga kawanan Sand Spider & Desert Imp!"},
+			{"id": "npc_oasis_merchant", "name": "Zara",  "role": "Pedagang Pasar Oase",    "xz": Vector2(27, 25), "rot": -35.0, "model": "res://assets/models/npcs/npc_potion_merchant.glb", "line": "Selamat datang di Pasar Oase Suncoast! Nikmati angin laut selatan dan hati-hati di sekitar Piramida barat laut."},
+			{"id": "npc_caravan_guide", "name": "Farid", "role": "Pemandu Karavan Gurun",  "xz": Vector2(35, 20), "rot": 25.0,  "model": "res://assets/models/npcs/npc_relic_trader.glb",    "line": "Konon ada peti harta kuno di depan tangga Piramida Batu Pasir — tapi dijaga kawanan Sand Spider & Desert Imp!"},
 		],
 		# 20 Active Desert & Tropical Coast Monsters across 5 spacious zones!
 		"spots": [
@@ -3870,8 +3871,8 @@ static func _cfg_amber_grove() -> Dictionary:
 			{"target": "SunnyMeadow", "label": "Sunny Meadow (Lv.10-25)", "xz": Vector2(0, 116), "tag": "default", "color": Color("#86EFAC"), "rot": 180.0},
 		],
 		"npcs": [
-			{"name": "Thorn",    "role": "Penjaga Hutan Gugur", "xz": Vector2(-7, 96),   "rot": 25.0,  "model": "res://assets/models/npcs/npc_arena_captain.glb", "line": "Lembah Amber Grove luas dan indah, tapi Fire Imp & Amber Puglin semakin agresif dekat Kuil Maple di utara!"},
-			{"name": "Bramwell", "role": "Petani Apel & Labu",  "xz": Vector2(-44, 51),  "rot": -20.0, "model": "res://assets/models/npcs/npc_village_elder.glb", "line": "Panen apel dan labu musim gugur kami melimpah! Beristirahatlah di api unggun desa sebelum menyeberangi jembatan."},
+			{"id": "npc_arena_captain", "name": "Kapten Leo", "role": "Penjaga Hutan Gugur", "xz": Vector2(-7, 96),   "rot": 25.0,  "model": "res://assets/models/npcs/npc_arena_captain.glb", "line": "Lembah Amber Grove luas dan indah, tapi Fire Imp & Amber Puglin semakin agresif dekat Kuil Maple di utara!"},
+			{"id": "npc_amber_farmer", "name": "Bramwell", "role": "Petani Apel & Labu",  "xz": Vector2(-44, 51),  "rot": -20.0, "model": "res://assets/models/npcs/npc_village_elder.glb", "line": "Panen apel dan labu musim gugur kami melimpah! Beristirahatlah di api unggun desa sebelum menyeberangi jembatan."},
 		],
 		# 24 Active Autumn Valley Monsters across 5 spacious hunting sectors!
 		"spots": [
@@ -4117,8 +4118,8 @@ static func _cfg_frostpeak_pass() -> Dictionary:
 			{"target": "StarlightRuins", "label": "Starlight Ruins (Lv.55-82)", "xz": Vector2(116, 0), "tag": "default", "color": Color("#818CF8"), "rot": 90.0},
 		],
 		"npcs": [
-			{"name": "Dain",  "role": "Pandai Besi Kurcaci",  "xz": Vector2(62, -12), "rot": -35.0, "model": "res://assets/models/npcs/npc_dwarf_smith.glb", "line": "Udara Frostpeak membekukan baja biasa, namun Starlight Stone tetap bersinar terang di bengkel kami!"},
-			{"name": "Freya", "role": "Komandan Pos Salju",   "xz": Vector2(70, 4),   "rot": -60.0, "model": "res://assets/models/npcs/npc_town_guard.glb",  "line": "Naiki tangga batu utara menuju Kuil Es Gletser jika kamu cukup kuat menghadapi Frost Warden!"},
+			{"id": "npc_dwarf_smith", "name": "Dori",  "role": "Pandai Besi Kurcaci",  "xz": Vector2(62, -12), "rot": -35.0, "model": "res://assets/models/npcs/npc_dwarf_smith.glb", "line": "Udara Frostpeak membekukan baja biasa, namun Starlight Stone tetap bersinar terang di bengkel kami!"},
+			{"id": "npc_frost_commander", "name": "Freya", "role": "Komandan Pos Salju",   "xz": Vector2(70, 4),   "rot": -60.0, "model": "res://assets/models/npcs/npc_town_guard.glb",  "line": "Naiki tangga batu utara menuju Kuil Es Gletser jika kamu cukup kuat menghadapi Frost Warden!"},
 		],
 		# 24 Active Glacial & Frost Monsters across 5 spacious alpine zones!
 		"spots": [
@@ -4755,8 +4756,8 @@ static func _cfg_celestial_citadel() -> Dictionary:
 			{"target": "SunnyHarbor",   "label": "Kota SunnyHarbor (Safe)",    "xz": Vector2(-120, 76), "tag": "default", "color": Color("#45D8FF"), "rot": -90.0},
 		],
 		"npcs": [
-			{"name": "Commander Solaris", "role": "Penjaga Menara Endless",    "xz": Vector2(-12, 105), "rot": 25.0,  "model": "res://assets/models/npcs/npc_guild_master.glb",    "line": "Selamat datang di Celestial Citadel & Starlight Tower! Hanya pahlawan terkuat yang sanggup menaklukkan 3 tingkat kastil raid ini."},
-			{"name": "Vaelen",            "role": "Quartermaster Raid Endgame","xz": Vector2(12, 105),  "rot": -25.0, "model": "res://assets/models/npcs/npc_potion_merchant.glb", "line": "Pastikan perlengkapan +7 dan persediaan HP/MP Potion penuh sebelum menantang Citadel Overlord Dragon di puncak!"},
+			{"id": "npc_citadel_commander", "name": "Commander Solaris", "role": "Penjaga Menara Endless",    "xz": Vector2(-12, 105), "rot": 25.0,  "model": "res://assets/models/npcs/npc_guild_master.glb",    "line": "Selamat datang di Celestial Citadel & Starlight Tower! Hanya pahlawan terkuat yang sanggup menaklukkan 3 tingkat kastil raid ini."},
+			{"id": "npc_raid_quartermaster", "name": "Vaelen",            "role": "Quartermaster Raid Endgame","xz": Vector2(12, 105),  "rot": -25.0, "model": "res://assets/models/npcs/npc_potion_merchant.glb", "line": "Pastikan perlengkapan +7 dan persediaan HP/MP Potion penuh sebelum menantang Citadel Overlord Dragon di puncak!"},
 		],
 		# 26 Active Endgame Raid Monsters across all 3 Monumental Sky Citadel Tiers!
 		"spots": [

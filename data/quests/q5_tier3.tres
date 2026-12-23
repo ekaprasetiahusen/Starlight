@@ -11,7 +11,6 @@ issuer_npc_id = "npc_guild_master"
 zone_id = "ShroomForest"
 required_level = 50
 recommended_level = 50
-prerequisite_quest_id = "mq_10_amber_flames"
 description = "Capai Lv. 50 lalu kalahkan 12 Giant Wasp & 1 Alpha Viper di ShroomForest untuk naik ke Tier 3 Master Job!"
 objectives = Array[Dictionary]([{
 "required": 12,

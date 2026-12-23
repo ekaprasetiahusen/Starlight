@@ -20,7 +20,7 @@
 | :--- | :--- | :--- |
 | `npc_forest_guide` | **Lina** — Pemandu Hutan | Ceria, hangat, penemu pemain di Hutan Starlight & pemberi **Starlight Bird Egg** pertama |
 | `npc_governor` | **Governor Aldric** — Gubernur SunnyHarbor | Bijaksana, pemimpin Pemerintah Starlight, pemberi gelar resmi & izin akses zona |
-| `npc_guild_receptionist` | **Mira** — Resepsionis Balai Guild | Energik, mencatat kontrak berburu harian & kenaikan Guild Rank |
+| `npc_quest_receptionist` | **Mira** — Resepsionis Balai Guild | Energik, mencatat kontrak berburu harian & kenaikan Guild Rank |
 | `npc_guild_master` | **Master Vance** — Pemimpin Balai Guild | Tegas tapi suportif, penguji resmi **Ujian Naik Job Tier 2, 3, & 4** |
 | `npc_blacksmith` | **Bram** — Pandai Besi SunnyHarbor | Bersemangat, penemu teknik tempa *Starlight Stone* (`+1..+7` menyala) |
 | `npc_town_guard` | **Kapten Rowan** — Komandan Penjaga Kota | Disiplin, menjaga keamanan mata air *Slime Cavern* (Segel Bintang I) |
