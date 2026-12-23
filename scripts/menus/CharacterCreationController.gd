@@ -8,12 +8,12 @@ const RANDOM_NAMES: Array[String] = [
 	"Kael", "Lyra", "Aether", "Stella", "Zephyr", "Luna", "Orion", "Sora", "Mira", "Ren"
 ]
 const HAIR_SWATCHES: Array[Dictionary] = [
-	{"name": "Asli", "hex": "default", "col": Color("#E2E8F0")},
-	{"name": "Biru Bintang", "hex": "#5AB2E8", "col": Color("#5AB2E8")},
-	{"name": "Putih Salju", "hex": "#F4F7FF", "col": Color("#F4F7FF")},
-	{"name": "Emas", "hex": "#F5C954", "col": Color("#F5C954")},
-	{"name": "Sakura", "hex": "#F28CB1", "col": Color("#F28CB1")},
-	{"name": "Ungu Astral", "hex": "#9B72F2", "col": Color("#9B72F2")},
+	{"name": "Asli",   "hex": "default", "orb": "default"},
+	{"name": "Biru",   "hex": "#5AB2E8", "orb": "blue"},
+	{"name": "Putih",  "hex": "#F4F7FF", "orb": "white"},
+	{"name": "Emas",   "hex": "#F5C954", "orb": "gold"},
+	{"name": "Sakura", "hex": "#F28CB1", "orb": "pink"},
+	{"name": "Ungu",   "hex": "#9B72F2", "orb": "purple"},
 ]
 const CHARACTER_PRESETS: Array[Dictionary] = [
 	{"id": "vroid_chibi_m", "preset_id": "vroid_chibi", "gender": "male",   "label": "Kael (Human M)"},
@@ -61,6 +61,10 @@ var _job_desc_lbl: Label
 var _skills_box: VBoxContainer
 var _job_buttons: Dictionary = {}
 var _gender_buttons: Dictionary = {}
+var _hair_buttons: Dictionary = {}
+var _head_acc_buttons: Dictionary = {}
+var _back_acc_buttons: Dictionary = {}
+var _enhance_buttons: Dictionary = {}
 var _preview_stage: Node3D
 var _preview_cam: Camera3D
 var _applier: CharacterAppearanceApplier
@@ -95,29 +99,23 @@ func _build_ui() -> void:
 	root_v.add_theme_constant_override("separation", 14)
 	margin.add_child(root_v)
 
-	# Header bar (Starlight Astral Royal)
-	var header: PanelContainer = PanelContainer.new()
-	header.add_theme_stylebox_override("panel", StarlightThemeHelper.make_header_style(12, 10))
+	# Header bar (Starlight Royal Crest Ribbon)
+	var header: PanelContainer = StarlightThemeHelper.make_ribbon_header(
+		"Pembuatan Karakter — Penampilan & Base Job (Lv. 1)", "character", "Tier 1 • Lv. 1"
+	)
 	root_v.add_child(header)
-
-	var htitle: Label = Label.new()
-	htitle.text = "Pembuatan Karakter — Pilih Penampilan & Base Job (Lv. 1)"
-	htitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	htitle.add_theme_font_size_override("font_size", 22)
-	htitle.add_theme_color_override("font_color", StarlightThemeHelper.GOLD_BRIGHT)
-	header.add_child(htitle)
 
 	# 3-Column body
 	var cols: HBoxContainer = HBoxContainer.new()
 	cols.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	cols.add_theme_constant_override("separation", 16)
+	cols.add_theme_constant_override("separation", 14)
 	root_v.add_child(cols)
 
-	# --- LEFT COLUMN (30%): Customization ---
+	# --- LEFT COLUMN (31%): Customization ---
 	var left_panel: PanelContainer = PanelContainer.new()
 	left_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	left_panel.size_flags_stretch_ratio = 0.30
-	left_panel.add_theme_stylebox_override("panel", StarlightThemeHelper.make_panel_style())
+	left_panel.size_flags_stretch_ratio = 0.31
+	left_panel.add_theme_stylebox_override("panel", StarlightThemeHelper.make_rpg_window_style(14))
 	cols.add_child(left_panel)
 
 	var left_scroll: ScrollContainer = ScrollContainer.new()
@@ -145,7 +143,9 @@ func _build_ui() -> void:
 
 	var dice_btn: Button = Button.new()
 	dice_btn.text = "Acak"
-	StarlightThemeHelper.style_button(dice_btn, StarlightThemeHelper.GOLD_BORDER, StarlightThemeHelper.GOLD_BRIGHT, StarlightThemeHelper.GOLD_BRIGHT, StarlightThemeHelper.INK_DARK)
+	dice_btn.custom_minimum_size = Vector2(84, 34)
+	dice_btn.add_theme_font_size_override("font_size", 12)
+	StarlightThemeHelper.style_game_button(dice_btn, "royal", "dice", 20, 10)
 	dice_btn.pressed.connect(_on_random_name)
 	name_row.add_child(dice_btn)
 
@@ -166,7 +166,7 @@ func _build_ui() -> void:
 		p_grid.add_child(pb)
 		_gender_buttons[String(pr["id"])] = pb
 
-	lv.add_child(_section_label("3. Warna Rambut"))
+	lv.add_child(_section_label("3. Warna Rambut (Kristal Warna)"))
 	var h_grid: GridContainer = GridContainer.new()
 	h_grid.columns = 3
 	h_grid.add_theme_constant_override("h_separation", 5)
@@ -175,14 +175,21 @@ func _build_ui() -> void:
 
 	for sw: Dictionary in HAIR_SWATCHES:
 		var sb: Button = Button.new()
-		sb.text = sw["name"]
-		sb.custom_minimum_size = Vector2(0, 28)
+		sb.text = String(sw["name"])
+		sb.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		sb.custom_minimum_size = Vector2(0, 30)
 		sb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var sw_col: Color = sw["col"] as Color
-		var txt_col: Color = StarlightThemeHelper.TEXT_LIGHT if sw_col.get_luminance() < 0.48 else StarlightThemeHelper.INK_DARK
-		StarlightThemeHelper.style_button(sb, sw_col, sw_col.lightened(0.15), StarlightThemeHelper.GOLD_BORDER, txt_col, 6)
+		sb.add_theme_font_size_override("font_size", 11)
+		StarlightThemeHelper.style_game_button(sb, "royal", "", 18, 9)
+		var orb_tex: Texture2D = StarlightThemeHelper.load_hair_orb(String(sw["orb"]))
+		if orb_tex != null:
+			sb.icon = orb_tex
+			sb.expand_icon = true
+			sb.add_theme_constant_override("icon_max_width", 18)
+			sb.add_theme_constant_override("h_separation", 6)
 		sb.pressed.connect(_on_hair_selected.bind(sw["hex"]))
 		h_grid.add_child(sb)
+		_hair_buttons[String(sw["hex"])] = sb
 
 	lv.add_child(_section_label("4. Aksesoris Kepala (5 Model)"))
 	var a_grid: GridContainer = GridContainer.new()
@@ -194,12 +201,13 @@ func _build_ui() -> void:
 	for acc: Dictionary in HEAD_ACCESSORIES:
 		var ab: Button = Button.new()
 		ab.text = acc["label"]
-		ab.custom_minimum_size = Vector2(0, 28)
+		ab.custom_minimum_size = Vector2(0, 29)
 		ab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		ab.add_theme_font_size_override("font_size", 11)
-		StarlightThemeHelper.style_button(ab, StarlightThemeHelper.ROYAL_CARD, StarlightThemeHelper.SKY_PRIMARY, StarlightThemeHelper.GOLD_BORDER, StarlightThemeHelper.TEXT_LIGHT, 6)
+		StarlightThemeHelper.style_game_button(ab, "royal", "", 16, 8)
 		ab.pressed.connect(_on_head_acc_selected.bind(acc["path"]))
 		a_grid.add_child(ab)
+		_head_acc_buttons[String(acc["path"])] = ab
 
 	lv.add_child(_section_label("5. Sayap & Jubah Punggung"))
 	var b_grid: GridContainer = GridContainer.new()
@@ -211,12 +219,13 @@ func _build_ui() -> void:
 	for bacc: Dictionary in BACK_ACCESSORIES:
 		var bb: Button = Button.new()
 		bb.text = bacc["label"]
-		bb.custom_minimum_size = Vector2(0, 28)
+		bb.custom_minimum_size = Vector2(0, 29)
 		bb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		bb.add_theme_font_size_override("font_size", 11)
-		StarlightThemeHelper.style_button(bb, StarlightThemeHelper.ROYAL_CARD, StarlightThemeHelper.SKY_PRIMARY, StarlightThemeHelper.GOLD_BORDER, StarlightThemeHelper.TEXT_LIGHT, 6)
+		StarlightThemeHelper.style_game_button(bb, "royal", "", 16, 8)
 		bb.pressed.connect(_on_back_acc_selected.bind(bacc["path"]))
 		b_grid.add_child(bb)
+		_back_acc_buttons[String(bacc["path"])] = bb
 
 	lv.add_child(_section_label("6. Preview Aura Senjata (+4..+7)"))
 	var e_grid: GridContainer = GridContainer.new()
@@ -228,30 +237,31 @@ func _build_ui() -> void:
 	for ep: Dictionary in ENHANCE_PREVIEWS:
 		var eb: Button = Button.new()
 		eb.text = String(ep["label"])
-		eb.custom_minimum_size = Vector2(0, 26)
+		eb.custom_minimum_size = Vector2(0, 28)
 		eb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		eb.add_theme_font_size_override("font_size", 11)
-		var col: Color = ep["col"] as Color
-		StarlightThemeHelper.style_button(eb, col, col.lightened(0.18), StarlightThemeHelper.INK_DARK, StarlightThemeHelper.INK_DARK, 6)
+		StarlightThemeHelper.style_game_button(eb, "royal", "", 16, 8)
 		eb.pressed.connect(_on_enhance_preview_selected.bind(int(ep["lv"])))
 		e_grid.add_child(eb)
+		_enhance_buttons[int(ep["lv"])] = eb
 
 	var left_spacer: Control = Control.new()
 	left_spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	lv.add_child(left_spacer)
 
 	var back_btn: Button = Button.new()
-	back_btn.text = "← Kembali ke Menu"
-	back_btn.custom_minimum_size = Vector2(0, 40)
-	StarlightThemeHelper.style_button(back_btn, Color("#7A8696"), Color("#8F9CAD"), Color("#4B5563"))
+	back_btn.text = "Kembali ke Menu"
+	back_btn.custom_minimum_size = Vector2(0, 38)
+	back_btn.add_theme_font_size_override("font_size", 13)
+	StarlightThemeHelper.style_game_button(back_btn, "subtle", "exit", 20, 10)
 	back_btn.pressed.connect(func() -> void: get_tree().change_scene_to_file(MAIN_MENU_SCENE))
 	lv.add_child(back_btn)
 
-	# --- CENTER COLUMN (38%): 3D Chibi Turntable Preview ---
+	# --- CENTER COLUMN (37%): 3D Chibi Turntable Preview ---
 	var center_panel: PanelContainer = PanelContainer.new()
 	center_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	center_panel.size_flags_stretch_ratio = 0.38
-	center_panel.add_theme_stylebox_override("panel", StarlightThemeHelper.make_panel_style(Color("#1A3554"), StarlightThemeHelper.GOLD_BRIGHT, 14, 3, 6))
+	center_panel.size_flags_stretch_ratio = 0.37
+	center_panel.add_theme_stylebox_override("panel", StarlightThemeHelper.make_rpg_window_style(8))
 	cols.add_child(center_panel)
 
 	var center_box: VBoxContainer = VBoxContainer.new()
@@ -416,7 +426,9 @@ func _build_ui() -> void:
 
 	var zoom_btn: Button = Button.new()
 	zoom_btn.text = "Zoom Wajah / Badan"
-	StarlightThemeHelper.style_button(zoom_btn, StarlightThemeHelper.SKY_PRIMARY, Color("#72C4F5"), StarlightThemeHelper.SKY_DARK, Color.WHITE, 6)
+	zoom_btn.custom_minimum_size = Vector2(186, 34)
+	zoom_btn.add_theme_font_size_override("font_size", 12)
+	StarlightThemeHelper.style_game_button(zoom_btn, "royal", "zoom", 20, 10)
 	zoom_btn.pressed.connect(_on_toggle_zoom)
 	ctrl_row.add_child(zoom_btn)
 
@@ -424,7 +436,7 @@ func _build_ui() -> void:
 	var right_panel: PanelContainer = PanelContainer.new()
 	right_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	right_panel.size_flags_stretch_ratio = 0.32
-	right_panel.add_theme_stylebox_override("panel", StarlightThemeHelper.make_panel_style())
+	right_panel.add_theme_stylebox_override("panel", StarlightThemeHelper.make_rpg_window_style(14))
 	cols.add_child(right_panel)
 
 	var rv: VBoxContainer = VBoxContainer.new()
@@ -433,18 +445,22 @@ func _build_ui() -> void:
 
 	rv.add_child(_section_label("Pilih Base Job (Tier 1 — Lv. 1)"))
 
+	var job_icons: Dictionary = {"fighter": "sword", "rogue": "dagger", "mage": "staff"}
 	for jid: String in ["fighter", "rogue", "mage"]:
 		var jd: JobData = DataRegistry.get_job(jid)
 		var jb: Button = Button.new()
 		jb.text = "%s — %s" % [jd.display_name, jd.weapon_type.capitalize()] if jd != null else jid.capitalize()
+		jb.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		jb.custom_minimum_size = Vector2(0, 44)
+		jb.add_theme_font_size_override("font_size", 14)
+		StarlightThemeHelper.style_game_button(jb, "royal", String(job_icons.get(jid, "sword")), 26, 12)
 		jb.pressed.connect(_on_job_selected.bind(jid))
 		rv.add_child(jb)
 		_job_buttons[jid] = jb
 
 	var info_card: PanelContainer = PanelContainer.new()
 	info_card.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	info_card.add_theme_stylebox_override("panel", StarlightThemeHelper.make_panel_style(StarlightThemeHelper.CREAM_CARD, StarlightThemeHelper.GOLD_BORDER, 10, 2, 10))
+	info_card.add_theme_stylebox_override("panel", StarlightThemeHelper.make_rpg_card_style(true, 11))
 	rv.add_child(info_card)
 
 	var iv: VBoxContainer = VBoxContainer.new()
@@ -467,9 +483,10 @@ func _build_ui() -> void:
 	iv.add_child(_skills_box)
 
 	var start_btn: Button = Button.new()
-	start_btn.text = "MULAI PETUALANGAN →"
+	start_btn.text = "MULAI PETUALANGAN!"
 	start_btn.custom_minimum_size = Vector2(0, 50)
-	StarlightThemeHelper.style_button(start_btn, StarlightThemeHelper.CTA_GREEN, StarlightThemeHelper.CTA_GREEN_HOVER, Color("#2E8B45"))
+	start_btn.add_theme_font_size_override("font_size", 15)
+	StarlightThemeHelper.style_game_button(start_btn, "hero", "play", 26, 13)
 	start_btn.pressed.connect(_on_start_adventure)
 	rv.add_child(start_btn)
 
@@ -554,10 +571,19 @@ func _on_job_selected(jid: String) -> void:
 func _refresh_preview(play_pose: bool) -> void:
 	for pid: String in _gender_buttons.keys():
 		var b: Button = _gender_buttons[pid] as Button
-		if pid == _selected_preset_key:
-			StarlightThemeHelper.style_button(b, StarlightThemeHelper.GOLD_BORDER, StarlightThemeHelper.GOLD_BRIGHT, StarlightThemeHelper.GOLD_BRIGHT, StarlightThemeHelper.INK_DARK)
-		else:
-			StarlightThemeHelper.style_button(b, StarlightThemeHelper.ROYAL_CARD, StarlightThemeHelper.SKY_PRIMARY, StarlightThemeHelper.SKY_PRIMARY, StarlightThemeHelper.TEXT_LIGHT)
+		StarlightThemeHelper.style_game_button(b, "selected" if pid == _selected_preset_key else "royal", "", 16, 9)
+	for hkey: String in _hair_buttons.keys():
+		var hb: Button = _hair_buttons[hkey] as Button
+		StarlightThemeHelper.style_game_button(hb, "selected" if hkey == _selected_hair_hex else "royal", "", 18, 9)
+	for akey: String in _head_acc_buttons.keys():
+		var ab: Button = _head_acc_buttons[akey] as Button
+		StarlightThemeHelper.style_game_button(ab, "selected" if akey == _selected_head_acc else "royal", "", 16, 8)
+	for bkey: String in _back_acc_buttons.keys():
+		var bb: Button = _back_acc_buttons[bkey] as Button
+		StarlightThemeHelper.style_game_button(bb, "selected" if bkey == _selected_back_acc else "royal", "", 16, 8)
+	for elv: int in _enhance_buttons.keys():
+		var eb: Button = _enhance_buttons[elv] as Button
+		StarlightThemeHelper.style_game_button(eb, "selected" if elv == _selected_enhance_lv else "royal", "", 16, 8)
 
 	var app: Dictionary = {
 		"gender": _selected_gender,
@@ -581,12 +607,10 @@ func _refresh_preview(play_pose: bool) -> void:
 
 
 func _refresh_job_info() -> void:
+	var job_icons: Dictionary = {"fighter": "sword", "rogue": "dagger", "mage": "staff"}
 	for jid: String in _job_buttons.keys():
 		var b: Button = _job_buttons[jid] as Button
-		if jid == _selected_job:
-			StarlightThemeHelper.style_button(b, StarlightThemeHelper.GOLD_BORDER, StarlightThemeHelper.GOLD_BRIGHT, StarlightThemeHelper.GOLD_BRIGHT, StarlightThemeHelper.INK_DARK)
-		else:
-			StarlightThemeHelper.style_button(b, StarlightThemeHelper.ROYAL_CARD, StarlightThemeHelper.SKY_PRIMARY, StarlightThemeHelper.CRYSTAL_CYAN, StarlightThemeHelper.TEXT_LIGHT)
+		StarlightThemeHelper.style_game_button(b, "selected" if jid == _selected_job else "royal", String(job_icons.get(jid, "sword")), 26, 12)
 
 	var jd: JobData = DataRegistry.get_job(_selected_job)
 	if jd == null:

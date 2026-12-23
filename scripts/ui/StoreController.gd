@@ -9,6 +9,12 @@ var _cards_grid: GridContainer
 var _active_tab: String = "cosmetics"
 var _tab_buttons: Dictionary = {}
 
+const TAB_DEFS: Array[Dictionary] = [
+	{"id": "cosmetics", "label": "Kosmetik & Topi", "icon": "cosmetics"},
+	{"id": "pet_skins", "label": "Skin Pet",        "icon": "pet"},
+	{"id": "bundles",   "label": "Item Bundle",     "icon": "bundle"},
+]
+
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -19,7 +25,7 @@ func _ready() -> void:
 func _build_ui() -> void:
 	var dim: ColorRect = ColorRect.new()
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
-	dim.color = Color(0.05, 0.08, 0.14, 0.65)
+	dim.color = Color(0.03, 0.06, 0.13, 0.68)
 	add_child(dim)
 
 	var center: CenterContainer = CenterContainer.new()
@@ -27,51 +33,55 @@ func _build_ui() -> void:
 	add_child(center)
 
 	var panel: PanelContainer = PanelContainer.new()
-	panel.custom_minimum_size = Vector2(820, 540)
-	panel.add_theme_stylebox_override("panel", StarlightThemeHelper.make_panel_style())
+	panel.custom_minimum_size = Vector2(840, 540)
+	panel.add_theme_stylebox_override("panel", StarlightThemeHelper.make_rpg_window_style(16))
 	center.add_child(panel)
 
 	var vbox: VBoxContainer = VBoxContainer.new()
 	vbox.add_theme_constant_override("separation", 12)
 	panel.add_child(vbox)
 
-	# Header (Starlight Astral Royal)
+	# Ribbon Header (Starlight Royal Crest)
 	var header: PanelContainer = PanelContainer.new()
-	header.add_theme_stylebox_override("panel", StarlightThemeHelper.make_header_style(8, 10))
+	header.add_theme_stylebox_override("panel", StarlightThemeHelper.make_header_style(14, 9))
 	vbox.add_child(header)
 
 	var hbox: HBoxContainer = HBoxContainer.new()
+	hbox.add_theme_constant_override("separation", 10)
 	header.add_child(hbox)
+
+	var store_ic: TextureRect = TextureRect.new()
+	store_ic.texture = StarlightThemeHelper.load_menu_icon("store")
+	store_ic.custom_minimum_size = Vector2(30, 30)
+	store_ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	store_ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	hbox.add_child(store_ic)
 
 	var title: Label = Label.new()
 	title.text = "Starlight Store — Kosmetik & Bundle"
-	title.add_theme_font_size_override("font_size", 22)
+	title.add_theme_font_size_override("font_size", 20)
 	title.add_theme_color_override("font_color", StarlightThemeHelper.GOLD_BRIGHT)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hbox.add_child(title)
 
 	_currency_label = Label.new()
-	_currency_label.add_theme_font_size_override("font_size", 16)
-	_currency_label.add_theme_color_override("font_color", StarlightThemeHelper.GOLD_BRIGHT)
+	_currency_label.add_theme_font_size_override("font_size", 15)
+	_currency_label.add_theme_color_override("font_color", StarlightThemeHelper.CRYSTAL_CYAN)
 	hbox.add_child(_currency_label)
 
-	# Tabs
+	# Icon Category Tabs
 	var tab_row: HBoxContainer = HBoxContainer.new()
 	tab_row.add_theme_constant_override("separation", 10)
 	vbox.add_child(tab_row)
 
-	var tab_defs: Array[Dictionary] = [
-		{"id": "cosmetics", "label": "Kosmetik & Topi"},
-		{"id": "pet_skins", "label": "Skin Pet"},
-		{"id": "bundles", "label": "Item Bundle"},
-	]
-	for td: Dictionary in tab_defs:
+	for td: Dictionary in TAB_DEFS:
 		var b: Button = Button.new()
-		b.text = td["label"]
-		b.custom_minimum_size = Vector2(165, 36)
-		b.pressed.connect(_on_tab_selected.bind(td["id"]))
+		b.text = String(td["label"])
+		b.custom_minimum_size = Vector2(180, 40)
+		b.add_theme_font_size_override("font_size", 13)
+		b.pressed.connect(_on_tab_selected.bind(String(td["id"])))
 		tab_row.add_child(b)
-		_tab_buttons[td["id"]] = b
+		_tab_buttons[String(td["id"])] = b
 
 	# Scrollable grid
 	var scroll: ScrollContainer = ScrollContainer.new()
@@ -90,7 +100,7 @@ func _build_ui() -> void:
 	vbox.add_child(footer)
 
 	_status_label = Label.new()
-	_status_label.text = "Dapatkan Starlight Coins dari Government Quest & Boss!"
+	_status_label.text = "Dapatkan Starlight Coins dari Government Quest & World Boss!"
 	_status_label.add_theme_color_override("font_color", StarlightThemeHelper.CRYSTAL_CYAN)
 	_status_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	footer.add_child(_status_label)
@@ -98,12 +108,14 @@ func _build_ui() -> void:
 	var close_btn: Button = Button.new()
 	close_btn.text = "Tutup"
 	close_btn.custom_minimum_size = Vector2(120, 38)
-	StarlightThemeHelper.style_button(close_btn, Color("#8A95A5"), Color("#9EA9B8"), Color("#566070"))
+	close_btn.add_theme_font_size_override("font_size", 13)
+	StarlightThemeHelper.style_game_button(close_btn, "subtle", "exit", 18, 10)
 	close_btn.pressed.connect(_on_close_pressed)
 	footer.add_child(close_btn)
 
 
 func _on_tab_selected(tab_id: String) -> void:
+	AudioManager.play_ui_click()
 	_active_tab = tab_id
 	_refresh_store()
 
@@ -113,36 +125,49 @@ func _refresh_store() -> void:
 	var sc: int = int(GameState.player.get("starlight_coins", 0))
 	_currency_label.text = "Gold: %d G  |  Starlight Coins: %d SC" % [gold, sc]
 
-	for tid: String in _tab_buttons.keys():
+	for td: Dictionary in TAB_DEFS:
+		var tid: String = String(td["id"])
 		var b: Button = _tab_buttons[tid] as Button
-		if tid == _active_tab:
-			StarlightThemeHelper.style_button(b, StarlightThemeHelper.GOLD_BORDER, StarlightThemeHelper.GOLD_BRIGHT, StarlightThemeHelper.GOLD_BRIGHT, StarlightThemeHelper.INK_DARK)
-		else:
-			StarlightThemeHelper.style_button(b, StarlightThemeHelper.ROYAL_CARD, StarlightThemeHelper.SKY_PRIMARY, StarlightThemeHelper.CRYSTAL_CYAN, StarlightThemeHelper.TEXT_LIGHT)
+		StarlightThemeHelper.style_game_button(b, "selected" if tid == _active_tab else "royal", String(td["icon"]), 22, 11)
 
 	for ch: Node in _cards_grid.get_children():
 		ch.queue_free()
 
 	var unlocked: Array = GameState.store.get("unlocked_cosmetics", [])
 	var cur_head: String = String(GameState.player.get("appearance", {}).get("head_accessory", ""))
+	var tab_icon_id: String = "cosmetics" if _active_tab == "cosmetics" else ("pet" if _active_tab == "pet_skins" else "bundle")
 
 	for item_res: StoreItemData in DataRegistry.store_items.values():
 		if item_res.tab != _active_tab:
 			continue
 		var card: PanelContainer = PanelContainer.new()
-		card.custom_minimum_size = Vector2(240, 175)
-		card.add_theme_stylebox_override("panel", StarlightThemeHelper.make_panel_style(StarlightThemeHelper.CREAM_CARD, StarlightThemeHelper.GOLD_BORDER, 10, 2, 10))
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		card.custom_minimum_size = Vector2(246, 185)
+		card.add_theme_stylebox_override("panel", StarlightThemeHelper.make_rpg_card_style(true, 12))
 		_cards_grid.add_child(card)
 
 		var cv: VBoxContainer = VBoxContainer.new()
-		cv.add_theme_constant_override("separation", 6)
+		cv.add_theme_constant_override("separation", 7)
 		card.add_child(cv)
+
+		var top_row: HBoxContainer = HBoxContainer.new()
+		top_row.add_theme_constant_override("separation", 10)
+		cv.add_child(top_row)
+
+		var ic: TextureRect = TextureRect.new()
+		ic.texture = StarlightThemeHelper.load_menu_icon(tab_icon_id)
+		ic.custom_minimum_size = Vector2(36, 36)
+		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		top_row.add_child(ic)
 
 		var name_l: Label = Label.new()
 		name_l.text = item_res.display_name
-		name_l.add_theme_font_size_override("font_size", 16)
+		name_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		name_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		name_l.add_theme_font_size_override("font_size", 15)
 		name_l.add_theme_color_override("font_color", StarlightThemeHelper.GOLD_BRIGHT)
-		cv.add_child(name_l)
+		top_row.add_child(name_l)
 
 		var desc_l: Label = Label.new()
 		desc_l.text = item_res.description
@@ -164,21 +189,22 @@ func _refresh_store() -> void:
 		cv.add_child(price_l)
 
 		var action_btn: Button = Button.new()
-		action_btn.custom_minimum_size = Vector2(0, 34)
+		action_btn.custom_minimum_size = Vector2(0, 36)
+		action_btn.add_theme_font_size_override("font_size", 13)
 		var owned: bool = item_res.is_one_time and (item_res.id in unlocked)
 		if owned and item_res.cosmetic_slot == "head":
 			var is_equipped: bool = (cur_head == item_res.model_path)
 			action_btn.text = "Dipakai" if is_equipped else "Pakai"
 			action_btn.disabled = is_equipped
-			StarlightThemeHelper.style_button(action_btn, StarlightThemeHelper.SKY_PRIMARY, Color("#72C4F5"), StarlightThemeHelper.SKY_DARK)
+			StarlightThemeHelper.style_game_button(action_btn, "subtle" if is_equipped else "royal", "check", 18, 10)
 			action_btn.pressed.connect(_on_equip_cosmetic.bind(item_res))
 		elif owned:
 			action_btn.text = "Dimiliki"
 			action_btn.disabled = true
-			StarlightThemeHelper.style_button(action_btn)
+			StarlightThemeHelper.style_game_button(action_btn, "subtle", "check", 18, 10)
 		else:
-			action_btn.text = "Beli"
-			StarlightThemeHelper.style_button(action_btn, StarlightThemeHelper.CTA_GREEN, StarlightThemeHelper.CTA_GREEN_HOVER, Color("#2E8B45"))
+			action_btn.text = "Beli Item"
+			StarlightThemeHelper.style_game_button(action_btn, "hero", "store", 18, 10)
 			action_btn.pressed.connect(_on_buy_item.bind(item_res))
 		cv.add_child(action_btn)
 

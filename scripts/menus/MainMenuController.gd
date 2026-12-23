@@ -196,21 +196,26 @@ func _build_menu_ui() -> void:
 		title.add_theme_color_override("font_color", StarlightThemeHelper.GOLD_BRIGHT)
 		tv.add_child(title)
 
-	# Menu Card (5 Vertical Buttons — Starlight Astral Royal Midnight Glass)
+	# Menu Card (Starlight Royal Crest — Sculpted RPG Panel + Medallion Icons, Zero Rainbow!)
 	var menu_panel: PanelContainer = PanelContainer.new()
-	menu_panel.custom_minimum_size = Vector2(336, 0)
+	menu_panel.custom_minimum_size = Vector2(348, 0)
 	menu_panel.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	menu_panel.add_theme_stylebox_override("panel", StarlightThemeHelper.make_panel_style(StarlightThemeHelper.ROYAL_SURFACE, StarlightThemeHelper.GOLD_BORDER, 14, 2, 16))
+	menu_panel.add_theme_stylebox_override("panel", StarlightThemeHelper.make_rpg_window_style(14))
 	vbox.add_child(menu_panel)
 
 	var mv: VBoxContainer = VBoxContainer.new()
-	mv.add_theme_constant_override("separation", 10)
+	mv.add_theme_constant_override("separation", 9)
 	menu_panel.add_child(mv)
+
+	var ribbon: PanelContainer = StarlightThemeHelper.make_ribbon_header("Menu Petualang", "menu")
+	mv.add_child(ribbon)
 
 	_continue_btn = Button.new()
 	_continue_btn.text = "Lanjutkan Petualangan"
-	_continue_btn.custom_minimum_size = Vector2(296, 46)
-	StarlightThemeHelper.style_button(_continue_btn, StarlightThemeHelper.CTA_GREEN, StarlightThemeHelper.CTA_GREEN_HOVER, StarlightThemeHelper.GOLD_BORDER)
+	_continue_btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_continue_btn.custom_minimum_size = Vector2(312, 46)
+	_continue_btn.add_theme_font_size_override("font_size", 15)
+	StarlightThemeHelper.style_game_button(_continue_btn, "hero", "play", 28, 13)
 	_continue_btn.pressed.connect(_on_continue_pressed)
 	mv.add_child(_continue_btn)
 
@@ -221,30 +226,43 @@ func _build_menu_ui() -> void:
 	mv.add_child(_preview_lbl)
 
 	var new_btn: Button = Button.new()
-	new_btn.text = "Mulai Baru (New Game)"
-	new_btn.custom_minimum_size = Vector2(296, 44)
-	StarlightThemeHelper.style_button(new_btn, StarlightThemeHelper.SKY_PRIMARY, Color("#3C88DB"), StarlightThemeHelper.CRYSTAL_CYAN)
+	new_btn.text = "Mulai Baru (Buat Karakter)"
+	new_btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	new_btn.custom_minimum_size = Vector2(312, 43)
+	new_btn.add_theme_font_size_override("font_size", 14)
+	StarlightThemeHelper.style_game_button(new_btn, "royal", "new_game", 26, 12)
 	new_btn.pressed.connect(_on_new_game_pressed)
 	mv.add_child(new_btn)
 
 	var store_btn: Button = Button.new()
 	store_btn.text = "Starlight Store"
-	store_btn.custom_minimum_size = Vector2(296, 42)
-	StarlightThemeHelper.style_button(store_btn, StarlightThemeHelper.GOLD_BORDER, StarlightThemeHelper.GOLD_BRIGHT, StarlightThemeHelper.GOLD_BRIGHT, StarlightThemeHelper.INK_DARK)
+	store_btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	store_btn.custom_minimum_size = Vector2(312, 42)
+	store_btn.add_theme_font_size_override("font_size", 14)
+	StarlightThemeHelper.style_game_button(store_btn, "royal", "store", 26, 12)
 	store_btn.pressed.connect(_on_store_pressed)
 	mv.add_child(store_btn)
 
 	var settings_btn: Button = Button.new()
-	settings_btn.text = "Pengaturan (Settings)"
-	settings_btn.custom_minimum_size = Vector2(296, 42)
-	StarlightThemeHelper.style_button(settings_btn, StarlightThemeHelper.ROYAL_CARD, Color("#243E73"), StarlightThemeHelper.GOLD_BORDER)
+	settings_btn.text = "Pengaturan"
+	settings_btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	settings_btn.custom_minimum_size = Vector2(312, 42)
+	settings_btn.add_theme_font_size_override("font_size", 14)
+	StarlightThemeHelper.style_game_button(settings_btn, "royal", "settings", 26, 12)
 	settings_btn.pressed.connect(_on_settings_pressed)
 	mv.add_child(settings_btn)
 
+	var div: ColorRect = ColorRect.new()
+	div.custom_minimum_size = Vector2(0, 1)
+	div.color = Color(0.85, 0.69, 0.35, 0.35)
+	mv.add_child(div)
+
 	var exit_btn: Button = Button.new()
-	exit_btn.text = "Keluar (Exit)"
-	exit_btn.custom_minimum_size = Vector2(296, 40)
-	StarlightThemeHelper.style_button(exit_btn, Color("#8E2C3B"), Color("#B33A4D"), Color("#E87A88"))
+	exit_btn.text = "Keluar dari Game"
+	exit_btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	exit_btn.custom_minimum_size = Vector2(312, 40)
+	exit_btn.add_theme_font_size_override("font_size", 14)
+	StarlightThemeHelper.style_game_button(exit_btn, "exit", "exit", 24, 12)
 	exit_btn.pressed.connect(_on_exit_pressed)
 	mv.add_child(exit_btn)
 

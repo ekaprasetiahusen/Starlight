@@ -317,21 +317,47 @@ func _build_hud() -> void:
 	)
 	hb.add_child(_auto_btn)
 
-	# --- BOTTOM-RIGHT: Save & Menu ---
+	# --- RIGHT DOCK (BELOW ZONE PANEL): Tactile RPG Icon Menu Dock (Karakter / Tas / Quest / Pet / Tempa) ---
+	var dock: HBoxContainer = HBoxContainer.new()
+	dock.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	dock.offset_left = -352
+	dock.offset_right = -16
+	dock.offset_top = 186
+	dock.offset_bottom = 242
+	dock.alignment = BoxContainer.ALIGNMENT_END
+	dock.add_theme_constant_override("separation", 5)
+	add_child(dock)
+
+	for dm: Array in [
+		["character", "character", "Karakter", "Buka Status Karakter [C]"],
+		["bag",       "bag",       "Tas",      "Buka Tas & Item [I]"],
+		["quest",     "quest",     "Quest",    "Buka Daftar Quest [J]"],
+		["pet",       "pet",       "Pet",      "Buka Pet & Mount [P]"],
+		["forge",     "forge",     "Tempa",    "Buka Tempa Senjata [B]"],
+	]:
+		var db: Button = Button.new()
+		db.tooltip_text = String(dm[3])
+		StarlightThemeHelper.style_icon_dock_button(db, String(dm[1]), String(dm[2]), false)
+		db.pressed.connect(func() -> void: _open_rpg_hub(String(dm[0])))
+		dock.add_child(db)
+
+	# --- BOTTOM-RIGHT: Save & Menu (Unified Royal Crest + Medallion Icons) ---
 	var br: HBoxContainer = HBoxContainer.new()
 	br.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	br.offset_left = -210
+	br.offset_left = -246
 	br.offset_right = -16
-	br.offset_top = -58
+	br.offset_top = -60
 	br.offset_bottom = -16
 	br.add_theme_constant_override("separation", 8)
 	add_child(br)
 
 	var save_btn: Button = Button.new()
 	save_btn.text = "Simpan"
-	save_btn.custom_minimum_size = Vector2(92, 42)
-	StarlightThemeHelper.style_button(save_btn, Color("#1D6E48"), StarlightThemeHelper.CTA_GREEN_HOVER, StarlightThemeHelper.GOLD_BORDER, StarlightThemeHelper.TEXT_LIGHT, 10)
+	save_btn.custom_minimum_size = Vector2(108, 44)
+	save_btn.add_theme_font_size_override("font_size", 13)
+	StarlightThemeHelper.style_game_button(save_btn, "royal", "save", 22, 11)
 	save_btn.pressed.connect(func() -> void:
+		AudioManager.play_ui_click()
 		if SaveManager.save_game():
 			_push_log("Game tersimpan!")
 	)
@@ -339,8 +365,9 @@ func _build_hud() -> void:
 
 	var esc_btn: Button = Button.new()
 	esc_btn.text = "Menu [Esc]"
-	esc_btn.custom_minimum_size = Vector2(102, 42)
-	StarlightThemeHelper.style_button(esc_btn, StarlightThemeHelper.ROYAL_CARD, StarlightThemeHelper.SKY_PRIMARY, StarlightThemeHelper.GOLD_BORDER, StarlightThemeHelper.GOLD_BRIGHT, 10)
+	esc_btn.custom_minimum_size = Vector2(114, 44)
+	esc_btn.add_theme_font_size_override("font_size", 13)
+	StarlightThemeHelper.style_game_button(esc_btn, "royal", "menu", 22, 11)
 	esc_btn.pressed.connect(func() -> void:
 		var ev: InputEventKey = InputEventKey.new()
 		ev.keycode = KEY_ESCAPE
@@ -348,6 +375,33 @@ func _build_hud() -> void:
 		Input.parse_input_event(ev)
 	)
 	br.add_child(esc_btn)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey:
+		var ke: InputEventKey = event as InputEventKey
+		if ke.pressed and not ke.echo:
+			match ke.keycode:
+				KEY_C: _open_rpg_hub("character")
+				KEY_I: _open_rpg_hub("bag")
+				KEY_J: _open_rpg_hub("quest")
+				KEY_P: _open_rpg_hub("pet")
+				KEY_B: _open_rpg_hub("forge")
+
+
+func _open_rpg_hub(tab_id: String) -> void:
+	AudioManager.play_ui_click()
+	var existing: Node = get_node_or_null("InGameMenuModal")
+	if existing != null:
+		existing.queue_free()
+		return
+	var p: String = "res://scenes/ui/InGameMenuModal.tscn"
+	if ResourceLoader.exists(p):
+		var m: InGameMenuController = (load(p) as PackedScene).instantiate() as InGameMenuController
+		if m != null:
+			m.name = "InGameMenuModal"
+			m.open_tab(tab_id)
+			add_child(m)
 
 
 func _create_icon_slot(key_tag: String, default_icon_path: String, is_ult: bool) -> Dictionary:
