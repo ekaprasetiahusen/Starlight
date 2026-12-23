@@ -1,27 +1,54 @@
 [gd_resource type="Resource" script_class="MonsterData" format=3]
 
-[ext_resource type="Script" path="res://scripts/resources/MonsterData.gd" id="1_m78xe"]
+[ext_resource type="Script" path="res://scripts/resources/MonsterData.gd" id="1_md"]
 
 [resource]
-script = ExtResource("1_m78xe")
+script = ExtResource("1_md")
 id = "snake_green"
-display_name = "Forest Snake"
+display_name = "Shroom Viper"
 zone_id = "ShroomForest"
-level = 28
-max_hp = 980
-atk = 82
-def = 30
-exp_reward = 1150
-gold_reward = 110
+level = 30
+is_mini_boss = false
+is_boss = false
+max_hp = 1180
+atk = 66
+def = 28
+exp_reward = 1320
+gold_reward = 145
+starlight_coins_reward = 0
+starlight_coins_chance = 0.0
 model_path = "res://assets/models/monsters/snake.glb"
+model_scale = 1.1
+aggro_radius = 7.5
+leash_radius = 20.0
+respawn_time = 17.5
+pack_enabled = true
+pack_min_size = 4
+pack_max_size = 5
+leader_title_prefix = "Raja"
 drops = Array[Dictionary]([{
-"chance": 0.25,
+"chance": 0.28,
 "item_id": "food_berries",
+"max_qty": 2,
+"min_qty": 1
+}, {
+"chance": 0.3,
+"item_id": "potion_m",
 "max_qty": 1,
 "min_qty": 1
 }, {
-"chance": 0.2,
-"item_id": "potion_m",
+"chance": 0.28,
+"item_id": "monster_essence",
+"max_qty": 2,
+"min_qty": 1
+}, {
+"chance": 0.22,
+"item_id": "starlight_stone",
+"max_qty": 2,
+"min_qty": 1
+}, {
+"chance": 0.07,
+"item_id": "gem_emerald",
 "max_qty": 1,
 "min_qty": 1
 }])

@@ -1,27 +1,53 @@
 [gd_resource type="Resource" script_class="MonsterData" format=3]
 
-[ext_resource type="Script" path="res://scripts/resources/MonsterData.gd" id="1_r8nm2"]
+[ext_resource type="Script" path="res://scripts/resources/MonsterData.gd" id="1_md"]
 
 [resource]
-script = ExtResource("1_r8nm2")
+script = ExtResource("1_md")
 id = "wasp_giant"
 display_name = "Giant Wasp"
-zone_id = "ShroomForest"
+zone_id = "AmberGrove"
 level = 46
-max_hp = 2350
-atk = 148
-def = 54
-exp_reward = 3150
-gold_reward = 240
+is_mini_boss = false
+is_boss = false
+max_hp = 2550
+atk = 118
+def = 46
+exp_reward = 3250
+gold_reward = 285
+starlight_coins_reward = 0
+starlight_coins_chance = 0.0
 model_path = "res://assets/models/monsters/wasp.glb"
-model_scale = 1.1
+model_scale = 1.15
+aggro_radius = 8.0
+leash_radius = 21.0
+respawn_time = 24.0
+pack_enabled = true
+pack_min_size = 4
+pack_max_size = 5
+leader_title_prefix = "Raja"
 drops = Array[Dictionary]([{
-"chance": 0.25,
+"chance": 0.32,
 "item_id": "potion_m",
+"max_qty": 2,
+"min_qty": 1
+}, {
+"chance": 0.3,
+"item_id": "monster_essence",
+"max_qty": 2,
+"min_qty": 1
+}, {
+"chance": 0.28,
+"item_id": "starlight_stone",
+"max_qty": 2,
+"min_qty": 1
+}, {
+"chance": 0.1,
+"item_id": "gem_topaz",
 "max_qty": 1,
 "min_qty": 1
 }, {
-"chance": 0.03,
+"chance": 0.035,
 "item_id": "egg_bat",
 "max_qty": 1,
 "min_qty": 1

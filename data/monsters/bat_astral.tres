@@ -1,29 +1,53 @@
 [gd_resource type="Resource" script_class="MonsterData" format=3]
 
-[ext_resource type="Script" path="res://scripts/resources/MonsterData.gd" id="1_ln026"]
+[ext_resource type="Script" path="res://scripts/resources/MonsterData.gd" id="1_md"]
 
 [resource]
-script = ExtResource("1_ln026")
+script = ExtResource("1_md")
 id = "bat_astral"
-display_name = "Astral Wraith Bat"
+display_name = "Astral Bat"
 zone_id = "AstralSanctum"
 level = 86
-max_hp = 8800
-atk = 335
-def = 132
+is_mini_boss = false
+is_boss = false
+max_hp = 9200
+atk = 295
+def = 122
 exp_reward = 14500
-gold_reward = 850
-starlight_coins_reward = 3
-starlight_coins_chance = 0.15
+gold_reward = 1050
+starlight_coins_reward = 8
+starlight_coins_chance = 0.2
 model_path = "res://assets/models/monsters/bat.glb"
-model_scale = 1.15
+model_scale = 1.2
+aggro_radius = 8.5
+leash_radius = 23.0
+respawn_time = 38.0
+pack_enabled = true
+pack_min_size = 4
+pack_max_size = 5
+leader_title_prefix = "Raja"
 drops = Array[Dictionary]([{
-"chance": 0.3,
+"chance": 0.38,
 "item_id": "potion_l",
+"max_qty": 2,
+"min_qty": 1
+}, {
+"chance": 0.28,
+"item_id": "starlight_core",
 "max_qty": 1,
 "min_qty": 1
 }, {
-"chance": 0.04,
+"chance": 0.14,
+"item_id": "protection_scroll",
+"max_qty": 1,
+"min_qty": 1
+}, {
+"chance": 0.08,
+"item_id": "gem_diamond",
+"max_qty": 1,
+"min_qty": 1
+}, {
+"chance": 0.05,
 "item_id": "egg_pegasus",
 "max_qty": 1,
 "min_qty": 1

@@ -1,26 +1,44 @@
 [gd_resource type="Resource" script_class="MonsterData" format=3]
 
-[ext_resource type="Script" path="res://scripts/resources/MonsterData.gd" id="1_ea03o"]
+[ext_resource type="Script" path="res://scripts/resources/MonsterData.gd" id="1_md"]
 
 [resource]
-script = ExtResource("1_ea03o")
+script = ExtResource("1_md")
 id = "slime_blue"
 display_name = "Blue Slime"
+zone_id = "StarlightForest"
 level = 2
+is_mini_boss = false
+is_boss = false
+max_hp = 85
+atk = 9
+def = 3
+exp_reward = 48
+gold_reward = 14
+starlight_coins_reward = 0
+starlight_coins_chance = 0.0
 model_path = "res://assets/models/monsters/slime.glb"
+model_scale = 1.0
+aggro_radius = 6.0
+leash_radius = 18.0
+respawn_time = 8.5
+pack_enabled = true
+pack_min_size = 4
+pack_max_size = 5
+leader_title_prefix = "Raja"
 drops = Array[Dictionary]([{
-"chance": 0.25,
+"chance": 0.34,
 "item_id": "food_apple",
 "max_qty": 1,
 "min_qty": 1
 }, {
-"chance": 0.15,
-"item_id": "monster_essence",
+"chance": 0.24,
+"item_id": "potion_s",
 "max_qty": 1,
 "min_qty": 1
 }, {
-"chance": 0.02,
-"item_id": "egg_bird",
+"chance": 0.22,
+"item_id": "monster_essence",
 "max_qty": 1,
 "min_qty": 1
 }])

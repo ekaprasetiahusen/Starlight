@@ -1,32 +1,54 @@
 [gd_resource type="Resource" script_class="MonsterData" format=3]
 
-[ext_resource type="Script" path="res://scripts/resources/MonsterData.gd" id="1_4cm0b"]
+[ext_resource type="Script" path="res://scripts/resources/MonsterData.gd" id="1_md"]
 
 [resource]
-script = ExtResource("1_4cm0b")
+script = ExtResource("1_md")
 id = "bat_star"
 display_name = "Starlight Bat"
 zone_id = "StarlightRuins"
-level = 58
-max_hp = 3600
-atk = 195
-def = 72
-exp_reward = 5200
-gold_reward = 360
+level = 60
+is_mini_boss = false
+is_boss = false
+max_hp = 3900
+atk = 162
+def = 68
+exp_reward = 5400
+gold_reward = 440
+starlight_coins_reward = 0
+starlight_coins_chance = 0.0
 model_path = "res://assets/models/monsters/bat.glb"
+model_scale = 1.15
+aggro_radius = 8.0
+leash_radius = 22.0
+respawn_time = 27.5
+pack_enabled = true
+pack_min_size = 4
+pack_max_size = 5
+leader_title_prefix = "Raja"
 drops = Array[Dictionary]([{
 "chance": 0.3,
-"item_id": "food_pumpkin",
-"max_qty": 1,
-"min_qty": 1
-}, {
-"chance": 0.2,
 "item_id": "potion_l",
 "max_qty": 1,
 "min_qty": 1
 }, {
-"chance": 0.3,
-"item_id": "monster_essence",
+"chance": 0.28,
+"item_id": "food_pumpkin",
+"max_qty": 1,
+"min_qty": 1
+}, {
+"chance": 0.32,
+"item_id": "starlight_stone",
+"max_qty": 2,
+"min_qty": 1
+}, {
+"chance": 0.12,
+"item_id": "starlight_core",
+"max_qty": 1,
+"min_qty": 1
+}, {
+"chance": 0.1,
+"item_id": "gem_sapphire",
 "max_qty": 1,
 "min_qty": 1
 }])

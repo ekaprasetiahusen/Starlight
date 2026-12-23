@@ -1,32 +1,54 @@
 [gd_resource type="Resource" script_class="MonsterData" format=3]
 
-[ext_resource type="Script" path="res://scripts/resources/MonsterData.gd" id="1_ojq2u"]
+[ext_resource type="Script" path="res://scripts/resources/MonsterData.gd" id="1_md"]
 
 [resource]
-script = ExtResource("1_ojq2u")
+script = ExtResource("1_md")
 id = "snake_boss_abyss"
-display_name = "Abyss Viper Sovereign"
+display_name = "Crypt Alpha Viper"
 zone_id = "ViperCrypt"
 level = 56
+is_mini_boss = false
 is_boss = true
-max_hp = 18500
-atk = 248
-def = 88
-exp_reward = 26000
-gold_reward = 2100
-starlight_coins_reward = 40
-starlight_coins_chance = 1.0
+max_hp = 19200
+atk = 225
+def = 92
+exp_reward = 21000
+gold_reward = 2350
+starlight_coins_reward = 55
+starlight_coins_chance = 0.9
 model_path = "res://assets/models/monsters/snake_boss_abyss.glb"
-model_scale = 1.15
-respawn_time = 60.0
+model_scale = 1.8
+aggro_radius = 10.5
+leash_radius = 26.0
+respawn_time = 180.0
+pack_enabled = false
+pack_min_size = 3
+pack_max_size = 4
+leader_title_prefix = "Raja"
 drops = Array[Dictionary]([{
-"chance": 0.45,
+"chance": 0.55,
+"item_id": "starlight_core",
+"max_qty": 2,
+"min_qty": 1
+}, {
+"chance": 0.5,
 "item_id": "protection_scroll",
 "max_qty": 1,
 "min_qty": 1
 }, {
-"chance": 0.4,
-"item_id": "gem_sapphire",
+"chance": 0.55,
+"item_id": "gem_emerald",
+"max_qty": 1,
+"min_qty": 1
+}, {
+"chance": 0.75,
+"item_id": "potion_l",
+"max_qty": 3,
+"min_qty": 2
+}, {
+"chance": 0.14,
+"item_id": "egg_pegasus",
 "max_qty": 1,
 "min_qty": 1
 }])

@@ -1,32 +1,49 @@
 [gd_resource type="Resource" script_class="MonsterData" format=3]
 
-[ext_resource type="Script" path="res://scripts/resources/MonsterData.gd" id="1_fmghi"]
+[ext_resource type="Script" path="res://scripts/resources/MonsterData.gd" id="1_md"]
 
 [resource]
-script = ExtResource("1_fmghi")
+script = ExtResource("1_md")
 id = "puglin_berserker"
-display_name = "Puglin Berserker Elite"
-zone_id = "CelestialCitadel"
+display_name = "Raja Puglin Berserker"
+zone_id = "FrostpeakPass"
 level = 78
 is_mini_boss = true
-max_hp = 24000
-atk = 345
-def = 130
-exp_reward = 34000
-gold_reward = 2700
-starlight_coins_reward = 35
-starlight_coins_chance = 1.0
+is_boss = false
+max_hp = 25500
+atk = 340
+def = 132
+exp_reward = 35000
+gold_reward = 3600
+starlight_coins_reward = 85
+starlight_coins_chance = 0.95
 model_path = "res://assets/models/monsters/puglin_berserker.glb"
-model_scale = 1.05
-respawn_time = 50.0
+model_scale = 1.68
+aggro_radius = 10.5
+leash_radius = 26.0
+respawn_time = 230.0
+pack_enabled = false
+pack_min_size = 3
+pack_max_size = 4
+leader_title_prefix = "Raja"
 drops = Array[Dictionary]([{
-"chance": 0.55,
+"chance": 0.8,
 "item_id": "starlight_core",
-"max_qty": 2,
+"max_qty": 3,
 "min_qty": 1
 }, {
-"chance": 0.35,
+"chance": 0.55,
 "item_id": "gem_ruby",
 "max_qty": 1,
 "min_qty": 1
+}, {
+"chance": 0.52,
+"item_id": "protection_scroll",
+"max_qty": 1,
+"min_qty": 1
+}, {
+"chance": 0.85,
+"item_id": "potion_l",
+"max_qty": 4,
+"min_qty": 2
 }])

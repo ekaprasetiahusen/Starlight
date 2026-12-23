@@ -1,31 +1,49 @@
 [gd_resource type="Resource" script_class="MonsterData" format=3]
 
-[ext_resource type="Script" path="res://scripts/resources/MonsterData.gd" id="1_khot4"]
+[ext_resource type="Script" path="res://scripts/resources/MonsterData.gd" id="1_md"]
 
 [resource]
-script = ExtResource("1_khot4")
+script = ExtResource("1_md")
 id = "wasp_crimson"
-display_name = "Crimson Wasp Elite"
-zone_id = "ShroomForest"
+display_name = "Ratu Tawon Crimson"
+zone_id = "AmberGrove"
 level = 48
 is_mini_boss = true
-max_hp = 8400
-atk = 185
-def = 66
-exp_reward = 11000
-gold_reward = 960
-starlight_coins_reward = 18
-starlight_coins_chance = 1.0
+is_boss = false
+max_hp = 9400
+atk = 168
+def = 68
+exp_reward = 11500
+gold_reward = 1280
+starlight_coins_reward = 35
+starlight_coins_chance = 0.8
 model_path = "res://assets/models/monsters/wasp_crimson.glb"
-respawn_time = 40.0
+model_scale = 1.6
+aggro_radius = 9.5
+leash_radius = 24.0
+respawn_time = 150.0
+pack_enabled = false
+pack_min_size = 3
+pack_max_size = 4
+leader_title_prefix = "Ratu"
 drops = Array[Dictionary]([{
-"chance": 0.5,
+"chance": 0.9,
+"item_id": "starlight_stone",
+"max_qty": 4,
+"min_qty": 3
+}, {
+"chance": 0.55,
 "item_id": "dungeon_key",
 "max_qty": 1,
 "min_qty": 1
 }, {
-"chance": 0.8,
-"item_id": "starlight_stone",
-"max_qty": 4,
-"min_qty": 2
+"chance": 0.38,
+"item_id": "gem_ruby",
+"max_qty": 1,
+"min_qty": 1
+}, {
+"chance": 0.32,
+"item_id": "protection_scroll",
+"max_qty": 1,
+"min_qty": 1
 }])

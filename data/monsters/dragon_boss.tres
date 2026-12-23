@@ -1,37 +1,54 @@
 [gd_resource type="Resource" script_class="MonsterData" format=3]
 
-[ext_resource type="Script" path="res://scripts/resources/MonsterData.gd" id="1_nnm70"]
+[ext_resource type="Script" path="res://scripts/resources/MonsterData.gd" id="1_md"]
 
 [resource]
-script = ExtResource("1_nnm70")
+script = ExtResource("1_md")
 id = "dragon_boss"
 display_name = "Celestial Starlight Dragon"
-zone_id = "AstralSanctum"
+zone_id = "CelestialCitadel"
 level = 100
+is_mini_boss = false
 is_boss = true
-max_hp = 65000
-atk = 520
-def = 195
+max_hp = 68000
+atk = 530
+def = 198
 exp_reward = 95000
-gold_reward = 8500
-starlight_coins_reward = 150
+gold_reward = 9200
+starlight_coins_reward = 180
 starlight_coins_chance = 1.0
 model_path = "res://assets/models/monsters/dragon_celestial.glb"
-model_scale = 1.8
-respawn_time = 90.0
+model_scale = 1.9
+aggro_radius = 12.0
+leash_radius = 30.0
+respawn_time = 330.0
+pack_enabled = false
+pack_min_size = 3
+pack_max_size = 4
+leader_title_prefix = "Overlord"
 drops = Array[Dictionary]([{
-"chance": 0.75,
-"item_id": "egg_dragon",
-"max_qty": 1,
-"min_qty": 1
-}, {
 "chance": 1.0,
 "item_id": "starlight_crown",
 "max_qty": 1,
 "min_qty": 1
 }, {
-"chance": 0.6,
-"item_id": "gem_diamond",
+"chance": 0.75,
+"item_id": "egg_dragon",
 "max_qty": 1,
+"min_qty": 1
+}, {
+"chance": 0.75,
+"item_id": "gem_diamond",
+"max_qty": 2,
+"min_qty": 1
+}, {
+"chance": 1.0,
+"item_id": "starlight_core",
+"max_qty": 5,
+"min_qty": 3
+}, {
+"chance": 0.85,
+"item_id": "protection_scroll",
+"max_qty": 2,
 "min_qty": 1
 }])

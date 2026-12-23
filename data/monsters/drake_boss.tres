@@ -1,32 +1,49 @@
 [gd_resource type="Resource" script_class="MonsterData" format=3]
 
-[ext_resource type="Script" path="res://scripts/resources/MonsterData.gd" id="1_auj2j"]
+[ext_resource type="Script" path="res://scripts/resources/MonsterData.gd" id="1_md"]
 
 [resource]
-script = ExtResource("1_auj2j")
+script = ExtResource("1_md")
 id = "drake_boss"
 display_name = "Starlight Drake"
 zone_id = "StarlightRuins"
 level = 80
+is_mini_boss = false
 is_boss = true
-max_hp = 28000
-atk = 340
-def = 125
-exp_reward = 42000
-gold_reward = 3200
-starlight_coins_reward = 60
+max_hp = 31000
+atk = 375
+def = 146
+exp_reward = 44000
+gold_reward = 4500
+starlight_coins_reward = 100
 starlight_coins_chance = 1.0
 model_path = "res://assets/models/monsters/dragon.glb"
-model_scale = 1.6
-respawn_time = 90.0
+model_scale = 1.85
+aggro_radius = 11.0
+leash_radius = 28.0
+respawn_time = 245.0
+pack_enabled = false
+pack_min_size = 3
+pack_max_size = 4
+leader_title_prefix = "Raja"
 drops = Array[Dictionary]([{
-"chance": 0.4,
-"item_id": "egg_dragon",
+"chance": 0.9,
+"item_id": "starlight_core",
+"max_qty": 3,
+"min_qty": 2
+}, {
+"chance": 0.6,
+"item_id": "protection_scroll",
+"max_qty": 2,
+"min_qty": 1
+}, {
+"chance": 0.35,
+"item_id": "gem_diamond",
 "max_qty": 1,
 "min_qty": 1
 }, {
-"chance": 0.7,
-"item_id": "starlight_core",
-"max_qty": 2,
+"chance": 0.35,
+"item_id": "egg_dragon",
+"max_qty": 1,
 "min_qty": 1
 }])

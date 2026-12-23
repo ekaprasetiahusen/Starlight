@@ -1,31 +1,49 @@
 [gd_resource type="Resource" script_class="MonsterData" format=3]
 
-[ext_resource type="Script" path="res://scripts/resources/MonsterData.gd" id="1_ryaxm"]
+[ext_resource type="Script" path="res://scripts/resources/MonsterData.gd" id="1_md"]
 
 [resource]
-script = ExtResource("1_ryaxm")
+script = ExtResource("1_md")
 id = "slime_crimson"
-display_name = "Crimson Slime Elite"
-zone_id = "SlimeCavern"
+display_name = "Raja Slime Crimson"
+zone_id = "StarlightForest"
 level = 10
 is_mini_boss = true
-max_hp = 680
+is_boss = false
+max_hp = 820
 atk = 32
-def = 12
-exp_reward = 620
-gold_reward = 120
+def = 14
+exp_reward = 680
+gold_reward = 160
 starlight_coins_reward = 5
-starlight_coins_chance = 0.5
+starlight_coins_chance = 0.45
 model_path = "res://assets/models/monsters/slime_crimson.glb"
-respawn_time = 30.0
+model_scale = 1.55
+aggro_radius = 8.5
+leash_radius = 22.0
+respawn_time = 75.0
+pack_enabled = false
+pack_min_size = 3
+pack_max_size = 4
+leader_title_prefix = "Raja"
 drops = Array[Dictionary]([{
-"chance": 0.6,
+"chance": 0.8,
+"item_id": "potion_s",
+"max_qty": 3,
+"min_qty": 2
+}, {
+"chance": 0.85,
+"item_id": "monster_essence",
+"max_qty": 3,
+"min_qty": 2
+}, {
+"chance": 0.65,
 "item_id": "starlight_stone",
 "max_qty": 2,
 "min_qty": 1
 }, {
-"chance": 0.8,
-"item_id": "monster_essence",
-"max_qty": 2,
+"chance": 0.08,
+"item_id": "egg_bird",
+"max_qty": 1,
 "min_qty": 1
 }])

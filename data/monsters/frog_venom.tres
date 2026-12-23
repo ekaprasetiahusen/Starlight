@@ -1,31 +1,49 @@
 [gd_resource type="Resource" script_class="MonsterData" format=3]
 
-[ext_resource type="Script" path="res://scripts/resources/MonsterData.gd" id="1_kryf1"]
+[ext_resource type="Script" path="res://scripts/resources/MonsterData.gd" id="1_md"]
 
 [resource]
-script = ExtResource("1_kryf1")
+script = ExtResource("1_md")
 id = "frog_venom"
-display_name = "Venom Frog Elite"
+display_name = "Raja Kodok Beracun"
 zone_id = "ShroomForest"
 level = 36
 is_mini_boss = true
-max_hp = 4600
-atk = 135
-def = 50
+is_boss = false
+max_hp = 4900
+atk = 115
+def = 46
 exp_reward = 5800
-gold_reward = 560
-starlight_coins_reward = 12
-starlight_coins_chance = 0.8
+gold_reward = 720
+starlight_coins_reward = 22
+starlight_coins_chance = 0.7
 model_path = "res://assets/models/monsters/frog_venom.glb"
-respawn_time = 35.0
+model_scale = 1.55
+aggro_radius = 9.0
+leash_radius = 24.0
+respawn_time = 125.0
+pack_enabled = false
+pack_min_size = 3
+pack_max_size = 4
+leader_title_prefix = "Raja"
 drops = Array[Dictionary]([{
-"chance": 0.75,
+"chance": 0.85,
 "item_id": "starlight_stone",
+"max_qty": 4,
+"min_qty": 2
+}, {
+"chance": 0.75,
+"item_id": "potion_m",
 "max_qty": 3,
 "min_qty": 2
 }, {
-"chance": 0.2,
+"chance": 0.35,
 "item_id": "gem_emerald",
+"max_qty": 1,
+"min_qty": 1
+}, {
+"chance": 0.4,
+"item_id": "dungeon_key",
 "max_qty": 1,
 "min_qty": 1
 }])

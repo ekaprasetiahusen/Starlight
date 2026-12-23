@@ -1,37 +1,54 @@
 [gd_resource type="Resource" script_class="MonsterData" format=3]
 
-[ext_resource type="Script" path="res://scripts/resources/MonsterData.gd" id="1_m23q1"]
+[ext_resource type="Script" path="res://scripts/resources/MonsterData.gd" id="1_md"]
 
 [resource]
-script = ExtResource("1_m23q1")
+script = ExtResource("1_md")
 id = "skeleton_lord"
-display_name = "Ancient Ruin Lord"
-zone_id = "AstralSanctum"
-level = 94
-is_mini_boss = true
-max_hp = 18500
-atk = 410
-def = 160
-exp_reward = 24000
-gold_reward = 1450
-starlight_coins_reward = 15
-starlight_coins_chance = 0.5
+display_name = "Citadel Skeleton Lord"
+zone_id = "CelestialCitadel"
+level = 92
+is_mini_boss = false
+is_boss = false
+max_hp = 14500
+atk = 355
+def = 148
+exp_reward = 19500
+gold_reward = 1480
+starlight_coins_reward = 14
+starlight_coins_chance = 0.3
 model_path = "res://assets/models/monsters/skeleton_lord.glb"
-model_scale = 1.15
-respawn_time = 20.0
+model_scale = 1.25
+aggro_radius = 9.0
+leash_radius = 24.0
+respawn_time = 42.0
+pack_enabled = true
+pack_min_size = 4
+pack_max_size = 5
+leader_title_prefix = "Panglima Agung"
 drops = Array[Dictionary]([{
-"chance": 0.35,
+"chance": 0.42,
 "item_id": "potion_l",
+"max_qty": 2,
+"min_qty": 1
+}, {
+"chance": 0.4,
+"item_id": "starlight_core",
+"max_qty": 2,
+"min_qty": 1
+}, {
+"chance": 0.22,
+"item_id": "protection_scroll",
+"max_qty": 1,
+"min_qty": 1
+}, {
+"chance": 0.14,
+"item_id": "gem_diamond",
 "max_qty": 1,
 "min_qty": 1
 }, {
 "chance": 0.05,
 "item_id": "egg_dragon",
-"max_qty": 1,
-"min_qty": 1
-}, {
-"chance": 0.35,
-"item_id": "starlight_core",
 "max_qty": 1,
 "min_qty": 1
 }])

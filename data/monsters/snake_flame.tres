@@ -1,31 +1,49 @@
 [gd_resource type="Resource" script_class="MonsterData" format=3]
 
-[ext_resource type="Script" path="res://scripts/resources/MonsterData.gd" id="1_bbuf0"]
+[ext_resource type="Script" path="res://scripts/resources/MonsterData.gd" id="1_md"]
 
 [resource]
-script = ExtResource("1_bbuf0")
+script = ExtResource("1_md")
 id = "snake_flame"
-display_name = "Flame Viper Elite"
+display_name = "Raja Ular Api"
 zone_id = "AmberGrove"
-level = 44
+level = 45
 is_mini_boss = true
-max_hp = 7200
-atk = 168
+is_boss = false
+max_hp = 7800
+atk = 152
 def = 62
 exp_reward = 9200
-gold_reward = 840
-starlight_coins_reward = 15
-starlight_coins_chance = 1.0
+gold_reward = 1050
+starlight_coins_reward = 30
+starlight_coins_chance = 0.75
 model_path = "res://assets/models/monsters/snake_flame.glb"
-respawn_time = 40.0
+model_scale = 1.6
+aggro_radius = 9.0
+leash_radius = 24.0
+respawn_time = 140.0
+pack_enabled = false
+pack_min_size = 3
+pack_max_size = 4
+leader_title_prefix = "Raja"
 drops = Array[Dictionary]([{
-"chance": 0.25,
+"chance": 0.85,
+"item_id": "starlight_stone",
+"max_qty": 4,
+"min_qty": 2
+}, {
+"chance": 0.4,
+"item_id": "gem_ruby",
+"max_qty": 1,
+"min_qty": 1
+}, {
+"chance": 0.3,
 "item_id": "protection_scroll",
 "max_qty": 1,
 "min_qty": 1
 }, {
-"chance": 0.25,
-"item_id": "gem_ruby",
+"chance": 0.18,
+"item_id": "egg_bat",
 "max_qty": 1,
 "min_qty": 1
 }])

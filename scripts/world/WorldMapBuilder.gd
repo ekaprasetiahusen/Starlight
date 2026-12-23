@@ -169,115 +169,139 @@ static func populate_zone(zone: WorldZoneScene, zone_id: String) -> void:
 
 
 static func _spawn_monster_packs(zone: WorldZoneScene, cfg: Dictionary) -> void:
+	var water_cfg: Dictionary = cfg.get("water", {})
+	var half_limit: float = float(cfg.get("size", 150.0)) * 0.5 - 12.0
+
+	# NEW EXPLICIT HUNTING SPOTS & BOSS SQUADS PIPELINE (All 11 Combat Maps!)
+	if cfg.has("spots") or cfg.has("boss_spots"):
+		var spots: Array = cfg.get("spots", [])
+		var spot_idx: int = 0
+		for sp_var in spots:
+			spot_idx += 1
+			var sp: Dictionary = sp_var as Dictionary
+			var md: MonsterData = DataRegistry.get_monster(String(sp["id"]))
+			if md == null:
+				md = DataRegistry.get_monster("slime_blue")
+			if md == null:
+				continue
+			var anchor_xz: Vector2 = sp["xz"] as Vector2
+			var model_str: String = String(sp.get("model", ""))
+			var name_str: String = String(sp.get("name", ""))
+			var spot_title: String = String(sp.get("spot_name", "Spot %d" % spot_idx))
+			var lv_ov: int = int(sp.get("level", 0))
+			var total_cnt: int = clampi(int(sp.get("count", 4)), 4, 5)
+			var shown_species: String = name_str if not name_str.is_empty() else md.display_name
+
+			var leader_y: float = _sample_height(anchor_xz.x, anchor_xz.y, cfg) + 0.15
+			var leader_pos: Vector3 = Vector3(anchor_xz.x, leader_y, anchor_xz.y)
+
+			var pack: MonsterPack = MonsterPack.new()
+			pack.setup("%s_spot%d" % [md.id, spot_idx], md.id, shown_species, leader_pos, spot_title, false)
+			zone.add_child(pack)
+			zone.monster_packs.append(pack)
+
+			# 1 Pack King (Raja Kelompok) at center of hunting spot
+			var leader_mob: TrainingMonster = TrainingMonster.new()
+			leader_mob.setup(md, leader_pos, model_str, name_str, lv_ov)
+			pack.register_monster(leader_mob, true, Vector3.ZERO)
+			zone.add_child(leader_mob)
+			zone.spawned_monsters.append(leader_mob)
+
+			# 3-4 Same-Species Pack Followers in clean ring formation
+			var follower_count: int = maxi(3, total_cnt - 1)
+			var base_ang: float = float(spot_idx) * 0.95
+			for fi: int in range(follower_count):
+				var ang: float = base_ang + (TAU * float(fi) / float(follower_count))
+				var ring_r: float = 3.25 + float(fi % 2) * 0.85
+				var off_xz: Vector2 = Vector2(cos(ang) * ring_r, sin(ang) * ring_r)
+				var m_xz: Vector2 = Vector2(
+					clampf(anchor_xz.x + off_xz.x, -half_limit, half_limit),
+					clampf(anchor_xz.y + off_xz.y, -half_limit, half_limit)
+				)
+				if not water_cfg.is_empty() and _dist_to_water(m_xz.x, m_xz.y, water_cfg) < 1.5:
+					off_xz = -off_xz
+					m_xz = Vector2(
+						clampf(anchor_xz.x + off_xz.x, -half_limit, half_limit),
+						clampf(anchor_xz.y + off_xz.y, -half_limit, half_limit)
+					)
+				var my: float = _sample_height(m_xz.x, m_xz.y, cfg) + 0.15
+				var member_pos: Vector3 = Vector3(m_xz.x, my, m_xz.y)
+				var form_off: Vector3 = Vector3(m_xz.x - anchor_xz.x, 0.0, m_xz.y - anchor_xz.y)
+
+				var member_mob: TrainingMonster = TrainingMonster.new()
+				member_mob.setup(md, member_pos, model_str, name_str, lv_ov)
+				pack.register_monster(member_mob, false, form_off)
+				zone.add_child(member_mob)
+				zone.spawned_monsters.append(member_mob)
+
+		# Spawn Zone / Dungeon / Raid Bosses & Mini-Bosses with Elite Guard Squads!
+		var boss_spots: Array = cfg.get("boss_spots", [])
+		var b_idx: int = 0
+		for bs_var in boss_spots:
+			b_idx += 1
+			var bs: Dictionary = bs_var as Dictionary
+			var bmd: MonsterData = DataRegistry.get_monster(String(bs["id"]))
+			if bmd == null:
+				continue
+			var bxz: Vector2 = bs["xz"] as Vector2
+			var bmodel: String = String(bs.get("model", ""))
+			var bname: String = String(bs.get("name", ""))
+			var bspot: String = String(bs.get("spot_name", "Arena Boss %d" % b_idx))
+			var blv: int = int(bs.get("level", 0))
+			var shown_boss: String = bname if not bname.is_empty() else bmd.display_name
+			var by: float = _sample_height(bxz.x, bxz.y, cfg) + 0.15
+			var boss_pos: Vector3 = Vector3(bxz.x, by, bxz.y)
+
+			var bpack: MonsterPack = MonsterPack.new()
+			bpack.setup("boss_%s_%d" % [bmd.id, b_idx], bmd.id, shown_boss, boss_pos, bspot, true)
+			zone.add_child(bpack)
+			zone.monster_packs.append(bpack)
+
+			var boss_mob: TrainingMonster = TrainingMonster.new()
+			boss_mob.setup(bmd, boss_pos, bmodel, bname, blv)
+			bpack.register_monster(boss_mob, true, Vector3.ZERO)
+			zone.add_child(boss_mob)
+			zone.spawned_monsters.append(boss_mob)
+
+			var g_id: String = String(bs.get("guard_id", ""))
+			var g_cnt: int = clampi(int(bs.get("guard_count", 2)), 0, 4)
+			if not g_id.is_empty() and g_cnt > 0:
+				var gmd: MonsterData = DataRegistry.get_monster(g_id)
+				if gmd != null:
+					var gmodel: String = String(bs.get("guard_model", ""))
+					var gname: String = String(bs.get("guard_name", ""))
+					var glv: int = int(bs.get("guard_level", 0))
+					for gi: int in range(g_cnt):
+						var gang: float = 0.45 + (TAU * float(gi) / float(g_cnt))
+						var gr: float = 5.4 + float(gi % 2) * 1.1
+						var gxz: Vector2 = Vector2(
+							clampf(bxz.x + cos(gang) * gr, -half_limit, half_limit),
+							clampf(bxz.y + sin(gang) * gr, -half_limit, half_limit)
+						)
+						if not water_cfg.is_empty() and _dist_to_water(gxz.x, gxz.y, water_cfg) < 1.5:
+							gxz = Vector2(clampf(bxz.x - cos(gang) * gr, -half_limit, half_limit), clampf(bxz.y - sin(gang) * gr, -half_limit, half_limit))
+						var gy: float = _sample_height(gxz.x, gxz.y, cfg) + 0.15
+						var gmob: TrainingMonster = TrainingMonster.new()
+						gmob.setup(gmd, Vector3(gxz.x, gy, gxz.y), gmodel, gname, glv)
+						bpack.register_monster(gmob, false, Vector3(gxz.x - bxz.x, 0.0, gxz.y - bxz.y))
+						zone.add_child(gmob)
+						zone.spawned_monsters.append(gmob)
+		return
+
+	# LEGACY FALLBACK (if a custom zone only provides flat "monsters" array)
 	var raw_monsters: Array = cfg.get("monsters", [])
 	if raw_monsters.is_empty():
 		return
-
-	var water_cfg: Dictionary = cfg.get("water", {})
-	var half_limit: float = float(cfg.get("size", 150.0)) * 0.5 - 10.0
-	var clusters: Array[Dictionary] = []
-	var boss_entries: Array[Dictionary] = []
-
-	# 1. Separate Bosses/Mini-Bosses and spatially cluster same-species regular monsters into packs
 	for ms_var in raw_monsters:
 		var ms: Dictionary = ms_var as Dictionary
 		var md: MonsterData = DataRegistry.get_monster(String(ms["id"]))
 		if md == null:
-			md = DataRegistry.get_monster("slime_blue")
-		if md == null:
 			continue
-		var model_str: String = String(ms.get("model", ""))
-		var name_str: String = String(ms.get("name", ""))
 		var xz: Vector2 = ms["xz"] as Vector2
-		if md.is_boss or md.is_mini_boss or not md.pack_enabled:
-			boss_entries.append({"md": md, "xz": xz, "model": model_str, "name": name_str})
-			continue
-
-		var species_key: String = "%s|%s|%s" % [md.id, model_str, name_str]
-		var placed: bool = false
-		for cl: Dictionary in clusters:
-			if String(cl["species_key"]) == species_key and (cl["anchor_xz"] as Vector2).distance_to(xz) <= 28.0:
-				(cl["entries"] as Array).append({"md": md, "xz": xz, "model": model_str, "name": name_str})
-				placed = true
-				break
-		if not placed:
-			clusters.append({
-				"species_key": species_key,
-				"md": md,
-				"model": model_str,
-				"name": name_str,
-				"anchor_xz": xz,
-				"entries": [{"md": md, "xz": xz, "model": model_str, "name": name_str}],
-			})
-
-	# 2. Spawn each same-species MonsterPack (1 golden-crowned Pack Leader + 2-3 same-species Pack Members)
-	var pack_idx: int = 0
-	var compact_mode: bool = clusters.size() >= 6
-	for cl: Dictionary in clusters:
-		pack_idx += 1
-		var md: MonsterData = cl["md"] as MonsterData
-		var model_str: String = String(cl["model"])
-		var name_str: String = String(cl["name"])
-		var shown_species: String = name_str if not name_str.is_empty() else md.display_name
-		var anchor_xz: Vector2 = cl["anchor_xz"] as Vector2
-		var leader_y: float = _sample_height(anchor_xz.x, anchor_xz.y, cfg) + 0.15
-		var leader_pos: Vector3 = Vector3(anchor_xz.x, leader_y, anchor_xz.y)
-
-		var pack: MonsterPack = MonsterPack.new()
-		pack.setup("%s_%d" % [md.id, pack_idx], md.id, shown_species, leader_pos)
-		zone.add_child(pack)
-		zone.monster_packs.append(pack)
-
-		# Spawn Pack Leader at camp center
-		var leader_mob: TrainingMonster = TrainingMonster.new()
-		leader_mob.setup(md, leader_pos, model_str, name_str)
-		pack.register_monster(leader_mob, true, Vector3.ZERO)
-		zone.add_child(leader_mob)
-		zone.spawned_monsters.append(leader_mob)
-
-		# Determine total same-species pack size (min 3 = 1 Leader + 2 Members; up to 4 on smaller zones)
-		var existing_cnt: int = (cl["entries"] as Array).size()
-		var min_sz: int = clampi(md.pack_min_size, 3, 5)
-		var max_sz: int = clampi(md.pack_max_size, min_sz, 5)
-		var desired_total: int = clampi(maxi(existing_cnt, min_sz), 3, 3 if compact_mode else max_sz)
-		var follower_count: int = maxi(2, desired_total - 1)
-
-		var base_ang: float = float(pack_idx) * 1.15
-		for fi: int in range(follower_count):
-			var ang: float = base_ang + (TAU * float(fi) / float(follower_count))
-			var ring_r: float = 2.85 + float(fi % 2) * 0.75
-			var off_xz: Vector2 = Vector2(cos(ang) * ring_r, sin(ang) * ring_r)
-			var m_xz: Vector2 = Vector2(
-				clampf(anchor_xz.x + off_xz.x, -half_limit, half_limit),
-				clampf(anchor_xz.y + off_xz.y, -half_limit, half_limit)
-			)
-			# Keep packmate out of water if camp is near shoreline
-			if not water_cfg.is_empty() and _dist_to_water(m_xz.x, m_xz.y, water_cfg) < 1.2:
-				off_xz = -off_xz
-				m_xz = Vector2(
-					clampf(anchor_xz.x + off_xz.x, -half_limit, half_limit),
-					clampf(anchor_xz.y + off_xz.y, -half_limit, half_limit)
-				)
-			var my: float = _sample_height(m_xz.x, m_xz.y, cfg) + 0.15
-			var member_pos: Vector3 = Vector3(m_xz.x, my, m_xz.y)
-			var form_off: Vector3 = Vector3(m_xz.x - anchor_xz.x, 0.0, m_xz.y - anchor_xz.y)
-
-			var member_mob: TrainingMonster = TrainingMonster.new()
-			member_mob.setup(md, member_pos, model_str, name_str)
-			pack.register_monster(member_mob, false, form_off)
-			zone.add_child(member_mob)
-			zone.spawned_monsters.append(member_mob)
-
-	# 3. Spawn standalone Bosses & Mini-Bosses cleanly (with leader crown/aura visual prestige!)
-	for b: Dictionary in boss_entries:
-		var bmd: MonsterData = b["md"] as MonsterData
-		var bxz: Vector2 = b["xz"] as Vector2
-		var by: float = _sample_height(bxz.x, bxz.y, cfg) + 0.15
-		var boss_mob: TrainingMonster = TrainingMonster.new()
-		boss_mob.setup(bmd, Vector3(bxz.x, by, bxz.y), String(b["model"]), String(b["name"]))
-		boss_mob.is_pack_leader = true
-		zone.add_child(boss_mob)
-		zone.spawned_monsters.append(boss_mob)
+		var mob: TrainingMonster = TrainingMonster.new()
+		mob.setup(md, Vector3(xz.x, _sample_height(xz.x, xz.y, cfg) + 0.15, xz.y), String(ms.get("model", "")), String(ms.get("name", "")))
+		zone.add_child(mob)
+		zone.spawned_monsters.append(mob)
 
 
 # ==============================================================================
@@ -1267,15 +1291,16 @@ static func _cfg_starlight_forest() -> Dictionary:
 			{"name": "Lina", "role": "Pemandu Hutan", "xz": Vector2(-6.5, 24.5), "rot": 30.0, "model": "res://assets/models/npcs/npc_forest_guide.glb", "line": "Selamat datang di Hutan Starlight! Seberangi jembatan berlentera di utara untuk menuju Kota SunnyHarbor."},
 			{"name": "Kaelen", "role": "Pengintai Rimba", "xz": Vector2(6.5, -14.0), "rot": -40.0, "model": "res://assets/models/npcs/npc_hunter_master.glb", "line": "Hati-hati dengan Blue Slime & Forest Frog di padang depan. Jangan lupa cek peti harta di cabang jalan barat!"},
 		],
-		"monsters": [
-			{"id": "slime_blue", "xz": Vector2(-4, -18), "model": "res://assets/models/monsters/slime.glb", "name": "Blue Slime"},
-			{"id": "slime_blue", "xz": Vector2(8, -22), "model": "res://assets/models/monsters/slime.glb", "name": "Blue Slime"},
-			{"id": "slime_blue", "xz": Vector2(-12, -28), "model": "res://assets/models/monsters/slime_crimson.glb", "name": "Crimson Slime"},
-			{"id": "frog_forest", "xz": Vector2(14, -14), "model": "res://assets/models/monsters/frog.glb", "name": "Forest Frog"},
-			{"id": "frog_forest", "xz": Vector2(-24, -12), "model": "res://assets/models/monsters/frog.glb", "name": "Forest Frog"},
-			{"id": "frog_forest", "xz": Vector2(26, -20), "model": "res://assets/models/monsters/puglin.glb", "name": "Wild Puglin"},
-			{"id": "slime_blue", "xz": Vector2(-34, -16), "model": "res://assets/models/monsters/imp.glb", "name": "Forest Imp"},
+		"spots": [
+			{"spot_name": "Lembah Slime Pemula",   "id": "slime_blue",  "xz": Vector2(-8, -18),  "count": 4, "level": 2, "name": "Blue Slime"},
+			{"spot_name": "Rimba Slime Timur",     "id": "slime_blue",  "xz": Vector2(18, -22),  "count": 4, "level": 4, "name": "Starlight Slime"},
+			{"spot_name": "Tepi Sungai Kodok",     "id": "frog_forest", "xz": Vector2(-26, -12), "count": 4, "level": 6, "name": "Forest Frog"},
+			{"spot_name": "Rawa Kodok Pedalaman",  "id": "frog_forest", "xz": Vector2(28, -14),  "count": 4, "level": 8, "name": "Elder Forest Frog"},
 		],
+		"boss_spots": [
+			{"spot_name": "Tahta Raja Slime Hutan", "id": "slime_crimson", "xz": Vector2(-14, -34), "level": 10, "name": "Raja Slime Crimson", "guard_id": "slime_blue", "guard_count": 3, "guard_level": 7, "guard_name": "Pengawal Slime"},
+		],
+		"monsters": [],
 	}
 
 
@@ -2317,13 +2342,17 @@ static func _cfg_sunny_meadow() -> Dictionary:
 		"npcs": [
 			{"name": "Bram", "role": "Petani Meadow", "xz": Vector2(-25, 13.5), "rot": 15.0, "model": "res://assets/models/npcs/npc_relic_trader.glb", "line": "King Slime raksasa sedang mengamuk di arena batu utara! Hati-hati bila belum mencapai Lv.20."},
 		],
-		"monsters": [
-			{"id": "frog_meadow", "xz": Vector2(-6, 10),  "model": "res://assets/models/monsters/frog.glb", "name": "Meadow Frog"},
-			{"id": "frog_meadow", "xz": Vector2(14, 10),  "model": "res://assets/models/monsters/frog.glb", "name": "Meadow Frog"},
-			{"id": "rat_field",   "xz": Vector2(22, -6),  "model": "res://assets/models/monsters/rat.glb",  "name": "Field Rat"},
-			{"id": "rat_field",   "xz": Vector2(18, -22), "model": "res://assets/models/monsters/rat.glb",  "name": "Field Rat"},
-			{"id": "slime_king",  "xz": Vector2(0, -38),  "model": "res://assets/models/monsters/slime.glb","name": "King Slime (Mini-Boss)"},
+		"spots": [
+			{"spot_name": "Padang Kodok Barat",   "id": "frog_meadow", "xz": Vector2(-10, 12),  "count": 4, "level": 12, "name": "Meadow Frog"},
+			{"spot_name": "Tepi Danau Kodok",     "id": "frog_meadow", "xz": Vector2(18, 12),   "count": 4, "level": 14, "name": "Meadow Frog"},
+			{"spot_name": "Ladang Tikus Timur",   "id": "rat_field",   "xz": Vector2(26, -6),   "count": 4, "level": 16, "name": "Field Rat"},
+			{"spot_name": "Bukit Tikus Utara",    "id": "rat_field",   "xz": Vector2(-24, -18), "count": 4, "level": 18, "name": "Meadow Rat"},
 		],
+		"boss_spots": [
+			{"spot_name": "Sarang Raja Tikus Bayangan", "id": "rat_shadow", "xz": Vector2(24, -24), "level": 19, "name": "Raja Tikus Bayangan", "guard_id": "rat_field", "guard_count": 2, "guard_level": 17, "guard_name": "Pengawal Tikus"},
+			{"spot_name": "Arena King Slime",           "id": "slime_king", "xz": Vector2(0, -38),  "level": 22, "name": "King Slime",          "guard_id": "frog_meadow", "guard_count": 3, "guard_level": 18, "guard_name": "Pengawal Padang"},
+		],
+		"monsters": [],
 	}
 
 
@@ -2805,35 +2834,17 @@ static func _cfg_shroom_forest() -> Dictionary:
 			{"name": "Theron", "role": "Penjaga Pos Rimba",  "xz": Vector2(-75, 16.5), "rot": -30.0, "model": "res://assets/models/npcs/Elf_Male.glb",   "line": "Monster semakin banyak di sisi utara dan timur lembah. Pastikan bekal potion cukup sebelum menuju Kawah Alpha Viper!"},
 		],
 		# 22 Active Monsters organized across 5 spacious hunting zones!
-		"monsters": [
-			# Zone 1: Southwest Mossy Marsh (4 mobs)
-			{"id": "snake_green",   "xz": Vector2(-64, 42),  "model": "res://assets/models/monsters/snake.glb",      "name": "Forest Snake"},
-			{"id": "snake_green",   "xz": Vector2(-50, 52),  "model": "res://assets/models/monsters/snake.glb",      "name": "Forest Snake"},
-			{"id": "frog_meadow",   "xz": Vector2(-42, 34),  "model": "res://assets/models/monsters/frog.glb",       "name": "Spore Frog"},
-			{"id": "spider_shroom", "xz": Vector2(-30, 48),  "model": "res://assets/models/monsters/spider.glb",     "name": "Shroom Spider"},
-			# Zone 2: Northwest Lavender Canopy Glade (4 mobs)
-			{"id": "spider_shroom", "xz": Vector2(-54, -56), "model": "res://assets/models/monsters/spider.glb",     "name": "Shroom Spider"},
-			{"id": "spider_shroom", "xz": Vector2(-36, -68), "model": "res://assets/models/monsters/spider.glb",     "name": "Canopy Spider"},
-			{"id": "wasp_giant",    "xz": Vector2(-24, -46), "model": "res://assets/models/monsters/wasp.glb",       "name": "Giant Wasp"},
-			{"id": "snake_green",   "xz": Vector2(-62, -40), "model": "res://assets/models/monsters/snake.glb",      "name": "Moss Viper"},
-			# Zone 3: Northeast Willow & Spore Hollow (5 mobs)
-			{"id": "wasp_giant",    "xz": Vector2(34, -58),  "model": "res://assets/models/monsters/wasp.glb",       "name": "Giant Wasp"},
-			{"id": "wasp_giant",    "xz": Vector2(58, -50),  "model": "res://assets/models/monsters/wasp.glb",       "name": "Giant Wasp"},
-			{"id": "spider_shroom", "xz": Vector2(64, -68),  "model": "res://assets/models/monsters/spider.glb",     "name": "Canopy Spider"},
-			{"id": "spider_shroom", "xz": Vector2(24, -36),  "model": "res://assets/models/monsters/spider.glb",     "name": "Shroom Spider"},
-			{"id": "frog_meadow",   "xz": Vector2(66, -34),  "model": "res://assets/models/monsters/frog.glb",       "name": "Spore Frog"},
-			# Zone 4: Southeast Amber Shroom Grove (5 mobs)
-			{"id": "snake_green",   "xz": Vector2(54, 42),   "model": "res://assets/models/monsters/snake.glb",      "name": "Venom Snake"},
-			{"id": "wasp_giant",    "xz": Vector2(72, 48),   "model": "res://assets/models/monsters/wasp.glb",       "name": "Giant Wasp"},
-			{"id": "spider_shroom", "xz": Vector2(44, 54),   "model": "res://assets/models/monsters/spider.glb",     "name": "Shroom Spider"},
-			{"id": "snake_green",   "xz": Vector2(36, 36),   "model": "res://assets/models/monsters/snake.glb",      "name": "Venom Snake"},
-			{"id": "wasp_giant",    "xz": Vector2(82, 34),   "model": "res://assets/models/monsters/wasp.glb",       "name": "Giant Wasp"},
-			# Zone 5: South Alpha Viper Boss Crater (4 mobs)
-			{"id": "snake_green",   "xz": Vector2(-8, 76),   "model": "res://assets/models/monsters/snake.glb",      "name": "Viper Guard"},
-			{"id": "snake_green",   "xz": Vector2(20, 76),   "model": "res://assets/models/monsters/snake.glb",      "name": "Viper Guard"},
-			{"id": "spider_shroom", "xz": Vector2(6, 66),    "model": "res://assets/models/monsters/spider.glb",     "name": "Crater Weaver"},
-			{"id": "snake_boss",    "xz": Vector2(6, 82),    "model": "res://assets/models/monsters/snake_boss.glb", "name": "Alpha Viper (Mini-Boss)"},
+		"spots": [
+			{"spot_name": "Rawa Berlumut Barat-Daya", "id": "snake_green",   "xz": Vector2(-54, 46),  "count": 4, "level": 30, "name": "Shroom Viper"},
+			{"spot_name": "Rimba Kanopi Barat-Laut",  "id": "spider_shroom", "xz": Vector2(-46, -58), "count": 4, "level": 34, "name": "Canopy Spider"},
+			{"spot_name": "Lembah Spora Timur-Laut",  "id": "spider_shroom", "xz": Vector2(48, -56),  "count": 4, "level": 38, "name": "Shroom Spider"},
+			{"spot_name": "Hutan Tawon Timur-Daya",   "id": "wasp_giant",    "xz": Vector2(62, 46),   "count": 4, "level": 42, "name": "Giant Spore Wasp"},
 		],
+		"boss_spots": [
+			{"spot_name": "Kolam Raja Kodok Beracun", "id": "frog_venom", "xz": Vector2(-28, -28), "level": 36, "name": "Raja Kodok Beracun", "guard_id": "snake_green",   "guard_count": 2, "guard_level": 33, "guard_name": "Pengawal Spora"},
+			{"spot_name": "Kawah Sarang Alpha Viper", "id": "snake_boss", "xz": Vector2(6, 82),    "level": 52, "name": "Alpha Viper",        "guard_id": "spider_shroom", "guard_count": 3, "guard_level": 44, "guard_name": "Pengawal Kawah"},
+		],
+		"monsters": [],
 	}
 
 
@@ -3142,35 +3153,17 @@ static func _cfg_starlight_ruins() -> Dictionary:
 			{"name": "Lyra",           "role": "Penjaga Suplai Ekspedisi", "xz": Vector2(-15.5, 84.0), "rot": 45.0,  "model": "res://assets/models/npcs/npc_potion_merchant.glb", "line": "Beristirahatlah di api unggun kamp sebelum naik ke Tier 2 atau menantang naga di puncak altar."},
 		],
 		# 22 Active Monsters spread across 5 rich Acropolis hunting sectors!
-		"monsters": [
-			# Zone 1: Tier 1 Southwest Pillar Court (4 mobs)
-			{"id": "bat_star",       "xz": Vector2(-58, 62),  "model": "res://assets/models/monsters/bat.glb",      "name": "Starlight Bat"},
-			{"id": "skeleton_guard", "xz": Vector2(-72, 54),  "model": "res://assets/models/monsters/skeleton.glb", "name": "Ruin Skeleton"},
-			{"id": "bat_star",       "xz": Vector2(-50, 44),  "model": "res://assets/models/monsters/bat.glb",      "name": "Starlight Bat"},
-			{"id": "skeleton_guard", "xz": Vector2(-64, 72),  "model": "res://assets/models/monsters/skeleton.glb", "name": "Pillar Guard"},
-			# Zone 2: Tier 1 Southeast Temple Garden (4 mobs)
-			{"id": "bat_star",       "xz": Vector2(58, 62),   "model": "res://assets/models/monsters/bat.glb",      "name": "Starlight Bat"},
-			{"id": "skeleton_guard", "xz": Vector2(72, 54),   "model": "res://assets/models/monsters/skeleton.glb", "name": "Ruin Skeleton"},
-			{"id": "skeleton_guard", "xz": Vector2(52, 44),   "model": "res://assets/models/monsters/skeleton.glb", "name": "Garden Guard"},
-			{"id": "bat_star",       "xz": Vector2(66, 74),   "model": "res://assets/models/monsters/bat.glb",      "name": "Night Bat"},
-			# Zone 3: Tier 2 West Observatory Wing (5 mobs)
-			{"id": "skeleton_guard", "xz": Vector2(-46, -4),  "model": "res://assets/models/monsters/skeleton.glb", "name": "Observatory Guard"},
-			{"id": "bat_star",       "xz": Vector2(-66, 6),   "model": "res://assets/models/monsters/bat.glb",      "name": "Astral Bat"},
-			{"id": "skeleton_guard", "xz": Vector2(-74, -12), "model": "res://assets/models/monsters/skeleton.glb", "name": "Ruin Skeleton"},
-			{"id": "bat_star",       "xz": Vector2(-44, -20), "model": "res://assets/models/monsters/bat.glb",      "name": "Starlight Bat"},
-			{"id": "skeleton_guard", "xz": Vector2(-28, -16), "model": "res://assets/models/monsters/skeleton.glb", "name": "Ruin Guard"},
-			# Zone 4: Tier 2 East Crystal Mine & Tombs (5 mobs)
-			{"id": "skeleton_guard", "xz": Vector2(46, -6),   "model": "res://assets/models/monsters/skeleton.glb", "name": "Crystal Guard"},
-			{"id": "bat_star",       "xz": Vector2(68, 4),    "model": "res://assets/models/monsters/bat.glb",      "name": "Starlight Bat"},
-			{"id": "skeleton_guard", "xz": Vector2(74, -14),  "model": "res://assets/models/monsters/skeleton.glb", "name": "Tomb Skeleton"},
-			{"id": "skeleton_guard", "xz": Vector2(62, -28),  "model": "res://assets/models/monsters/skeleton.glb", "name": "Crypt Guard"},
-			{"id": "bat_star",       "xz": Vector2(44, -20),  "model": "res://assets/models/monsters/bat.glb",      "name": "Astral Bat"},
-			# Zone 5: Tier 3 Elevated Summit Starlight Drake Altar (4 mobs)
-			{"id": "skeleton_guard", "xz": Vector2(-16, -64), "model": "res://assets/models/monsters/skeleton.glb", "name": "Royal Ruin Guard"},
-			{"id": "skeleton_guard", "xz": Vector2(16, -64),  "model": "res://assets/models/monsters/skeleton.glb", "name": "Royal Ruin Guard"},
-			{"id": "bat_star",       "xz": Vector2(0, -56),   "model": "res://assets/models/monsters/bat.glb",      "name": "Drake Herald"},
-			{"id": "drake_boss",     "xz": Vector2(0, -74),   "model": "res://assets/models/monsters/dragon.glb",   "name": "Starlight Drake (Boss T4)"},
+		"spots": [
+			{"spot_name": "Halaman Pilar Barat-Daya",   "id": "bat_star",       "xz": Vector2(-60, 60),  "count": 4, "level": 58, "name": "Starlight Bat"},
+			{"spot_name": "Taman Kuil Timur-Daya",      "id": "bat_star",       "xz": Vector2(60, 60),   "count": 4, "level": 61, "name": "Night Wing Bat"},
+			{"spot_name": "Sayap Observatorium Barat",  "id": "skeleton_guard", "xz": Vector2(-58, -8),  "count": 4, "level": 66, "name": "Observatory Skeleton"},
+			{"spot_name": "Tambang Kristal Timur",      "id": "skeleton_guard", "xz": Vector2(58, -10),  "count": 4, "level": 70, "name": "Ruin Tomb Guard"},
 		],
+		"boss_spots": [
+			{"spot_name": "Makam Raja Kelelawar Darah", "id": "bat_blood",  "xz": Vector2(-34, -20), "level": 64, "name": "Raja Kelelawar Darah", "guard_id": "bat_star",       "guard_count": 2, "guard_level": 62, "guard_name": "Pengawal Darah"},
+			{"spot_name": "Puncak Altar Starlight Drake","id": "drake_boss", "xz": Vector2(0, -74),   "level": 80, "name": "Starlight Drake",      "guard_id": "skeleton_guard", "guard_count": 3, "guard_level": 74, "guard_name": "Royal Ruin Guard"},
+		],
+		"monsters": [],
 	}
 
 static func _polish_astral_sanctum(zone: WorldZoneScene, cfg: Dictionary) -> void:
@@ -3394,29 +3387,17 @@ static func _cfg_astral_sanctum() -> Dictionary:
 			{"name": "Paladin Kael", "role": "Ksatria Penjaga Raid", "xz": Vector2(11, 78.5),  "rot": -25.0, "model": "res://assets/models/npcs/npc_town_guard.glb",   "line": "Naiklah ke Tier 2 lalu belok timur bila kamu ingin menantang Raid Celestial Citadel!"},
 		],
 		# 18 Active Endgame Monsters across 4 Sanctum Wings + Final Boss Summit!
-		"monsters": [
-			# Tier 1 Southwest & Southeast Courtyard Wings (6 mobs)
-			{"id": "bat_astral",    "xz": Vector2(-52, 54), "model": "res://assets/models/monsters/bat.glb",      "name": "Astral Wraith Bat"},
-			{"id": "skeleton_lord", "xz": Vector2(-62, 64), "model": "res://assets/models/monsters/skeleton.glb", "name": "Ancient Ruin Lord"},
-			{"id": "bat_astral",    "xz": Vector2(-42, 44), "model": "res://assets/models/monsters/bat.glb",      "name": "Starlight Seraph Bat"},
-			{"id": "bat_astral",    "xz": Vector2(52, 54),  "model": "res://assets/models/monsters/bat.glb",      "name": "Astral Wraith Bat"},
-			{"id": "skeleton_lord", "xz": Vector2(62, 64),  "model": "res://assets/models/monsters/skeleton.glb", "name": "Ancient Ruin Lord"},
-			{"id": "skeleton_lord", "xz": Vector2(44, 42),  "model": "res://assets/models/monsters/skeleton.glb", "name": "Sanctum Templar"},
-			# Tier 2 West Starlight Library & East Raid Gate Wings (7 mobs)
-			{"id": "skeleton_lord", "xz": Vector2(-44, 4),  "model": "res://assets/models/monsters/skeleton.glb", "name": "Library Warden"},
-			{"id": "bat_astral",    "xz": Vector2(-56, -8), "model": "res://assets/models/monsters/bat.glb",      "name": "Astral Wraith Bat"},
-			{"id": "skeleton_lord", "xz": Vector2(-36, -12),"model": "res://assets/models/monsters/skeleton.glb", "name": "Ancient Ruin Lord"},
-			{"id": "skeleton_lord", "xz": Vector2(44, 4),   "model": "res://assets/models/monsters/skeleton.glb", "name": "Citadel Vanguard"},
-			{"id": "bat_astral",    "xz": Vector2(58, -8),  "model": "res://assets/models/monsters/bat.glb",      "name": "Astral Wraith Bat"},
-			{"id": "skeleton_lord", "xz": Vector2(66, 12),  "model": "res://assets/models/monsters/skeleton.glb", "name": "Ancient Ruin Lord"},
-			{"id": "bat_astral",    "xz": Vector2(22, -10), "model": "res://assets/models/monsters/bat.glb",      "name": "Astral Wraith Bat"},
-			# Tier 3 Elevated Final Boss Summit (5 mobs including Final Boss Lv.100!)
-			{"id": "skeleton_lord", "xz": Vector2(-18, -48),"model": "res://assets/models/monsters/skeleton.glb", "name": "Celestial Royal Guard"},
-			{"id": "skeleton_lord", "xz": Vector2(18, -48), "model": "res://assets/models/monsters/skeleton.glb", "name": "Celestial Royal Guard"},
-			{"id": "bat_astral",    "xz": Vector2(-16, -68),"model": "res://assets/models/monsters/bat.glb",      "name": "Dragon Familiar"},
-			{"id": "bat_astral",    "xz": Vector2(16, -68), "model": "res://assets/models/monsters/bat.glb",      "name": "Dragon Familiar"},
-			{"id": "dragon_boss",   "xz": Vector2(0, -58),  "model": "res://assets/models/monsters/dragon.glb",   "name": "Celestial Starlight Dragon (Lv.100)"},
+		"spots": [
+			{"spot_name": "Sayap Pelataran Barat",  "id": "bat_astral",    "xz": Vector2(-52, 54), "count": 4, "level": 82, "name": "Astral Wraith Bat"},
+			{"spot_name": "Sayap Pelataran Timur",  "id": "bat_astral",    "xz": Vector2(52, 54),  "count": 4, "level": 85, "name": "Starlight Seraph Bat"},
+			{"spot_name": "Perpustakaan Astral",    "id": "skeleton_lord", "xz": Vector2(-48, -2), "count": 4, "level": 88, "name": "Library Ruin Lord"},
+			{"spot_name": "Gerbang Raid Timur",     "id": "skeleton_lord", "xz": Vector2(52, -2),  "count": 4, "level": 91, "name": "Sanctum Templar Lord"},
 		],
+		"boss_spots": [
+			{"spot_name": "Altar Astral Imp Overlord",  "id": "imp_overlord", "xz": Vector2(0, 12),   "level": 88, "name": "Astral Imp Overlord",      "guard_id": "bat_astral",    "guard_count": 2, "guard_level": 86, "guard_name": "Pengawal Astral"},
+			{"spot_name": "Puncak Naga Bintang Astral", "id": "dragon_boss",  "xz": Vector2(0, -58),  "level": 96, "name": "Astral Starlight Dragon",  "guard_id": "skeleton_lord", "guard_count": 3, "guard_level": 92, "guard_name": "Celestial Royal Guard"},
+		],
+		"monsters": [],
 	}
 
 
@@ -3645,33 +3626,17 @@ static func _cfg_suncoast_oasis() -> Dictionary:
 			{"name": "Farid", "role": "Pemandu Karavan Gurun",  "xz": Vector2(35, 20), "rot": 25.0,  "model": "res://assets/models/npcs/npc_relic_trader.glb",    "line": "Konon ada peti harta kuno di depan tangga Piramida Batu Pasir — tapi dijaga kawanan Sand Spider & Desert Imp!"},
 		],
 		# 20 Active Desert & Tropical Coast Monsters across 5 spacious zones!
-		"monsters": [
-			# Zone 1: Central Oasis Rim (4 mobs)
-			{"id": "frog_meadow", "xz": Vector2(-30, -4),  "model": "res://assets/models/monsters/puglin.glb", "name": "Oasis Puglin"},
-			{"id": "slime_blue",  "xz": Vector2(12, -24),  "model": "res://assets/models/monsters/slime.glb",  "name": "Oasis Slime"},
-			{"id": "frog_meadow", "xz": Vector2(-18, 14),  "model": "res://assets/models/monsters/frog.glb",   "name": "Lagoon Frog"},
-			{"id": "slime_blue",  "xz": Vector2(-28, -26), "model": "res://assets/models/monsters/slime.glb",  "name": "Aqua Slime"},
-			# Zone 2: Southwest Beach Dunes (4 mobs)
-			{"id": "frog_meadow", "xz": Vector2(-58, 36),  "model": "res://assets/models/monsters/puglin.glb", "name": "Beach Puglin"},
-			{"id": "rat_field",   "xz": Vector2(-74, 24),  "model": "res://assets/models/monsters/rat.glb",    "name": "Dune Rat"},
-			{"id": "slime_blue",  "xz": Vector2(-46, 56),  "model": "res://assets/models/monsters/slime.glb",  "name": "Coast Slime"},
-			{"id": "frog_meadow", "xz": Vector2(-66, 50),  "model": "res://assets/models/monsters/puglin.glb", "name": "Beach Puglin"},
-			# Zone 3: Northeast Cactus Dunes (4 mobs)
-			{"id": "rat_field",   "xz": Vector2(46, -44),  "model": "res://assets/models/monsters/spider.glb", "name": "Sand Spider"},
-			{"id": "rat_field",   "xz": Vector2(62, -32),  "model": "res://assets/models/monsters/rat.glb",    "name": "Desert Rat"},
-			{"id": "frog_meadow", "xz": Vector2(36, -64),  "model": "res://assets/models/monsters/imp.glb",    "name": "Sun Imp"},
-			{"id": "rat_field",   "xz": Vector2(58, -58),  "model": "res://assets/models/monsters/spider.glb", "name": "Sand Spider"},
-			# Zone 4: North Canyon Dunes (4 mobs)
-			{"id": "rat_field",   "xz": Vector2(-4, -62),  "model": "res://assets/models/monsters/spider.glb", "name": "Sand Spider"},
-			{"id": "frog_meadow", "xz": Vector2(-26, -72), "model": "res://assets/models/monsters/imp.glb",    "name": "Sun Imp"},
-			{"id": "rat_field",   "xz": Vector2(18, -74),  "model": "res://assets/models/monsters/rat.glb",    "name": "Dune Rat"},
-			{"id": "frog_meadow", "xz": Vector2(-44, -28), "model": "res://assets/models/monsters/puglin.glb", "name": "Dune Puglin"},
-			# Zone 5: Northwest Ancient Pyramid Court (4 mobs)
-			{"id": "rat_field",   "xz": Vector2(-60, -34), "model": "res://assets/models/monsters/spider.glb", "name": "Pyramid Spider"},
-			{"id": "rat_field",   "xz": Vector2(-78, -36), "model": "res://assets/models/monsters/spider.glb", "name": "Pyramid Spider"},
-			{"id": "frog_meadow", "xz": Vector2(-68, -28), "model": "res://assets/models/monsters/imp.glb",    "name": "Sandstone Imp"},
-			{"id": "frog_meadow", "xz": Vector2(-50, -48), "model": "res://assets/models/monsters/imp.glb",    "name": "Tomb Guardian Imp"},
+		"spots": [
+			{"spot_name": "Tepi Laguna Puglin",    "id": "puglin_oasis", "xz": Vector2(-28, -2),  "count": 4, "level": 24, "name": "Oasis Puglin"},
+			{"spot_name": "Pantai Bukit Pasir",    "id": "puglin_oasis", "xz": Vector2(-60, 42),  "count": 4, "level": 26, "name": "Beach Puglin"},
+			{"spot_name": "Gurun Tikus Pasir",     "id": "rat_field",    "xz": Vector2(54, -44),  "count": 4, "level": 27, "name": "Desert Rat"},
+			{"spot_name": "Ngarai Puglin Utara",   "id": "puglin_oasis", "xz": Vector2(4, -66),   "count": 4, "level": 29, "name": "Dune Raider Puglin"},
+			{"spot_name": "Pelataran Laba Pasir",  "id": "spider_shroom","xz": Vector2(48, -16),  "count": 4, "level": 31, "name": "Sand Spider"},
 		],
+		"boss_spots": [
+			{"spot_name": "Piramida Raja Gurun", "id": "frog_venom", "xz": Vector2(-64, -38), "level": 33, "model": "res://assets/models/monsters/puglin_berserker.glb", "name": "Raja Puglin Piramida", "guard_id": "puglin_oasis", "guard_count": 3, "guard_level": 30, "guard_name": "Pengawal Piramida"},
+		],
+		"monsters": [],
 	}
 
 static func _polish_amber_grove(zone: WorldZoneScene, cfg: Dictionary) -> void:
@@ -3909,37 +3874,17 @@ static func _cfg_amber_grove() -> Dictionary:
 			{"name": "Bramwell", "role": "Petani Apel & Labu",  "xz": Vector2(-44, 51),  "rot": -20.0, "model": "res://assets/models/npcs/npc_village_elder.glb", "line": "Panen apel dan labu musim gugur kami melimpah! Beristirahatlah di api unggun desa sebelum menyeberangi jembatan."},
 		],
 		# 24 Active Autumn Valley Monsters across 5 spacious hunting sectors!
-		"monsters": [
-			# Zone 1: Southwest Forest Perimeter (4 mobs)
-			{"id": "snake_green",   "xz": Vector2(-84, 34),  "model": "res://assets/models/monsters/imp.glb",    "name": "Fire Imp"},
-			{"id": "spider_shroom", "xz": Vector2(-76, 16),  "model": "res://assets/models/monsters/puglin.glb", "name": "Amber Puglin"},
-			{"id": "snake_green",   "xz": Vector2(-34, 28),  "model": "res://assets/models/monsters/imp.glb",    "name": "Fire Imp"},
-			{"id": "wasp_giant",    "xz": Vector2(-16, 22),  "model": "res://assets/models/monsters/wasp.glb",   "name": "Autumn Hornet"},
-			# Zone 2: Southeast Crimson Hollow (5 mobs)
-			{"id": "snake_green",   "xz": Vector2(46, 56),   "model": "res://assets/models/monsters/imp.glb",    "name": "Fire Imp"},
-			{"id": "spider_shroom", "xz": Vector2(68, 62),   "model": "res://assets/models/monsters/puglin.glb", "name": "Amber Puglin"},
-			{"id": "wasp_giant",    "xz": Vector2(78, 44),   "model": "res://assets/models/monsters/wasp.glb",   "name": "Autumn Hornet"},
-			{"id": "snake_green",   "xz": Vector2(36, 40),   "model": "res://assets/models/monsters/imp.glb",    "name": "Fire Imp"},
-			{"id": "spider_shroom", "xz": Vector2(82, 68),   "model": "res://assets/models/monsters/puglin.glb", "name": "Crimson Puglin"},
-			# Zone 3: Northwest Maple Glade (5 mobs)
-			{"id": "spider_shroom", "xz": Vector2(-62, -46), "model": "res://assets/models/monsters/puglin.glb", "name": "Amber Puglin"},
-			{"id": "snake_green",   "xz": Vector2(-78, -56), "model": "res://assets/models/monsters/imp.glb",    "name": "Fire Imp"},
-			{"id": "wasp_giant",    "xz": Vector2(-46, -68), "model": "res://assets/models/monsters/wasp.glb",   "name": "Autumn Hornet"},
-			{"id": "snake_green",   "xz": Vector2(-32, -40), "model": "res://assets/models/monsters/imp.glb",    "name": "Fire Imp"},
-			{"id": "spider_shroom", "xz": Vector2(-72, -32), "model": "res://assets/models/monsters/puglin.glb", "name": "Maple Puglin"},
-			# Zone 4: Northeast Golden Pine Ridge (5 mobs)
-			{"id": "snake_green",   "xz": Vector2(60, -48),  "model": "res://assets/models/monsters/imp.glb",    "name": "Fire Imp"},
-			{"id": "wasp_giant",    "xz": Vector2(78, -58),  "model": "res://assets/models/monsters/wasp.glb",   "name": "Autumn Hornet"},
-			{"id": "spider_shroom", "xz": Vector2(52, -72),  "model": "res://assets/models/monsters/puglin.glb", "name": "Amber Puglin"},
-			{"id": "snake_green",   "xz": Vector2(36, -46),  "model": "res://assets/models/monsters/imp.glb",    "name": "Fire Imp"},
-			{"id": "wasp_giant",    "xz": Vector2(84, -36),  "model": "res://assets/models/monsters/wasp.glb",   "name": "Autumn Hornet"},
-			# Zone 5: North Sacred Giant Maple Shrine (5 mobs)
-			{"id": "snake_green",   "xz": Vector2(-14, -76), "model": "res://assets/models/monsters/imp.glb",    "name": "Shrine Fire Imp"},
-			{"id": "snake_green",   "xz": Vector2(14, -76),  "model": "res://assets/models/monsters/imp.glb",    "name": "Shrine Fire Imp"},
-			{"id": "spider_shroom", "xz": Vector2(-12, -92), "model": "res://assets/models/monsters/puglin.glb", "name": "Guardian Puglin"},
-			{"id": "spider_shroom", "xz": Vector2(12, -92),  "model": "res://assets/models/monsters/puglin.glb", "name": "Guardian Puglin"},
-			{"id": "wasp_giant",    "xz": Vector2(0, -82),   "model": "res://assets/models/monsters/imp.glb",    "name": "Elder Fire Imp (Elite)"},
+		"spots": [
+			{"spot_name": "Tepi Hutan Imp Barat",    "id": "imp_amber",  "xz": Vector2(-78, 28),  "count": 4, "level": 40, "name": "Amber Imp"},
+			{"spot_name": "Lembah Crimson Tenggara", "id": "imp_amber",  "xz": Vector2(64, 54),   "count": 4, "level": 43, "name": "Flame Imp"},
+			{"spot_name": "Hutan Maple Barat-Laut",  "id": "wasp_giant", "xz": Vector2(-60, -52), "count": 4, "level": 46, "name": "Autumn Hornet"},
+			{"spot_name": "Punggung Pinus Timur",    "id": "wasp_giant", "xz": Vector2(66, -54),  "count": 4, "level": 48, "name": "Crimson Hornet"},
 		],
+		"boss_spots": [
+			{"spot_name": "Lembah Raja Ular Api",     "id": "snake_flame",  "xz": Vector2(-34, 26),  "level": 45, "name": "Raja Ular Api",      "guard_id": "imp_amber",  "guard_count": 2, "guard_level": 43, "guard_name": "Pengawal Api"},
+			{"spot_name": "Kuil Maple Ratu Tawon",    "id": "wasp_crimson", "xz": Vector2(0, -82),   "level": 50, "name": "Ratu Tawon Crimson", "guard_id": "wasp_giant", "guard_count": 3, "guard_level": 47, "guard_name": "Pengawal Kuil Maple"},
+		],
+		"monsters": [],
 	}
 
 
@@ -4176,37 +4121,18 @@ static func _cfg_frostpeak_pass() -> Dictionary:
 			{"name": "Freya", "role": "Komandan Pos Salju",   "xz": Vector2(70, 4),   "rot": -60.0, "model": "res://assets/models/npcs/npc_town_guard.glb",  "line": "Naiki tangga batu utara menuju Kuil Es Gletser jika kamu cukup kuat menghadapi Frost Warden!"},
 		],
 		# 24 Active Glacial & Frost Monsters across 5 spacious alpine zones!
-		"monsters": [
-			# Zone 1: Southeast Snowy Pines (5 mobs)
-			{"id": "skeleton_guard", "xz": Vector2(36, 48),  "model": "res://assets/models/monsters/skeleton.glb", "name": "Frost Skeleton"},
-			{"id": "bat_star",       "xz": Vector2(54, 62),  "model": "res://assets/models/monsters/bat.glb",      "name": "Ice Wing Bat"},
-			{"id": "skeleton_guard", "xz": Vector2(22, 62),  "model": "res://assets/models/monsters/skeleton.glb", "name": "Snow Soldier"},
-			{"id": "bat_star",       "xz": Vector2(64, 42),  "model": "res://assets/models/monsters/bat.glb",      "name": "Blizzard Bat"},
-			{"id": "skeleton_guard", "xz": Vector2(10, 32),  "model": "res://assets/models/monsters/skeleton.glb", "name": "Frost Skeleton"},
-			# Zone 2: Southwest Frozen Lake Perimeter (4 mobs)
-			{"id": "bat_star",       "xz": Vector2(-16, 62), "model": "res://assets/models/monsters/bat.glb",      "name": "Ice Wing Bat"},
-			{"id": "skeleton_guard", "xz": Vector2(-72, 46), "model": "res://assets/models/monsters/skeleton.glb", "name": "Glacier Guard"},
-			{"id": "bat_star",       "xz": Vector2(-62, 68), "model": "res://assets/models/monsters/bat.glb",      "name": "Ice Wing Bat"},
-			{"id": "skeleton_guard", "xz": Vector2(-42, 70), "model": "res://assets/models/monsters/skeleton.glb", "name": "Frozen Skeleton"},
-			# Zone 3: West Frost Pass (5 mobs)
-			{"id": "skeleton_guard", "xz": Vector2(-66, 2),  "model": "res://assets/models/monsters/skeleton.glb", "name": "Frost Skeleton"},
-			{"id": "bat_star",       "xz": Vector2(-82, -10),"model": "res://assets/models/monsters/bat.glb",      "name": "Ice Wing Bat"},
-			{"id": "skeleton_guard", "xz": Vector2(-46, -12),"model": "res://assets/models/monsters/skeleton.glb", "name": "Frost Warden"},
-			{"id": "bat_star",       "xz": Vector2(-92, 6),  "model": "res://assets/models/monsters/bat.glb",      "name": "Blizzard Bat"},
-			{"id": "skeleton_guard", "xz": Vector2(-28, 12), "model": "res://assets/models/monsters/skeleton.glb", "name": "Frost Skeleton"},
-			# Zone 4: North Plateau — West & East Ridges (5 mobs)
-			{"id": "skeleton_guard", "xz": Vector2(-62, -56),"model": "res://assets/models/monsters/skeleton.glb", "name": "Frost Warden"},
-			{"id": "bat_star",       "xz": Vector2(-76, -68),"model": "res://assets/models/monsters/bat.glb",      "name": "Glacier Bat"},
-			{"id": "skeleton_guard", "xz": Vector2(58, -56), "model": "res://assets/models/monsters/skeleton.glb", "name": "Frost Warden"},
-			{"id": "bat_star",       "xz": Vector2(74, -66), "model": "res://assets/models/monsters/bat.glb",      "name": "Blizzard Bat"},
-			{"id": "skeleton_guard", "xz": Vector2(36, -54), "model": "res://assets/models/monsters/skeleton.glb", "name": "Ice Sentinel"},
-			# Zone 5: Elevated North Ice Temple Sanctuary (5 mobs)
-			{"id": "skeleton_guard", "xz": Vector2(-18, -76),"model": "res://assets/models/monsters/skeleton.glb", "name": "Ice Temple Warden"},
-			{"id": "skeleton_guard", "xz": Vector2(10, -76), "model": "res://assets/models/monsters/skeleton.glb", "name": "Ice Temple Warden"},
-			{"id": "bat_star",       "xz": Vector2(-14, -92),"model": "res://assets/models/monsters/bat.glb",      "name": "Frost Herald"},
-			{"id": "bat_star",       "xz": Vector2(6, -92),  "model": "res://assets/models/monsters/bat.glb",      "name": "Frost Herald"},
-			{"id": "skeleton_lord",  "xz": Vector2(-4, -84), "model": "res://assets/models/monsters/skeleton.glb", "name": "Frostpeak Sovereign (Elite)"},
+		"spots": [
+			{"spot_name": "Hutan Pinus Salju Tenggara", "id": "bat_star",       "xz": Vector2(46, 54),   "count": 4, "level": 64, "name": "Ice Wing Bat"},
+			{"spot_name": "Tepi Danau Beku Barat-Daya", "id": "skeleton_guard", "xz": Vector2(-56, 62),  "count": 4, "level": 67, "name": "Frozen Skeleton"},
+			{"spot_name": "Celah Angin Es Barat",       "id": "skeleton_guard", "xz": Vector2(-66, -4),  "count": 4, "level": 70, "name": "Frost Warden"},
+			{"spot_name": "Dataran Tinggi Es Barat",    "id": "bat_star",       "xz": Vector2(-64, -60), "count": 4, "level": 72, "name": "Blizzard Bat"},
+			{"spot_name": "Dataran Tinggi Es Timur",    "id": "skeleton_guard", "xz": Vector2(60, -58),  "count": 4, "level": 74, "name": "Ice Sentinel"},
 		],
+		"boss_spots": [
+			{"spot_name": "Benteng Raja Puglin Salju",  "id": "puglin_berserker", "xz": Vector2(24, -30), "level": 76, "name": "Raja Puglin Berserker", "guard_id": "skeleton_guard", "guard_count": 2, "guard_level": 72, "guard_name": "Pengawal Salju"},
+			{"spot_name": "Kuil Es Ratu Laba-Laba",     "id": "spider_frost",     "xz": Vector2(-4, -84), "level": 74, "name": "Ratu Laba-Laba Es",     "guard_id": "bat_star",       "guard_count": 3, "guard_level": 72, "guard_name": "Frost Herald"},
+		],
+		"monsters": [],
 	}
 
 static func _polish_slime_cavern(zone: WorldZoneScene, cfg: Dictionary) -> void:
@@ -4385,30 +4311,17 @@ static func _cfg_slime_cavern() -> Dictionary:
 		],
 		"npcs": [],
 		# 18 Active Cavern Dungeon Monsters across 4 Halls + Boss Throne!
-		"monsters": [
-			# Hall 1: Entrance Corridor (3 mobs)
-			{"id": "slime_blue",  "xz": Vector2(-10, 44), "model": "res://assets/models/monsters/slime.glb",         "name": "Cavern Slime"},
-			{"id": "slime_blue",  "xz": Vector2(10, 40),  "model": "res://assets/models/monsters/slime_crimson.glb", "name": "Cavern Crimson Slime"},
-			{"id": "frog_meadow", "xz": Vector2(0, 26),   "model": "res://assets/models/monsters/frog.glb",          "name": "Cavern Toad"},
-			# Hall 2: West Slime Breeding Hall (5 mobs)
-			{"id": "slime_blue",  "xz": Vector2(-46, 16), "model": "res://assets/models/monsters/slime.glb",         "name": "Cavern Slime"},
-			{"id": "slime_blue",  "xz": Vector2(-60, -2), "model": "res://assets/models/monsters/slime.glb",         "name": "Aqua Gel Slime"},
-			{"id": "slime_blue",  "xz": Vector2(-50, -18),"model": "res://assets/models/monsters/slime_crimson.glb", "name": "Cavern Crimson Slime"},
-			{"id": "frog_meadow", "xz": Vector2(-64, -22),"model": "res://assets/models/monsters/frog.glb",          "name": "Deep Cavern Frog"},
-			{"id": "slime_blue",  "xz": Vector2(-40, -38),"model": "res://assets/models/monsters/slime.glb",         "name": "Cavern Slime"},
-			# Hall 3: East Crimson Slime Hall (5 mobs)
-			{"id": "slime_blue",  "xz": Vector2(46, 16),  "model": "res://assets/models/monsters/slime_crimson.glb", "name": "Cavern Crimson Slime"},
-			{"id": "slime_blue",  "xz": Vector2(60, -2),  "model": "res://assets/models/monsters/slime_crimson.glb", "name": "Ruby Gel Slime"},
-			{"id": "slime_blue",  "xz": Vector2(50, -18), "model": "res://assets/models/monsters/slime.glb",         "name": "Cavern Slime"},
-			{"id": "frog_meadow", "xz": Vector2(64, -22), "model": "res://assets/models/monsters/frog.glb",          "name": "Deep Cavern Frog"},
-			{"id": "slime_blue",  "xz": Vector2(40, -38), "model": "res://assets/models/monsters/slime_crimson.glb", "name": "Cavern Crimson Slime"},
-			# Hall 4: North Aqua King Slime Boss Chamber (5 mobs)
-			{"id": "slime_blue",  "xz": Vector2(-14, -60),"model": "res://assets/models/monsters/slime.glb",         "name": "Royal Aqua Slime"},
-			{"id": "slime_blue",  "xz": Vector2(14, -60), "model": "res://assets/models/monsters/slime_crimson.glb", "name": "Royal Crimson Slime"},
-			{"id": "slime_blue",  "xz": Vector2(-12, -76),"model": "res://assets/models/monsters/slime.glb",         "name": "Royal Aqua Slime"},
-			{"id": "slime_blue",  "xz": Vector2(12, -76), "model": "res://assets/models/monsters/slime.glb",         "name": "Royal Aqua Slime"},
-			{"id": "slime_king",  "xz": Vector2(0, -68),  "model": "res://assets/models/monsters/slime.glb",         "name": "Aqua King Slime (Dungeon Boss)"},
+		"spots": [
+			{"spot_name": "Koridor Slime Gua",     "id": "slime_blue",  "xz": Vector2(0, 40),    "count": 4, "level": 20, "name": "Cavern Slime"},
+			{"spot_name": "Aula Slime Barat",      "id": "slime_blue",  "xz": Vector2(-54, 4),   "count": 4, "level": 22, "name": "Aqua Gel Slime"},
+			{"spot_name": "Aula Kodok Gua Barat",  "id": "frog_meadow", "xz": Vector2(-52, -26), "count": 4, "level": 23, "name": "Deep Cavern Toad"},
+			{"spot_name": "Aula Slime Crimson",    "id": "slime_blue",  "xz": Vector2(54, 4),    "count": 4, "level": 23, "model": "res://assets/models/monsters/slime_crimson.glb", "name": "Cavern Crimson Slime"},
+			{"spot_name": "Aula Kodok Gua Timur",  "id": "frog_meadow", "xz": Vector2(52, -26),  "count": 4, "level": 24, "name": "Crystal Cavern Toad"},
 		],
+		"boss_spots": [
+			{"spot_name": "Tahta Aqua King Slime", "id": "slime_king", "xz": Vector2(0, -68), "level": 25, "name": "Aqua King Slime", "guard_id": "slime_blue", "guard_count": 4, "guard_level": 24, "guard_name": "Royal Aqua Slime"},
+		],
+		"monsters": [],
 	}
 
 
@@ -4584,33 +4497,17 @@ static func _cfg_viper_crypt() -> Dictionary:
 		],
 		"npcs": [],
 		# 20 Active Crypt Dungeon Monsters across 5 Chambers!
-		"monsters": [
-			# Chamber 1: Lower Entrance & Venom Basins (4 mobs)
-			{"id": "snake_green",    "xz": Vector2(-10, 56), "model": "res://assets/models/monsters/snake.glb",      "name": "Crypt Viper"},
-			{"id": "snake_green",    "xz": Vector2(10, 52),  "model": "res://assets/models/monsters/snake.glb",      "name": "Crypt Viper"},
-			{"id": "spider_shroom",  "xz": Vector2(-10, 24), "model": "res://assets/models/monsters/spider.glb",     "name": "Crypt Widow"},
-			{"id": "skeleton_guard", "xz": Vector2(10, 20),  "model": "res://assets/models/monsters/skeleton.glb",   "name": "Crypt Sentinel"},
-			# Chamber 2: West Tomb Hall (4 mobs)
-			{"id": "snake_green",    "xz": Vector2(-46, 12), "model": "res://assets/models/monsters/snake.glb",      "name": "Tomb Viper"},
-			{"id": "spider_shroom",  "xz": Vector2(-64, 4),  "model": "res://assets/models/monsters/spider.glb",     "name": "Crypt Widow"},
-			{"id": "skeleton_guard", "xz": Vector2(-70, -6), "model": "res://assets/models/monsters/skeleton.glb",   "name": "Crypt Skeleton"},
-			{"id": "snake_green",    "xz": Vector2(-54, 18), "model": "res://assets/models/monsters/snake.glb",      "name": "Venom Fang"},
-			# Chamber 3: East Forbidden Archive Wing (4 mobs)
-			{"id": "spider_shroom",  "xz": Vector2(46, 12),  "model": "res://assets/models/monsters/spider.glb",     "name": "Crypt Widow"},
-			{"id": "skeleton_guard", "xz": Vector2(64, 4),   "model": "res://assets/models/monsters/skeleton.glb",   "name": "Archive Guard"},
-			{"id": "snake_green",    "xz": Vector2(70, -6),  "model": "res://assets/models/monsters/snake.glb",      "name": "Crypt Viper"},
-			{"id": "spider_shroom",  "xz": Vector2(54, 18),  "model": "res://assets/models/monsters/spider.glb",     "name": "Shadow Weaver"},
-			# Chamber 4: Upper Crypt Wings (4 mobs)
-			{"id": "skeleton_guard", "xz": Vector2(-44, -46),"model": "res://assets/models/monsters/skeleton.glb",   "name": "Upper Crypt Guard"},
-			{"id": "snake_green",    "xz": Vector2(-56, -54),"model": "res://assets/models/monsters/snake.glb",      "name": "Elder Crypt Viper"},
-			{"id": "skeleton_guard", "xz": Vector2(44, -46), "model": "res://assets/models/monsters/skeleton.glb",   "name": "Upper Crypt Guard"},
-			{"id": "spider_shroom",  "xz": Vector2(56, -54), "model": "res://assets/models/monsters/spider.glb",     "name": "Elder Crypt Widow"},
-			# Chamber 5: Elevated Boss Sanctum (4 mobs)
-			{"id": "snake_green",    "xz": Vector2(-14, -62),"model": "res://assets/models/monsters/snake.glb",      "name": "Royal Venom Guard"},
-			{"id": "snake_green",    "xz": Vector2(14, -62), "model": "res://assets/models/monsters/snake.glb",      "name": "Royal Venom Guard"},
-			{"id": "spider_shroom",  "xz": Vector2(0, -54),  "model": "res://assets/models/monsters/spider.glb",     "name": "Sanctum Widow"},
-			{"id": "snake_boss",     "xz": Vector2(0, -70),  "model": "res://assets/models/monsters/snake_boss.glb", "name": "Crypt Alpha Viper (Boss)"},
+		"spots": [
+			{"spot_name": "Aula Masuk Kripta",       "id": "snake_green",    "xz": Vector2(0, 52),    "count": 4, "level": 48, "name": "Crypt Viper"},
+			{"spot_name": "Sayap Makam Barat",       "id": "spider_shroom",  "xz": Vector2(-60, 8),   "count": 4, "level": 51, "name": "Crypt Widow"},
+			{"spot_name": "Sayap Arsip Timur",       "id": "snake_green",    "xz": Vector2(60, 8),    "count": 4, "level": 52, "name": "Venom Fang Viper"},
+			{"spot_name": "Sayap Atas Kripta Barat", "id": "skeleton_guard", "xz": Vector2(-48, -48), "count": 4, "level": 54, "name": "Crypt Skeleton Guard"},
+			{"spot_name": "Sayap Atas Kripta Timur", "id": "skeleton_guard", "xz": Vector2(48, -48),  "count": 4, "level": 55, "name": "Crypt Tomb Guard"},
 		],
+		"boss_spots": [
+			{"spot_name": "Altar Crypt Alpha Viper", "id": "snake_boss_abyss", "xz": Vector2(0, -70), "level": 56, "name": "Crypt Alpha Viper", "guard_id": "snake_green", "guard_count": 3, "guard_level": 53, "guard_name": "Royal Venom Guard"},
+		],
+		"monsters": [],
 	}
 
 
@@ -4862,37 +4759,17 @@ static func _cfg_celestial_citadel() -> Dictionary:
 			{"name": "Vaelen",            "role": "Quartermaster Raid Endgame","xz": Vector2(12, 105),  "rot": -25.0, "model": "res://assets/models/npcs/npc_potion_merchant.glb", "line": "Pastikan perlengkapan +7 dan persediaan HP/MP Potion penuh sebelum menantang Citadel Overlord Dragon di puncak!"},
 		],
 		# 26 Active Endgame Raid Monsters across all 3 Monumental Sky Citadel Tiers!
-		"monsters": [
-			# Tier 1 West & East Garrison Forecourts (8 mobs)
-			{"id": "skeleton_lord", "xz": Vector2(-64, 72), "model": "res://assets/models/monsters/skeleton.glb", "name": "Citadel Warden"},
-			{"id": "bat_astral",    "xz": Vector2(-84, 82), "model": "res://assets/models/monsters/bat.glb",      "name": "Citadel Seraph Bat"},
-			{"id": "skeleton_lord", "xz": Vector2(-56, 56), "model": "res://assets/models/monsters/skeleton.glb", "name": "Forecourt Knight"},
-			{"id": "bat_astral",    "xz": Vector2(-94, 68), "model": "res://assets/models/monsters/bat.glb",      "name": "Starlight Wraith"},
-			{"id": "skeleton_lord", "xz": Vector2(64, 72),  "model": "res://assets/models/monsters/skeleton.glb", "name": "Citadel Warden"},
-			{"id": "bat_astral",    "xz": Vector2(84, 82),  "model": "res://assets/models/monsters/bat.glb",      "name": "Citadel Seraph Bat"},
-			{"id": "skeleton_lord", "xz": Vector2(56, 56),  "model": "res://assets/models/monsters/skeleton.glb", "name": "Forecourt Knight"},
-			{"id": "bat_astral",    "xz": Vector2(94, 68),  "model": "res://assets/models/monsters/bat.glb",      "name": "Starlight Wraith"},
-			# Tier 2 West Hall of Valor (5 mobs)
-			{"id": "skeleton_lord", "xz": Vector2(-56, -4), "model": "res://assets/models/monsters/skeleton.glb", "name": "Valor Champion"},
-			{"id": "bat_astral",    "xz": Vector2(-72, 8),  "model": "res://assets/models/monsters/bat.glb",      "name": "Citadel Seraph Bat"},
-			{"id": "skeleton_lord", "xz": Vector2(-76, -16),"model": "res://assets/models/monsters/skeleton.glb", "name": "Royal Dragon Guard"},
-			{"id": "skeleton_lord", "xz": Vector2(-42, -18),"model": "res://assets/models/monsters/skeleton.glb", "name": "Citadel Warden"},
-			{"id": "bat_astral",    "xz": Vector2(-34, 6),  "model": "res://assets/models/monsters/bat.glb",      "name": "Starlight Wraith"},
-			# Tier 2 East Hall of Starlight (5 mobs)
-			{"id": "skeleton_lord", "xz": Vector2(56, -4),  "model": "res://assets/models/monsters/skeleton.glb", "name": "Starlight Champion"},
-			{"id": "bat_astral",    "xz": Vector2(72, 8),   "model": "res://assets/models/monsters/bat.glb",      "name": "Citadel Seraph Bat"},
-			{"id": "skeleton_lord", "xz": Vector2(76, -16), "model": "res://assets/models/monsters/skeleton.glb", "name": "Royal Dragon Guard"},
-			{"id": "skeleton_lord", "xz": Vector2(42, -18), "model": "res://assets/models/monsters/skeleton.glb", "name": "Citadel Warden"},
-			{"id": "bat_astral",    "xz": Vector2(34, 6),   "model": "res://assets/models/monsters/bat.glb",      "name": "Starlight Wraith"},
-			# Tier 2 Center Courtyard Vanguard (2 mobs)
-			{"id": "skeleton_lord", "xz": Vector2(-14, -14),"model": "res://assets/models/monsters/skeleton.glb", "name": "Citadel Vanguard"},
-			{"id": "skeleton_lord", "xz": Vector2(14, -14), "model": "res://assets/models/monsters/skeleton.glb", "name": "Citadel Vanguard"},
-			# Tier 3 Grand Raid Boss Throne & Endless Tower Summit (6 mobs!)
-			{"id": "skeleton_lord", "xz": Vector2(-20, -68),"model": "res://assets/models/monsters/skeleton.glb", "name": "Overlord Royal Guard"},
-			{"id": "skeleton_lord", "xz": Vector2(20, -68), "model": "res://assets/models/monsters/skeleton.glb", "name": "Overlord Royal Guard"},
-			{"id": "bat_astral",    "xz": Vector2(-22, -92),"model": "res://assets/models/monsters/bat.glb",      "name": "Celestial Familiar"},
-			{"id": "bat_astral",    "xz": Vector2(22, -92), "model": "res://assets/models/monsters/bat.glb",      "name": "Celestial Familiar"},
-			{"id": "skeleton_lord", "xz": Vector2(0, -64),  "model": "res://assets/models/monsters/skeleton.glb", "name": "Tower Gatekeeper"},
-			{"id": "dragon_boss",   "xz": Vector2(0, -82),  "model": "res://assets/models/monsters/dragon.glb",   "name": "Citadel Overlord Dragon (Raid Boss)"},
+		"spots": [
+			{"spot_name": "Garnisun Pelataran Barat",   "id": "bat_astral",    "xz": Vector2(-74, 72), "count": 4, "level": 88, "name": "Citadel Seraph Bat"},
+			{"spot_name": "Garnisun Pelataran Timur",   "id": "bat_astral",    "xz": Vector2(74, 72),  "count": 4, "level": 90, "name": "Starlight Wraith"},
+			{"spot_name": "Balai Kehormatan Barat",     "id": "skeleton_lord", "xz": Vector2(-62, -6), "count": 5, "level": 92, "name": "Valor Champion Lord"},
+			{"spot_name": "Balai Starlight Timur",      "id": "skeleton_lord", "xz": Vector2(62, -6),  "count": 5, "level": 94, "name": "Starlight Champion Lord"},
+			{"spot_name": "Pelataran Vanguard Tengah",  "id": "skeleton_lord", "xz": Vector2(-34, -22),"count": 4, "level": 96, "name": "Royal Dragon Guard"},
+			{"spot_name": "Pelataran Vanguard Timur",   "id": "skeleton_lord", "xz": Vector2(34, -22), "count": 4, "level": 97, "name": "Citadel Elite Guard"},
 		],
+		"boss_spots": [
+			{"spot_name": "Gerbang Panglima Berserker", "id": "puglin_berserker", "xz": Vector2(0, -4),   "level": 95,  "name": "Citadel Warlord Berserker", "guard_id": "skeleton_lord", "guard_count": 2, "guard_level": 93, "guard_name": "Pengawal Vanguard"},
+			{"spot_name": "Tahta Naga Overlord Lv.100", "id": "dragon_boss",      "xz": Vector2(0, -82),  "level": 100, "name": "Celestial Overlord Dragon", "guard_id": "skeleton_lord", "guard_count": 4, "guard_level": 97, "guard_name": "Overlord Royal Guard"},
+		],
+		"monsters": [],
 	}

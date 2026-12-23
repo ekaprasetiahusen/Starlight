@@ -1,32 +1,54 @@
 [gd_resource type="Resource" script_class="MonsterData" format=3]
 
-[ext_resource type="Script" path="res://scripts/resources/MonsterData.gd" id="1_hb0l2"]
+[ext_resource type="Script" path="res://scripts/resources/MonsterData.gd" id="1_md"]
 
 [resource]
-script = ExtResource("1_hb0l2")
+script = ExtResource("1_md")
 id = "snake_boss"
 display_name = "Alpha Viper"
 zone_id = "ShroomForest"
 level = 52
-is_mini_boss = true
-max_hp = 11500
-atk = 210
-def = 72
-exp_reward = 16000
-gold_reward = 1200
-starlight_coins_reward = 35
-starlight_coins_chance = 1.0
+is_mini_boss = false
+is_boss = true
+max_hp = 13200
+atk = 195
+def = 78
+exp_reward = 16500
+gold_reward = 1750
+starlight_coins_reward = 45
+starlight_coins_chance = 0.85
 model_path = "res://assets/models/monsters/snake_boss.glb"
-model_scale = 1.5
-respawn_time = 45.0
+model_scale = 1.75
+aggro_radius = 10.0
+leash_radius = 26.0
+respawn_time = 165.0
+pack_enabled = false
+pack_min_size = 3
+pack_max_size = 4
+leader_title_prefix = "Raja"
 drops = Array[Dictionary]([{
-"chance": 0.35,
-"item_id": "egg_bat",
+"chance": 0.9,
+"item_id": "starlight_stone",
+"max_qty": 5,
+"min_qty": 3
+}, {
+"chance": 0.5,
+"item_id": "gem_emerald",
 "max_qty": 1,
 "min_qty": 1
 }, {
-"chance": 0.65,
+"chance": 0.7,
 "item_id": "dungeon_key",
+"max_qty": 1,
+"min_qty": 1
+}, {
+"chance": 0.38,
+"item_id": "protection_scroll",
+"max_qty": 1,
+"min_qty": 1
+}, {
+"chance": 0.35,
+"item_id": "egg_bat",
 "max_qty": 1,
 "min_qty": 1
 }])

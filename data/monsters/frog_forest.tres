@@ -1,26 +1,49 @@
 [gd_resource type="Resource" script_class="MonsterData" format=3]
 
-[ext_resource type="Script" path="res://scripts/resources/MonsterData.gd" id="1_qmjan"]
+[ext_resource type="Script" path="res://scripts/resources/MonsterData.gd" id="1_md"]
 
 [resource]
-script = ExtResource("1_qmjan")
+script = ExtResource("1_md")
 id = "frog_forest"
 display_name = "Forest Frog"
+zone_id = "StarlightForest"
 level = 6
-max_hp = 150
-atk = 18
+is_mini_boss = false
+is_boss = false
+max_hp = 165
+atk = 16
 def = 6
-exp_reward = 95
-gold_reward = 22
+exp_reward = 115
+gold_reward = 26
+starlight_coins_reward = 0
+starlight_coins_chance = 0.0
 model_path = "res://assets/models/monsters/frog.glb"
+model_scale = 1.05
+aggro_radius = 6.5
+leash_radius = 18.0
+respawn_time = 10.0
+pack_enabled = true
+pack_min_size = 4
+pack_max_size = 5
+leader_title_prefix = "Raja"
 drops = Array[Dictionary]([{
-"chance": 0.25,
+"chance": 0.32,
 "item_id": "food_carrot",
 "max_qty": 1,
 "min_qty": 1
 }, {
-"chance": 0.18,
+"chance": 0.28,
 "item_id": "potion_s",
+"max_qty": 1,
+"min_qty": 1
+}, {
+"chance": 0.25,
+"item_id": "monster_essence",
+"max_qty": 1,
+"min_qty": 1
+}, {
+"chance": 0.08,
+"item_id": "starlight_stone",
 "max_qty": 1,
 "min_qty": 1
 }])

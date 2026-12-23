@@ -1,33 +1,54 @@
 [gd_resource type="Resource" script_class="MonsterData" format=3]
 
-[ext_resource type="Script" path="res://scripts/resources/MonsterData.gd" id="1_fcvfo"]
+[ext_resource type="Script" path="res://scripts/resources/MonsterData.gd" id="1_md"]
 
 [resource]
-script = ExtResource("1_fcvfo")
+script = ExtResource("1_md")
 id = "skeleton_guard"
 display_name = "Ruin Skeleton"
 zone_id = "StarlightRuins"
 level = 68
-max_hp = 5400
-atk = 245
-def = 95
+is_mini_boss = false
+is_boss = false
+max_hp = 5600
+atk = 205
+def = 88
 exp_reward = 7900
-gold_reward = 510
+gold_reward = 590
+starlight_coins_reward = 0
+starlight_coins_chance = 0.0
 model_path = "res://assets/models/monsters/skeleton.glb"
-model_scale = 1.05
+model_scale = 1.15
+aggro_radius = 8.0
+leash_radius = 22.0
+respawn_time = 31.5
+pack_enabled = true
+pack_min_size = 4
+pack_max_size = 5
+leader_title_prefix = "Panglima"
 drops = Array[Dictionary]([{
-"chance": 0.25,
+"chance": 0.34,
 "item_id": "potion_l",
-"max_qty": 1,
-"min_qty": 1
-}, {
-"chance": 0.02,
-"item_id": "egg_dragon",
-"max_qty": 1,
-"min_qty": 1
-}, {
-"chance": 0.25,
-"item_id": "starlight_stone",
 "max_qty": 2,
+"min_qty": 1
+}, {
+"chance": 0.35,
+"item_id": "starlight_stone",
+"max_qty": 3,
+"min_qty": 1
+}, {
+"chance": 0.18,
+"item_id": "starlight_core",
+"max_qty": 1,
+"min_qty": 1
+}, {
+"chance": 0.12,
+"item_id": "gem_sapphire",
+"max_qty": 1,
+"min_qty": 1
+}, {
+"chance": 0.08,
+"item_id": "protection_scroll",
+"max_qty": 1,
 "min_qty": 1
 }])

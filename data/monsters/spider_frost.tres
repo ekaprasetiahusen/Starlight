@@ -1,31 +1,54 @@
 [gd_resource type="Resource" script_class="MonsterData" format=3]
 
-[ext_resource type="Script" path="res://scripts/resources/MonsterData.gd" id="1_bm7st"]
+[ext_resource type="Script" path="res://scripts/resources/MonsterData.gd" id="1_md"]
 
 [resource]
-script = ExtResource("1_bm7st")
+script = ExtResource("1_md")
 id = "spider_frost"
-display_name = "Frost Spider Elite"
+display_name = "Ratu Laba-Laba Es"
 zone_id = "FrostpeakPass"
-level = 68
-is_mini_boss = true
-max_hp = 16800
-atk = 278
-def = 108
-exp_reward = 23000
-gold_reward = 1800
-starlight_coins_reward = 25
-starlight_coins_chance = 1.0
+level = 72
+is_mini_boss = false
+is_boss = true
+max_hp = 21500
+atk = 295
+def = 118
+exp_reward = 29000
+gold_reward = 3100
+starlight_coins_reward = 75
+starlight_coins_chance = 0.95
 model_path = "res://assets/models/monsters/spider_frost.glb"
-respawn_time = 45.0
+model_scale = 1.8
+aggro_radius = 10.5
+leash_radius = 26.0
+respawn_time = 215.0
+pack_enabled = false
+pack_min_size = 3
+pack_max_size = 4
+leader_title_prefix = "Ratu"
 drops = Array[Dictionary]([{
-"chance": 0.35,
+"chance": 0.75,
+"item_id": "starlight_core",
+"max_qty": 2,
+"min_qty": 1
+}, {
+"chance": 0.6,
+"item_id": "gem_sapphire",
+"max_qty": 1,
+"min_qty": 1
+}, {
+"chance": 0.5,
 "item_id": "protection_scroll",
 "max_qty": 1,
 "min_qty": 1
 }, {
-"chance": 0.3,
-"item_id": "gem_sapphire",
+"chance": 0.85,
+"item_id": "potion_l",
+"max_qty": 4,
+"min_qty": 2
+}, {
+"chance": 0.25,
+"item_id": "egg_pegasus",
 "max_qty": 1,
 "min_qty": 1
 }])

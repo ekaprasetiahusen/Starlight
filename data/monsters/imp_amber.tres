@@ -1,26 +1,48 @@
 [gd_resource type="Resource" script_class="MonsterData" format=3]
 
-[ext_resource type="Script" path="res://scripts/resources/MonsterData.gd" id="1_ueko8"]
+[ext_resource type="Script" path="res://scripts/resources/MonsterData.gd" id="1_md"]
 
 [resource]
-script = ExtResource("1_ueko8")
+script = ExtResource("1_md")
 id = "imp_amber"
-display_name = "Amber Fire Imp"
+display_name = "Amber Imp"
 zone_id = "AmberGrove"
 level = 42
-max_hp = 1980
-atk = 136
-def = 48
-exp_reward = 2650
-gold_reward = 210
+is_mini_boss = false
+is_boss = false
+max_hp = 2150
+atk = 104
+def = 42
+exp_reward = 2750
+gold_reward = 240
+starlight_coins_reward = 0
+starlight_coins_chance = 0.0
 model_path = "res://assets/models/monsters/imp.glb"
+model_scale = 1.15
+aggro_radius = 7.5
+leash_radius = 21.0
+respawn_time = 22.0
+pack_enabled = true
+pack_min_size = 4
+pack_max_size = 5
+leader_title_prefix = "Raja"
 drops = Array[Dictionary]([{
-"chance": 0.22,
-"item_id": "starlight_stone",
+"chance": 0.3,
+"item_id": "potion_m",
+"max_qty": 2,
+"min_qty": 1
+}, {
+"chance": 0.25,
+"item_id": "food_pumpkin",
 "max_qty": 1,
 "min_qty": 1
 }, {
-"chance": 0.08,
+"chance": 0.28,
+"item_id": "starlight_stone",
+"max_qty": 2,
+"min_qty": 1
+}, {
+"chance": 0.11,
 "item_id": "gem_ruby",
 "max_qty": 1,
 "min_qty": 1
