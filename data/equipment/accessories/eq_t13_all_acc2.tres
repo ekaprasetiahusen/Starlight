@@ -29,4 +29,5 @@ crit_rate = 0.00
 attack_speed_pct = 0.043
 move_speed_pct = 0.072
 mesh_path = "res://assets/models/characters/accessories/wing_angel.glb"
+icon_path = "res://assets/ui/icons/gear/eq_t13_all_acc2.png"
 armor_tint = Color(1.0000, 1.0000, 1.0000, 1)

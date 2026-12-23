@@ -29,4 +29,5 @@ crit_rate = 0.00
 attack_speed_pct = 0.000
 move_speed_pct = 0.037
 mesh_path = ""
+icon_path = "res://assets/ui/icons/gear/eq_t11_fighter_pants.png"
 armor_tint = Color(0.1843, 0.6588, 0.4314, 1)

@@ -29,4 +29,5 @@ crit_rate = 3.12
 attack_speed_pct = 0.069
 move_speed_pct = 0.000
 mesh_path = ""
+icon_path = "res://assets/ui/icons/gear/eq_t18_fighter_hands.png"
 armor_tint = Color(0.9490, 0.7569, 0.3059, 1)

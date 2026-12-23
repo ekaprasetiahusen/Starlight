@@ -156,7 +156,18 @@ func _refresh_store() -> void:
 
 		var ic: TextureRect = TextureRect.new()
 		ic.texture = StarlightThemeHelper.load_menu_icon(tab_icon_id)
-		ic.custom_minimum_size = Vector2(36, 36)
+		# Same item icons as the bag: show the first granted item/gear when the offer has one
+		for gi: Dictionary in item_res.grant_items:
+			var gid: String = String(gi.get("item_id", gi.get("eq_id", "")))
+			var geq: EquipmentData = DataRegistry.get_equipment(gid)
+			var git: ItemData = DataRegistry.get_item(gid)
+			if geq != null:
+				ic.texture = geq.get_icon_texture()
+				break
+			elif git != null:
+				ic.texture = git.get_icon_texture()
+				break
+		ic.custom_minimum_size = Vector2(48, 48)
 		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		top_row.add_child(ic)

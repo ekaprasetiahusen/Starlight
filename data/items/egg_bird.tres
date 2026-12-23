@@ -11,6 +11,8 @@ description = "Telur kuning hangat yang menetas menjadi Starlight Bird lucu."
 price_gold = 250
 sell_gold = 80
 model_path = "res://assets/models/items/pet_egg.glb"
+icon_path = "res://assets/ui/icons/items/egg_bird.png"
+rarity = "epic"
 effects = {
 "pet_id": "pet_bird"
 }

@@ -29,4 +29,5 @@ crit_rate = 0.00
 attack_speed_pct = 0.000
 move_speed_pct = 0.000
 mesh_path = "res://assets/models/weapons/shield_celtic_golden.glb"
+icon_path = "res://assets/ui/icons/gear/eq_t18_fighter_offhand.png"
 armor_tint = Color(0.9490, 0.7569, 0.3059, 1)

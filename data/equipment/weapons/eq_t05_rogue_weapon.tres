@@ -29,4 +29,5 @@ crit_rate = 3.25
 attack_speed_pct = 0.045
 move_speed_pct = 0.000
 mesh_path = "res://assets/models/weapons/bow_A_withString.gltf"
+icon_path = "res://assets/ui/icons/gear/eq_t05_rogue_weapon.png"
 armor_tint = Color(0.2431, 0.4784, 0.5490, 1)

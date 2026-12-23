@@ -29,4 +29,5 @@ crit_rate = 4.65
 attack_speed_pct = 0.065
 move_speed_pct = 0.000
 mesh_path = "res://assets/models/weapons/crossbow_2handed.gltf"
+icon_path = "res://assets/ui/icons/gear/eq_t09_rogue_weapon.png"
 armor_tint = Color(0.2471, 0.5294, 0.4000, 1)

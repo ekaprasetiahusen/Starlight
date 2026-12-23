@@ -29,4 +29,5 @@ crit_rate = 0.00
 attack_speed_pct = 0.000
 move_speed_pct = 0.000
 mesh_path = "res://assets/models/characters/accessories/hat_cat_ears.glb"
+icon_path = "res://assets/ui/icons/gear/eq_t16_rogue_head.png"
 armor_tint = Color(0.7686, 0.4196, 0.2196, 1)

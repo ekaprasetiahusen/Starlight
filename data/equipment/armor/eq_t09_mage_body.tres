@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_eq")
 id = "eq_t09_mage_body"
-display_name = "Shroom Warden Robe Robe"
+display_name = "Shroom Warden Robe"
 description = "Pelindung badan utama bagian dari Shroom Warden Robe Set (Lv.40)."
 slot = "body"
 required_level = 40
@@ -29,4 +29,5 @@ crit_rate = 0.00
 attack_speed_pct = 0.000
 move_speed_pct = 0.000
 mesh_path = ""
+icon_path = "res://assets/ui/icons/gear/eq_t09_mage_body.png"
 armor_tint = Color(0.4980, 0.3608, 0.7686, 1)

@@ -29,4 +29,5 @@ crit_rate = 2.56
 attack_speed_pct = 0.057
 move_speed_pct = 0.000
 mesh_path = ""
+icon_path = "res://assets/ui/icons/gear/eq_t14_mage_hands.png"
 armor_tint = Color(0.3373, 0.8000, 0.9490, 1)

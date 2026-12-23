@@ -123,6 +123,7 @@ func _quest_card(qd: QuestData) -> PanelContainer:
 	var exam_tag: String = "  •  UJIAN NAIK JOB TIER %d" % qd.advances_job_tier if qd.advances_job_tier > 0 else ""
 	v.add_child(make_label("%s • Lv.%d • Pemberi: %s (%s)%s" % [cat_txt, qd.required_level, QuestManager.get_npc_name(qd.issuer_npc_id), QuestManager.get_npc_zone_name(qd.issuer_npc_id), exam_tag], 11, StarlightThemeHelper.TEXT_SUB))
 	v.add_child(make_label(qd.description, 12, StarlightThemeHelper.TEXT_LIGHT))
+	v.add_child(EquipmentModalController.build_reward_row(qd))
 
 	if status == "locked":
 		v.add_child(make_label("Syarat: %s" % String(QuestManager.can_accept(qd.id)["reason"]), 12, Color("#F4BCC8")))

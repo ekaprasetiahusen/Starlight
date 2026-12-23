@@ -11,6 +11,8 @@ description = "Intisari monster untuk crafting Blacksmith & riset Pemerintah Sun
 price_gold = 80
 sell_gold = 25
 model_path = "res://assets/models/items/monster_essence.glb"
+icon_path = "res://assets/ui/icons/items/monster_essence.png"
+rarity = "uncommon"
 effects = {
 "craft_essence": 1
 }

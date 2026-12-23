@@ -11,6 +11,8 @@ description = "Berpindah cabang Job dalam Base Job yang sama tanpa kehilangan le
 price_gold = 5000
 sell_gold = 1000
 model_path = "res://assets/models/items/reset_scroll.glb"
+icon_path = "res://assets/ui/icons/items/scroll_job_reset.png"
+rarity = "epic"
 effects = {
 "action": "reset_job_branch"
 }

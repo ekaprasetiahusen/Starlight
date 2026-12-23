@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_eq")
 id = "eq_t21_all_acc2"
-display_name = "Celestial Starlight Starlight Wings"
+display_name = "Celestial Starlight Wings"
 description = "Aksesori punggung/jimat universal Lv.100 (Legendary) untuk semua job."
 slot = "accessory_2"
 required_level = 100
@@ -29,4 +29,5 @@ crit_rate = 0.00
 attack_speed_pct = 0.062
 move_speed_pct = 0.104
 mesh_path = "res://assets/models/characters/accessories/wing_starlight.glb"
+icon_path = "res://assets/ui/icons/gear/eq_t21_all_acc2.png"
 armor_tint = Color(1.0000, 1.0000, 1.0000, 1)

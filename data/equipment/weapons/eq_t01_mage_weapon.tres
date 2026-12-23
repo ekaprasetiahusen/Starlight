@@ -29,4 +29,5 @@ crit_rate = 0.65
 attack_speed_pct = 0.000
 move_speed_pct = 0.000
 mesh_path = "res://assets/models/weapons/wooden_staff.glb"
+icon_path = "res://assets/ui/icons/gear/eq_t01_mage_weapon.png"
 armor_tint = Color(0.3569, 0.4784, 0.7686, 1)

@@ -29,4 +29,5 @@ crit_rate = 2.90
 attack_speed_pct = 0.000
 move_speed_pct = 0.000
 mesh_path = "res://assets/models/weapons/staff_holy.glb"
+icon_path = "res://assets/ui/icons/gear/eq_t16_mage_weapon.png"
 armor_tint = Color(0.6078, 0.3647, 0.8980, 1)

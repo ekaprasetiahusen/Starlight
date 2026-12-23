@@ -11,6 +11,8 @@ description = "Beri hutan wangi (+40 Hunger, +6% Affinity)."
 price_gold = 45
 sell_gold = 18
 model_path = "res://assets/models/items/food_berries.glb"
+icon_path = "res://assets/ui/icons/items/food_berries.png"
+rarity = "common"
 effects = {
 "affinity": 6,
 "hunger": 40

@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_eq")
 id = "eq_t14_mage_body"
-display_name = "Frostpeak Knight Robe Robe"
+display_name = "Frostpeak Knight Robe"
 description = "Pelindung badan utama bagian dari Frostpeak Knight Robe Set (Lv.65)."
 slot = "body"
 required_level = 65
@@ -29,4 +29,5 @@ crit_rate = 0.00
 attack_speed_pct = 0.000
 move_speed_pct = 0.000
 mesh_path = ""
+icon_path = "res://assets/ui/icons/gear/eq_t14_mage_body.png"
 armor_tint = Color(0.3373, 0.8000, 0.9490, 1)

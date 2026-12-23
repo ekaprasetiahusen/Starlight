@@ -11,6 +11,8 @@ description = "Telur mutiara bersayap yang menetas menjadi Starlight Pegasus."
 price_gold = 2500
 sell_gold = 800
 model_path = "res://assets/models/items/pet_egg.glb"
+icon_path = "res://assets/ui/icons/items/egg_pegasus.png"
+rarity = "legendary"
 effects = {
 "pet_id": "pet_pegasus"
 }

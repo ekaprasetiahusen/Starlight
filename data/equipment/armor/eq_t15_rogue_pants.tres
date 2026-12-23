@@ -29,4 +29,5 @@ crit_rate = 0.00
 attack_speed_pct = 0.000
 move_speed_pct = 0.048
 mesh_path = ""
+icon_path = "res://assets/ui/icons/gear/eq_t15_rogue_pants.png"
 armor_tint = Color(0.2392, 0.5412, 0.7804, 1)

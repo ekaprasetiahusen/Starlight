@@ -46,6 +46,24 @@ func _run_all() -> void:
 	_assert(reg.store_items.size() == 6, "Expected 6 store items, got %d" % reg.store_items.size())
 	_assert(reg.is_feature_enabled("enable_pet_mount"), "FeatureFlag enable_pet_mount should be true")
 
+	# 1b. Item & gear icons: every gear/item .tres has an icon_path whose PNG exists (+ 8 empty-slot silhouettes)
+	_assert(reg.equipment.size() == 420, "Expected 420 equipment, got %d" % reg.equipment.size())
+	var bad_gear_icons: int = 0
+	for eqd: EquipmentData in reg.equipment.values():
+		if eqd.icon_path.is_empty() or not ResourceLoader.exists(eqd.icon_path):
+			bad_gear_icons += 1
+			if bad_gear_icons <= 5:
+				_assert(false, "Gear %s icon_path missing/invalid: '%s'" % [eqd.id, eqd.icon_path])
+	_assert(bad_gear_icons == 0, "%d of %d gear have no valid icon_path" % [bad_gear_icons, reg.equipment.size()])
+	var bad_item_icons: int = 0
+	for itd: ItemData in reg.items.values():
+		if itd.icon_path.is_empty() or not ResourceLoader.exists(itd.icon_path):
+			bad_item_icons += 1
+			_assert(false, "Item %s icon_path missing/invalid: '%s'" % [itd.id, itd.icon_path])
+	_assert(bad_item_icons == 0, "%d of %d items have no valid icon_path" % [bad_item_icons, reg.items.size()])
+	for slot_id: String in ["weapon", "offhand", "head", "body", "pants", "hands", "accessory_1", "accessory_2"]:
+		_assert(EquipmentData.get_slot_icon(slot_id) != null, "Empty-slot silhouette icon missing for %s" % slot_id)
+
 	# 2. Cross-reference integrity: Jobs -> Parents, Quests, Skills, Weapons
 	var t4_count: int = 0
 	for jd: JobData in reg.jobs.values():
@@ -147,6 +165,9 @@ func _run_all() -> void:
 
 	# 7. Gameplay State Simulation: New Game -> Level Up -> Advance Job -> Hatch/Evolve/Mount Pet -> Damage
 	gs.new_game("Kael", "fighter", {"gender": "male"})
+	# Formula checks below use the naked base character: take off the starter gear first
+	for slot_k: Variant in (gs.player["equipment"] as Dictionary).keys():
+		gs.player["equipment"][slot_k] = {"eq_id": "", "enhance": 0}
 	var s1: Dictionary = gs.get_computed_stats()
 	_assert(int(s1["str"]) == 9 and int(s1["vit"]) == 9, "Fighter Lv1 expected STR=9, VIT=9")
 	# Base MaxHP = 120 + 24 + 9*18 + 9*4 = 342; +10% Sturdy Body = 376

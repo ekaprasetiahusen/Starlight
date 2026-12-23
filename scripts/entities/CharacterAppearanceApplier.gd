@@ -54,6 +54,8 @@ func apply_to_root(visual_root: Node3D, job_id: String, appearance: Dictionary) 
 
 	if _model_instance == null:
 		return
+	# Reset previous armor/hair tint overrides so unequipping body armor restores the base outfit colors
+	_clear_surface_overrides()
 
 	# Resolve equipped 3D weapon, offhand, helmet, back wing/cape, and body armor tier tint!
 	var eq_map: Dictionary = GameState.player.get("equipment", {}) if GameState != null else {}
@@ -95,6 +97,21 @@ func apply_to_root(visual_root: Node3D, job_id: String, appearance: Dictionary) 
 		_tint_hair_meshes(Color(hair_hex))
 
 
+func _clear_surface_overrides() -> void:
+	var stack: Array[Node] = [_model_instance]
+	while not stack.is_empty():
+		var cur: Node = stack.pop_back()
+		if cur is MeshInstance3D and (cur as MeshInstance3D).mesh != null:
+			var mi: MeshInstance3D = cur as MeshInstance3D
+			for idx: int in range(mi.mesh.get_surface_count()):
+				var ov: Material = mi.get_surface_override_material(idx)
+				if ov != null and ov.has_meta("st_tint"):
+					mi.set_surface_override_material(idx, null)
+		for ch: Node in cur.get_children():
+			if not (ch.name.ends_with("Socket")):
+				stack.append(ch)
+
+
 func _get_equipped_res(eq_map: Dictionary, slot_name: String) -> EquipmentData:
 	var entry: Variant = eq_map.get(slot_name, null)
 	if entry is Dictionary:
@@ -123,6 +140,7 @@ func _tint_outfit_meshes(tint: Color) -> void:
 						if mat is StandardMaterial3D:
 							var dup: StandardMaterial3D = (mat as StandardMaterial3D).duplicate() as StandardMaterial3D
 							dup.albedo_color = Color.WHITE.lerp(tint, 0.42)
+							dup.set_meta("st_tint", true)
 							mi.set_surface_override_material(surf_idx, dup)
 		for ch: Node in cur.get_children():
 			stack.append(ch)
@@ -183,6 +201,7 @@ func _tint_hair_meshes(tint: Color) -> void:
 				if (name_has_hair or mat_has_hair) and mat is StandardMaterial3D:
 					var dup: StandardMaterial3D = (mat as StandardMaterial3D).duplicate() as StandardMaterial3D
 					dup.albedo_color = Color.WHITE.lerp(tint, 0.58)
+					dup.set_meta("st_tint", true)
 					mi.set_surface_override_material(idx, dup)
 
 

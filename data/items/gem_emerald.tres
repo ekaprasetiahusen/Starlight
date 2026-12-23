@@ -11,6 +11,8 @@ description = "Batu permata hijau untuk socket gear (+8 AGI, +4% Crit Rate)."
 price_gold = 1500
 sell_gold = 400
 model_path = "res://assets/models/items/gem_emerald.glb"
+icon_path = "res://assets/ui/icons/items/gem_emerald.png"
+rarity = "rare"
 effects = {
 "agi": 8,
 "crit_rate": 4.0

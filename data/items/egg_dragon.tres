@@ -11,6 +11,8 @@ description = "Telur langka cahaya bintang yang menetas menjadi Luna Drake."
 price_gold = 4000
 sell_gold = 1200
 model_path = "res://assets/models/items/pet_egg.glb"
+icon_path = "res://assets/ui/icons/items/egg_dragon.png"
+rarity = "legendary"
 effects = {
 "pet_id": "pet_dragon"
 }

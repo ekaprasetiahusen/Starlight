@@ -182,6 +182,8 @@ func _face_direction(dir: Vector3, delta: float) -> void:
 
 
 func _handle_combat_inputs() -> void:
+	if GameState.ui_modal_open:
+		return
 	if Input.is_action_just_pressed("dash") and _dash_cd <= 0.0:
 		_trigger_dash()
 	if Input.is_action_just_pressed("target_next"):

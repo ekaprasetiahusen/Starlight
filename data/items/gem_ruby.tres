@@ -11,6 +11,8 @@ description = "Batu permata merah untuk socket senjata/gear (+25 PATK)."
 price_gold = 1500
 sell_gold = 400
 model_path = "res://assets/models/items/gem_ruby.glb"
+icon_path = "res://assets/ui/icons/items/gem_ruby.png"
+rarity = "epic"
 effects = {
 "patk": 25
 }

@@ -11,6 +11,8 @@ description = "Makanan Pet manis (+35 Hunger, +5% Affinity)."
 price_gold = 25
 sell_gold = 10
 model_path = "res://assets/models/items/food_apple.glb"
+icon_path = "res://assets/ui/icons/items/food_apple.png"
+rarity = "common"
 effects = {
 "affinity": 5,
 "hunger": 35

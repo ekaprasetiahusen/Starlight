@@ -29,4 +29,5 @@ crit_rate = 2.45
 attack_speed_pct = 0.000
 move_speed_pct = 0.000
 mesh_path = "res://assets/models/weapons/axe_2handed.gltf"
+icon_path = "res://assets/ui/icons/gear/eq_t13_fighter_weapon.png"
 armor_tint = Color(0.4863, 0.5451, 0.6510, 1)

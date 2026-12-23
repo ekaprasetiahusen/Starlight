@@ -29,4 +29,5 @@ crit_rate = 8.50
 attack_speed_pct = 0.120
 move_speed_pct = 0.000
 mesh_path = "res://assets/models/weapons/weapon_dragon_bow.glb"
+icon_path = "res://assets/ui/icons/gear/eq_t20_rogue_weapon.png"
 armor_tint = Color(0.2941, 0.2471, 0.6196, 1)

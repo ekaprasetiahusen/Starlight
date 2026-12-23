@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_eq")
 id = "eq_t04_mage_body"
-display_name = "Starlight Breeze Robe Robe"
+display_name = "Starlight Breeze Robe"
 description = "Pelindung badan utama bagian dari Starlight Breeze Robe Set (Lv.15)."
 slot = "body"
 required_level = 15
@@ -29,4 +29,5 @@ crit_rate = 0.00
 attack_speed_pct = 0.000
 move_speed_pct = 0.000
 mesh_path = ""
+icon_path = "res://assets/ui/icons/gear/eq_t04_mage_body.png"
 armor_tint = Color(0.4275, 0.4824, 0.8784, 1)

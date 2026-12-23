@@ -20,7 +20,8 @@ var _zone_lbl: Label
 var _zone_picker: OptionButton
 var _interact_panel: PanelContainer
 var _interact_lbl: Label
-var _log_lbl: Label
+var _log_lbl: RichTextLabel
+var _loot_feed: VBoxContainer
 var _log_lines: Array[String] = []
 
 var _skill_buttons: Array[Button] = []
@@ -61,7 +62,7 @@ func _ready() -> void:
 	_connect_events()
 	_refresh_player_panel()
 	_refresh_quest_tracker()
-	_push_log("Selamat datang di Hutan Starlight! WASD gerak, LMB/1-5 serang, E Gear, T Auto-Battle.")
+	_push_log("Selamat datang di Hutan Starlight! WASD gerak, LMB/1-5 serang, I Tas & Gear, T Auto-Battle.")
 
 
 func bind_player(p: PlayerController) -> void:
@@ -83,6 +84,11 @@ func _connect_events() -> void:
 	)
 	EventBus.ui_toast_requested.connect(func(msg: String) -> void: _push_log(msg))
 	EventBus.inventory_changed.connect(_refresh_hotbar)
+	EventBus.loot_collected.connect(_on_loot_collected)
+	EventBus.character_bag_requested.connect(func(tab_idx: int) -> void:
+		if _equip_modal != null:
+			_equip_modal.open_modal(tab_idx)
+	)
 	EventBus.quest_updated.connect(_on_quest_changed_for_tracker)
 	EventBus.quest_tracking_changed.connect(_on_quest_changed_for_tracker)
 	EventBus.inventory_changed.connect(_refresh_quest_tracker)
@@ -178,22 +184,24 @@ func _build_hud() -> void:
 	tl_root.add_child(gear_row)
 
 	var gear_btn: Button = Button.new()
-	gear_btn.text = "⚔ Gear [E]"
-	gear_btn.custom_minimum_size = Vector2(106, 26)
-	StarlightThemeHelper.style_button(gear_btn, Color("#1D4ED8"), Color("#2563EB"), StarlightThemeHelper.GOLD_BRIGHT, Color.WHITE, 6)
+	gear_btn.text = "Tas [I]"
+	gear_btn.custom_minimum_size = Vector2(106, 30)
+	gear_btn.add_theme_font_size_override("font_size", 12)
+	StarlightThemeHelper.style_game_button(gear_btn, "royal", "bag", 18, 8)
 	gear_btn.pressed.connect(func() -> void:
 		if _equip_modal != null:
-			_equip_modal.open_modal(0)
+			_equip_modal.open_modal(EquipmentModalController.TAB_GEAR)
 	)
 	gear_row.add_child(gear_btn)
 
 	var shop_btn: Button = Button.new()
-	shop_btn.text = "🛡 Toko Gear"
-	shop_btn.custom_minimum_size = Vector2(114, 26)
-	StarlightThemeHelper.style_button(shop_btn, Color("#B45309"), Color("#D97706"), StarlightThemeHelper.GOLD_BRIGHT, Color.WHITE, 6)
+	shop_btn.text = "Toko Gear"
+	shop_btn.custom_minimum_size = Vector2(124, 30)
+	shop_btn.add_theme_font_size_override("font_size", 12)
+	StarlightThemeHelper.style_game_button(shop_btn, "royal", "store", 18, 8)
 	shop_btn.pressed.connect(func() -> void:
 		if _equip_modal != null:
-			_equip_modal.open_modal(2)
+			_equip_modal.open_modal(EquipmentModalController.TAB_SHOP)
 	)
 	gear_row.add_child(shop_btn)
 
@@ -307,11 +315,26 @@ func _build_hud() -> void:
 	bl.add_theme_stylebox_override("panel", StarlightThemeHelper.make_panel_style(StarlightThemeHelper.DARK_GLASS, StarlightThemeHelper.GOLD_BORDER, 10, 1, 8))
 	add_child(bl)
 
-	_log_lbl = Label.new()
+	_log_lbl = RichTextLabel.new()
+	_log_lbl.bbcode_enabled = true
+	_log_lbl.scroll_active = false
 	_log_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_log_lbl.add_theme_font_size_override("font_size", 11)
-	_log_lbl.add_theme_color_override("font_color", Color("#E6F2FF"))
+	_log_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_log_lbl.add_theme_font_size_override("normal_font_size", 11)
+	_log_lbl.add_theme_color_override("default_color", Color("#E6F2FF"))
 	bl.add_child(_log_lbl)
+
+	# --- LEFT: Icon Loot Notification Feed (same item icons as the bag) ---
+	_loot_feed = VBoxContainer.new()
+	_loot_feed.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	_loot_feed.offset_left = 16
+	_loot_feed.offset_right = 300
+	_loot_feed.offset_top = -330
+	_loot_feed.offset_bottom = -124
+	_loot_feed.alignment = BoxContainer.ALIGNMENT_END
+	_loot_feed.add_theme_constant_override("separation", 4)
+	_loot_feed.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_loot_feed)
 
 	# --- BOTTOM-CENTER: RPG Icon Action Hotbar ---
 	var bc: PanelContainer = PanelContainer.new()
@@ -356,7 +379,7 @@ func _build_hud() -> void:
 		_skill_mp_lbls.append(slot["sub"] as Label)
 
 	# [Q] HP Potion Icon Slot
-	var pot_slot: Dictionary = _create_icon_slot("Q", "res://assets/ui/icons/skills/hp_potion.png", false)
+	var pot_slot: Dictionary = _create_icon_slot("Q", "res://assets/ui/icons/items/potion_s.png", false)
 	_potion_btn = pot_slot["btn"] as Button
 	_potion_btn.tooltip_text = "HP Potion [Q]\nMemulihkan HP secara instan."
 	_potion_qty_lbl = pot_slot["sub"] as Label
@@ -470,11 +493,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		if ke.pressed and not ke.echo:
 			match ke.keycode:
 				KEY_C: _open_rpg_hub("character")
-				KEY_E:
+				KEY_E, KEY_I:
+					# [I] and [E] open the SAME "Karakter & Tas" window
 					if _equip_modal != null:
-						_equip_modal.toggle_modal()
-				KEY_I: _open_rpg_hub("bag")
-				KEY_B: _open_rpg_hub("forge")
+						_equip_modal.toggle_modal(EquipmentModalController.TAB_GEAR)
+				KEY_B:
+					if _equip_modal != null:
+						_equip_modal.toggle_modal(EquipmentModalController.TAB_FORGE)
 	if event.is_action_pressed("ui_quest_log"):
 		open_progress_modal("quest_log")
 	elif event.is_action_pressed("ui_stats"):
@@ -544,6 +569,13 @@ func _refresh_quest_tracker() -> void:
 
 func _open_rpg_hub(tab_id: String) -> void:
 	AudioManager.play_ui_click()
+	# Bag & forge live in the unified "Karakter & Tas" window (no second bag/forge system)
+	if tab_id in ["bag", "forge"] and _equip_modal != null:
+		var stale: Node = get_node_or_null("InGameMenuModal")
+		if stale != null:
+			stale.queue_free()
+		_equip_modal.open_modal(EquipmentModalController.TAB_FORGE if tab_id == "forge" else EquipmentModalController.TAB_GEAR)
+		return
 	var existing: Node = get_node_or_null("InGameMenuModal")
 	if existing != null:
 		existing.queue_free()
@@ -726,6 +758,19 @@ func _refresh_hotbar() -> void:
 	var pots: int = GameState.get_item_qty("potion_s") + GameState.get_item_qty("potion_m") + GameState.get_item_qty("potion_l")
 	if _potion_qty_lbl != null:
 		_potion_qty_lbl.text = "x%d" % pots
+	# [Q] shows the icon of the potion that will be drunk next (same icon as in the bag)
+	var next_pot: String = "potion_s"
+	for pid: String in ["potion_s", "potion_m", "potion_l"]:
+		if GameState.get_item_qty(pid) > 0:
+			next_pot = pid
+			break
+	if _potion_btn != null and String(_potion_btn.get_meta("pot_id", "")) != next_pot:
+		_potion_btn.set_meta("pot_id", next_pot)
+		var pit: ItemData = DataRegistry.get_item(next_pot)
+		var pic: TextureRect = _potion_btn.get_child(0) as TextureRect
+		if pit != null and pic != null:
+			pic.texture = pit.get_icon_texture()
+			_potion_btn.tooltip_text = "%s [Q]\n%s" % [pit.display_name, pit.description]
 
 	if _auto_state_lbl != null:
 		_auto_state_lbl.text = "ON" if GameState.auto_battle_enabled else "OFF"
@@ -786,8 +831,76 @@ func _on_damage_dealt(_pos: Vector3, amount: int, is_crit: bool, is_heal: bool) 
 
 
 func _push_log(line: String) -> void:
-	_log_lines.append(line)
+	_push_log_bbcode(line.replace("[", "[lb]"))
+
+
+func _push_log_bbcode(bb_line: String) -> void:
+	_log_lines.append(bb_line)
 	while _log_lines.size() > 4:
 		_log_lines.pop_front()
 	if _log_lbl != null:
 		_log_lbl.text = "\n".join(_log_lines)
+
+
+## Loot pickup: icon line in the combat log + floating icon card (same icons as the bag).
+func _on_loot_collected(item_id: String, amount: int, gold: int) -> void:
+	var tex_path: String = ""
+	var label: String = item_id
+	var col: Color = Color("#D9E2EC")
+	var tex: Texture2D = null
+	var eq: EquipmentData = DataRegistry.get_equipment(item_id)
+	if eq != null:
+		tex = eq.get_icon_texture()
+		tex_path = eq.icon_path
+		label = eq.display_name
+		col = eq.get_rarity_color()
+	else:
+		var it: ItemData = DataRegistry.get_item(item_id)
+		if it != null:
+			tex = it.get_icon_texture()
+			tex_path = it.icon_path
+			label = it.display_name
+			col = it.get_rarity_color()
+	var qty_txt: String = (" x%d" % amount) if amount > 1 else ""
+	var gold_txt: String = ("  [img=13x13]res://assets/ui/icons/ui/coin.png[/img] +%d" % gold) if gold > 0 else ""
+	var img_tag: String = ("[img=16x16]%s[/img] " % tex_path) if (not tex_path.is_empty() and ResourceLoader.exists(tex_path)) else ""
+	_push_log_bbcode("Loot: %s[color=#%s]%s[/color]%s%s" % [img_tag, col.to_html(false), label.replace("[", "[lb]"), qty_txt, gold_txt])
+
+	if _loot_feed == null:
+		return
+	var card: PanelContainer = PanelContainer.new()
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_theme_stylebox_override("panel", StarlightThemeHelper.make_panel_style(StarlightThemeHelper.DARK_GLASS, col, 10, 2, 6))
+	var hb: HBoxContainer = HBoxContainer.new()
+	hb.add_theme_constant_override("separation", 8)
+	card.add_child(hb)
+	var ic: TextureRect = TextureRect.new()
+	ic.texture = tex
+	ic.custom_minimum_size = Vector2(34, 34)
+	ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	hb.add_child(ic)
+	var lv: VBoxContainer = VBoxContainer.new()
+	lv.add_theme_constant_override("separation", 0)
+	hb.add_child(lv)
+	var nl: Label = Label.new()
+	nl.text = label + qty_txt
+	nl.add_theme_font_size_override("font_size", 13)
+	nl.add_theme_color_override("font_color", col)
+	lv.add_child(nl)
+	var sl: Label = Label.new()
+	sl.text = ("Masuk Tas [I]  •  +%d Gold" % gold) if gold > 0 else "Masuk Tas [I]"
+	sl.add_theme_font_size_override("font_size", 10)
+	sl.add_theme_color_override("font_color", StarlightThemeHelper.TEXT_SUB)
+	lv.add_child(sl)
+	_loot_feed.add_child(card)
+	while _loot_feed.get_child_count() > 4:
+		var old: Node = _loot_feed.get_child(0)
+		_loot_feed.remove_child(old)
+		old.queue_free()
+	card.modulate.a = 0.0
+	var tw: Tween = card.create_tween()
+	tw.tween_property(card, "modulate:a", 1.0, 0.18)
+	tw.tween_interval(3.2)
+	tw.tween_property(card, "modulate:a", 0.0, 0.5)
+	tw.tween_callback(card.queue_free)

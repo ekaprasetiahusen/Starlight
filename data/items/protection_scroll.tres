@@ -11,6 +11,8 @@ description = "Melindungi senjata agar tidak turun level saat gagal tempa (+4 ke
 price_gold = 1200
 sell_gold = 300
 model_path = "res://assets/models/items/protection_scroll.glb"
+icon_path = "res://assets/ui/icons/items/protection_scroll.png"
+rarity = "epic"
 effects = {
 "prevent_downgrade": true
 }

@@ -11,6 +11,8 @@ description = "Kunci emas kuno untuk memasuki Instanced Dungeon & membuka peti h
 price_gold = 600
 sell_gold = 150
 model_path = "res://assets/models/items/dungeon_key.glb"
+icon_path = "res://assets/ui/icons/items/dungeon_key.png"
+rarity = "rare"
 effects = {
 "unlock_dungeon": true
 }

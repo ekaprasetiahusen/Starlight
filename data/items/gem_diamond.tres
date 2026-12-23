@@ -11,6 +11,8 @@ description = "Berlian kosmik langka untuk socket gear (+10 All Stats, +8% EXP).
 price_gold = 5000
 sell_gold = 1500
 model_path = "res://assets/models/items/gem_diamond.glb"
+icon_path = "res://assets/ui/icons/items/gem_diamond.png"
+rarity = "legendary"
 effects = {
 "all_stats": 10,
 "exp_pct": 0.08

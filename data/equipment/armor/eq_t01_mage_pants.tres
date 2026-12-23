@@ -29,4 +29,5 @@ crit_rate = 0.00
 attack_speed_pct = 0.000
 move_speed_pct = 0.013
 mesh_path = ""
+icon_path = "res://assets/ui/icons/gear/eq_t01_mage_pants.png"
 armor_tint = Color(0.3569, 0.4784, 0.7686, 1)

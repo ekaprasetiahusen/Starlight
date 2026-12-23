@@ -11,6 +11,8 @@ description = "Labu emas spesial (+50 Hunger, +8% Affinity)."
 price_gold = 75
 sell_gold = 30
 model_path = "res://assets/models/items/food_pumpkin.glb"
+icon_path = "res://assets/ui/icons/items/food_pumpkin.png"
+rarity = "uncommon"
 effects = {
 "affinity": 8,
 "hunger": 50

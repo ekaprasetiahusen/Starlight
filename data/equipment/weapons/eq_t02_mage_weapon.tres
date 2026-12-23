@@ -29,4 +29,5 @@ crit_rate = 0.80
 attack_speed_pct = 0.000
 move_speed_pct = 0.000
 mesh_path = "res://assets/models/weapons/wand.gltf"
+icon_path = "res://assets/ui/icons/gear/eq_t02_mage_weapon.png"
 armor_tint = Color(0.2980, 0.4863, 0.6588, 1)

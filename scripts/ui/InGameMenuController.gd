@@ -13,10 +13,8 @@ var _use_protection: bool = true
 
 const TAB_META: Array[Dictionary] = [
 	{"id": "character", "label": "Karakter", "icon": "character", "title": "Status Karakter & Perlengkapan"},
-	{"id": "bag",       "label": "Tas",      "icon": "bag",       "title": "Tas Petualang & Item"},
 	{"id": "quest",     "label": "Quest",    "icon": "quest",     "title": "Buku Quest (Main • Side • Harian)"},
 	{"id": "pet",       "label": "Pet",      "icon": "pet",       "title": "Pet & Mount Universal"},
-	{"id": "forge",     "label": "Tempa",    "icon": "forge",     "title": "Tempa Senjata (+1 hingga +7)"},
 ]
 
 
@@ -28,6 +26,10 @@ func _ready() -> void:
 
 
 func open_tab(tab_id: String) -> void:
+	# Bag & forge moved to the unified "Karakter & Tas" window (EquipmentModalController)
+	if tab_id in ["bag", "forge"]:
+		EventBus.character_bag_requested.emit(2 if tab_id == "forge" else 0)
+		tab_id = "character"
 	_active_tab = tab_id
 	if _content_box != null:
 		_refresh_view()
@@ -141,14 +143,10 @@ func _refresh_view() -> void:
 	match _active_tab:
 		"character":
 			_build_character_tab()
-		"bag":
-			_build_bag_tab()
 		"quest":
 			_build_quest_tab()
 		"pet":
 			_build_pet_tab()
-		"forge":
-			_build_forge_tab()
 
 
 func _build_character_tab() -> void:
@@ -241,63 +239,15 @@ func _build_character_tab() -> void:
 			sk_row.add_child(ic_frame)
 
 	var go_forge: Button = Button.new()
-	go_forge.text = "Buka Tempa Senjata (+%d → +%d)" % [enh, mini(enh + 1, 7)]
+	go_forge.text = "Buka Karakter & Tas / Tempa"
 	go_forge.custom_minimum_size = Vector2(0, 38)
 	StarlightThemeHelper.style_game_button(go_forge, "hero", "forge", 22, 11)
 	go_forge.pressed.connect(func() -> void:
 		AudioManager.play_ui_click()
-		_active_tab = "forge"
-		_refresh_view()
+		EventBus.character_bag_requested.emit(2)
+		_close()
 	)
 	ev.add_child(go_forge)
-
-
-func _build_bag_tab() -> void:
-	var inv: Array = GameState.inventory
-	if inv.is_empty():
-		_content_box.add_child(_sub_text("Tas masih kosong. Kalahkan monster di Hutan Starlight untuk mendapatkan loot & batu tempa!"))
-		return
-
-	var grid: GridContainer = GridContainer.new()
-	grid.columns = 3
-	grid.add_theme_constant_override("h_separation", 10)
-	grid.add_theme_constant_override("v_separation", 10)
-	_content_box.add_child(grid)
-
-	for entry_v: Variant in inv:
-		var entry: Dictionary = entry_v as Dictionary
-		var iid: String = String(entry.get("item_id", ""))
-		var qty: int = int(entry.get("qty", 1))
-		var idata: ItemData = DataRegistry.get_item(iid)
-		var card: PanelContainer = PanelContainer.new()
-		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		card.add_theme_stylebox_override("panel", StarlightThemeHelper.make_rpg_card_style(false, 11))
-		grid.add_child(card)
-
-		var cv: VBoxContainer = VBoxContainer.new()
-		cv.add_theme_constant_override("separation", 5)
-		card.add_child(cv)
-
-		var nm: String = idata.display_name if idata != null else iid
-		cv.add_child(_gold_title("%s  (×%d)" % [nm, qty]))
-		cv.add_child(_sub_text(idata.description if idata != null else "Item petualang."))
-
-		if idata != null and idata.category == "consumable":
-			var use_b: Button = Button.new()
-			use_b.text = "Gunakan"
-			use_b.custom_minimum_size = Vector2(0, 32)
-			StarlightThemeHelper.style_game_button(use_b, "royal", "check", 18, 9)
-			use_b.pressed.connect(func() -> void:
-				AudioManager.play_sfx_id("potion")
-				GameState.remove_item(iid, 1)
-				var cs_h: Dictionary = GameState.get_computed_stats()
-				var cur_hp: int = int(GameState.player.get("hp", 100))
-				var heal: int = int(idata.effects.get("hp", idata.effects.get("heal_hp", 80)))
-				GameState.player["hp"] = mini(int(cs_h.get("max_hp", 250)), cur_hp + maxi(50, heal))
-				EventBus.player_stats_changed.emit()
-				_refresh_view()
-			)
-			cv.add_child(use_b)
 
 
 func _build_quest_tab() -> void:
@@ -344,7 +294,8 @@ func _build_quest_tab() -> void:
 		hb.add_child(qv)
 
 		qv.add_child(_gold_title("[Lv.%d] %s" % [qd.recommended_level, qd.display_name]))
-		qv.add_child(_sub_text("%s  •  Hadiah: +%d EXP, +%d G, +%d SC" % [qd.description, qd.reward_exp, qd.reward_gold, qd.reward_starlight_coins]))
+		qv.add_child(_sub_text(qd.description))
+		qv.add_child(EquipmentModalController.build_reward_row(qd))
 
 		var track_b: Button = Button.new()
 		track_b.text = "Lacak"
@@ -408,73 +359,6 @@ func _build_pet_tab() -> void:
 			_refresh_view()
 		)
 		pv.add_child(act_b)
-
-
-func _build_forge_tab() -> void:
-	var app: Dictionary = GameState.player.get("appearance", {}) as Dictionary
-	var enh: int = int(app.get("weapon_enhance", 0))
-	var next_lv: int = mini(enh + 1, 7)
-	var aura_names: Dictionary = {
-		0: "Belum Ditempa", 1: "+1 Putih-Biru Lembut", 2: "+2 Putih-Biru Cerah",
-		3: "+3 Biru Muda Berkilau", 4: "+4 Biru Kristal Menyala",
-		5: "+5 Ungu Astral + Partikel", 6: "+6 Emas Bintang + Jejak", 7: "+7 Merah-Emas Kosmik!"
-	}
-	var chance: int = maxi(40, 100 - enh * 10)
-	var gold_cost: int = (enh + 1) * 250
-
-	var card: PanelContainer = PanelContainer.new()
-	card.add_theme_stylebox_override("panel", StarlightThemeHelper.make_rpg_card_style(true, 16))
-	_content_box.add_child(card)
-
-	var fv: VBoxContainer = VBoxContainer.new()
-	fv.add_theme_constant_override("separation", 10)
-	card.add_child(fv)
-
-	fv.add_child(_gold_title("Tempa Senjata Utama: +%d → +%d" % [enh, next_lv]))
-	fv.add_child(_sub_text("Aura Saat Ini: %s\nAura Berikutnya: %s\nPeluang Sukses: %d%%  •  Biaya: %d Gold" % [
-		String(aura_names.get(enh, "+%d" % enh)),
-		String(aura_names.get(next_lv, "+%d" % next_lv)),
-		chance, gold_cost
-	]))
-
-	var prot_b: Button = Button.new()
-	prot_b.text = "Protection Scroll: %s" % ("AKTIF (Anti Turun)" if _use_protection else "NONAKTIF")
-	prot_b.custom_minimum_size = Vector2(280, 36)
-	StarlightThemeHelper.style_game_button(prot_b, "selected" if _use_protection else "royal", "character", 20, 10)
-	prot_b.pressed.connect(func() -> void:
-		AudioManager.play_ui_click()
-		_use_protection = not _use_protection
-		_refresh_view()
-	)
-	fv.add_child(prot_b)
-
-	var forge_b: Button = Button.new()
-	forge_b.text = "Senjata Sudah Maksimal (+7)" if enh >= 7 else "Tempa Senjata (+%d)" % next_lv
-	forge_b.disabled = enh >= 7
-	forge_b.custom_minimum_size = Vector2(0, 44)
-	StarlightThemeHelper.style_game_button(forge_b, "hero", "forge", 24, 12)
-	forge_b.pressed.connect(func() -> void:
-		var g: int = int(GameState.player.get("gold", 0))
-		if g < gold_cost:
-			EventBus.ui_toast_requested.emit("Gold belum cukup (%d G dibutuhkan)!" % gold_cost)
-			return
-		GameState.player["gold"] = g - gold_cost
-		var roll: int = randi() % 100
-		if roll < chance:
-			app["weapon_enhance"] = next_lv
-			GameState.player["appearance"] = app
-			AudioManager.play_sfx_id("enhance_ok")
-			EventBus.ui_toast_requested.emit("BERHASIL! Senjata naik ke +%d!" % next_lv)
-		else:
-			AudioManager.play_sfx_id("enhance_fail")
-			if not _use_protection and enh > 0:
-				app["weapon_enhance"] = enh - 1
-				GameState.player["appearance"] = app
-			EventBus.ui_toast_requested.emit("Tempa gagal%s!" % (" (dilindungi Protection Scroll)" if _use_protection else ""))
-		EventBus.player_stats_changed.emit()
-		_refresh_view()
-	)
-	fv.add_child(forge_b)
 
 
 func _gold_title(txt: String) -> Label:

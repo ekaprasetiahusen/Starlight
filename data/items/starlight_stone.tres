@@ -11,6 +11,8 @@ description = "Batu tempa berkilau untuk upgrade senjata & armor (+1 s/d +7)."
 price_gold = 200
 sell_gold = 60
 model_path = "res://assets/models/items/starlight_stone.glb"
+icon_path = "res://assets/ui/icons/items/starlight_stone.png"
+rarity = "rare"
 effects = {
 "enhance_tier": 1
 }

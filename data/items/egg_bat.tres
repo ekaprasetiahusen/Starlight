@@ -11,6 +11,8 @@ description = "Telur ungu berkilau yang menetas menjadi Moon Wing."
 price_gold = 1200
 sell_gold = 400
 model_path = "res://assets/models/items/pet_egg.glb"
+icon_path = "res://assets/ui/icons/items/egg_bat.png"
+rarity = "epic"
 effects = {
 "pet_id": "pet_bat"
 }

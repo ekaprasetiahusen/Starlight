@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_eq")
 id = "eq_t21_mage_weapon"
-display_name = "Celestial Starlight Starlight Astral Staff"
+display_name = "Celestial Starlight Astral Staff"
 description = "Senjata tingkat Lv.100 (Legendary) untuk jalur Mage."
 slot = "weapon"
 required_level = 100
@@ -29,4 +29,5 @@ crit_rate = 3.65
 attack_speed_pct = 0.000
 move_speed_pct = 0.000
 mesh_path = "res://assets/models/weapons/weapon_dragon_holy_staff.glb"
+icon_path = "res://assets/ui/icons/gear/eq_t21_mage_weapon.png"
 armor_tint = Color(0.8863, 0.7216, 1.0000, 1)

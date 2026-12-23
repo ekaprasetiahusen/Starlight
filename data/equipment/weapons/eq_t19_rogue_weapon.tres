@@ -29,4 +29,5 @@ crit_rate = 8.15
 attack_speed_pct = 0.115
 move_speed_pct = 0.000
 mesh_path = "res://assets/models/weapons/weapon_dragon_dagger.glb"
+icon_path = "res://assets/ui/icons/gear/eq_t19_rogue_weapon.png"
 armor_tint = Color(0.7216, 0.2314, 0.3686, 1)

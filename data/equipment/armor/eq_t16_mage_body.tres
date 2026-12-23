@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_eq")
 id = "eq_t16_mage_body"
-display_name = "Valor Tempest Robe Robe"
+display_name = "Valor Tempest Robe"
 description = "Pelindung badan utama bagian dari Valor Tempest Robe Set (Lv.75)."
 slot = "body"
 required_level = 75
@@ -29,4 +29,5 @@ crit_rate = 0.00
 attack_speed_pct = 0.000
 move_speed_pct = 0.000
 mesh_path = ""
+icon_path = "res://assets/ui/icons/gear/eq_t16_mage_body.png"
 armor_tint = Color(0.6078, 0.3647, 0.8980, 1)

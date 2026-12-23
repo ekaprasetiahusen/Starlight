@@ -10,6 +10,8 @@ description = "Memulihkan 120 HP secara instan."
 price_gold = 40
 sell_gold = 15
 model_path = "res://assets/models/items/potion_s.glb"
+icon_path = "res://assets/ui/icons/items/potion_s.png"
+rarity = "common"
 effects = {
 "cooldown": 5.0,
 "heal_hp": 120

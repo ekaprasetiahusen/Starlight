@@ -29,4 +29,5 @@ crit_rate = 2.42
 attack_speed_pct = 0.054
 move_speed_pct = 0.000
 mesh_path = ""
+icon_path = "res://assets/ui/icons/gear/eq_t13_rogue_hands.png"
 armor_tint = Color(0.3451, 0.4078, 0.5490, 1)

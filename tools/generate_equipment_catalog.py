@@ -138,8 +138,18 @@ def verify_res_path(res_path: str) -> None:
         raise FileNotFoundError(f"Missing referenced mesh asset: {res_path} ({full})")
 
 
+def dedupe_words(name: str) -> str:
+    """'Novice Starlight Starlight Charm' -> 'Novice Starlight Charm', 'Robe Robe' -> 'Robe'."""
+    out = []
+    for w in name.split():
+        if not out or out[-1].lower() != w.lower():
+            out.append(w)
+    return " ".join(out)
+
+
 def write_equipment_tres(out_path: str, d: dict) -> None:
     verify_res_path(d.get("mesh_path", ""))
+    d["display_name"] = dedupe_words(d["display_name"])
     jobs_lit = ", ".join(f'"{j}"' for j in d["allowed_base_jobs"])
     lines = [
         '[gd_resource type="Resource" script_class="EquipmentData" format=3]',
@@ -173,6 +183,7 @@ def write_equipment_tres(out_path: str, d: dict) -> None:
         f'attack_speed_pct = {d.get("attack_speed_pct", 0.0):.3f}',
         f'move_speed_pct = {d.get("move_speed_pct", 0.0):.3f}',
         f'mesh_path = "{d.get("mesh_path", "")}"',
+        f'icon_path = "res://assets/ui/icons/gear/{d["id"]}.png"',
         f'armor_tint = {hex_to_godot_color(d.get("armor_tint", "#FFFFFF"))}',
         '',
     ]

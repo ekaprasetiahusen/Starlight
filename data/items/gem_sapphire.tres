@@ -11,6 +11,8 @@ description = "Batu permata biru untuk socket senjata/gear (+25 MATK)."
 price_gold = 1500
 sell_gold = 400
 model_path = "res://assets/models/items/gem_sapphire.glb"
+icon_path = "res://assets/ui/icons/items/gem_sapphire.png"
+rarity = "epic"
 effects = {
 "matk": 25
 }

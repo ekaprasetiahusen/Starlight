@@ -11,6 +11,8 @@ description = "Inti energi kosmik untuk tempa tingkat tinggi (+8 s/d +10) & craf
 price_gold = 1800
 sell_gold = 500
 model_path = "res://assets/models/items/starlight_core.glb"
+icon_path = "res://assets/ui/icons/items/starlight_core.png"
+rarity = "epic"
 effects = {
 "enhance_tier": 2
 }

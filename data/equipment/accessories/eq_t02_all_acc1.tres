@@ -29,4 +29,5 @@ crit_rate = 1.76
 attack_speed_pct = 0.000
 move_speed_pct = 0.000
 mesh_path = ""
+icon_path = "res://assets/ui/icons/gear/eq_t02_all_acc1.png"
 armor_tint = Color(1.0000, 1.0000, 1.0000, 1)

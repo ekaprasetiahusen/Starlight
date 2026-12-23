@@ -29,4 +29,5 @@ crit_rate = 0.00
 attack_speed_pct = 0.000
 move_speed_pct = 0.000
 mesh_path = "res://assets/models/weapons/spellbook_open.gltf"
+icon_path = "res://assets/ui/icons/gear/eq_t12_mage_offhand.png"
 armor_tint = Color(0.5569, 0.2667, 0.6784, 1)

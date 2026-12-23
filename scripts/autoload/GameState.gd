@@ -19,6 +19,11 @@ var quests: Dictionary = {}
 # Quest meta (save v2): {"tracked_quest_id": String, "last_daily_reset": "YYYY-MM-DD", "prologue_seen": bool}
 var quest_meta: Dictionary = {}
 
+## Unified "Karakter & Tas" bag capacity (gear pieces + item stacks share the same 60 cells)
+const BAG_CAPACITY: int = 60
+## True while a full-screen UI window (Karakter & Tas, menus) owns the mouse: combat input is ignored.
+var ui_modal_open: bool = false
+
 
 func _ready() -> void:
 	reset_to_defaults()
@@ -311,9 +316,10 @@ func add_item(item_id: String, qty: int = 1) -> void:
 	for entry: Dictionary in inventory:
 		if String(entry.get("item_id", "")) == item_id:
 			entry["qty"] = int(entry.get("qty", 0)) + qty
+			entry["new"] = true
 			EventBus.inventory_changed.emit()
 			return
-	inventory.append({"item_id": item_id, "qty": qty})
+	inventory.append({"item_id": item_id, "qty": qty, "new": true})
 	EventBus.inventory_changed.emit()
 
 
@@ -378,9 +384,78 @@ func add_equipment_to_bag(eq_id: String, enhance_level: int = 0) -> bool:
 		return false
 	_ensure_equipment_containers()
 	var bag: Array = player["equipment_bag"]
-	bag.append({"eq_id": eq_id, "enhance": clampi(enhance_level, 0, 10)})
+	bag.append({"eq_id": eq_id, "enhance": clampi(enhance_level, 0, 10), "new": true})
 	EventBus.inventory_changed.emit()
 	return true
+
+
+func get_bag_used() -> int:
+	_ensure_equipment_containers()
+	return (player["equipment_bag"] as Array).size() + inventory.size()
+
+
+## Power Score shown on the Karakter & Tas paperdoll (single comparable number for gear progress).
+static func compute_power_score(stats: Dictionary) -> int:
+	var prim: int = int(stats.get("str", 0)) + int(stats.get("agi", 0)) + int(stats.get("int", 0)) + int(stats.get("vit", 0))
+	var p: float = float(stats.get("patk", 0)) + float(stats.get("matk", 0)) + float(stats.get("def", 0)) * 1.2
+	p += float(stats.get("max_hp", 0)) * 0.1 + float(stats.get("max_mp", 0)) * 0.05 + float(prim) * 1.5
+	p += float(stats.get("crit_rate", 0.0)) * 8.0
+	return int(round(p))
+
+
+func sell_bag_equipment(bag_index: int) -> Dictionary:
+	_ensure_equipment_containers()
+	var bag: Array = player["equipment_bag"]
+	if bag_index < 0 or bag_index >= bag.size():
+		return {"ok": false, "reason": "Slot tas tidak valid."}
+	var entry: Dictionary = bag[bag_index] as Dictionary
+	var eq: EquipmentData = DataRegistry.get_equipment(String(entry.get("eq_id", "")))
+	if eq == null:
+		return {"ok": false, "reason": "Equipment tidak ditemukan."}
+	var price: int = int(round(float(eq.sell_gold) * (1.0 + 0.15 * float(int(entry.get("enhance", 0))))))
+	bag.remove_at(bag_index)
+	player["gold"] = int(player.get("gold", 0)) + price
+	AudioManager.play_sfx_id("coin")
+	EventBus.inventory_changed.emit()
+	EventBus.player_stats_changed.emit()
+	return {"ok": true, "gold": price, "reason": "Menjual %s (+%d G)." % [eq.display_name, price]}
+
+
+func sell_item(item_id: String, qty: int = 1) -> Dictionary:
+	var it: ItemData = DataRegistry.get_item(item_id)
+	if it == null or not remove_item(item_id, qty):
+		return {"ok": false, "reason": "Item tidak tersedia."}
+	var price: int = maxi(1, it.sell_gold) * qty
+	player["gold"] = int(player.get("gold", 0)) + price
+	AudioManager.play_sfx_id("coin")
+	EventBus.player_stats_changed.emit()
+	return {"ok": true, "gold": price, "reason": "Menjual %s x%d (+%d G)." % [it.display_name, qty, price]}
+
+
+## Uses a stackable item from the bag (HP potion, pet food, pet egg). Returns {ok, reason}.
+func use_item(item_id: String) -> Dictionary:
+	var it: ItemData = DataRegistry.get_item(item_id)
+	if it == null or get_item_qty(item_id) <= 0:
+		return {"ok": false, "reason": "Item tidak tersedia."}
+	match it.category:
+		"potion", "consumable":
+			var stats: Dictionary = get_computed_stats()
+			var mhp: int = int(stats["max_hp"])
+			var heal: int = int(it.effects.get("heal_hp", it.effects.get("hp", 80)))
+			remove_item(item_id, 1)
+			player["hp"] = mini(mhp, int(player.get("hp", mhp)) + heal)
+			AudioManager.play_sfx_id("potion")
+			EventBus.player_hp_mp_changed.emit(int(player["hp"]), mhp, int(player.get("mp", 0)), int(stats["max_mp"]))
+			return {"ok": true, "reason": "Memulihkan %d HP." % heal}
+		"pet_food":
+			if feed_active_pet(item_id):
+				return {"ok": true, "reason": "Pet menikmati %s!" % it.display_name}
+			return {"ok": false, "reason": "Panggil pet dulu untuk memberi makan."}
+		"pet_egg":
+			if hatch_pet_egg(item_id):
+				return {"ok": true, "reason": "%s menetas!" % it.display_name}
+			return {"ok": false, "reason": "Telur belum bisa ditetaskan."}
+	return {"ok": false, "reason": "%s tidak bisa digunakan langsung." % it.display_name}
 
 
 func can_equip_equipment(eq_id: String) -> Dictionary:
@@ -463,8 +538,9 @@ func enhance_equipped_slot(slot_name: String, use_protection: bool = false, forc
 	var cur_enh: int = int(cur.get("enhance", 0))
 	if cur_enh >= 10:
 		return {"ok": false, "reason": "Sudah mencapai batas maksimal (+10)."}
-	var stone_cost: int = 1 + (cur_enh / 3)
-	var gold_cost: int = 40 + cur_enh * 65 + eq.required_level * 8
+	var preview: Dictionary = get_enhance_preview(slot_name)
+	var stone_cost: int = int(preview["stone_cost"])
+	var gold_cost: int = int(preview["gold_cost"])
 	if get_item_qty("starlight_stone") < stone_cost:
 		return {"ok": false, "reason": "Membutuhkan %d Starlight Stone." % stone_cost}
 	if int(player.get("gold", 0)) < gold_cost:
@@ -477,8 +553,7 @@ func enhance_equipped_slot(slot_name: String, use_protection: bool = false, forc
 	if use_protection:
 		remove_item("protection_scroll", 1)
 
-	# Success rate: +1..+3 100%, +4 85%, +5 75%, +6 65%, +7 55%, +8 45%, +9 35%, +10 25%
-	var rate: float = 1.0 if cur_enh < 3 else clampf(0.95 - float(cur_enh - 2) * 0.10, 0.25, 0.90)
+	var rate: float = float(preview["rate"])
 	var success: bool = force_success or (randf() <= rate)
 	if success:
 		cur["enhance"] = cur_enh + 1
@@ -497,6 +572,24 @@ func enhance_equipped_slot(slot_name: String, use_protection: bool = false, forc
 		EventBus.equipment_changed.emit()
 		EventBus.player_stats_changed.emit()
 		return {"ok": true, "success": false, "new_enhance": int(cur["enhance"]), "reason": "Enhance gagal! (%s tetap +%d)" % [eq.display_name, int(cur["enhance"])]}
+
+
+## Single source of truth for the Tempa (enhance) UI and enhance_equipped_slot():
+## success rate +1..+3 100%, +4 85%, +5 75%, +6 65%, +7 55%, +8 45%, +9 35%, +10 25%.
+## Failing at +5 or higher without a Protection Scroll drops the gear by 1.
+func get_enhance_preview(slot_name: String) -> Dictionary:
+	_ensure_equipment_containers()
+	var cur: Dictionary = (player["equipment"] as Dictionary).get(slot_name, {}) as Dictionary
+	var eq: EquipmentData = DataRegistry.get_equipment(String(cur.get("eq_id", "")))
+	var cur_enh: int = int(cur.get("enhance", 0))
+	var res: Dictionary = {
+		"eq": eq, "current": cur_enh, "next": mini(10, cur_enh + 1), "maxed": cur_enh >= 10,
+		"rate": 1.0 if cur_enh < 3 else clampf(0.95 - float(cur_enh - 2) * 0.10, 0.25, 0.90),
+		"stone_cost": 1 + (cur_enh / 3), "gold_cost": 0, "can_downgrade": cur_enh >= 5,
+	}
+	if eq != null:
+		res["gold_cost"] = 40 + cur_enh * 65 + eq.required_level * 8
+	return res
 
 
 func buy_equipment(eq_id: String, auto_equip: bool = false) -> Dictionary:

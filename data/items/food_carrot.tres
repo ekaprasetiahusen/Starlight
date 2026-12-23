@@ -11,6 +11,8 @@ description = "Wortel segar favorit Pet (+35 Hunger, +5% Affinity)."
 price_gold = 30
 sell_gold = 12
 model_path = "res://assets/models/items/food_carrot.glb"
+icon_path = "res://assets/ui/icons/items/food_carrot.png"
+rarity = "common"
 effects = {
 "affinity": 5,
 "hunger": 35

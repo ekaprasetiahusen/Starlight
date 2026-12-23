@@ -11,6 +11,8 @@ description = "Mengembalikan seluruh Stat Point bebas untuk dialokasikan ulang."
 price_gold = 1000
 sell_gold = 250
 model_path = "res://assets/models/items/reset_scroll.glb"
+icon_path = "res://assets/ui/icons/items/scroll_stat_reset.png"
+rarity = "rare"
 effects = {
 "action": "reset_stats"
 }
