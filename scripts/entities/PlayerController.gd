@@ -12,6 +12,7 @@ var skill_executor: SkillExecutor
 var target_ring: MeshInstance3D
 
 var current_target: Node3D = null
+var _had_target: bool = false
 var _attack_timer: float = 0.0
 var _dash_timer: float = 0.0
 var _dash_cd: float = 0.0
@@ -227,13 +228,16 @@ func _get_monsters() -> Array[Node3D]:
 
 
 func _validate_target() -> void:
-	if current_target != null and (not is_instance_valid(current_target) or not bool(current_target.get("is_alive"))):
-		current_target = null
+	# Objek yang sudah dibebaskan dianggap == null, jadi pakai is_instance_valid + penanda target lama.
+	var alive: bool = is_instance_valid(current_target) and bool(current_target.get("is_alive"))
+	if not alive and (_had_target or is_instance_valid(current_target)):
 		EventBus.target_changed.emit(null)
-	if current_target == null:
+	if not alive:
+		current_target = null
 		var nearest: Node3D = _find_nearest_monster(14.0)
 		if nearest != null:
 			_set_target(nearest)
+	_had_target = is_instance_valid(current_target)
 
 
 func _find_nearest_monster(max_dist: float) -> Node3D:
@@ -316,7 +320,7 @@ func _try_basic_attack() -> void:
 				var res: Dictionary = DamageSystem.compute_damage(stats, mdef, 1.0, is_magic)
 				mob.call("take_damage", int(res["damage"]), bool(res["is_crit"]))
 				EventBus.damage_dealt.emit(mob.global_position, int(res["damage"]), bool(res["is_crit"]), false)
-		proj.launch(global_position + Vector3(0.0, 0.95, 0.0), current_target, fwd, col, on_hit)
+		proj.launch(global_position + Vector3(0.0, 0.95, 0.0), _valid_target(), fwd, col, on_hit)
 	else:
 		var slash: SlashArc = SLASH_VFX.instantiate() as SlashArc
 		get_parent().add_child(slash)
@@ -335,7 +339,7 @@ func _try_skill_slot(slot_idx: int) -> void:
 		to_t.y = 0.0
 		if to_t.length() > 0.05:
 			visual_root.rotation.y = atan2(to_t.x, to_t.z)
-	if skill_executor.execute_slot(slot_idx, self, current_target, _get_monsters()):
+	if skill_executor.execute_slot(slot_idx, self, _valid_target(), _get_monsters()):
 		_anim_lock_timer = 0.42
 		var jd: JobData = DataRegistry.get_job(String(GameState.player.get("job_id", "fighter")))
 		if jd != null and jd.weapon_type == "staff":
@@ -381,7 +385,7 @@ func _run_auto_battle(delta: float, move_speed: float) -> void:
 			if s_idx < hotbar.size():
 				var sid: String = String(hotbar[s_idx])
 				if not sid.is_empty() and skill_executor.is_skill_ready(sid):
-					if skill_executor.execute_slot(s_idx, self, current_target, _get_monsters()):
+					if skill_executor.execute_slot(s_idx, self, _valid_target(), _get_monsters()):
 						cast_done = true
 						break
 		if not cast_done:
@@ -433,3 +437,12 @@ func take_damage(amount: int) -> void:
 	else:
 		_anim_lock_timer = 0.35
 		appearance_applier.play_animation("Hit_React", false)
+
+
+# Monster bisa mati & dibebaskan di frame yang sama; argumen bertipe Node3D yang sudah dibebaskan
+# memicu SCRIPT ERROR (debugger berhenti = game terlihat crash). Selalu kirim null bila target sudah hilang.
+func _valid_target() -> Node3D:
+	# Catatan: objek yang sudah dibebaskan dianggap == null, jadi cek dengan is_instance_valid saja.
+	if not is_instance_valid(current_target):
+		current_target = null
+	return current_target
