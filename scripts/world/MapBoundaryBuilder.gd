@@ -442,30 +442,33 @@ static func build_astral_barrier(
 	root.name = "AstralBarrierBoundary"
 	parent.add_child(root)
 
-	var half: float = map_size * 0.5 - 5.0
+	var half: float = map_size * 0.5 - 6.0
 	var bar_mat: StandardMaterial3D = StandardMaterial3D.new()
-	bar_mat.albedo_color = Color(barrier_color.r, barrier_color.g, barrier_color.b, 0.24)
+	bar_mat.albedo_color = Color(barrier_color.r, barrier_color.g, barrier_color.b, 0.14)
 	bar_mat.emission_enabled = true
 	bar_mat.emission = barrier_color
-	bar_mat.emission_energy_multiplier = 1.6
+	bar_mat.emission_energy_multiplier = 0.85
 	bar_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	bar_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 
 	var pillar_mat: StandardMaterial3D = StandardMaterial3D.new()
-	pillar_mat.albedo_color = Color("#9F96B8")
-	pillar_mat.roughness = 0.55
+	pillar_mat.albedo_color = Color("#D6CEE8")
+	pillar_mat.roughness = 0.52
+	var rail_mat: StandardMaterial3D = StandardMaterial3D.new()
+	rail_mat.albedo_color = Color("#B9AED2")
+	rail_mat.roughness = 0.58
 	var gold_mat: StandardMaterial3D = StandardMaterial3D.new()
-	gold_mat.albedo_color = Color("#FFD859")
-	gold_mat.metallic = 0.8
-	gold_mat.roughness = 0.24
+	gold_mat.albedo_color = Color("#F5CE5C")
+	gold_mat.metallic = 0.75
+	gold_mat.roughness = 0.26
 
-	# 4 shimmering rune energy walls
+	# 4 subtle shimmering rune energy veils + low marble parapet balustrades
 	var span: float = half * 2.0
 	var walls: Array[Dictionary] = [
-		{"pos": Vector3(0, 3.2, -half), "size": Vector3(span, 6.4, 0.18)},
-		{"pos": Vector3(0, 3.2, half),  "size": Vector3(span, 6.4, 0.18)},
-		{"pos": Vector3(-half, 3.2, 0), "size": Vector3(0.18, 6.4, span)},
-		{"pos": Vector3(half, 3.2, 0),  "size": Vector3(0.18, 6.4, span)},
+		{"pos": Vector3(0, 3.0, -half), "size": Vector3(span, 5.2, 0.14), "rail": Vector3(span, 1.1, 0.75)},
+		{"pos": Vector3(0, 3.0, half),  "size": Vector3(span, 5.2, 0.14), "rail": Vector3(span, 1.1, 0.75)},
+		{"pos": Vector3(-half, 3.0, 0), "size": Vector3(0.14, 5.2, span), "rail": Vector3(0.75, 1.1, span)},
+		{"pos": Vector3(half, 3.0, 0),  "size": Vector3(0.14, 5.2, span), "rail": Vector3(0.75, 1.1, span)},
 	]
 	for w: Dictionary in walls:
 		var mi: MeshInstance3D = MeshInstance3D.new()
@@ -476,42 +479,76 @@ static func build_astral_barrier(
 		mi.position = w["pos"] as Vector3
 		root.add_child(mi)
 
-	# Perimeter astral pillars with glowing gold orbs
+		var rmi: MeshInstance3D = MeshInstance3D.new()
+		var rbm: BoxMesh = BoxMesh.new()
+		rbm.size = w["rail"] as Vector3
+		rbm.material = rail_mat
+		rmi.mesh = rbm
+		var wp: Vector3 = w["pos"] as Vector3
+		rmi.position = Vector3(wp.x, 0.55, wp.z)
+		root.add_child(rmi)
+
+	# Perimeter astral marble pillars with glowing gold finials
 	var pil_m: CylinderMesh = CylinderMesh.new()
-	pil_m.top_radius = 0.55; pil_m.bottom_radius = 0.72; pil_m.height = 7.2; pil_m.material = pillar_mat
+	pil_m.radial_segments = 14
+	pil_m.top_radius = 0.52; pil_m.bottom_radius = 0.68; pil_m.height = 6.2; pil_m.material = pillar_mat
 	var orb_m: SphereMesh = SphereMesh.new()
-	orb_m.radius = 0.52; orb_m.height = 1.04; orb_m.material = gold_mat
+	orb_m.radius = 0.45; orb_m.height = 0.90; orb_m.material = gold_mat
 
 	var pxforms: Array[Transform3D] = []
 	var oxforms: Array[Transform3D] = []
-	var cnt: int = int(ceil(span / 14.0))
+	var cnt: int = int(ceil(span / 16.0))
 	for side: String in ["N", "S", "W", "E"]:
 		for i: int in range(cnt + 1):
 			var c: float = -half + float(i) * (span / float(maxi(1, cnt)))
-			var pos: Vector3 = Vector3(c, 3.6, -half) if side == "N" else (
-				Vector3(c, 3.6, half) if side == "S" else (
-				Vector3(-half, 3.6, c) if side == "W" else Vector3(half, 3.6, c)
+			var pos: Vector3 = Vector3(c, 3.1, -half) if side == "N" else (
+				Vector3(c, 3.1, half) if side == "S" else (
+				Vector3(-half, 3.1, c) if side == "W" else Vector3(half, 3.1, c)
 			))
 			pxforms.append(Transform3D(Basis.IDENTITY, pos))
-			oxforms.append(Transform3D(Basis.IDENTITY, Vector3(pos.x, 7.6, pos.z)))
+			oxforms.append(Transform3D(Basis.IDENTITY, Vector3(pos.x, 6.65, pos.z)))
 	_attach_mm(root, "AstralPillarsMM", pil_m, pxforms)
 	_attach_mm(root, "AstralOrbsMM", orb_m, oxforms)
 
-	# Vast 640x640 cosmic cloud sea beneath the floating sanctum
+	# Billowing soft pastel 3D sky clouds drifting just below & beyond the island rim!
+	var cl_mat: StandardMaterial3D = StandardMaterial3D.new()
+	cl_mat.albedo_color = Color("#E8D8FF")
+	cl_mat.emission_enabled = true
+	cl_mat.emission = Color("#A884D8")
+	cl_mat.emission_energy_multiplier = 0.25
+	cl_mat.roughness = 0.92
+	var cl_mesh: SphereMesh = SphereMesh.new()
+	cl_mesh.radial_segments = 12; cl_mesh.rings = 8; cl_mesh.radius = 1.0; cl_mesh.height = 1.1; cl_mesh.material = cl_mat
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 6061
+	var cl_xforms: Array[Transform3D] = []
+	for ci: int in range(64):
+		var ang: float = float(ci) * TAU / 64.0 + rng.randf_range(-0.08, 0.08)
+		var rad: float = half + rng.randf_range(28.0, 95.0)
+		var cx: float = cos(ang) * rad
+		var cz: float = sin(ang) * rad
+		var cy: float = rng.randf_range(-12.0, -7.0)
+		var sx: float = rng.randf_range(16.0, 32.0)
+		var sy: float = rng.randf_range(2.8, 5.5)
+		var sz: float = rng.randf_range(14.0, 28.0)
+		cl_xforms.append(Transform3D(Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3(sx, sy, sz)), Vector3(cx, cy, cz)))
+	_attach_mm(root, "SkyCloudsMM", cl_mesh, cl_xforms)
+
+	# Vast 760x760 cosmic cloud sea beneath the floating sanctum
 	var cmi: MeshInstance3D = MeshInstance3D.new()
 	var cpm: PlaneMesh = PlaneMesh.new()
-	cpm.size = Vector2(640.0, 640.0)
+	cpm.size = Vector2(760.0, 760.0)
 	var cmat: ShaderMaterial = ShaderMaterial.new()
 	cmat.shader = WATER_SHADER
-	cmat.set_shader_parameter("shallow_color", barrier_color * 0.75)
+	cmat.set_shader_parameter("shallow_color", barrier_color * 0.72)
 	cmat.set_shader_parameter("deep_color", cloud_color)
-	cmat.set_shader_parameter("foam_color", Color("#FFE8A3"))
-	cmat.set_shader_parameter("wave_speed", 0.35)
-	cmat.set_shader_parameter("wave_scale", 0.14)
-	cmat.set_shader_parameter("alpha_val", 0.92)
+	cmat.set_shader_parameter("foam_color", Color("#FFE8B3"))
+	cmat.set_shader_parameter("wave_speed", 0.28)
+	cmat.set_shader_parameter("wave_scale", 0.12)
+	cmat.set_shader_parameter("alpha_val", 0.94)
 	cpm.material = cmat
 	cmi.mesh = cpm
-	cmi.position = Vector3(0.0, -4.5, 0.0)
+	cmi.position = Vector3(0.0, -5.5, 0.0)
 	root.add_child(cmi)
 	return root
 

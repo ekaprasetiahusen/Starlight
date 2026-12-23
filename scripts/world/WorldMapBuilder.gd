@@ -10,8 +10,8 @@ const ZONE_CATALOG: Dictionary = {
 	"SunnyMeadow":      {"name": "Sunny Meadow",             "lv": "Lv. 10–25",  "size": 150.0, "bgm": "SunnyMeadow"},
 	"ShroomForest":     {"name": "Shroom Forest",            "lv": "Lv. 25–55",  "size": 260.0, "bgm": "ShroomForest"},
 	"StarlightRuins":   {"name": "Starlight Ruins",          "lv": "Lv. 55–82",  "size": 260.0, "bgm": "StarlightRuins"},
-	"AstralSanctum":    {"name": "Astral Sanctum",           "lv": "Lv. 82–100", "size": 130.0, "bgm": "AstralSanctum"},
-	"SuncoastOasis":    {"name": "Suncoast Oasis",           "lv": "Lv. 15–22",  "size": 140.0, "bgm": "SuncoastOasis"},
+	"AstralSanctum":    {"name": "Astral Sanctum",           "lv": "Lv. 82–100", "size": 220.0, "bgm": "AstralSanctum"},
+	"SuncoastOasis":    {"name": "Suncoast Oasis",           "lv": "Lv. 15–22",  "size": 240.0, "bgm": "SuncoastOasis"},
 	"AmberGrove":       {"name": "Amber Grove",              "lv": "Lv. 35–48",  "size": 140.0, "bgm": "AmberGrove"},
 	"FrostpeakPass":    {"name": "Frostpeak Pass",           "lv": "Lv. 68–80",  "size": 140.0, "bgm": "FrostpeakPass"},
 	"SlimeCavern":      {"name": "Dungeon: Slime Cavern",    "lv": "Lv. 25",     "size": 110.0, "bgm": "DungeonSlimeCavern"},
@@ -262,9 +262,9 @@ static func _sample_height(x: float, z: float, cfg: Dictionary) -> float:
 
 	# Gentle perimeter hills to frame the horizon organically (skip ocean side for coastal harbor maps!)
 	var water_cfg_early: Dictionary = cfg.get("water", {})
-	var is_south_harbor: bool = String(water_cfg_early.get("kind", "")) == "harbor_south"
+	var is_south_harbor: bool = String(water_cfg_early.get("kind", "")) == "harbor_south" or bool(cfg.get("south_ocean", false))
 	var edge_d: float = maxf(absf(x), absf(z)) / half
-	if is_south_harbor and z > float(water_cfg_early.get("shore_z", 48.0)) - 10.0:
+	if is_south_harbor and z > float(cfg.get("south_ocean_z", water_cfg_early.get("shore_z", 48.0))) - 12.0:
 		edge_d = absf(x) / half
 	if edge_d > 0.76:
 		var rim_t: float = smoothstep(0.76, 1.0, edge_d)
@@ -539,6 +539,8 @@ static func _populate_dense_multimesh(zone: WorldZoneScene, cfg: Dictionary, see
 				continue
 			if not water_cfg.is_empty() and _dist_to_water(px, pz, water_cfg) < 2.2:
 				continue
+			if bool(cfg.get("south_ocean", false)) and pz > float(cfg.get("south_ocean_z", 83.0)) - 9.0:
+				continue
 			var blocked: bool = false
 			for cl: Dictionary in clearings:
 				if Vector2(px, pz).distance_to(cl["xz"] as Vector2) < float(cl["r"]):
@@ -581,6 +583,8 @@ static func _populate_dense_multimesh(zone: WorldZoneScene, cfg: Dictionary, see
 			if hug_road and rd > 8.5:
 				continue
 			if not water_cfg.is_empty() and _dist_to_water(px, pz, water_cfg) < 1.2:
+				continue
+			if bool(cfg.get("south_ocean", false)) and pz > float(cfg.get("south_ocean_z", 83.0)) - 7.5:
 				continue
 			var py: float = _sample_height(px, pz, cfg) - 0.04
 			var sc: float = rng.randf_range(s_min, s_max)
@@ -819,6 +823,10 @@ static func _build_zone_boundaries_and_polish(zone: WorldZoneScene, zone_id: Str
 			_polish_shroom_forest(zone, cfg)
 		"StarlightRuins":
 			_polish_starlight_ruins(zone, cfg)
+		"AstralSanctum":
+			_polish_astral_sanctum(zone, cfg)
+		"SuncoastOasis":
+			_polish_suncoast_oasis(zone, cfg)
 		_:
 			pass
 
@@ -3052,112 +3060,506 @@ static func _cfg_starlight_ruins() -> Dictionary:
 		],
 	}
 
+static func _polish_astral_sanctum(zone: WorldZoneScene, cfg: Dictionary) -> void:
+	# 220x220m FLOATING SKY TEMPLE ISLAND ABOVE AN ENDLESS COSMIC CLOUD SEA!
+	# Soft marble balustrades + subtle lavender-gold Astral Barrier + billowing 3D sky clouds + 2 golden marble staircases + Celestial Starlight Dragon Summit!
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 6099
+
+	# 1) 360° Floating Sky Island Astral Barrier + Marble Balustrades + 3D Billowing Clouds + Vast 760x760 Cosmic Cloud Sea!
+	MapBoundaryBuilder.build_astral_barrier(zone, 212.0, Color("#C69CF6"), Color("#3B2264"))
+
+	var root: Node3D = Node3D.new()
+	root.name = "AstralSkyTempleArchitecture"
+	zone.add_child(root)
+
+	var marble_mat: StandardMaterial3D = StandardMaterial3D.new(); marble_mat.albedo_color = Color("#EDE6F6"); marble_mat.roughness = 0.46
+	var lilac_stone: StandardMaterial3D = StandardMaterial3D.new(); lilac_stone.albedo_color = Color("#C2B5DB"); lilac_stone.roughness = 0.56
+	var gold_mat: StandardMaterial3D = StandardMaterial3D.new(); gold_mat.albedo_color = Color("#F5CE5C"); gold_mat.metallic = 0.72; gold_mat.roughness = 0.26
+	var gold_carpet: StandardMaterial3D = StandardMaterial3D.new(); gold_carpet.albedo_color = Color("#7A3EB8"); gold_carpet.roughness = 0.54
+	var soft_star_glow: StandardMaterial3D = StandardMaterial3D.new()
+	soft_star_glow.albedo_color = Color("#FFF0B8")
+	soft_star_glow.emission_enabled = true
+	soft_star_glow.emission = Color("#FFD46B")
+	soft_star_glow.emission_energy_multiplier = 1.15
+	var orb_mesh: SphereMesh = SphereMesh.new(); orb_mesh.radius = 0.28; orb_mesh.height = 0.52; orb_mesh.material = soft_star_glow
+
+	# 2) TWO GRAND GOLDEN-MARBLE CEREMONIAL STAIRCASES (Tier 1->2 at z=36..24, Tier 2->3 Summit at z=-18..-30!)
+	for tr_idx: int in range(2):
+		var z_bot: float = 36.0 if tr_idx == 0 else -18.0
+		var z_top: float = 24.0 if tr_idx == 0 else -30.0
+		var y_bot: float = 0.0 if tr_idx == 0 else 2.4
+		var y_top: float = 2.4 if tr_idx == 0 else 4.8
+		var stair_w: float = 16.0
+		var n_st: int = 10
+		var dz_st: float = (z_bot - z_top) / float(n_st)
+		var dy_st: float = (y_top - y_bot) / float(n_st)
+		for si: int in range(n_st):
+			var sz: float = z_bot - (float(si) + 0.5) * dz_st
+			var sy: float = y_bot + float(si + 1) * dy_st
+			var st_m: BoxMesh = BoxMesh.new(); st_m.size = Vector3(stair_w, 0.28, dz_st + 0.26); st_m.material = marble_mat if si % 2 == 0 else lilac_stone
+			var st_mi: MeshInstance3D = MeshInstance3D.new(); st_mi.mesh = st_m; st_mi.position = Vector3(0.0, sy - 0.14, sz); root.add_child(st_mi)
+			var cp_m: BoxMesh = BoxMesh.new(); cp_m.size = Vector3(6.2, 0.05, dz_st + 0.28); cp_m.material = gold_carpet
+			var cp_mi: MeshInstance3D = MeshInstance3D.new(); cp_mi.mesh = cp_m; cp_mi.position = Vector3(0.0, sy + 0.02, sz); root.add_child(cp_mi)
+
+		# Twin Marble Temple Pillars, Golden Trim & Warm Candelabrum Flames flanking both ceremonial staircases!
+		for sx: float in [-1.0, 1.0]:
+			for end_i: int in range(2):
+				var oz: float = z_bot + 1.0 if end_i == 0 else z_top - 1.0
+				var oy: float = y_bot if end_i == 0 else y_top
+				var ox: float = sx * (stair_w * 0.5 + 1.5)
+				_spawn_static_prop(zone, "res://assets/models/env_ruins/pillar_decorated.gltf", Vector3(ox, oy - 0.1, oz), 0.0, 1.85, false)
+				_spawn_static_prop(zone, "res://assets/models/env_ruins/candelabrum_tall.glb", Vector3(sx * (stair_w * 0.5 + 0.2), oy, oz), 0.0, 1.30, false)
+				var om: MeshInstance3D = MeshInstance3D.new(); om.mesh = orb_mesh; om.position = Vector3(sx * (stair_w * 0.5 + 0.2), oy + 2.45, oz); root.add_child(om)
+			# Graceful low golden-marble terrace parapet walls extending left & right
+			var mid_z: float = (z_bot + z_top) * 0.5
+			for wk: int in range(5):
+				var wx: float = sx * (16.5 + float(wk) * 12.0)
+				_spawn_static_prop(zone, "res://assets/models/env_ruins/wall_arched.gltf" if wk % 2 == 0 else "res://assets/models/env_ruins/wall.gltf", Vector3(wx, y_bot - 0.1, mid_z), 0.0, 1.48, false)
+
+	# 3) TWIN STARLIGHT FOUNTAIN BASINS on Tier 1 Courtyard (x = ±24, z = 58) — smooth gilded marble rims + luminous azure pools!
+	var pool_mat: ShaderMaterial = ShaderMaterial.new()
+	pool_mat.shader = WATER_SHADER
+	pool_mat.set_shader_parameter("shallow_color", Color("#8CD8FF"))
+	pool_mat.set_shader_parameter("deep_color", Color("#4B3494"))
+	pool_mat.set_shader_parameter("alpha_val", 0.90)
+	var pool_m: CylinderMesh = CylinderMesh.new(); pool_m.radial_segments = 24; pool_m.top_radius = 9.0; pool_m.bottom_radius = 9.0; pool_m.height = 0.08; pool_m.material = pool_mat
+	var rim_m: CylinderMesh = CylinderMesh.new(); rim_m.radial_segments = 24; rim_m.top_radius = 10.2; rim_m.bottom_radius = 10.6; rim_m.height = 0.52; rim_m.material = marble_mat
+	var gold_ring: CylinderMesh = CylinderMesh.new(); gold_ring.radial_segments = 24; gold_ring.top_radius = 10.3; gold_ring.bottom_radius = 10.3; gold_ring.height = 0.10; gold_ring.material = gold_mat
+	var f_ped: CylinderMesh = CylinderMesh.new(); f_ped.radial_segments = 14; f_ped.top_radius = 1.1; f_ped.bottom_radius = 1.6; f_ped.height = 1.8; f_ped.material = marble_mat
+	var f_orb: SphereMesh = SphereMesh.new(); f_orb.radius = 0.65; f_orb.height = 1.3; f_orb.material = soft_star_glow
+	for sx: float in [-1.0, 1.0]:
+		var px: float = sx * 24.0
+		var rmi: MeshInstance3D = MeshInstance3D.new(); rmi.mesh = rim_m; rmi.position = Vector3(px, 0.22, 58.0); root.add_child(rmi)
+		var gmi: MeshInstance3D = MeshInstance3D.new(); gmi.mesh = gold_ring; gmi.position = Vector3(px, 0.42, 58.0); root.add_child(gmi)
+		var pmi: MeshInstance3D = MeshInstance3D.new(); pmi.mesh = pool_m; pmi.position = Vector3(px, 0.52, 58.0); root.add_child(pmi)
+		var cped: MeshInstance3D = MeshInstance3D.new(); cped.mesh = f_ped; cped.position = Vector3(px, 1.25, 58.0); root.add_child(cped)
+		var corb: MeshInstance3D = MeshInstance3D.new(); corb.mesh = f_orb; corb.position = Vector3(px, 2.55, 58.0); root.add_child(corb)
+
+	# 4) CELESTIAL STARLIGHT DRAGON SUMMIT ALTAR (Tier 3, y = 4.8m, center (0, -58)) — Layered White-Gold Marble Dais + Temple Colonnade!
+	var sy: float = 4.8
+	var dais1: CylinderMesh = CylinderMesh.new(); dais1.radial_segments = 36; dais1.top_radius = 26.0; dais1.bottom_radius = 27.6; dais1.height = 0.55; dais1.material = lilac_stone
+	var d1_mi: MeshInstance3D = MeshInstance3D.new(); d1_mi.mesh = dais1; d1_mi.position = Vector3(0.0, sy + 0.24, -58.0); root.add_child(d1_mi)
+	var dais2: CylinderMesh = CylinderMesh.new(); dais2.radial_segments = 36; dais2.top_radius = 20.5; dais2.bottom_radius = 21.2; dais2.height = 0.16; dais2.material = marble_mat
+	var d2_mi: MeshInstance3D = MeshInstance3D.new(); d2_mi.mesh = dais2; d2_mi.position = Vector3(0.0, sy + 0.56, -58.0); root.add_child(d2_mi)
+	var gold_disc: CylinderMesh = CylinderMesh.new(); gold_disc.radial_segments = 36; gold_disc.top_radius = 9.5; gold_disc.bottom_radius = 9.5; gold_disc.height = 0.05; gold_disc.material = soft_star_glow
+	var gd_mi: MeshInstance3D = MeshInstance3D.new(); gd_mi.mesh = gold_disc; gd_mi.position = Vector3(0.0, sy + 0.65, -58.0); root.add_child(gd_mi)
+
+	# Semicircular Sacred Temple Arches, Golden Banners & Decorated Pillars ringing the Final Boss Summit!
+	for ai: int in range(14):
+		var ang: float = float(ai) * TAU / 14.0
+		var ax: float = cos(ang) * 28.0
+		var az: float = -58.0 + sin(ang) * 28.0
+		if absf(ax) < 8.5 and az > -58.0:
+			continue # Wide ceremonial stair entrance on South side!
+		if absf(ax) < 9.5 and az < -58.0:
+			continue # Leave clear frame for Grand Celestial Wonder Monument on North!
+		_spawn_static_prop(zone, "res://assets/models/env_ruins/wall_arched.gltf", Vector3(ax, sy - 0.1, az), rad_to_deg(-ang) + 90.0, 1.80, false)
+		var px_i: float = cos(ang) * 23.8
+		var pz_i: float = -58.0 + sin(ang) * 23.8
+		_spawn_static_prop(zone, "res://assets/models/env_ruins/pillar_decorated.gltf", Vector3(px_i, sy, pz_i), 0.0, 1.72, false)
+		if ai % 2 == 0:
+			_spawn_static_prop(zone, "res://assets/models/env_ruins/candelabrum_tall.glb", Vector3(cos(ang) * 21.6, sy + 0.5, -58.0 + sin(ang) * 21.6), 0.0, 1.32, false)
+			var om: MeshInstance3D = MeshInstance3D.new(); om.mesh = orb_mesh; om.position = Vector3(cos(ang) * 21.6, sy + 2.95, -58.0 + sin(ang) * 21.6); root.add_child(om)
+
+	# Warm Golden-Sunset & Soft Violet Celestial Lighting across all 3 Temple Tiers!
+	for l_def in [
+		[Vector3(0, 8.5, 68),   Color("#FFE6B3"), 2.2, 34.0],
+		[Vector3(0, 10.5, 2),   Color("#EAD6FF"), 2.4, 38.0],
+		[Vector3(-56, 9.5, 2),  Color("#FFE4B8"), 2.0, 28.0],
+		[Vector3(56, 9.5, 2),   Color("#FFE4B8"), 2.0, 28.0],
+		[Vector3(0, 15.0, -58), Color("#FFF0C2"), 3.0, 44.0],
+	]:
+		var ol: OmniLight3D = OmniLight3D.new()
+		ol.position = l_def[0]
+		ol.light_color = l_def[1]
+		ol.light_energy = float(l_def[2])
+		ol.omni_range = float(l_def[3])
+		root.add_child(ol)
+
+
 static func _cfg_astral_sanctum() -> Dictionary:
-	var r1: PackedVector2Array = PackedVector2Array([Vector2(0, 48), Vector2(0, 14), Vector2(0, -16), Vector2(0, -44)])
+	# 220x220m FLOATING CELESTIAL SKY TEMPLE (3 Golden-Marble Tiers above Endless Cloud Sea, 2 NPCs, 18 Endgame Monsters & Final Boss Lv.100!)
+	var r_main: PackedVector2Array = PackedVector2Array([
+		Vector2(0, 92), Vector2(0, 58), Vector2(0, 24), Vector2(0, 2), Vector2(0, -32), Vector2(0, -58)
+	])
+	var r_mid_ew: PackedVector2Array = PackedVector2Array([
+		Vector2(-78, 2), Vector2(-42, 2), Vector2(0, 2), Vector2(42, 2), Vector2(88, 2)
+	])
+	var r_south_ew: PackedVector2Array = PackedVector2Array([
+		Vector2(-56, 58), Vector2(-24, 72), Vector2(0, 74), Vector2(24, 72), Vector2(56, 58)
+	])
 	return {
-		"size": 130.0, "seed": 6006, "hill_amp": 1.6, "rim_height": 5.0, "is_ruins": true,
-		"spawns": {"default": Vector3(0, 0, 42)},
-		"roads": [{"pts": r1, "half_w": 5.0}],
-		"clearings": [{"xz": Vector2(0, 0), "r": 36.0}, {"xz": Vector2(0, -28), "r": 24.0}],
+		"size": 220.0, "seed": 6006, "hill_amp": 0.9, "rim_height": 1.2, "is_ruins": true,
+		"custom_bounds": {"min_x": -96.0, "max_x": 96.0, "min_z": -96.0, "max_z": 96.0},
+		"elev_tiers": [
+			{"z_start": 36.0,  "z_end": 24.0,  "dh": 2.4}, # Tier 1 (0.0m) -> Tier 2 (+2.4m)
+			{"z_start": -18.0, "z_end": -30.0, "dh": 2.4}, # Tier 2 (+2.4m) -> Tier 3 Summit (+4.8m)
+		],
+		"spawns": {"default": Vector3(0, 0, 82)},
+		"roads": [
+			{"pts": r_main,     "half_w": 6.0},
+			{"pts": r_mid_ew,   "half_w": 4.8},
+			{"pts": r_south_ew, "half_w": 3.8},
+		],
+		"clearings": [
+			{"xz": Vector2(0, 76),   "r": 22.0}, # Tier 1 Arrival & Sanctuary Outpost
+			{"xz": Vector2(-24, 58), "r": 14.0}, # West Starlight Basin (flat!)
+			{"xz": Vector2(24, 58),  "r": 14.0}, # East Starlight Basin (flat!)
+			{"xz": Vector2(-56, 58), "r": 18.0}, # Tier 1 Southwest Wing
+			{"xz": Vector2(56, 58),  "r": 18.0}, # Tier 1 Southeast Wing
+			{"xz": Vector2(0, 2),    "r": 24.0}, # Tier 2 Central Astral Courtyard
+			{"xz": Vector2(-58, 2),  "r": 22.0}, # Tier 2 West Starlight Library Wing
+			{"xz": Vector2(58, 2),   "r": 22.0}, # Tier 2 East Celestial Citadel Gate Wing
+			{"xz": Vector2(0, -58),  "r": 34.0}, # Tier 3 Final Boss Dragon Summit
+		],
 		"water": {},
 		"terrain_pal": {
-			"grass_a": Color("#2E1D4A"), "grass_b": Color("#422B68"), "hill": Color("#23153A"),
-			"road_a": Color("#8B76B8"), "road_b": Color("#5D4886"), "bank": Color("#4C3872"), "cobble": 1.0
+			"grass_a": Color("#46356D"), "grass_b": Color("#5B478A"), "hill": Color("#38285C"),
+			"road_a": Color("#CFC4E6"), "road_b": Color("#9F8EC4"), "bank": Color("#74639C"), "cobble": 1.0
 		},
 		"env": {
-			"sky_top": Color("#1A0A36"), "sky_hor": Color("#582E88"), "gnd_bot": Color("#24143E"),
-			"fog_col": Color("#3C2066"), "fog_dens": 0.006, "amb": 0.72, "sun_energy": 1.25,
-			"sun_col": Color("#FFE8B8"), "particle_col": Color("#FDE047"), "particle_fall": false
+			"sky_top": Color("#231347"), "sky_hor": Color("#9466B8"), "gnd_bot": Color("#382060"),
+			"fog_col": Color("#6B4696"), "fog_dens": 0.0020, "amb": 0.88, "sun_energy": 1.38,
+			"sun_col": Color("#FFF0CC"), "particle_col": Color("#FFE680"), "particle_fall": false
 		},
-		"lantern_color": Color("#FFD859"),
+		"lantern_color": Color("#FFD86B"),
 		"trees": [
-			{"path": "res://assets/models/env_ruins/pillar_decorated.gltf", "count": 32, "s_min": 1.0, "s_max": 1.45, "road_pad": 5.5},
-			{"path": "res://assets/models/env_ruins/wall_arched.gltf",      "count": 20, "s_min": 1.0, "s_max": 1.3, "road_pad": 6.5},
+			{"path": "res://assets/models/env_ruins/pillar_decorated.gltf", "count": 48, "s_min": 1.25, "s_max": 1.75, "road_pad": 6.2},
+			{"path": "res://assets/models/env_ruins/wall_arched.gltf",      "count": 28, "s_min": 1.25, "s_max": 1.65, "road_pad": 6.8},
+			{"path": "res://assets/models/env_nature/birchtree_2.glb",      "count": 32, "s_min": 1.8,  "s_max": 2.6,  "road_pad": 6.5},
 		],
 		"clutter": [
-			{"path": "res://assets/models/env_ruins/candelabrum_tall.glb",      "count": 32, "s_min": 1.0, "s_max": 1.35, "hug_road": true},
-			{"path": "res://assets/models/env_ruins/banner_shield_yellow.gltf", "count": 28, "s_min": 0.9, "s_max": 1.2, "hug_road": true},
-			{"path": "res://assets/models/env_ruins/rubble_half.gltf",          "count": 30, "s_min": 0.4, "s_max": 0.75},
+			{"path": "res://assets/models/env_ruins/candelabrum_tall.glb",      "count": 42, "s_min": 1.05, "s_max": 1.38, "hug_road": true},
+			{"path": "res://assets/models/env_ruins/banner_shield_yellow.gltf", "count": 36, "s_min": 1.0,  "s_max": 1.35, "hug_road": true},
+			{"path": "res://assets/models/env_nature/flowers.glb",              "count": 90, "s_min": 1.0,  "s_max": 1.5,  "hug_road": true},
+			{"path": "res://assets/models/env_ruins/rubble_half.gltf",          "count": 35, "s_min": 0.45, "s_max": 0.85},
 		],
 		"props": [
-			{"path": "res://assets/models/env_ruins/stairs_wide.gltf", "xz": Vector2(0, -10), "rot": 0.0, "scale": 1.05},
-			{"path": "res://assets/models/env_town/Wonder_FirstAge_Level1.gltf", "xz": Vector2(0, -48), "rot": 0.0, "scale": 1.25},
+			# Grand Celestial Monument crowning the North Summit behind Final Boss Dragon!
+			{"path": "res://assets/models/env_town/Wonder_FirstAge_Level1.gltf", "xz": Vector2(0, -88),   "rot": 0.0,   "scale": 1.85},
+			{"path": "res://assets/models/env_ruins/banner_shield_yellow.gltf",  "xz": Vector2(-12, -80), "rot": 0.0,   "scale": 1.65},
+			{"path": "res://assets/models/env_ruins/banner_shield_yellow.gltf",  "xz": Vector2(12, -80),  "rot": 0.0,   "scale": 1.65},
+			# Tier 2 West Astral Library & East Celestial Citadel Raid Gateway!
+			{"path": "res://assets/models/env_town/Temple_FirstAge_Level1.gltf", "xz": Vector2(-72, 2),   "rot": 90.0,  "scale": 1.25, "collider": true},
+			{"path": "res://assets/models/env_ruins/table_long.gltf",            "xz": Vector2(-60, -6),  "rot": 15.0,  "scale": 1.15},
+			{"path": "res://assets/models/env_ruins/book_open.glb",              "xz": Vector2(-60, -6),  "rot": 15.0,  "scale": 0.95, "y_off": 0.95},
+			{"path": "res://assets/models/env_ruins/wall_arched.gltf",           "xz": Vector2(88, 2),    "rot": -90.0, "scale": 1.95},
+			{"path": "res://assets/models/env_ruins/banner_shield_yellow.gltf",  "xz": Vector2(82, -5),   "rot": -90.0, "scale": 1.45},
+			{"path": "res://assets/models/env_ruins/banner_shield_yellow.gltf",  "xz": Vector2(82, 9),    "rot": -90.0, "scale": 1.45},
+			# Tier 1 Sanctuary Outpost (Seraphina & Paladin Kael)
+			{"path": "res://assets/models/env_ruins/table_long.gltf",            "xz": Vector2(-14, 78),  "rot": 20.0,  "scale": 1.12},
+			{"path": "res://assets/models/env_ruins/book_open.glb",              "xz": Vector2(-14, 78),  "rot": 20.0,  "scale": 0.92, "y_off": 0.94},
+			{"path": "res://assets/models/env_ruins/crates_stacked.gltf",        "xz": Vector2(-16, 73),  "rot": -15.0, "scale": 1.10},
+			{"path": "res://assets/models/env_ruins/wall_arched.gltf",           "xz": Vector2(0, 92),    "rot": 0.0,   "scale": 1.90},
 		],
 		"chests": [
-			{"id": "as_mythic", "name": "Peti Kosmik Starlight Dragon", "xz": Vector2(-18, -32), "rarity": "legendary", "gold": 1200, "item": "potion_l", "qty": 5},
+			{"id": "as_mythic", "name": "Peti Kosmik Starlight Dragon", "xz": Vector2(-22, -68), "rarity": "legendary", "gold": 1200, "item": "potion_l", "qty": 5, "rot": 30.0},
+			{"id": "as_lib",    "name": "Peti Pustaka Bintang Barat",   "xz": Vector2(-64, 14),  "rarity": "epic",      "gold": 780,  "item": "potion_l", "qty": 3, "rot": 45.0},
+			{"id": "as_raid",   "name": "Peti Penjaga Gerbang Raid",    "xz": Vector2(72, -14),  "rarity": "epic",      "gold": 820,  "item": "potion_l", "qty": 3, "rot": -40.0},
 		],
 		"gather_nodes": [
-			{"name": "Starlight Core", "xz": Vector2(18, -14), "item": "potion_l", "model": "res://assets/models/items/starlight_core.glb", "scale": 1.6, "gold": 120},
-			{"name": "Berlian Starlight", "xz": Vector2(-18, 12), "item": "potion_l", "model": "res://assets/models/items/gem_diamond.glb", "scale": 1.6, "gold": 120},
+			{"name": "Starlight Core",      "xz": Vector2(36, 12),   "item": "potion_l", "model": "res://assets/models/items/starlight_core.glb", "scale": 1.7, "gold": 120},
+			{"name": "Berlian Starlight",   "xz": Vector2(-36, 12),  "item": "potion_l", "model": "res://assets/models/items/gem_diamond.glb",    "scale": 1.7, "gold": 120},
+			{"name": "Kristal Langit Barat","xz": Vector2(-46, 56),  "item": "potion_l", "model": "res://assets/models/items/gem_sapphire.glb",   "scale": 1.7, "gold": 110},
+			{"name": "Inti Kosmik Timur",   "xz": Vector2(46, 56),   "item": "potion_l", "model": "res://assets/models/items/starlight_core.glb", "scale": 1.7, "gold": 120},
+			{"name": "Berlian Altar Naga",  "xz": Vector2(22, -68),  "item": "potion_l", "model": "res://assets/models/items/gem_diamond.glb",    "scale": 1.8, "gold": 150},
 		],
-		"campfires": [{"name": "Api Suci Astral", "xz": Vector2(-10, 34)}],
-		"signposts": [{"title": "Prasasti Puncak Langit", "xz": Vector2(8, 34), "msg": "Di hadapanmu bersemayam Celestial Starlight Dragon (Final Boss Lv.100)!", "rot": 0.0}],
+		"campfires": [
+			{"name": "Api Suci Astral",          "xz": Vector2(-10, 74)},
+			{"name": "Api Suci Pelataran Tengah","xz": Vector2(14, 12)},
+		],
+		"signposts": [
+			{"title": "Prasasti Puncak Langit", "xz": Vector2(10, 76), "msg": "Utara: Altar Celestial Starlight Dragon (Final Boss Lv.100) | Timur Tier 2: Celestial Citadel Raid (Lv.90)", "rot": 0.0},
+		],
 		"portals": [
-			{"target": "StarlightRuins", "label": "Starlight Ruins", "xz": Vector2(0, 48), "tag": "default", "color": Color("#60A5FA"), "rot": 180.0},
-			{"target": "CelestialCitadel", "label": "Celestial Citadel Raid (Lv.90)", "xz": Vector2(36, 0), "tag": "default", "color": Color("#FACC15"), "rot": 90.0},
+			{"target": "StarlightRuins",   "label": "Starlight Ruins (Lv.55-82)",    "xz": Vector2(0, 90),  "tag": "default", "color": Color("#60A5FA"), "rot": 180.0},
+			{"target": "CelestialCitadel", "label": "Celestial Citadel Raid (Lv.90)","xz": Vector2(84, 2),  "tag": "default", "color": Color("#FACC15"), "rot": 90.0},
 		],
 		"npcs": [
-			{"name": "Seraphina", "role": "Penjaga Altar Langit", "xz": Vector2(-8, 38), "rot": 30.0, "model": "res://assets/models/npcs/npc_tower_wizard.glb", "line": "Bersiaplah! Celestial Starlight Dragon menanti pahlawan terkuat dunia Starlight."},
+			{"name": "Seraphina",    "role": "Penjaga Altar Langit", "xz": Vector2(-11, 78.5), "rot": 25.0,  "model": "res://assets/models/npcs/npc_tower_wizard.glb", "line": "Selamat datang di pulau langit Astral Sanctum! Celestial Starlight Dragon menanti pahlawan terkuat di puncak utara."},
+			{"name": "Paladin Kael", "role": "Ksatria Penjaga Raid", "xz": Vector2(11, 78.5),  "rot": -25.0, "model": "res://assets/models/npcs/npc_town_guard.glb",   "line": "Naiklah ke Tier 2 lalu belok timur bila kamu ingin menantang Raid Celestial Citadel!"},
 		],
+		# 18 Active Endgame Monsters across 4 Sanctum Wings + Final Boss Summit!
 		"monsters": [
-			{"id": "bat_astral",    "xz": Vector2(-14, 10), "model": "res://assets/models/monsters/bat.glb", "name": "Astral Wraith Bat"},
-			{"id": "skeleton_lord", "xz": Vector2(14, 6), "model": "res://assets/models/monsters/skeleton.glb", "name": "Ancient Ruin Lord"},
-			{"id": "dragon_boss",   "xz": Vector2(0, -28), "model": "res://assets/models/monsters/dragon.glb", "name": "Celestial Starlight Dragon (Lv.100)"},
+			# Tier 1 Southwest & Southeast Courtyard Wings (6 mobs)
+			{"id": "bat_astral",    "xz": Vector2(-52, 54), "model": "res://assets/models/monsters/bat.glb",      "name": "Astral Wraith Bat"},
+			{"id": "skeleton_lord", "xz": Vector2(-62, 64), "model": "res://assets/models/monsters/skeleton.glb", "name": "Ancient Ruin Lord"},
+			{"id": "bat_astral",    "xz": Vector2(-42, 44), "model": "res://assets/models/monsters/bat.glb",      "name": "Starlight Seraph Bat"},
+			{"id": "bat_astral",    "xz": Vector2(52, 54),  "model": "res://assets/models/monsters/bat.glb",      "name": "Astral Wraith Bat"},
+			{"id": "skeleton_lord", "xz": Vector2(62, 64),  "model": "res://assets/models/monsters/skeleton.glb", "name": "Ancient Ruin Lord"},
+			{"id": "skeleton_lord", "xz": Vector2(44, 42),  "model": "res://assets/models/monsters/skeleton.glb", "name": "Sanctum Templar"},
+			# Tier 2 West Starlight Library & East Raid Gate Wings (7 mobs)
+			{"id": "skeleton_lord", "xz": Vector2(-44, 4),  "model": "res://assets/models/monsters/skeleton.glb", "name": "Library Warden"},
+			{"id": "bat_astral",    "xz": Vector2(-56, -8), "model": "res://assets/models/monsters/bat.glb",      "name": "Astral Wraith Bat"},
+			{"id": "skeleton_lord", "xz": Vector2(-36, -12),"model": "res://assets/models/monsters/skeleton.glb", "name": "Ancient Ruin Lord"},
+			{"id": "skeleton_lord", "xz": Vector2(44, 4),   "model": "res://assets/models/monsters/skeleton.glb", "name": "Citadel Vanguard"},
+			{"id": "bat_astral",    "xz": Vector2(58, -8),  "model": "res://assets/models/monsters/bat.glb",      "name": "Astral Wraith Bat"},
+			{"id": "skeleton_lord", "xz": Vector2(66, 12),  "model": "res://assets/models/monsters/skeleton.glb", "name": "Ancient Ruin Lord"},
+			{"id": "bat_astral",    "xz": Vector2(22, -10), "model": "res://assets/models/monsters/bat.glb",      "name": "Astral Wraith Bat"},
+			# Tier 3 Elevated Final Boss Summit (5 mobs including Final Boss Lv.100!)
+			{"id": "skeleton_lord", "xz": Vector2(-18, -48),"model": "res://assets/models/monsters/skeleton.glb", "name": "Celestial Royal Guard"},
+			{"id": "skeleton_lord", "xz": Vector2(18, -48), "model": "res://assets/models/monsters/skeleton.glb", "name": "Celestial Royal Guard"},
+			{"id": "bat_astral",    "xz": Vector2(-16, -68),"model": "res://assets/models/monsters/bat.glb",      "name": "Dragon Familiar"},
+			{"id": "bat_astral",    "xz": Vector2(16, -68), "model": "res://assets/models/monsters/bat.glb",      "name": "Dragon Familiar"},
+			{"id": "dragon_boss",   "xz": Vector2(0, -58),  "model": "res://assets/models/monsters/dragon.glb",   "name": "Celestial Starlight Dragon (Lv.100)"},
 		],
 	}
+
+
+static func _polish_suncoast_oasis(zone: WorldZoneScene, cfg: Dictionary) -> void:
+	# 240x240m SUNNY TROPICAL BEACH & GOLDEN DESERT OASIS!
+	# Endless Turquoise Ocean on South + Central Palm-Ringed Oasis Lagoon + Desert Caravan Bazaar + Ancient Stepped Sandstone Pyramid + 20 Monsters!
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 7099
+	var gate_gaps: Array[Dictionary] = [
+		{"xz": Vector2(110.0, 0.0), "r": 16.0}, # East -> SunnyHarbor Coastal Road
+	]
+
+	# 1) 360° Natural Boundaries:
+	#    - SOUTH: Endless 680x680 Turquoise Tropical Ocean + Coastal Pier Railing + Flanking Sandstone Reefs!
+	#    - NORTH, WEST, EAST: Smooth Sculpted Golden-Terracotta Desert Mesa Cliffs (18m-30m)!
+	var pier_gaps: Array[Dictionary] = [
+		{"xz": Vector2(0.0, 79.4), "r": 6.0},
+		{"xz": Vector2(36.0, 79.4),"r": 6.0},
+	]
+	MapBoundaryBuilder.build_ocean_horizon(zone, -0.45, Color("#24E4F8"), Color("#1178B8"), "S", 83.0, 210.0, pier_gaps)
+	MapBoundaryBuilder.build_cliff_ring(zone, 234.0, ["N", "W", "E"], Color("#C4834E"), Color("#E6BE7A"), 18.0, 30.0, 7071, gate_gaps)
+
+	# 2) Outer Palm Groves & Desert Rocks hugging the sandstone mesa slopes + Oasis Lagoon shoreline palms & rocks!
+	var palm1_ex: Dictionary = _extract_mesh_and_xform("res://assets/models/env_biomes/desert/palmtree_1.glb")
+	var palm2_ex: Dictionary = _extract_mesh_and_xform("res://assets/models/env_biomes/desert/palmtree_2.glb")
+	var palm3_ex: Dictionary = _extract_mesh_and_xform("res://assets/models/env_biomes/desert/palmtree_3.glb")
+	var drock_ex: Dictionary = _extract_mesh_and_xform("res://assets/models/env_biomes/desert/rock_1.glb")
+	var cflw_ex: Dictionary = _extract_mesh_and_xform("res://assets/models/env_biomes/desert/cactusflower_1.glb")
+
+	var detail_root: Node3D = Node3D.new()
+	detail_root.name = "SuncoastOasisLandmarks"
+	zone.add_child(detail_root)
+
+	# Lush Palm Ring & Sandstone Boulders right around the Central Oasis Lagoon (center: (-10, -10), r = 18m)!
+	var oasis_c: Vector2 = Vector2(-10.0, -10.0)
+	if not palm1_ex.is_empty() and not drock_ex.is_empty():
+		var op_xf: Array[Transform3D] = []
+		var or_xf: Array[Transform3D] = []
+		var of_xf: Array[Transform3D] = []
+		var lp1: Transform3D = palm1_ex["xform"] as Transform3D
+		var lr1: Transform3D = drock_ex["xform"] as Transform3D
+		var lf1: Transform3D = cflw_ex["xform"] as Transform3D if not cflw_ex.is_empty() else Transform3D.IDENTITY
+		for oi: int in range(28):
+			var ang: float = float(oi) * TAU / 28.0
+			var rr: float = rng.randf_range(18.5, 22.0)
+			var ox: float = oasis_c.x + cos(ang) * rr
+			var oz: float = oasis_c.y + sin(ang) * rr
+			var py: float = _sample_height(ox, oz, cfg) - 0.12
+			or_xf.append(Transform3D(Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3.ONE * rng.randf_range(1.1, 2.2)), Vector3(ox, py, oz)) * lr1)
+			if oi % 2 == 0:
+				var pr: float = rr + rng.randf_range(2.2, 4.5)
+				var px: float = oasis_c.x + cos(ang) * pr
+				var pz: float = oasis_c.y + sin(ang) * pr
+				op_xf.append(Transform3D(Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3.ONE * rng.randf_range(2.2, 3.2)), Vector3(px, _sample_height(px, pz, cfg) - 0.1, pz)) * lp1)
+			if not cflw_ex.is_empty() and oi % 2 == 1:
+				of_xf.append(Transform3D(Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3.ONE * rng.randf_range(1.1, 1.6)), Vector3(ox + rng.randf_range(-1.5, 1.5), py + 0.05, oz + rng.randf_range(-1.5, 1.5))) * lf1)
+		# Plus 24 Tropical Beach Palms lining the golden Southern Shoreline (z = 66..75)!
+		for bi: int in range(24):
+			var bx: float = lerpf(-94.0, 94.0, float(bi) / 23.0) + rng.randf_range(-2.0, 2.0)
+			if absf(bx) < 8.0 or absf(bx - 36.0) < 8.0:
+				continue
+			var bz: float = rng.randf_range(66.0, 74.5)
+			op_xf.append(Transform3D(Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3.ONE * rng.randf_range(2.4, 3.4)), Vector3(bx, _sample_height(bx, bz, cfg) - 0.1, bz)) * lp1)
+		_add_multimesh_node(detail_root, "MM_OasisAndBeachPalms", palm1_ex["mesh"] as Mesh, op_xf)
+		_add_multimesh_node(detail_root, "MM_OasisShoreRocks", drock_ex["mesh"] as Mesh, or_xf)
+		if not of_xf.is_empty():
+			_add_multimesh_node(detail_root, "MM_OasisFlowers", cflw_ex["mesh"] as Mesh, of_xf)
+		zone.total_tree_instances += op_xf.size()
+		zone.total_clutter_instances += or_xf.size() + of_xf.size()
+
+	# 3) ANCIENT STEPPED SANDSTONE PYRAMID TEMPLE in Northwest Desert (center: (-68, -62)) — 4 Sandstone Tiers + Walkable Front Staircase!
+	var pyr_root: Node3D = Node3D.new()
+	pyr_root.name = "AncientSandstonePyramid"
+	pyr_root.position = Vector3(-68.0, _sample_height(-68.0, -62.0, cfg), -62.0)
+	detail_root.add_child(pyr_root)
+
+	var sand_stone: StandardMaterial3D = StandardMaterial3D.new(); sand_stone.albedo_color = Color("#DFB97A"); sand_stone.roughness = 0.72
+	var sand_trim: StandardMaterial3D = StandardMaterial3D.new(); sand_trim.albedo_color = Color("#C49654"); sand_trim.roughness = 0.68
+	var gold_cap: StandardMaterial3D = StandardMaterial3D.new(); gold_cap.albedo_color = Color("#F5C84B"); gold_cap.metallic = 0.70; gold_cap.roughness = 0.28
+
+	var tier_widths: Array[float] = [28.0, 21.0, 14.5, 8.5]
+	var tier_h: float = 2.6
+	for ti: int in range(4):
+		var tw: float = tier_widths[ti]
+		var tm: BoxMesh = BoxMesh.new(); tm.size = Vector3(tw, tier_h, tw); tm.material = sand_stone if ti % 2 == 0 else sand_trim
+		var tmi: MeshInstance3D = MeshInstance3D.new(); tmi.mesh = tm; tmi.position = Vector3(0.0, (float(ti) + 0.5) * tier_h - 0.2, 0.0); pyr_root.add_child(tmi)
+	# Golden Sun Capstone + Corner Brazier Pillars at base!
+	var cap_m: CylinderMesh = CylinderMesh.new(); cap_m.radial_segments = 4; cap_m.top_radius = 0.2; cap_m.bottom_radius = 4.2; cap_m.height = 3.2; cap_m.material = gold_cap
+	var cmi: MeshInstance3D = MeshInstance3D.new(); cmi.mesh = cap_m; cmi.position = Vector3(0.0, 4.0 * tier_h + 1.3, 0.0); cmi.rotation_degrees.y = 45.0; pyr_root.add_child(cmi)
+	# Grand Front Pyramid Staircase on South face (z = +5 .. +17)
+	for si: int in range(12):
+		var cur_h: float = float(12 - si) * (4.0 * tier_h / 12.0)
+		var sm: BoxMesh = BoxMesh.new(); sm.size = Vector3(6.2, cur_h, 1.25); sm.material = sand_stone if si % 2 == 0 else sand_trim
+		var smi: MeshInstance3D = MeshInstance3D.new(); smi.mesh = sm; smi.position = Vector3(0.0, cur_h * 0.5 - 0.1, 4.2 + float(si) * 1.12); pyr_root.add_child(smi)
+
+	# 4) TWO TROPICAL WOODEN BEACH PIERS extending from the Southern Promenade cleanly out over the Turquoise Sea!
+	var wood_mat: StandardMaterial3D = StandardMaterial3D.new(); wood_mat.albedo_color = Color("#A87540"); wood_mat.roughness = 0.70
+	var dark_w: StandardMaterial3D = StandardMaterial3D.new(); dark_w.albedo_color = Color("#6D4826"); dark_w.roughness = 0.76
+	var warm_glow: StandardMaterial3D = StandardMaterial3D.new(); warm_glow.albedo_color = Color("#FFE699"); warm_glow.emission_enabled = true; warm_glow.emission = Color("#FFCA55"); warm_glow.emission_energy_multiplier = 2.4
+	var p_orb: SphereMesh = SphereMesh.new(); p_orb.radius = 0.24; p_orb.height = 0.44; p_orb.material = warm_glow
+	var piling: CylinderMesh = CylinderMesh.new(); piling.top_radius = 0.18; piling.bottom_radius = 0.22; piling.height = 2.8; piling.material = dark_w
+	for pier_x: float in [0.0, 36.0]:
+		var deck: BoxMesh = BoxMesh.new(); deck.size = Vector3(7.2, 0.32, 11.5); deck.material = wood_mat
+		var dmi: MeshInstance3D = MeshInstance3D.new(); dmi.mesh = deck; dmi.position = Vector3(pier_x, 0.04, 78.2 + 5.75); detail_root.add_child(dmi)
+		for sx: float in [-1.0, 1.0]:
+			for pz_o: float in [2.4, 10.6]:
+				var pil: MeshInstance3D = MeshInstance3D.new(); pil.mesh = piling; pil.position = Vector3(pier_x + sx * 3.1, -0.35, 78.2 + pz_o); detail_root.add_child(pil)
+			var lp: MeshInstance3D = MeshInstance3D.new(); lp.mesh = piling; lp.position = Vector3(pier_x + sx * 3.1, 1.25, 78.2 + 10.6); detail_root.add_child(lp)
+			var ob: MeshInstance3D = MeshInstance3D.new(); ob.mesh = p_orb; ob.position = Vector3(pier_x + sx * 3.1, 2.65, 78.2 + 10.6); detail_root.add_child(ob)
+
+	# 5) East Desert Border Watchtowers framing the Portal Road to SunnyHarbor (106, 0)!
+	for sz: float in [-8.0, 8.0]:
+		_spawn_static_prop(zone, "res://assets/models/env_town/WatchTower_FirstAge_Level1.gltf", Vector3(106.0, _sample_height(106.0, sz, cfg) - 0.1, sz), -90.0, 1.32, false)
+		_spawn_static_prop(zone, "res://assets/models/env_town/town_banner_2017.glb", Vector3(100.0, _sample_height(100.0, sz * 0.6, cfg), sz * 0.6), -90.0, 1.22, false)
 
 
 static func _cfg_suncoast_oasis() -> Dictionary:
-	var r1: PackedVector2Array = PackedVector2Array([Vector2(54, 0), Vector2(26, 8), Vector2(14, 18), Vector2(-14, 18), Vector2(-34, 4), Vector2(-46, -24)])
+	# 240x240m SUNNY TROPICAL COAST & DESERT OASIS (Turquoise Ocean South, Central Palm Oasis Lagoon, Caravan Bazaar w/ 2 NPCs, Sandstone Pyramid, 20 Monsters!)
+	var r_main: PackedVector2Array = PackedVector2Array([
+		Vector2(104, 0), Vector2(64, 10), Vector2(30, 22), Vector2(0, 26),
+		Vector2(-32, 16), Vector2(-50, -14), Vector2(-64, -44)
+	])
+	var r_coast: PackedVector2Array = PackedVector2Array([
+		Vector2(-68, 64), Vector2(-30, 68), Vector2(0, 72), Vector2(36, 72), Vector2(72, 62), Vector2(82, 24), Vector2(64, 10)
+	])
+	var r_north: PackedVector2Array = PackedVector2Array([
+		Vector2(30, 22), Vector2(34, -18), Vector2(20, -56), Vector2(-24, -64), Vector2(-56, -48)
+	])
 	return {
-		"size": 140.0, "seed": 7007, "hill_amp": 2.6, "rim_height": 5.5,
-		"spawns": {"default": Vector3(46, 0, 0)},
-		"roads": [{"pts": r1, "half_w": 3.5}],
-		"clearings": [{"xz": Vector2(46, 0), "r": 12.0}, {"xz": Vector2(0, -4), "r": 18.0}],
+		"size": 240.0, "seed": 7007, "hill_amp": 2.4, "rim_height": 7.5,
+		"south_ocean": true, "south_ocean_z": 83.0,
+		"custom_bounds": {"min_x": -104.0, "max_x": 104.0, "min_z": -104.0, "max_z": 78.2},
+		"elev_tiers": [
+			{"z_start": 78.5, "z_end": 86.5, "dh": -1.25}, # Smooth golden beach drop cleanly behind the stone coastal quay (z=79.4)!
+		],
+		"spawns": {"default": Vector3(92, 0, 2)},
+		"roads": [
+			{"pts": r_main,  "half_w": 4.0},
+			{"pts": r_coast, "half_w": 3.8},
+			{"pts": r_north, "half_w": 3.2},
+		],
+		"clearings": [
+			{"xz": Vector2(92, 0),    "r": 14.0}, # East Coastal Gate from SunnyHarbor
+			{"xz": Vector2(32, 24),   "r": 22.0}, # Desert Caravan Bazaar & Oasis Outpost
+			{"xz": Vector2(-10, -10), "r": 24.0}, # Central Oasis Lagoon Basin
+			{"xz": Vector2(-68, -62), "r": 26.0}, # Ancient Sandstone Pyramid Court
+			{"xz": Vector2(0, 70),    "r": 22.0}, # South Tropical Beach Promenade
+			{"xz": Vector2(36, 70),   "r": 18.0}, # South Fishing Pier & Port
+			{"xz": Vector2(46, -50),  "r": 20.0}, # Northeast Cactus Dune Hunting Ground
+			{"xz": Vector2(-68, 36),  "r": 20.0}, # Southwest Beach Dunes Hunting Ground
+		],
 		"water": {
-			"kind": "pond", "center": Vector2(0, -6), "radius": 14.5,
-			"plane_size": Vector2(36.0, 36.0), "plane_pos": Vector3(0.0, -0.35, -6.0),
-			"shallow": Color("#2AE6F8"), "deep": Color("#148EC2")
+			"kind": "pond", "center": Vector2(-10, -10), "radius": 17.5,
+			"plane_size": Vector2(44.0, 44.0), "plane_pos": Vector3(-10.0, -0.35, -10.0),
+			"shallow": Color("#2BE8FA"), "deep": Color("#1388BF")
 		},
 		"terrain_pal": {
-			"grass_a": Color("#E2C47E"), "grass_b": Color("#EED496"), "hill": Color("#C9A05B"),
-			"road_a": Color("#B8925C"), "road_b": Color("#9A7544"), "bank": Color("#F2E0B0"), "cobble": 0.0
+			"grass_a": Color("#E4C782"), "grass_b": Color("#F0D89B"), "hill": Color("#C99E59"),
+			"road_a": Color("#BD965E"), "road_b": Color("#9A7544"), "bank": Color("#F4E4B6"), "cobble": 0.0
 		},
 		"env": {
-			"sky_top": Color("#2E9CF0"), "sky_hor": Color("#D8F5FF"), "gnd_bot": Color("#D4B474"),
-			"fog_col": Color("#EADBB8"), "fog_dens": 0.004, "amb": 0.88, "sun_energy": 1.55,
-			"sun_col": Color("#FFF4D4"), "particle_col": Color("#FFE596"), "particle_fall": false
+			"sky_top": Color("#2B98EE"), "sky_hor": Color("#D6F4FF"), "gnd_bot": Color("#D8B878"),
+			"fog_col": Color("#E8DFC2"), "fog_dens": 0.0024, "amb": 0.88, "sun_energy": 1.50,
+			"sun_col": Color("#FFF5D6"), "particle_col": Color("#FFE89E"), "particle_fall": false
 		},
 		"trees": [
-			{"path": "res://assets/models/env_biomes/desert/palmtree_1.glb", "count": 78, "s_min": 1.6, "s_max": 2.6, "road_pad": 3.6},
-			{"path": "res://assets/models/env_biomes/desert/palmtree_2.glb", "count": 62, "s_min": 1.6, "s_max": 2.5, "road_pad": 3.6},
-			{"path": "res://assets/models/env_biomes/desert/cactus_2.glb",   "count": 58, "s_min": 1.4, "s_max": 2.3, "road_pad": 3.4},
+			{"path": "res://assets/models/env_biomes/desert/palmtree_1.glb", "count": 96, "s_min": 1.9, "s_max": 3.0, "road_pad": 4.2},
+			{"path": "res://assets/models/env_biomes/desert/palmtree_2.glb", "count": 82, "s_min": 1.9, "s_max": 2.9, "road_pad": 4.2},
+			{"path": "res://assets/models/env_biomes/desert/palmtree_3.glb", "count": 64, "s_min": 1.8, "s_max": 2.8, "road_pad": 4.2},
+			{"path": "res://assets/models/env_biomes/desert/cactus_2.glb",   "count": 72, "s_min": 1.4, "s_max": 2.4, "road_pad": 3.8},
 		],
 		"clutter": [
-			{"path": "res://assets/models/env_biomes/desert/cactus_1.glb",       "count": 65, "s_min": 0.9, "s_max": 1.5, "hug_road": true},
-			{"path": "res://assets/models/env_biomes/desert/cactusflower_1.glb", "count": 75, "s_min": 0.9, "s_max": 1.4, "hug_road": true},
-			{"path": "res://assets/models/env_biomes/desert/rock_1.glb",         "count": 48, "s_min": 1.0, "s_max": 1.9},
-			{"path": "res://assets/models/env_biomes/desert/rock_2.glb",         "count": 42, "s_min": 1.0, "s_max": 1.7},
+			{"path": "res://assets/models/env_biomes/desert/cactus_1.glb",       "count": 95,  "s_min": 0.9, "s_max": 1.6, "hug_road": true},
+			{"path": "res://assets/models/env_biomes/desert/cactus_3.glb",       "count": 75,  "s_min": 1.0, "s_max": 1.7},
+			{"path": "res://assets/models/env_biomes/desert/cactusflower_1.glb", "count": 115, "s_min": 0.95,"s_max": 1.5, "hug_road": true},
+			{"path": "res://assets/models/env_biomes/desert/rock_1.glb",         "count": 75,  "s_min": 1.1, "s_max": 2.2},
+			{"path": "res://assets/models/env_biomes/desert/rock_2.glb",         "count": 68,  "s_min": 1.1, "s_max": 2.0},
 		],
 		"props": [
-			{"path": "res://assets/models/env_town/Market_FirstAge_Level1.gltf", "xz": Vector2(18, 22), "rot": -25.0, "scale": 0.95},
+			# Living Desert Caravan Bazaar & Oasis Village (x: 18..46, z: 14..36)
+			{"path": "res://assets/models/env_town/Market_FirstAge_Level3.gltf",  "xz": Vector2(28, 28),   "rot": -25.0, "scale": 1.12},
+			{"path": "res://assets/models/env_town/Market_SecondAge_Level2.gltf", "xz": Vector2(38, 22),   "rot": 15.0,  "scale": 1.10},
+			{"path": "res://assets/models/env_town/Market_FirstAge_Level1.gltf",  "xz": Vector2(20, 32),   "rot": 10.0,  "scale": 1.06},
+			{"path": "res://assets/models/env_town/Houses_FirstAge_1_Level1.gltf","xz": Vector2(44, 30),   "rot": -40.0, "scale": 1.12, "collider": true},
+			{"path": "res://assets/models/env_town/Storage_FirstAge_Level1.gltf", "xz": Vector2(42, 14),   "rot": -15.0, "scale": 1.08, "collider": true},
+			{"path": "res://assets/models/env_town/town_well.glb",                "xz": Vector2(24, 18),   "rot": 0.0,   "scale": 1.05},
+			{"path": "res://assets/models/env_town/Barrel.gltf",                  "xz": Vector2(33, 25),   "rot": 0.0,   "scale": 1.05},
+			{"path": "res://assets/models/env_town/Crate_Stack1.gltf",            "xz": Vector2(35, 24),   "rot": 20.0,  "scale": 1.05},
+			# South Tropical Beach Port & Fisherman's Hut
+			{"path": "res://assets/models/env_town/Port_FirstAge_Level1.gltf",    "xz": Vector2(36, 84.5), "rot": 180.0, "scale": 1.15, "flat_y": true, "y_off": 0.08},
+			{"path": "res://assets/models/env_town/Houses_FirstAge_3_Level1.gltf","xz": Vector2(-18, 66),  "rot": 15.0,  "scale": 1.08, "collider": true},
+			{"path": "res://assets/models/env_town/Barrel.gltf",                  "xz": Vector2(-12, 68),  "rot": 0.0,   "scale": 1.05},
+			{"path": "res://assets/models/env_town/Crate_Stack1.gltf",            "xz": Vector2(28, 70),   "rot": -25.0, "scale": 1.05},
+			# Ancient Pyramid Guardian Pillars
+			{"path": "res://assets/models/env_ruins/pillar_decorated.gltf",       "xz": Vector2(-74, -44), "rot": 0.0,   "scale": 1.45},
+			{"path": "res://assets/models/env_ruins/pillar_decorated.gltf",       "xz": Vector2(-62, -44), "rot": 0.0,   "scale": 1.45},
+			{"path": "res://assets/models/env_ruins/banner_shield_yellow.gltf",   "xz": Vector2(-72, -40), "rot": 0.0,   "scale": 1.30},
+			{"path": "res://assets/models/env_ruins/banner_shield_yellow.gltf",   "xz": Vector2(-64, -40), "rot": 0.0,   "scale": 1.30},
 		],
-		"chests": [{"id": "so_1", "name": "Peti Harta Oasis", "xz": Vector2(-42, -24), "rarity": "rare", "gold": 165, "item": "potion_m", "qty": 2}],
+		"chests": [
+			{"id": "so_1", "name": "Peti Harta Piramida Pasir",  "xz": Vector2(-68, -42), "rarity": "epic", "gold": 280, "item": "potion_m", "qty": 3, "rot": 0.0},
+			{"id": "so_2", "name": "Peti Dermaga Suncoast",      "xz": Vector2(-28, 70),  "rarity": "rare", "gold": 175, "item": "potion_m", "qty": 2, "rot": 25.0},
+			{"id": "so_3", "name": "Peti Bukit Kaktus Timur",    "xz": Vector2(62, -62),  "rarity": "rare", "gold": 190, "item": "potion_m", "qty": 2, "rot": -40.0},
+			{"id": "so_4", "name": "Peti Tepi Oase Utara",       "xz": Vector2(-10, -34), "rarity": "uncommon","gold":140,"item":"food_apple","qty":4,"rot":15.0},
+		],
 		"gather_nodes": [
-			{"name": "Bunga Kaktus", "xz": Vector2(-18, 14), "item": "food_apple", "model": "res://assets/models/env_biomes/desert/cactusflower_1.glb", "scale": 1.3},
-			{"name": "Batu Topaz Gurun", "xz": Vector2(10, -24), "item": "potion_m", "model": "res://assets/models/items/gem_topaz.glb", "scale": 1.6, "gold": 40},
+			{"name": "Bunga Kaktus",       "xz": Vector2(-34, 14),  "item": "food_apple", "model": "res://assets/models/env_biomes/desert/cactusflower_1.glb", "scale": 1.4},
+			{"name": "Batu Topaz Gurun",   "xz": Vector2(12, -32),  "item": "potion_m",   "model": "res://assets/models/items/gem_topaz.glb",                  "scale": 1.7, "gold": 40},
+			{"name": "Jeruk Oase Segar",   "xz": Vector2(14, -4),   "item": "food_apple", "model": "res://assets/models/env_crops/orange_3.glb",               "scale": 1.05},
+			{"name": "Semangka Pantai",    "xz": Vector2(-8, 66),   "item": "food_apple", "model": "res://assets/models/env_crops/watermelon_3.glb",           "scale": 1.3},
+			{"name": "Batu Topaz Piramida","xz": Vector2(-52, -56), "item": "potion_m",   "model": "res://assets/models/items/gem_topaz.glb",                  "scale": 1.7, "gold": 45},
+			{"name": "Bunga Gurun Timur",  "xz": Vector2(54, -22),  "item": "food_apple", "model": "res://assets/models/env_biomes/desert/cactusflower_1.glb", "scale": 1.4},
 		],
-		"campfires": [{"name": "Api Unggun Tepi Oase", "xz": Vector2(14, 14)}],
-		"signposts": [{"title": "Penunjuk Suncoast Oasis", "xz": Vector2(36, 4), "msg": "Timur: Kota SunnyHarbor | Ikuti jalan oase menuju harta karun gurun!", "rot": 0.0}],
-		"portals": [{"target": "SunnyHarbor", "label": "Kota SunnyHarbor", "xz": Vector2(54, 0), "tag": "default", "color": Color("#45D8FF"), "rot": 90.0}],
-		"npcs": [{"name": "Zara", "role": "Pedagang Oase", "xz": Vector2(16, 18), "rot": -35.0, "model": "res://assets/models/npcs/npc_potion_merchant.glb", "line": "Segarnya air oase Suncoast! Hati-hati dengan monster gurun di balik bukit pasir."}],
+		"campfires": [
+			{"name": "Api Unggun Pasar Oase",  "xz": Vector2(26, 22)},
+			{"name": "Api Unggun Pantai Tropis","xz": Vector2(-6, 68)},
+		],
+		"signposts": [
+			{"title": "Penunjuk Suncoast Oasis", "xz": Vector2(72, 6), "msg": "Timur: Kota SunnyHarbor | Barat: Pasar Oase & Piramida Pasir | Selatan: Pantai Tropis & Dermaga", "rot": 0.0},
+		],
+		"portals": [
+			{"target": "SunnyHarbor", "label": "Kota SunnyHarbor (Safe)", "xz": Vector2(102, 0), "tag": "default", "color": Color("#45D8FF"), "rot": 90.0},
+		],
+		"npcs": [
+			{"name": "Zara",  "role": "Pedagang Pasar Oase",    "xz": Vector2(27, 25), "rot": -35.0, "model": "res://assets/models/npcs/npc_potion_merchant.glb", "line": "Selamat datang di Pasar Oase Suncoast! Nikmati angin laut selatan dan hati-hati di sekitar Piramida barat laut."},
+			{"name": "Farid", "role": "Pemandu Karavan Gurun",  "xz": Vector2(35, 20), "rot": 25.0,  "model": "res://assets/models/npcs/npc_relic_trader.glb",    "line": "Konon ada peti harta kuno di depan tangga Piramida Batu Pasir — tapi dijaga kawanan Sand Spider & Desert Imp!"},
+		],
+		# 20 Active Desert & Tropical Coast Monsters across 5 spacious zones!
 		"monsters": [
-			{"id": "frog_meadow", "xz": Vector2(-22, 6), "model": "res://assets/models/monsters/puglin.glb", "name": "Oasis Puglin"},
-			{"id": "rat_field",   "xz": Vector2(-10, -24), "model": "res://assets/models/monsters/spider.glb", "name": "Sand Spider"},
-			{"id": "slime_blue",  "xz": Vector2(14, -22), "model": "res://assets/models/monsters/slime.glb", "name": "Oasis Slime"},
+			# Zone 1: Central Oasis Rim (4 mobs)
+			{"id": "frog_meadow", "xz": Vector2(-30, -4),  "model": "res://assets/models/monsters/puglin.glb", "name": "Oasis Puglin"},
+			{"id": "slime_blue",  "xz": Vector2(12, -24),  "model": "res://assets/models/monsters/slime.glb",  "name": "Oasis Slime"},
+			{"id": "frog_meadow", "xz": Vector2(-18, 14),  "model": "res://assets/models/monsters/frog.glb",   "name": "Lagoon Frog"},
+			{"id": "slime_blue",  "xz": Vector2(-28, -26), "model": "res://assets/models/monsters/slime.glb",  "name": "Aqua Slime"},
+			# Zone 2: Southwest Beach Dunes (4 mobs)
+			{"id": "frog_meadow", "xz": Vector2(-58, 36),  "model": "res://assets/models/monsters/puglin.glb", "name": "Beach Puglin"},
+			{"id": "rat_field",   "xz": Vector2(-74, 24),  "model": "res://assets/models/monsters/rat.glb",    "name": "Dune Rat"},
+			{"id": "slime_blue",  "xz": Vector2(-46, 56),  "model": "res://assets/models/monsters/slime.glb",  "name": "Coast Slime"},
+			{"id": "frog_meadow", "xz": Vector2(-66, 50),  "model": "res://assets/models/monsters/puglin.glb", "name": "Beach Puglin"},
+			# Zone 3: Northeast Cactus Dunes (4 mobs)
+			{"id": "rat_field",   "xz": Vector2(46, -44),  "model": "res://assets/models/monsters/spider.glb", "name": "Sand Spider"},
+			{"id": "rat_field",   "xz": Vector2(62, -32),  "model": "res://assets/models/monsters/rat.glb",    "name": "Desert Rat"},
+			{"id": "frog_meadow", "xz": Vector2(36, -64),  "model": "res://assets/models/monsters/imp.glb",    "name": "Sun Imp"},
+			{"id": "rat_field",   "xz": Vector2(58, -58),  "model": "res://assets/models/monsters/spider.glb", "name": "Sand Spider"},
+			# Zone 4: North Canyon Dunes (4 mobs)
+			{"id": "rat_field",   "xz": Vector2(-4, -62),  "model": "res://assets/models/monsters/spider.glb", "name": "Sand Spider"},
+			{"id": "frog_meadow", "xz": Vector2(-26, -72), "model": "res://assets/models/monsters/imp.glb",    "name": "Sun Imp"},
+			{"id": "rat_field",   "xz": Vector2(18, -74),  "model": "res://assets/models/monsters/rat.glb",    "name": "Dune Rat"},
+			{"id": "frog_meadow", "xz": Vector2(-44, -28), "model": "res://assets/models/monsters/puglin.glb", "name": "Dune Puglin"},
+			# Zone 5: Northwest Ancient Pyramid Court (4 mobs)
+			{"id": "rat_field",   "xz": Vector2(-60, -34), "model": "res://assets/models/monsters/spider.glb", "name": "Pyramid Spider"},
+			{"id": "rat_field",   "xz": Vector2(-78, -36), "model": "res://assets/models/monsters/spider.glb", "name": "Pyramid Spider"},
+			{"id": "frog_meadow", "xz": Vector2(-68, -28), "model": "res://assets/models/monsters/imp.glb",    "name": "Sandstone Imp"},
+			{"id": "frog_meadow", "xz": Vector2(-50, -48), "model": "res://assets/models/monsters/imp.glb",    "name": "Tomb Guardian Imp"},
 		],
 	}
-
 
 static func _cfg_amber_grove() -> Dictionary:
 	var r1: PackedVector2Array = PackedVector2Array([Vector2(0, 54), Vector2(10, 24), Vector2(-6, 0), Vector2(8, -26), Vector2(0, -52)])
