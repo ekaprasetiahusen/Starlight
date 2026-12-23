@@ -1,7 +1,7 @@
 extends "res://scripts/ui/StarlightModalBase.gd"
 class_name StatsModal
 
-# Status [K]: bagi stat point (+1 / +5), stat turunan, Reset Stat (Scroll atau Gold), skill point, & akses Job Master.
+# Status [K]: bagi stat point (+1 / +5), stat turunan, Reset Stat (Scroll atau Gold), naik level skill (Skill Point), & akses Job Master.
 
 const STAT_ROWS: Array = [
 	["str", "STR", "Kekuatan — menaikkan P.ATK."],
@@ -40,7 +40,7 @@ func _refresh() -> void:
 	var pts_v: VBoxContainer = VBoxContainer.new()
 	hh.add_child(pts_v)
 	pts_v.add_child(make_label("Stat Point: %d" % free_pts, 15, StarlightThemeHelper.GOLD_BRIGHT if free_pts > 0 else StarlightThemeHelper.TEXT_SUB, false))
-	pts_v.add_child(make_label("Skill Point: %d (naik level skill segera hadir)" % int(p.get("skill_points", 0)), 12, StarlightThemeHelper.CRYSTAL_CYAN, false))
+	pts_v.add_child(make_label("Skill Point: %d" % int(p.get("skill_points", 0)), 12, StarlightThemeHelper.CRYSTAL_CYAN, false))
 	var job_btn: Button = make_button("Job Master", "hero", "skill", 150)
 	job_btn.pressed.connect(func() -> void:
 		AudioManager.play_ui_click()
@@ -127,6 +127,64 @@ func _refresh() -> void:
 		grid.add_child(make_label(String(d[1]), 13, StarlightThemeHelper.TEXT_LIGHT, false))
 	if jd != null and not jd.passive_name.is_empty():
 		rv.add_child(make_label("Pasif Job: %s — %s" % [jd.passive_name, jd.passive_description], 12, StarlightThemeHelper.CRYSTAL_CYAN))
+
+	_build_skill_section(p)
+
+
+# --- Skill: naikkan level tiap skill (Lv.1-10) memakai Skill Point ---
+func _build_skill_section(p: Dictionary) -> void:
+	var card: PanelContainer = make_card(false)
+	content.add_child(card)
+	var sv: VBoxContainer = VBoxContainer.new()
+	sv.add_theme_constant_override("separation", 6)
+	card.add_child(sv)
+	sv.add_child(make_label("Skill  •  Skill Point: %d" % int(p.get("skill_points", 0)), 14, StarlightThemeHelper.GOLD_BRIGHT))
+	sv.add_child(make_label("Tiap level menaikkan pengali damage/heal dan memotong cooldown & biaya MP. Dapat 1 Skill Point tiap naik level karakter.", 11, StarlightThemeHelper.TEXT_SUB))
+	var levels: Dictionary = p.get("skill_levels", {}) as Dictionary
+	var shown: int = 0
+	for sid_v: Variant in levels.keys():
+		var sid: String = String(sid_v)
+		var sd: SkillData = DataRegistry.get_skill(sid)
+		if sd == null:
+			continue
+		shown += 1
+		sv.add_child(_build_skill_row(sd, GameState.get_skill_level(sid)))
+	if shown == 0:
+		sv.add_child(make_label("Belum ada skill yang dipelajari.", 12, StarlightThemeHelper.TEXT_SUB))
+
+
+func _build_skill_row(sd: SkillData, cur: int) -> Control:
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	var ic: TextureRect = TextureRect.new()
+	ic.custom_minimum_size = Vector2(40, 40)
+	ic.texture = sd.get_icon_texture()
+	ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	row.add_child(ic)
+	var tv: VBoxContainer = VBoxContainer.new()
+	tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tv.add_theme_constant_override("separation", 0)
+	row.add_child(tv)
+	var name_txt: String = "%s%s  Lv.%d / %d" % [sd.display_name, "  (Ultimate)" if sd.is_ultimate else "", cur, sd.max_level]
+	tv.add_child(make_label(name_txt, 13, StarlightThemeHelper.TEXT_LIGHT, false))
+	var info: String = "Pengali x%.2f  •  CD %.1fs  •  MP %d" % [sd.get_effective_multiplier(cur), sd.get_effective_cooldown(cur), sd.get_effective_mp_cost(cur)]
+	if cur < sd.max_level:
+		info += "   →   Lv.%d: x%.2f  •  %.1fs  •  MP %d" % [cur + 1, sd.get_effective_multiplier(cur + 1), sd.get_effective_cooldown(cur + 1), sd.get_effective_mp_cost(cur + 1)]
+	tv.add_child(make_label(info, 11, StarlightThemeHelper.CRYSTAL_CYAN, false))
+	var chk: Dictionary = GameState.can_level_up_skill(sd.id)
+	var btn_txt: String = "Maks" if cur >= sd.max_level else "+1 (%d SP)" % GameState.get_skill_level_up_cost(sd.id)
+	var b: Button = make_button(btn_txt, "royal" if bool(chk["ok"]) else "subtle", "", 110)
+	b.disabled = not bool(chk["ok"])
+	b.tooltip_text = String(chk["reason"]) if not bool(chk["ok"]) else "Naikkan %s ke Lv.%d" % [sd.display_name, cur + 1]
+	b.pressed.connect(func() -> void:
+		var res: Dictionary = GameState.level_up_skill(sd.id)
+		AudioManager.play_sfx_id("levelup" if bool(res["ok"]) else "ui_click")
+		toast(String(res["reason"]))
+		queue_refresh()
+	)
+	row.add_child(b)
+	return row
 
 
 static func _pct(v: float) -> String:

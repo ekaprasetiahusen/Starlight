@@ -2,7 +2,7 @@ extends Node
 
 const SAVE_PATH: String = "user://starlight_save.json"
 const SETTINGS_PATH: String = "user://starlight_settings.json"
-const CURRENT_SAVE_VERSION: int = 2
+const CURRENT_SAVE_VERSION: int = 3
 
 var current_settings: Dictionary = {}
 
@@ -52,6 +52,22 @@ static func migrate_save(data: Dictionary) -> Dictionary:
 		meta["prologue_seen"] = true
 		migrated["quest_meta"] = meta
 		migrated["version"] = 2
+	if version < 3:
+		# v3: aura senjata mengikuti enhance senjata yang dipakai (save lama bisa menyimpan
+		# appearance.weapon_enhance +7 dari layar buat karakter padahal senjatanya +0),
+		# dan level skill dirapikan ke bilangan bulat Lv.1-10 untuk sistem naik level skill.
+		var pl: Dictionary = migrated.get("player", {}) if migrated.get("player", {}) is Dictionary else {}
+		var app: Dictionary = pl.get("appearance", {}) if pl.get("appearance", {}) is Dictionary else {}
+		var eq_map: Dictionary = pl.get("equipment", {}) if pl.get("equipment", {}) is Dictionary else {}
+		var w_entry: Dictionary = eq_map.get("weapon", {}) if eq_map.get("weapon", {}) is Dictionary else {}
+		app["weapon_enhance"] = int(w_entry.get("enhance", 0))
+		pl["appearance"] = app
+		var sk_levels: Dictionary = pl.get("skill_levels", {}) if pl.get("skill_levels", {}) is Dictionary else {}
+		for sid: Variant in sk_levels.keys():
+			sk_levels[sid] = clampi(int(sk_levels[sid]), 1, 10)
+		pl["skill_levels"] = sk_levels
+		migrated["player"] = pl
+		migrated["version"] = 3
 	migrated = merge_defaults(migrated, GameState.create_default_save_dict())
 	migrated["version"] = CURRENT_SAVE_VERSION
 	return migrated

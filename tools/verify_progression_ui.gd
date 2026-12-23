@@ -45,6 +45,75 @@ func _run() -> void:
 	_assert(bool(r2["ok"]) and int(gs.call("get_item_qty", "scroll_stat_reset")) == 0 and int(gs.player["gold"]) == gold_mid, "Reset stat dengan Scroll gagal")
 	_assert(not bool((gs.call("reset_stats_paid", false) as Dictionary)["ok"]), "Reset tanpa stat terpakai harus ditolak")
 
+	# --- Skill: naik level skill memakai Skill Point (Lv.1-10, pengali naik, CD & MP turun) ---
+	var sk_ids: Array = (gs.player["skill_levels"] as Dictionary).keys()
+	_assert(not sk_ids.is_empty(), "Karakter baru harus punya skill")
+	var base_sid: String = ""
+	for sid_v: Variant in sk_ids:
+		var sdc: SkillData = reg.call("get_skill", String(sid_v)) as SkillData
+		if sdc != null and not sdc.is_ultimate and sdc.cooldown > 0.0 and sdc.mp_cost > 0:
+			base_sid = String(sid_v)
+			break
+	_assert(not base_sid.is_empty(), "Butuh skill non-ultimate ber-MP untuk tes naik level")
+	if not base_sid.is_empty():
+		var sk: SkillData = reg.call("get_skill", base_sid) as SkillData
+		_assert(sk.get_effective_multiplier(10) > sk.get_effective_multiplier(1), "Pengali Lv.10 harus > Lv.1")
+		_assert(sk.get_effective_cooldown(10) < sk.get_effective_cooldown(1), "Cooldown Lv.10 harus < Lv.1")
+		_assert(sk.get_effective_mp_cost(10) <= sk.get_effective_mp_cost(1), "MP Lv.10 tidak boleh > Lv.1")
+		gs.player["skill_points"] = 0
+		_assert(not bool((gs.call("level_up_skill", base_sid) as Dictionary)["ok"]), "Naik level skill tanpa SP harus ditolak")
+		gs.player["skill_points"] = 3
+		var lv_now: int = int(gs.player["level"])
+		var res_up: Dictionary = gs.call("level_up_skill", base_sid) as Dictionary
+		var need_lv2: int = int(gs.call("get_skill_level_player_req", 2))
+		if lv_now >= need_lv2:
+			_assert(bool(res_up["ok"]) and int(gs.call("get_skill_level", base_sid)) == 2 and int(gs.player["skill_points"]) == 2, "Naik level skill ke Lv.2 gagal: %s" % String(res_up["reason"]))
+		gs.player["skill_levels"][base_sid] = 10
+		_assert(not bool((gs.call("level_up_skill", base_sid) as Dictionary)["ok"]), "Skill Lv.10 tidak boleh naik lagi")
+		# SkillExecutor membaca level skill: biaya MP Lv.10 lebih murah
+		var ex: Node = (load("res://scripts/combat/SkillExecutor.gd") as GDScript).new() as Node
+		root.add_child(ex)
+		var caster: Node3D = Node3D.new()
+		root.add_child(caster)
+		gs.player["mp"] = 5000
+		var mp0: int = int(gs.player["mp"])
+		var no_mobs: Array[Node3D] = []
+		ex.call("execute_skill", base_sid, caster, null, no_mobs)
+		var spent10: int = mp0 - int(gs.player["mp"])
+		_assert(spent10 < sk.mp_cost or sk.mp_cost <= 1, "SkillExecutor harus memakai biaya MP sesuai level skill (%d vs dasar %d)" % [spent10, sk.mp_cost])
+		_assert(float(ex.call("get_cooldown_remaining", base_sid)) < sk.cooldown, "SkillExecutor harus memakai cooldown sesuai level skill")
+		ex.queue_free()
+		caster.queue_free()
+		gs.player["skill_levels"][base_sid] = 1
+
+	# --- Migrasi save v3: aura weapon_enhance lama disamakan dengan enhance senjata yang dipakai ---
+	var sm: Node = root.get_node("SaveManager")
+	var old_save: Dictionary = gs.call("to_save_dict") as Dictionary
+	old_save["version"] = 2
+	(old_save["player"]["appearance"] as Dictionary)["weapon_enhance"] = 7
+	(old_save["player"]["equipment"] as Dictionary)["weapon"]["enhance"] = 0
+	(old_save["player"]["skill_levels"] as Dictionary)["junk_skill"] = 99
+	var mig: Dictionary = sm.call("migrate_save", old_save) as Dictionary
+	_assert(int(mig["version"]) == int(sm.CURRENT_SAVE_VERSION), "Versi save harus naik ke terbaru")
+	_assert(int((mig["player"]["appearance"] as Dictionary)["weapon_enhance"]) == 0, "Migrasi v3 harus menyamakan weapon_enhance dengan senjata +0")
+	_assert(int((mig["player"]["skill_levels"] as Dictionary)["junk_skill"]) == 10, "Migrasi v3 harus membatasi level skill ke 10")
+
+	# --- InGameMenu: tab Quest/Pet diarahkan ke modal mandiri, tanpa pet instan Lv.25 ---
+	var igm_src: String = FileAccess.get_file_as_string("res://scripts/ui/InGameMenuController.gd")
+	_assert(not igm_src.contains("\"level\": 25"), "Jalan pintas pet instan Lv.25 harus dihapus dari InGameMenu")
+	var redirected: Array[String] = []
+	var on_modal: Callable = func(mid: String) -> void: redirected.append(mid)
+	root.get_node("EventBus").connect("ui_modal_requested", on_modal)
+	for tab_pair: Array in [["quest", "quest_log"], ["pet", "pet"]]:
+		var igm: Node = (load("res://scenes/ui/InGameMenuModal.tscn") as PackedScene).instantiate()
+		igm.call("open_tab", String(tab_pair[0]))
+		root.add_child(igm)
+		await process_frame
+		await process_frame
+		_assert(String(tab_pair[1]) in redirected, "Tab %s harus membuka modal %s" % [tab_pair[0], tab_pair[1]])
+	root.get_node("EventBus").disconnect("ui_modal_requested", on_modal)
+	await process_frame
+
 	# --- Job Master: ujian Tier 2 diambil hanya dengan level ---
 	while int(gs.player["level"]) < 20:
 		gs.call("add_exp", 5000)
@@ -105,7 +174,7 @@ func _run() -> void:
 	await process_frame
 
 	if _errors.is_empty():
-		print("ALL PROGRESSION UI CHECKS PASSED (Status alloc/reset, Job Master advance, Pet hatch/feed/evolve/mount, standalone modals)!")
+		print("ALL PROGRESSION UI CHECKS PASSED (Status alloc/reset, Skill level-up, Save v3, InGameMenu redirect, Job Master advance, Pet hatch/feed/evolve/mount, standalone modals)!")
 		quit(0)
 	else:
 		print("PROGRESSION UI FAILED WITH %d ERRORS:" % _errors.size())

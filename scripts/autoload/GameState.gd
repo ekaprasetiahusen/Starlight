@@ -1,10 +1,14 @@
 extends Node
 
-const SAVE_SCHEMA_VERSION: int = 2
+const SAVE_SCHEMA_VERSION: int = 3
 # Stat reset: memakai 1 item ini (dari Store `store_bundle_reset_pack`) atau membayar Gold seharga price_gold item tersebut.
 const STAT_RESET_ITEM_ID: String = "scroll_stat_reset"
 const STAT_POINTS_PER_LEVEL: int = 3
 const SKILL_POINTS_PER_LEVEL: int = 1
+# Naik level skill: biaya skill point per level (ultimate lebih mahal) & syarat level karakter per level skill.
+const SKILL_LEVEL_POINT_COST: int = 1
+const SKILL_LEVEL_POINT_COST_ULTIMATE: int = 2
+const SKILL_LEVEL_PLAYER_LV_STEP: int = 3
 
 var current_zone: String = "StarlightForest"
 var is_mounted: bool = false
@@ -248,6 +252,51 @@ func reset_stats() -> void:
 func get_stat_reset_gold_cost() -> int:
 	var item: ItemData = DataRegistry.get_item(STAT_RESET_ITEM_ID)
 	return item.price_gold if item != null else 1000
+
+
+func get_skill_level(skill_id: String) -> int:
+	var sd: SkillData = DataRegistry.get_skill(skill_id)
+	var max_lv: int = sd.max_level if sd != null else 10
+	return clampi(int((player.get("skill_levels", {}) as Dictionary).get(skill_id, 1)), 1, max_lv)
+
+
+func get_skill_level_up_cost(skill_id: String) -> int:
+	var sd: SkillData = DataRegistry.get_skill(skill_id)
+	return SKILL_LEVEL_POINT_COST_ULTIMATE if (sd != null and sd.is_ultimate) else SKILL_LEVEL_POINT_COST
+
+
+# Level karakter minimum untuk menaikkan skill ke target_level (Lv.2 = Lv.4 karakter, Lv.10 = Lv.28).
+func get_skill_level_player_req(target_level: int) -> int:
+	return 1 + (target_level - 1) * SKILL_LEVEL_PLAYER_LV_STEP
+
+
+func can_level_up_skill(skill_id: String) -> Dictionary:
+	var sd: SkillData = DataRegistry.get_skill(skill_id)
+	var levels: Dictionary = player.get("skill_levels", {}) as Dictionary
+	if sd == null or not levels.has(skill_id):
+		return {"ok": false, "reason": "Skill belum dipelajari."}
+	var cur: int = get_skill_level(skill_id)
+	if cur >= sd.max_level:
+		return {"ok": false, "reason": "%s sudah level maksimum (Lv.%d)." % [sd.display_name, sd.max_level]}
+	var need_lv: int = get_skill_level_player_req(cur + 1)
+	if int(player.get("level", 1)) < need_lv:
+		return {"ok": false, "reason": "Butuh karakter Lv.%d untuk %s Lv.%d." % [need_lv, sd.display_name, cur + 1]}
+	var cost: int = get_skill_level_up_cost(skill_id)
+	if int(player.get("skill_points", 0)) < cost:
+		return {"ok": false, "reason": "Skill Point kurang (butuh %d)." % cost}
+	return {"ok": true, "reason": ""}
+
+
+func level_up_skill(skill_id: String) -> Dictionary:
+	var chk: Dictionary = can_level_up_skill(skill_id)
+	if not bool(chk["ok"]):
+		return chk
+	var sd: SkillData = DataRegistry.get_skill(skill_id)
+	var new_lv: int = get_skill_level(skill_id) + 1
+	player["skill_points"] = int(player.get("skill_points", 0)) - get_skill_level_up_cost(skill_id)
+	(player["skill_levels"] as Dictionary)[skill_id] = new_lv
+	EventBus.player_stats_changed.emit()
+	return {"ok": true, "reason": "%s naik ke Lv.%d!" % [sd.display_name, new_lv]}
 
 
 func get_spent_stat_points() -> int:
@@ -736,4 +785,5 @@ func from_save_dict(data: Dictionary) -> void:
 			quest_meta[mk] = ""
 	if not quest_meta.has("prologue_seen"):
 		quest_meta["prologue_seen"] = true
+	_sync_weapon_enhance_appearance()
 	is_mounted = false

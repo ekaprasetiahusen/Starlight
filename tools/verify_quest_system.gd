@@ -131,13 +131,13 @@ func _run() -> void:
 	# --- 7. Save v2 roundtrip & migrasi save v1 ---
 	var sm: Node = root.get_node("SaveManager")
 	var save_dict: Dictionary = gs.call("to_save_dict") as Dictionary
-	_assert(int(save_dict.get("version", 0)) == 2, "Save schema harus v2")
+	_assert(int(save_dict.get("version", 0)) == int(sm.CURRENT_SAVE_VERSION), "Save schema harus versi terbaru")
 	var v1: Dictionary = save_dict.duplicate(true)
 	v1["version"] = 1
 	v1.erase("quest_meta")
 	v1["quests"] = {"junk": "bad"}
 	var migrated: Dictionary = sm.call("migrate_save", v1) as Dictionary
-	_assert(int(migrated["version"]) == 2, "Migrasi v1 -> v2 gagal")
+	_assert(int(migrated["version"]) == int(sm.CURRENT_SAVE_VERSION), "Migrasi v1 -> terbaru gagal")
 	_assert(bool((migrated["quest_meta"] as Dictionary).get("prologue_seen", false)), "Save lama tidak boleh menampilkan prolog lagi")
 	_assert(not (migrated["quests"] as Dictionary).has("junk"), "Entri quest tak valid harus dibuang saat migrasi")
 
@@ -157,6 +157,32 @@ func _run() -> void:
 	sm.call("delete_save", tpath)
 	_assert(not FileAccess.file_exists(bak), "delete_save harus ikut menghapus cadangan")
 
+	# --- 7c. Regresi crash simpan: save v1 lama (angka float dari JSON) -> muat -> simpan berkali-kali
+	# saat file tujuan & .bak sudah ada -> muat lagi. Bentuk data meniru save pemain 17 Des (mage Lv.4).
+	var legacy: Dictionary = {
+		"version": 1, "zone": "StarlightForest", "saved_at": "2026-12-17T23:02:25",
+		"unlocked_zones": ["StarlightForest", "SunnyHarbor", "SunnyMeadow"],
+		"inventory": [{"item_id": "potion_s", "qty": 11.0}, {"item_id": "egg_slime", "qty": 2.0}],
+		"pets": {"active_index": -1.0, "auto_loot": true, "owned": []},
+		"player": {"name": "Kael", "job_id": "mage", "level": 4.0, "exp": 170, "gold": 1157, "hp": 362.0, "mp": 251,
+			"stat_points": 9.0, "skill_points": 3.0, "stats": {"str": 5.0, "agi": 5.0, "int": 5.0, "vit": 5.0},
+			"skill_levels": {"m_bolt": 1.0, "m_nova": 1.0, "m_shield": 1.0}, "hotbar": ["m_bolt", "m_nova", "m_shield", "", "", ""],
+			"appearance": {"gender": "male", "preset_id": "styled_hero", "weapon_enhance": 7.0}},
+		"quests": {}, "store": {"unlocked_cosmetics": []},
+	}
+	var lf: FileAccess = FileAccess.open(tpath, FileAccess.WRITE)
+	lf.store_string(JSON.stringify(legacy, "\t"))
+	lf.close()
+	_assert(bool(sm.call("load_game", tpath)), "Muat save v1 lama gagal")
+	_assert(int((gs.player["appearance"] as Dictionary)["weapon_enhance"]) == 0, "Aura +7 save lama harus disamakan dengan senjata +0")
+	for n_save: int in range(3):
+		_assert(bool(sm.call("save_game", tpath)), "Simpan ke-%d setelah muat save lama gagal" % (n_save + 1))
+	_assert(FileAccess.file_exists(bak) and not FileAccess.file_exists(tpath + ".tmp"), "Setelah simpan berulang harus ada .bak dan tanpa .tmp")
+	_assert(bool(sm.call("load_game", tpath)) and bool(sm.call("save_game", tpath)), "Muat-simpan ulang gagal")
+	var reread: Variant = sm.call("_read_save_dict", tpath)
+	_assert(reread is Dictionary and int((reread as Dictionary).get("version", 0)) == int(sm.CURRENT_SAVE_VERSION), "Save hasil simpan harus versi terbaru")
+	sm.call("delete_save", tpath)
+
 	# --- 8. Scene modal baru bisa dimuat ---
 	for p: String in ["res://scenes/ui/QuestLogModal.tscn", "res://scenes/ui/NpcDialogModal.tscn"]:
 		var packed: Resource = load(p)
@@ -172,7 +198,7 @@ func _run() -> void:
 
 func _finish() -> void:
 	if _errors.is_empty():
-		print("ALL QUEST SYSTEM CHECKS PASSED (mq_01 flow, talk/visit/deliver, daily reset, job exam by level, save v2)!")
+		print("ALL QUEST SYSTEM CHECKS PASSED (mq_01 flow, talk/visit/deliver, daily reset, job exam by level, save v3 + legacy resave)!")
 		quit(0)
 	else:
 		print("QUEST SYSTEM FAILED WITH %d ERRORS:" % _errors.size())

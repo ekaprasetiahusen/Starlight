@@ -56,7 +56,8 @@ func execute_skill(skill_id: String, caster: Node3D, target: Node3D, all_monster
 	var mp_red: float = clampf(float(passives.get("mp_cost_reduction_pct", 0.0)), 0.0, 0.5)
 	var cd_red: float = clampf(float(passives.get("cooldown_reduction_pct", 0.0)), 0.0, 0.5)
 
-	var req_mp: int = maxi(0, int(round(float(sd.mp_cost) * (1.0 - mp_red))))
+	var skill_lv: int = GameState.get_skill_level(skill_id)
+	var req_mp: int = maxi(0, int(round(float(sd.get_effective_mp_cost(skill_lv)) * (1.0 - mp_red))))
 	var cur_mp: int = int(GameState.player.get("mp", 0))
 	if cur_mp < req_mp:
 		EventBus.ui_toast_requested.emit("MP tidak cukup untuk %s!" % sd.display_name)
@@ -64,10 +65,9 @@ func execute_skill(skill_id: String, caster: Node3D, target: Node3D, all_monster
 
 	# Deduct MP and start cooldown
 	GameState.player["mp"] = cur_mp - req_mp
-	cooldowns[skill_id] = maxf(0.5, sd.cooldown * (1.0 - cd_red))
+	cooldowns[skill_id] = maxf(0.5, sd.get_effective_cooldown(skill_lv) * (1.0 - cd_red))
 	EventBus.player_hp_mp_changed.emit(int(GameState.player["hp"]), int(stats["max_hp"]), int(GameState.player["mp"]), int(stats["max_mp"]))
 
-	var skill_lv: int = int(GameState.player.get("skill_levels", {}).get(skill_id, 1))
 	var eff_mult: float = sd.get_effective_multiplier(skill_lv)
 	var world_parent: Node = caster.get_parent()
 

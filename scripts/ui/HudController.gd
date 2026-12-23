@@ -733,13 +733,16 @@ func _refresh_hotbar() -> void:
 	for i: int in range(mini(6, _skill_buttons.size())):
 		var sid: String = String(hotbar[i]) if i < hotbar.size() else ""
 		var sd: SkillData = DataRegistry.get_skill(sid)
-		if sid != _skill_last_ids[i]:
-			_skill_last_ids[i] = sid
+		var sk_lv: int = GameState.get_skill_level(sid) if sd != null else 1
+		var slot_key: String = "%s:%d" % [sid, sk_lv]
+		if slot_key != _skill_last_ids[i]:
+			_skill_last_ids[i] = slot_key
 			if sd != null:
+				var eff_mp: int = sd.get_effective_mp_cost(sk_lv)
 				_skill_icons[i].texture = sd.get_icon_texture()
 				_skill_icons[i].visible = true
-				_skill_mp_lbls[i].text = "%d" % sd.mp_cost if sd.mp_cost > 0 else ""
-				_skill_buttons[i].tooltip_text = "[%s] %s (MP %d | CD %.1fs)\n%s" % [key_tags[i], sd.display_name, sd.mp_cost, sd.cooldown, sd.description]
+				_skill_mp_lbls[i].text = "%d" % eff_mp if eff_mp > 0 else ""
+				_skill_buttons[i].tooltip_text = "[%s] %s Lv.%d (MP %d | CD %.1fs)\n%s" % [key_tags[i], sd.display_name, sk_lv, eff_mp, sd.get_effective_cooldown(sk_lv), sd.description]
 			else:
 				_skill_icons[i].texture = null
 				_skill_icons[i].visible = false
