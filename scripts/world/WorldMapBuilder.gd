@@ -14,9 +14,9 @@ const ZONE_CATALOG: Dictionary = {
 	"SuncoastOasis":    {"name": "Suncoast Oasis",           "lv": "Lv. 15–22",  "size": 240.0, "bgm": "SuncoastOasis"},
 	"AmberGrove":       {"name": "Amber Grove",              "lv": "Lv. 35–48",  "size": 280.0, "bgm": "AmberGrove"},
 	"FrostpeakPass":    {"name": "Frostpeak Pass",           "lv": "Lv. 68–80",  "size": 280.0, "bgm": "FrostpeakPass"},
-	"SlimeCavern":      {"name": "Dungeon: Slime Cavern",    "lv": "Lv. 25",     "size": 110.0, "bgm": "DungeonSlimeCavern"},
-	"ViperCrypt":       {"name": "Dungeon: Viper Crypt",     "lv": "Lv. 55",     "size": 110.0, "bgm": "DungeonViperCrypt"},
-	"CelestialCitadel": {"name": "Celestial Citadel & Tower","lv": "Lv. 90–100", "size": 120.0, "bgm": "DungeonCelestialCitadel"},
+	"SlimeCavern":      {"name": "Dungeon: Slime Cavern",    "lv": "Lv. 25",     "size": 220.0, "bgm": "DungeonSlimeCavern"},
+	"ViperCrypt":       {"name": "Dungeon: Viper Crypt",     "lv": "Lv. 55",     "size": 240.0, "bgm": "DungeonViperCrypt"},
+	"CelestialCitadel": {"name": "Celestial Citadel & Tower","lv": "Lv. 90–100", "size": 300.0, "bgm": "DungeonCelestialCitadel"},
 }
 
 
@@ -38,6 +38,7 @@ static func populate_zone(zone: WorldZoneScene, zone_id: String) -> void:
 	zone.level_range = String(meta["lv"])
 	zone.map_size = float(meta["size"])
 	zone.spawned_monsters.clear()
+	zone.monster_packs.clear()
 	zone.total_tree_instances = 0
 	zone.total_clutter_instances = 0
 
@@ -158,23 +159,125 @@ static func populate_zone(zone: WorldZoneScene, zone_id: String) -> void:
 		dum.rotation_degrees.y = float(td.get("rot", 0.0))
 		zone.add_child(dum)
 
-	# 8. Live Monsters & Bosses (positioned accurately on contoured terrain!)
-	for ms: Dictionary in cfg.get("monsters", []):
-		var md: MonsterData = DataRegistry.get_monster(String(ms["id"]))
-		if md == null:
-			md = DataRegistry.get_monster("slime_blue")
-		if md != null:
-			var p2: Vector2 = ms["xz"] as Vector2
-			var py: float = _sample_height(p2.x, p2.y, cfg) + 0.15
-			var mob: TrainingMonster = TrainingMonster.new()
-			mob.setup(md, Vector3(p2.x, py, p2.y), String(ms.get("model", "")), String(ms.get("name", "")))
-			zone.add_child(mob)
-			zone.spawned_monsters.append(mob)
+	# 8. Live Monsters, Same-Species Packs & Pack Leaders (positioned accurately on contoured terrain!)
+	_spawn_monster_packs(zone, cfg)
 
 	# Snap spawn points to exact terrain height + 0.25m
 	for sk: String in zone.spawn_points.keys():
 		var sv: Vector3 = zone.spawn_points[sk] as Vector3
 		zone.spawn_points[sk] = Vector3(sv.x, _sample_height(sv.x, sv.z, cfg) + 0.25, sv.z)
+
+
+static func _spawn_monster_packs(zone: WorldZoneScene, cfg: Dictionary) -> void:
+	var raw_monsters: Array = cfg.get("monsters", [])
+	if raw_monsters.is_empty():
+		return
+
+	var water_cfg: Dictionary = cfg.get("water", {})
+	var half_limit: float = float(cfg.get("size", 150.0)) * 0.5 - 10.0
+	var clusters: Array[Dictionary] = []
+	var boss_entries: Array[Dictionary] = []
+
+	# 1. Separate Bosses/Mini-Bosses and spatially cluster same-species regular monsters into packs
+	for ms_var in raw_monsters:
+		var ms: Dictionary = ms_var as Dictionary
+		var md: MonsterData = DataRegistry.get_monster(String(ms["id"]))
+		if md == null:
+			md = DataRegistry.get_monster("slime_blue")
+		if md == null:
+			continue
+		var model_str: String = String(ms.get("model", ""))
+		var name_str: String = String(ms.get("name", ""))
+		var xz: Vector2 = ms["xz"] as Vector2
+		if md.is_boss or md.is_mini_boss or not md.pack_enabled:
+			boss_entries.append({"md": md, "xz": xz, "model": model_str, "name": name_str})
+			continue
+
+		var species_key: String = "%s|%s|%s" % [md.id, model_str, name_str]
+		var placed: bool = false
+		for cl: Dictionary in clusters:
+			if String(cl["species_key"]) == species_key and (cl["anchor_xz"] as Vector2).distance_to(xz) <= 28.0:
+				(cl["entries"] as Array).append({"md": md, "xz": xz, "model": model_str, "name": name_str})
+				placed = true
+				break
+		if not placed:
+			clusters.append({
+				"species_key": species_key,
+				"md": md,
+				"model": model_str,
+				"name": name_str,
+				"anchor_xz": xz,
+				"entries": [{"md": md, "xz": xz, "model": model_str, "name": name_str}],
+			})
+
+	# 2. Spawn each same-species MonsterPack (1 golden-crowned Pack Leader + 2-3 same-species Pack Members)
+	var pack_idx: int = 0
+	var compact_mode: bool = clusters.size() >= 6
+	for cl: Dictionary in clusters:
+		pack_idx += 1
+		var md: MonsterData = cl["md"] as MonsterData
+		var model_str: String = String(cl["model"])
+		var name_str: String = String(cl["name"])
+		var shown_species: String = name_str if not name_str.is_empty() else md.display_name
+		var anchor_xz: Vector2 = cl["anchor_xz"] as Vector2
+		var leader_y: float = _sample_height(anchor_xz.x, anchor_xz.y, cfg) + 0.15
+		var leader_pos: Vector3 = Vector3(anchor_xz.x, leader_y, anchor_xz.y)
+
+		var pack: MonsterPack = MonsterPack.new()
+		pack.setup("%s_%d" % [md.id, pack_idx], md.id, shown_species, leader_pos)
+		zone.add_child(pack)
+		zone.monster_packs.append(pack)
+
+		# Spawn Pack Leader at camp center
+		var leader_mob: TrainingMonster = TrainingMonster.new()
+		leader_mob.setup(md, leader_pos, model_str, name_str)
+		pack.register_monster(leader_mob, true, Vector3.ZERO)
+		zone.add_child(leader_mob)
+		zone.spawned_monsters.append(leader_mob)
+
+		# Determine total same-species pack size (min 3 = 1 Leader + 2 Members; up to 4 on smaller zones)
+		var existing_cnt: int = (cl["entries"] as Array).size()
+		var min_sz: int = clampi(md.pack_min_size, 3, 5)
+		var max_sz: int = clampi(md.pack_max_size, min_sz, 5)
+		var desired_total: int = clampi(maxi(existing_cnt, min_sz), 3, 3 if compact_mode else max_sz)
+		var follower_count: int = maxi(2, desired_total - 1)
+
+		var base_ang: float = float(pack_idx) * 1.15
+		for fi: int in range(follower_count):
+			var ang: float = base_ang + (TAU * float(fi) / float(follower_count))
+			var ring_r: float = 2.85 + float(fi % 2) * 0.75
+			var off_xz: Vector2 = Vector2(cos(ang) * ring_r, sin(ang) * ring_r)
+			var m_xz: Vector2 = Vector2(
+				clampf(anchor_xz.x + off_xz.x, -half_limit, half_limit),
+				clampf(anchor_xz.y + off_xz.y, -half_limit, half_limit)
+			)
+			# Keep packmate out of water if camp is near shoreline
+			if not water_cfg.is_empty() and _dist_to_water(m_xz.x, m_xz.y, water_cfg) < 1.2:
+				off_xz = -off_xz
+				m_xz = Vector2(
+					clampf(anchor_xz.x + off_xz.x, -half_limit, half_limit),
+					clampf(anchor_xz.y + off_xz.y, -half_limit, half_limit)
+				)
+			var my: float = _sample_height(m_xz.x, m_xz.y, cfg) + 0.15
+			var member_pos: Vector3 = Vector3(m_xz.x, my, m_xz.y)
+			var form_off: Vector3 = Vector3(m_xz.x - anchor_xz.x, 0.0, m_xz.y - anchor_xz.y)
+
+			var member_mob: TrainingMonster = TrainingMonster.new()
+			member_mob.setup(md, member_pos, model_str, name_str)
+			pack.register_monster(member_mob, false, form_off)
+			zone.add_child(member_mob)
+			zone.spawned_monsters.append(member_mob)
+
+	# 3. Spawn standalone Bosses & Mini-Bosses cleanly (with leader crown/aura visual prestige!)
+	for b: Dictionary in boss_entries:
+		var bmd: MonsterData = b["md"] as MonsterData
+		var bxz: Vector2 = b["xz"] as Vector2
+		var by: float = _sample_height(bxz.x, bxz.y, cfg) + 0.15
+		var boss_mob: TrainingMonster = TrainingMonster.new()
+		boss_mob.setup(bmd, Vector3(bxz.x, by, bxz.y), String(b["model"]), String(b["name"]))
+		boss_mob.is_pack_leader = true
+		zone.add_child(boss_mob)
+		zone.spawned_monsters.append(boss_mob)
 
 
 # ==============================================================================
@@ -831,6 +934,12 @@ static func _build_zone_boundaries_and_polish(zone: WorldZoneScene, zone_id: Str
 			_polish_amber_grove(zone, cfg)
 		"FrostpeakPass":
 			_polish_frostpeak_pass(zone, cfg)
+		"SlimeCavern":
+			_polish_slime_cavern(zone, cfg)
+		"ViperCrypt":
+			_polish_viper_crypt(zone, cfg)
+		"CelestialCitadel":
+			_polish_celestial_citadel(zone, cfg)
 		_:
 			pass
 
@@ -4100,143 +4209,690 @@ static func _cfg_frostpeak_pass() -> Dictionary:
 		],
 	}
 
+static func _polish_slime_cavern(zone: WorldZoneScene, cfg: Dictionary) -> void:
+	# 220x220m ENCLOSED SUBTERRANEAN AQUA CRYSTAL CAVERN DUNGEON!
+	# Full 360° high cavern rock walls + glowing aqua stalagmites & crystal clusters + Central Underground Lake + Aqua King Slime Throne Chamber!
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 1019
+
+	# 1) 360° Enclosed Subterranean Cavern Rock Rim (22m-28m tall dark aqua-slate cavern walls!)
+	MapBoundaryBuilder.build_cavern_walls(zone, 214.0, Color("#243D4F"), Color("#182C3B"), 22.0, 1011)
+
+	var root: Node3D = Node3D.new()
+	root.name = "SlimeCavernDetails"
+	zone.add_child(root)
+
+	# 2) Tasteful Glowing Aqua Crystal Clusters & Cavern Boulders ringing the Underground Lake (center: (0, -8), r = 21m) & Cavern Perimeter!
+	var crys_mat: StandardMaterial3D = StandardMaterial3D.new()
+	crys_mat.albedo_color = Color("#5CE6FF")
+	crys_mat.emission_enabled = true
+	crys_mat.emission = Color("#2EC8F0")
+	crys_mat.emission_energy_multiplier = 0.78
+	crys_mat.roughness = 0.28
+	var crys_m: CylinderMesh = CylinderMesh.new(); crys_m.radial_segments = 6; crys_m.top_radius = 0.08; crys_m.bottom_radius = 0.85; crys_m.height = 1.0; crys_m.material = crys_mat
+
+	var crys_xf: Array[Transform3D] = []
+	var lake_c: Vector2 = Vector2(0.0, -8.0)
+	for i: int in range(18):
+		var ang: float = float(i) * TAU / 18.0
+		var rr: float = rng.randf_range(22.5, 25.0)
+		var cx: float = lake_c.x + cos(ang) * rr
+		var cz: float = lake_c.y + sin(ang) * rr
+		var py: float = _sample_height(cx, cz, cfg)
+		for k: int in range(2):
+			var ch: float = rng.randf_range(2.2, 4.6)
+			var cb: Basis = Basis(Vector3.UP, rng.randf_range(0.0, TAU)).rotated(Vector3.FORWARD, rng.randf_range(-0.32, 0.32)).scaled(Vector3(0.85, ch, 0.85))
+			crys_xf.append(Transform3D(cb, Vector3(cx + rng.randf_range(-1.5, 1.5), py + ch * 0.40, cz + rng.randf_range(-1.5, 1.5))))
+	# Plus 24 Perimeter Cavern Crystal Formations lighting the outer cavern walls softly
+	for ci: int in range(24):
+		var ang: float = float(ci) * TAU / 24.0
+		var px: float = cos(ang) * 92.0
+		var pz: float = sin(ang) * 92.0
+		var py: float = _sample_height(px, pz, cfg)
+		var ch: float = rng.randf_range(4.5, 8.5)
+		var cb: Basis = Basis(Vector3.UP, rng.randf_range(0.0, TAU)).rotated(Vector3.FORWARD, rng.randf_range(-0.30, 0.30)).scaled(Vector3(1.15, ch, 1.15))
+		crys_xf.append(Transform3D(cb, Vector3(px, py + ch * 0.40, pz)))
+	_add_multimesh_node(root, "MM_CavernAquaCrystals", crys_m, crys_xf)
+
+	# Lake shoreline cavern rocks
+	var rock_ex: Dictionary = _extract_mesh_and_xform("res://assets/models/env_nature/rock_2.glb")
+	if not rock_ex.is_empty():
+		var rx_f: Array[Transform3D] = []
+		var lr: Transform3D = rock_ex["xform"] as Transform3D
+		for i: int in range(30):
+			var ang: float = float(i) * TAU / 30.0
+			var rr: float = rng.randf_range(21.5, 24.5)
+			var rx: float = lake_c.x + cos(ang) * rr
+			var rz: float = lake_c.y + sin(ang) * rr
+			rx_f.append(Transform3D(Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3.ONE * rng.randf_range(1.2, 2.5)), Vector3(rx, _sample_height(rx, rz, cfg) - 0.14, rz)) * lr)
+		_add_multimesh_node(root, "MM_CavernLakeRocks", rock_ex["mesh"] as Mesh, rx_f)
+		zone.total_clutter_instances += rx_f.size()
+
+	# 3) AQUA KING SLIME BOSS THRONE CHAMBER (North: (0, -68)) — Flush Stone Floor + Wide Open Heroic Entrance + Glowing Aqua Rune Pool!
+	var by: float = _sample_height(0.0, -68.0, cfg)
+	var stone_m: StandardMaterial3D = StandardMaterial3D.new(); stone_m.albedo_color = Color("#46647A"); stone_m.roughness = 0.72
+	var rune_soft: StandardMaterial3D = StandardMaterial3D.new()
+	rune_soft.albedo_color = Color("#6CE6FF"); rune_soft.emission_enabled = true; rune_soft.emission = Color("#36C4EE"); rune_soft.emission_energy_multiplier = 0.62; rune_soft.roughness = 0.32
+	var dais_m: CylinderMesh = CylinderMesh.new(); dais_m.radial_segments = 32; dais_m.top_radius = 20.0; dais_m.bottom_radius = 20.6; dais_m.height = 0.10; dais_m.material = stone_m
+	var dmi: MeshInstance3D = MeshInstance3D.new(); dmi.mesh = dais_m; dmi.position = Vector3(0.0, by + 0.03, -68.0); root.add_child(dmi)
+	var rune_m: CylinderMesh = CylinderMesh.new(); rune_m.radial_segments = 32; rune_m.top_radius = 7.2; rune_m.bottom_radius = 7.2; rune_m.height = 0.04; rune_m.material = rune_soft
+	var rmi: MeshInstance3D = MeshInstance3D.new(); rmi.mesh = rune_m; rmi.position = Vector3(0.0, by + 0.09, -68.0); root.add_child(rmi)
+
+	for ai: int in range(12):
+		var ang: float = float(ai) * TAU / 12.0
+		var ax: float = cos(ang) * 22.0
+		var az: float = -68.0 + sin(ang) * 22.0
+		if absf(ax) < 13.5 and az > -68.0:
+			continue
+		_spawn_static_prop(zone, "res://assets/models/env_ruins/wall_arched.gltf" if ai % 2 == 0 else "res://assets/models/env_ruins/pillar_decorated.gltf", Vector3(ax, by - 0.1, az), rad_to_deg(-ang) + 90.0, 1.55, false)
+	for sx: float in [-1.0, 1.0]:
+		_spawn_static_prop(zone, "res://assets/models/env_ruins/pillar_decorated.gltf", Vector3(sx * 12.2, by - 0.1, -48.5), 0.0, 1.78, false)
+
+	# Cavern Chamber Lighting (cool aqua crystal bounce + warm entrance torches)
+	for ld in [
+		[Vector3(0, 7.0, 72),   Color("#FFD996"), 2.1, 28.0],
+		[Vector3(-54, 7.5, 4),  Color("#6CE6FF"), 2.2, 32.0],
+		[Vector3(54, 7.5, 4),   Color("#6CE6FF"), 2.2, 32.0],
+		[Vector3(0, 10.0, -8),  Color("#76EEFF"), 2.5, 36.0],
+		[Vector3(0, 11.0, -68), Color("#6CE6FF"), 2.8, 36.0],
+	]:
+		var ol: OmniLight3D = OmniLight3D.new(); ol.position = ld[0]; ol.light_color = ld[1]; ol.light_energy = float(ld[2]); ol.omni_range = float(ld[3]); root.add_child(ol)
+
+
 static func _cfg_slime_cavern() -> Dictionary:
-	var r1: PackedVector2Array = PackedVector2Array([Vector2(0, 42), Vector2(0, 14), Vector2(0, -16), Vector2(0, -36)])
+	# 220x220m ENCLOSED AQUA CRYSTAL CAVERN DUNGEON (Central Underground Lake, West & East Slime Halls, North Aqua King Slime Chamber, 18 Monsters!)
+	var r_south: PackedVector2Array = PackedVector2Array([Vector2(0, 88), Vector2(0, 52), Vector2(0, 26)])
+	var r_west: PackedVector2Array = PackedVector2Array([Vector2(0, 26), Vector2(-46, 22), Vector2(-56, -8), Vector2(-44, -42), Vector2(0, -48)])
+	var r_east: PackedVector2Array = PackedVector2Array([Vector2(0, 26), Vector2(46, 22), Vector2(56, -8), Vector2(44, -42), Vector2(0, -48)])
+	var r_boss: PackedVector2Array = PackedVector2Array([Vector2(0, -48), Vector2(0, -68)])
 	return {
-		"size": 110.0, "seed": 1010, "hill_amp": 1.2, "rim_height": 7.5, "is_ruins": true,
-		"spawns": {"default": Vector3(0, 0, 36)},
-		"roads": [{"pts": r1, "half_w": 4.2}],
-		"clearings": [{"xz": Vector2(0, 0), "r": 26.0}, {"xz": Vector2(0, -24), "r": 18.0}],
+		"size": 220.0, "seed": 1010, "hill_amp": 1.4, "rim_height": 9.0, "is_ruins": true,
+		"custom_bounds": {"min_x": -94.0, "max_x": 94.0, "min_z": -94.0, "max_z": 94.0},
+		"spawns": {"default": Vector3(0, 0, 78)},
+		"roads": [
+			{"pts": r_south, "half_w": 4.8},
+			{"pts": r_west,  "half_w": 4.2},
+			{"pts": r_east,  "half_w": 4.2},
+			{"pts": r_boss,  "half_w": 5.0},
+		],
+		"clearings": [
+			{"xz": Vector2(0, 76),   "r": 18.0}, # Entrance Cavern Hall
+			{"xz": Vector2(0, -8),   "r": 27.0}, # Central Underground Crystal Lake
+			{"xz": Vector2(-56, -8), "r": 22.0}, # West Slime Breeding Hall
+			{"xz": Vector2(56, -8),  "r": 22.0}, # East Crimson Slime Hall
+			{"xz": Vector2(0, -68),  "r": 26.0}, # North Aqua King Slime Boss Chamber
+		],
 		"water": {
-			"kind": "pond", "center": Vector2(0, -20), "radius": 13.0,
-			"plane_size": Vector2(30.0, 30.0), "plane_pos": Vector3(0.0, -0.35, -20.0),
-			"shallow": Color("#38E4FF"), "deep": Color("#1274A8")
+			"kind": "pond", "center": Vector2(0, -8), "radius": 21.0,
+			"plane_size": Vector2(44.0, 44.0), "plane_pos": Vector3(0.0, -0.35, -8.0),
+			"shallow": Color("#42E6FF"), "deep": Color("#136FA4")
 		},
 		"terrain_pal": {
-			"grass_a": Color("#1E384A"), "grass_b": Color("#2A4B62"), "hill": Color("#162A38"),
-			"road_a": Color("#54728A"), "road_b": Color("#3A5266"), "bank": Color("#2C5E7A"), "cobble": 1.0
+			"grass_a": Color("#1E394B"), "grass_b": Color("#2C4F66"), "hill": Color("#172C3B"),
+			"road_a": Color("#5D7D96"), "road_b": Color("#405B70"), "bank": Color("#306480"), "cobble": 1.0
 		},
 		"env": {
-			"sky_top": Color("#0B2030"), "sky_hor": Color("#1C4862"), "gnd_bot": Color("#122836"),
-			"fog_col": Color("#183E54"), "fog_dens": 0.009, "amb": 0.72, "sun_energy": 1.0,
-			"sun_col": Color("#B8F2FF"), "particle_col": Color("#67E8F9"), "particle_fall": false
+			"sky_top": Color("#133045"), "sky_hor": Color("#2A6082"), "gnd_bot": Color("#183447"),
+			"fog_col": Color("#24526E"), "fog_dens": 0.0040, "amb": 0.90, "sun_energy": 1.22,
+			"sun_col": Color("#CCF6FF"), "particle_col": Color("#74EEFF"), "particle_fall": false
 		},
-		"lantern_color": Color("#38E4FF"),
+		"lantern_color": Color("#4CE6FF"),
 		"trees": [
-			{"path": "res://assets/models/env_ruins/wall.gltf",   "count": 24, "s_min": 1.0, "s_max": 1.25, "road_pad": 6.0},
-			{"path": "res://assets/models/env_ruins/pillar.gltf", "count": 22, "s_min": 0.9, "s_max": 1.3, "road_pad": 5.5},
+			{"path": "res://assets/models/env_ruins/wall.gltf",         "count": 36, "s_min": 1.15, "s_max": 1.55, "road_pad": 6.5},
+			{"path": "res://assets/models/env_ruins/pillar.gltf",       "count": 42, "s_min": 1.1,  "s_max": 1.55, "road_pad": 5.8},
+			{"path": "res://assets/models/env_nature/mushroom_2.glb",   "count": 38, "s_min": 4.2,  "s_max": 7.5,  "road_pad": 5.5},
 		],
 		"clutter": [
-			{"path": "res://assets/models/env_ruins/banner_blue.gltf", "count": 24, "s_min": 0.8, "s_max": 1.1, "hug_road": true},
-			{"path": "res://assets/models/env_ruins/rubble_half.gltf", "count": 36, "s_min": 0.4, "s_max": 0.8},
-			{"path": "res://assets/models/env_ruins/torch.gltf",       "count": 24, "s_min": 1.0, "s_max": 1.2, "hug_road": true},
+			{"path": "res://assets/models/env_ruins/banner_blue.gltf",  "count": 36, "s_min": 0.95, "s_max": 1.3,  "hug_road": true},
+			{"path": "res://assets/models/env_ruins/rubble_half.gltf",  "count": 55, "s_min": 0.5,  "s_max": 1.0},
+			{"path": "res://assets/models/env_ruins/torch.gltf",        "count": 40, "s_min": 1.05, "s_max": 1.3,  "hug_road": true},
+			{"path": "res://assets/models/env_nature/mushroom_4.glb",   "count": 65, "s_min": 1.4,  "s_max": 2.4,  "hug_road": true},
 		],
 		"props": [
-			{"path": "res://assets/models/env_ruins/wall_doorway.gltf", "xz": Vector2(0, -40), "rot": 0.0, "scale": 1.4},
-			{"path": "res://assets/models/env_ruins/floor_tile_big_grate.gltf", "xz": Vector2(0, 8), "rot": 0.0, "scale": 1.2},
+			{"path": "res://assets/models/env_ruins/wall_doorway.gltf",         "xz": Vector2(0, 90),    "rot": 0.0,   "scale": 1.85},
+			{"path": "res://assets/models/env_ruins/wall_arched.gltf",          "xz": Vector2(0, -48),   "rot": 0.0,   "scale": 1.75},
+			{"path": "res://assets/models/env_ruins/wall_arched.gltf",          "xz": Vector2(-46, 22),  "rot": 90.0,  "scale": 1.60},
+			{"path": "res://assets/models/env_ruins/wall_arched.gltf",          "xz": Vector2(46, 22),   "rot": 90.0,  "scale": 1.60},
+			{"path": "res://assets/models/env_ruins/floor_tile_big_grate.gltf", "xz": Vector2(0, 38),    "rot": 0.0,   "scale": 1.50},
+			{"path": "res://assets/models/env_ruins/floor_tile_big_grate.gltf", "xz": Vector2(-56, -8),  "rot": 0.0,   "scale": 1.50},
+			{"path": "res://assets/models/env_ruins/floor_tile_big_grate.gltf", "xz": Vector2(56, -8),   "rot": 0.0,   "scale": 1.50},
+			{"path": "res://assets/models/env_ruins/crates_stacked.gltf",       "xz": Vector2(-12, 74),  "rot": 20.0,  "scale": 1.12},
+			{"path": "res://assets/models/env_ruins/barrel_large.gltf",         "xz": Vector2(-10, 70),  "rot": 0.0,   "scale": 1.08},
+			{"path": "res://assets/models/env_ruins/banner_shield_blue.gltf",   "xz": Vector2(-8, -50),  "rot": 0.0,   "scale": 1.45},
+			{"path": "res://assets/models/env_ruins/banner_shield_blue.gltf",   "xz": Vector2(8, -50),   "rot": 0.0,   "scale": 1.45},
 		],
-		"chests": [{"id": "sc_boss", "name": "Peti Dungeon Slime Cavern", "xz": Vector2(12, -26), "rarity": "epic", "gold": 320, "item": "potion_m", "qty": 3}],
-		"gather_nodes": [{"name": "Inti Slime Kristal", "xz": Vector2(-12, 12), "item": "potion_m", "model": "res://assets/models/items/starlight_stone.glb", "scale": 1.5, "gold": 40}],
-		"campfires": [{"name": "Obor Pintu Gua", "xz": Vector2(-7, 30)}],
-		"signposts": [{"title": "Info Dungeon Lv.25", "xz": Vector2(7, 30), "msg": "Slime Cavern — Kalahkan Aqua King Slime untuk drop Set Aqua & Starlight Stone!", "rot": 0.0}],
-		"portals": [{"target": "SunnyHarbor", "label": "Kembali ke SunnyHarbor", "xz": Vector2(0, 42), "tag": "default", "color": Color("#45D8FF"), "rot": 180.0}],
+		"chests": [
+			{"id": "sc_boss", "name": "Peti Dungeon Aqua King Slime", "xz": Vector2(14, -76),  "rarity": "epic", "gold": 360, "item": "potion_m", "qty": 3, "rot": -30.0},
+			{"id": "sc_west", "name": "Peti Gua Barat",               "xz": Vector2(-72, -14), "rarity": "rare", "gold": 240, "item": "potion_m", "qty": 2, "rot": 40.0},
+			{"id": "sc_east", "name": "Peti Kristal Timur",           "xz": Vector2(72, -14),  "rarity": "rare", "gold": 250, "item": "potion_m", "qty": 2, "rot": -40.0},
+		],
+		"gather_nodes": [
+			{"name": "Inti Slime Kristal",   "xz": Vector2(-16, 48),  "item": "potion_m", "model": "res://assets/models/items/starlight_stone.glb", "scale": 1.6, "gold": 40},
+			{"name": "Kristal Safir Gua",    "xz": Vector2(-54, 10),  "item": "potion_m", "model": "res://assets/models/items/gem_sapphire.glb",    "scale": 1.7, "gold": 50},
+			{"name": "Kristal Gua Timur",    "xz": Vector2(54, 10),   "item": "potion_m", "model": "res://assets/models/items/gem_sapphire.glb",    "scale": 1.7, "gold": 50},
+			{"name": "Starlight Stone Gua",  "xz": Vector2(-24, -46), "item": "potion_m", "model": "res://assets/models/items/starlight_stone.glb", "scale": 1.6, "gold": 45},
+			{"name": "Batu Kristal Utara",   "xz": Vector2(24, -46),  "item": "potion_m", "model": "res://assets/models/items/starlight_core.glb",  "scale": 1.5, "gold": 60},
+		],
+		"campfires": [
+			{"name": "Obor Pintu Gua",     "xz": Vector2(-9, 72)},
+			{"name": "Obor Gerbang Boss",  "xz": Vector2(-10, -44)},
+		],
+		"signposts": [
+			{"title": "Info Dungeon Lv.25", "xz": Vector2(9, 72), "msg": "Slime Cavern — Bersihkan Aula Barat & Timur, lalu kalahkan Aqua King Slime di utara!", "rot": 0.0},
+		],
+		"portals": [
+			{"target": "SunnyHarbor", "label": "Kembali ke SunnyHarbor", "xz": Vector2(0, 88), "tag": "default", "color": Color("#45D8FF"), "rot": 180.0},
+		],
 		"npcs": [],
+		# 18 Active Cavern Dungeon Monsters across 4 Halls + Boss Throne!
 		"monsters": [
-			{"id": "slime_blue", "xz": Vector2(-8, 10), "model": "res://assets/models/monsters/slime.glb", "name": "Cavern Slime"},
-			{"id": "slime_blue", "xz": Vector2(8, 6), "model": "res://assets/models/monsters/slime_crimson.glb", "name": "Cavern Crimson Slime"},
-			{"id": "slime_king", "xz": Vector2(0, -18), "model": "res://assets/models/monsters/slime.glb", "name": "Aqua King Slime (Dungeon Boss)"},
+			# Hall 1: Entrance Corridor (3 mobs)
+			{"id": "slime_blue",  "xz": Vector2(-10, 44), "model": "res://assets/models/monsters/slime.glb",         "name": "Cavern Slime"},
+			{"id": "slime_blue",  "xz": Vector2(10, 40),  "model": "res://assets/models/monsters/slime_crimson.glb", "name": "Cavern Crimson Slime"},
+			{"id": "frog_meadow", "xz": Vector2(0, 26),   "model": "res://assets/models/monsters/frog.glb",          "name": "Cavern Toad"},
+			# Hall 2: West Slime Breeding Hall (5 mobs)
+			{"id": "slime_blue",  "xz": Vector2(-46, 16), "model": "res://assets/models/monsters/slime.glb",         "name": "Cavern Slime"},
+			{"id": "slime_blue",  "xz": Vector2(-60, -2), "model": "res://assets/models/monsters/slime.glb",         "name": "Aqua Gel Slime"},
+			{"id": "slime_blue",  "xz": Vector2(-50, -18),"model": "res://assets/models/monsters/slime_crimson.glb", "name": "Cavern Crimson Slime"},
+			{"id": "frog_meadow", "xz": Vector2(-64, -22),"model": "res://assets/models/monsters/frog.glb",          "name": "Deep Cavern Frog"},
+			{"id": "slime_blue",  "xz": Vector2(-40, -38),"model": "res://assets/models/monsters/slime.glb",         "name": "Cavern Slime"},
+			# Hall 3: East Crimson Slime Hall (5 mobs)
+			{"id": "slime_blue",  "xz": Vector2(46, 16),  "model": "res://assets/models/monsters/slime_crimson.glb", "name": "Cavern Crimson Slime"},
+			{"id": "slime_blue",  "xz": Vector2(60, -2),  "model": "res://assets/models/monsters/slime_crimson.glb", "name": "Ruby Gel Slime"},
+			{"id": "slime_blue",  "xz": Vector2(50, -18), "model": "res://assets/models/monsters/slime.glb",         "name": "Cavern Slime"},
+			{"id": "frog_meadow", "xz": Vector2(64, -22), "model": "res://assets/models/monsters/frog.glb",          "name": "Deep Cavern Frog"},
+			{"id": "slime_blue",  "xz": Vector2(40, -38), "model": "res://assets/models/monsters/slime_crimson.glb", "name": "Cavern Crimson Slime"},
+			# Hall 4: North Aqua King Slime Boss Chamber (5 mobs)
+			{"id": "slime_blue",  "xz": Vector2(-14, -60),"model": "res://assets/models/monsters/slime.glb",         "name": "Royal Aqua Slime"},
+			{"id": "slime_blue",  "xz": Vector2(14, -60), "model": "res://assets/models/monsters/slime_crimson.glb", "name": "Royal Crimson Slime"},
+			{"id": "slime_blue",  "xz": Vector2(-12, -76),"model": "res://assets/models/monsters/slime.glb",         "name": "Royal Aqua Slime"},
+			{"id": "slime_blue",  "xz": Vector2(12, -76), "model": "res://assets/models/monsters/slime.glb",         "name": "Royal Aqua Slime"},
+			{"id": "slime_king",  "xz": Vector2(0, -68),  "model": "res://assets/models/monsters/slime.glb",         "name": "Aqua King Slime (Dungeon Boss)"},
 		],
 	}
+
+
+static func _polish_viper_crypt(zone: WorldZoneScene, cfg: Dictionary) -> void:
+	# 240x240m ENCLOSED TWO-TIER ANCIENT EMERALD CRYPT DUNGEON!
+	# Full 360° dark mossy stone crypt walls + Twin Emerald Venom Basins + Grand Crypt Staircase to Elevated Boss Sanctum + 20 Monsters!
+	MapBoundaryBuilder.build_cavern_walls(zone, 234.0, Color("#1F3326"), Color("#15241A"), 23.0, 1111)
+
+	var root: Node3D = Node3D.new()
+	root.name = "ViperCryptArchitecture"
+	zone.add_child(root)
+
+	var stone_m: StandardMaterial3D = StandardMaterial3D.new(); stone_m.albedo_color = Color("#586A5C"); stone_m.roughness = 0.74
+	var slab_m: StandardMaterial3D = StandardMaterial3D.new(); slab_m.albedo_color = Color("#748878"); slab_m.roughness = 0.66
+	var emerald_glow: StandardMaterial3D = StandardMaterial3D.new()
+	emerald_glow.albedo_color = Color("#5EE896")
+	emerald_glow.emission_enabled = true
+	emerald_glow.emission = Color("#2FD47A")
+	emerald_glow.emission_energy_multiplier = 0.85
+	var torch_orb: SphereMesh = SphereMesh.new(); torch_orb.radius = 0.24; torch_orb.height = 0.44; torch_orb.material = emerald_glow
+
+	# 1) TWIN EMERALD VENOM BASINS in Lower Crypt Hall (x = ±28, z = 44) with architectural 4-sided stone coping rim & green torches!
+	var venom_mat: ShaderMaterial = ShaderMaterial.new()
+	venom_mat.shader = WATER_SHADER
+	venom_mat.set_shader_parameter("shallow_color", Color("#3AE084"))
+	venom_mat.set_shader_parameter("deep_color", Color("#10482A"))
+	venom_mat.set_shader_parameter("alpha_val", 0.92)
+	var pool_m: PlaneMesh = PlaneMesh.new(); pool_m.size = Vector2(19.6, 25.6); pool_m.material = venom_mat
+	var rim_ns: BoxMesh = BoxMesh.new(); rim_ns.size = Vector3(21.4, 0.56, 0.95); rim_ns.material = slab_m
+	var rim_ew: BoxMesh = BoxMesh.new(); rim_ew.size = Vector3(0.95, 0.56, 27.4); rim_ew.material = slab_m
+	var floor_b: BoxMesh = BoxMesh.new(); floor_b.size = Vector3(20.6, 0.20, 26.6); floor_b.material = stone_m
+	for sx: float in [-1.0, 1.0]:
+		var px: float = sx * 28.0
+		var fb: MeshInstance3D = MeshInstance3D.new(); fb.mesh = floor_b; fb.position = Vector3(px, 0.08, 44.0); root.add_child(fb)
+		var pm: MeshInstance3D = MeshInstance3D.new(); pm.mesh = pool_m; pm.position = Vector3(px, 0.34, 44.0); root.add_child(pm)
+		for sz_r: float in [-13.2, 13.2]:
+			var rns: MeshInstance3D = MeshInstance3D.new(); rns.mesh = rim_ns; rns.position = Vector3(px, 0.28, 44.0 + sz_r); root.add_child(rns)
+		for sx_r: float in [-10.2, 10.2]:
+			var rew: MeshInstance3D = MeshInstance3D.new(); rew.mesh = rim_ew; rew.position = Vector3(px + sx_r, 0.28, 44.0); root.add_child(rew)
+		for cx_o: float in [-10.4, 10.4]:
+			for cz_o: float in [-13.4, 13.4]:
+				_spawn_static_prop(zone, "res://assets/models/env_ruins/candelabrum_tall.glb", Vector3(px + cx_o, 0.54, 44.0 + cz_o), 0.0, 1.15, false)
+				var orb: MeshInstance3D = MeshInstance3D.new(); orb.mesh = torch_orb; orb.position = Vector3(px + cx_o, 2.75, 44.0 + cz_o); root.add_child(orb)
+
+	# 2) GRAND CRYPT STAIRCASE ascending to Upper Sanctum (z = -18 .. -30, y = 0.0 -> +2.8m)!
+	var stair_w: float = 15.0
+	var n_st: int = 11
+	var dz_s: float = 12.0 / float(n_st)
+	var dy_s: float = 2.8 / float(n_st)
+	for si: int in range(n_st):
+		var sz: float = -18.0 - (float(si) + 0.5) * dz_s
+		var sy: float = float(si + 1) * dy_s
+		var sm: BoxMesh = BoxMesh.new(); sm.size = Vector3(stair_w, 0.30, dz_s + 0.28); sm.material = slab_m if si % 2 == 0 else stone_m
+		var smi: MeshInstance3D = MeshInstance3D.new(); smi.mesh = sm; smi.position = Vector3(0.0, sy - 0.14, sz); root.add_child(smi)
+	for sx: float in [-1.0, 1.0]:
+		_spawn_static_prop(zone, "res://assets/models/env_ruins/pillar_decorated.gltf", Vector3(sx * 9.0, -0.1, -17.0), 0.0, 1.80, false)
+		_spawn_static_prop(zone, "res://assets/models/env_ruins/pillar_decorated.gltf", Vector3(sx * 9.0, 2.7, -31.0), 0.0, 1.80, false)
+		for wk: int in range(5):
+			var wx: float = sx * (15.5 + float(wk) * 11.5)
+			_spawn_static_prop(zone, "res://assets/models/env_ruins/wall_cracked.gltf" if wk % 2 == 0 else "res://assets/models/env_ruins/wall.gltf", Vector3(wx, -0.1, -24.0), 0.0, 1.60, false)
+
+	# 3) ELEVATED CRYPT ALPHA VIPER ALTAR CHAMBER (center: (0, -70), y = +2.8m) — Flush Stone Floor + Wide Open Heroic Entrance!
+	var ay: float = 2.8
+	var em_rune: StandardMaterial3D = StandardMaterial3D.new()
+	em_rune.albedo_color = Color("#5AE694"); em_rune.emission_enabled = true; em_rune.emission = Color("#24B866"); em_rune.emission_energy_multiplier = 0.60; em_rune.roughness = 0.34
+	var dais_m: CylinderMesh = CylinderMesh.new(); dais_m.radial_segments = 32; dais_m.top_radius = 22.0; dais_m.bottom_radius = 22.8; dais_m.height = 0.10; dais_m.material = stone_m
+	var dmi: MeshInstance3D = MeshInstance3D.new(); dmi.mesh = dais_m; dmi.position = Vector3(0.0, ay + 0.03, -70.0); root.add_child(dmi)
+	var disc_m: CylinderMesh = CylinderMesh.new(); disc_m.radial_segments = 32; disc_m.top_radius = 6.8; disc_m.bottom_radius = 6.8; disc_m.height = 0.04; disc_m.material = em_rune
+	var rmi: MeshInstance3D = MeshInstance3D.new(); rmi.mesh = disc_m; rmi.position = Vector3(0.0, ay + 0.09, -70.0); root.add_child(rmi)
+	for ai: int in range(12):
+		var ang: float = float(ai) * TAU / 12.0
+		var ax: float = cos(ang) * 24.0
+		var az: float = -70.0 + sin(ang) * 24.0
+		if absf(ax) < 15.0 and az > -70.0:
+			continue
+		_spawn_static_prop(zone, "res://assets/models/env_ruins/wall_arched.gltf" if ai % 2 == 0 else "res://assets/models/env_ruins/wall_cracked.gltf", Vector3(ax, ay - 0.1, az), rad_to_deg(-ang) + 90.0, 1.68, false)
+		if ai % 2 == 0:
+			_spawn_static_prop(zone, "res://assets/models/env_ruins/candelabrum_tall.glb", Vector3(cos(ang) * 19.5, ay + 0.08, -70.0 + sin(ang) * 19.5), 0.0, 1.25, false)
+			var orb: MeshInstance3D = MeshInstance3D.new(); orb.mesh = torch_orb; orb.position = Vector3(cos(ang) * 19.5, ay + 2.45, -70.0 + sin(ang) * 19.5); root.add_child(orb)
+	for sx: float in [-1.0, 1.0]:
+		_spawn_static_prop(zone, "res://assets/models/env_ruins/pillar_decorated.gltf", Vector3(sx * 13.5, ay - 0.1, -49.5), 0.0, 1.85, false)
+
+	# Crypt Torch & Emerald Chamber Lighting
+	for ld in [
+		[Vector3(0, 7.5, 80),   Color("#FFD996"), 2.0, 28.0],
+		[Vector3(-62, 7.5, 8),  Color("#6EF0A4"), 2.2, 32.0],
+		[Vector3(62, 7.5, 8),   Color("#6EF0A4"), 2.2, 32.0],
+		[Vector3(0, 11.0, -70), Color("#7CF5AE"), 2.8, 38.0],
+	]:
+		var ol: OmniLight3D = OmniLight3D.new(); ol.position = ld[0]; ol.light_color = ld[1]; ol.light_energy = float(ld[2]); ol.omni_range = float(ld[3]); root.add_child(ol)
 
 
 static func _cfg_viper_crypt() -> Dictionary:
-	var r1: PackedVector2Array = PackedVector2Array([Vector2(0, 42), Vector2(-10, 18), Vector2(10, -8), Vector2(0, -34)])
+	# 240x240m TWO-TIER ANCIENT EMERALD CRYPT DUNGEON (Twin Venom Basins, West Tomb Wing, East Forbidden Archive Wing, Elevated Alpha Viper Altar, 20 Monsters!)
+	var r_main: PackedVector2Array = PackedVector2Array([Vector2(0, 96), Vector2(0, 44), Vector2(0, 8), Vector2(0, -24), Vector2(0, -70)])
+	var r_ew: PackedVector2Array = PackedVector2Array([Vector2(-78, 8), Vector2(-42, 8), Vector2(0, 8), Vector2(42, 8), Vector2(78, 8)])
+	var r_upper_ew: PackedVector2Array = PackedVector2Array([Vector2(-60, -48), Vector2(0, -44), Vector2(60, -48)])
 	return {
-		"size": 110.0, "seed": 1111, "hill_amp": 1.2, "rim_height": 7.5, "is_ruins": true,
-		"spawns": {"default": Vector3(0, 0, 36)},
-		"roads": [{"pts": r1, "half_w": 4.0}],
-		"clearings": [{"xz": Vector2(0, 36), "r": 10.0}, {"xz": Vector2(0, -24), "r": 18.0}],
+		"size": 240.0, "seed": 1111, "hill_amp": 1.2, "rim_height": 9.0, "is_ruins": true,
+		"custom_bounds": {"min_x": -102.0, "max_x": 102.0, "min_z": -102.0, "max_z": 102.0},
+		"elev_tiers": [
+			{"z_start": -18.0, "z_end": -30.0, "dh": 2.8}, # Elevated Upper Crypt Boss Sanctum (+2.8m)!
+		],
+		"spawns": {"default": Vector3(0, 0, 86)},
+		"roads": [
+			{"pts": r_main,     "half_w": 4.8},
+			{"pts": r_ew,       "half_w": 4.2},
+			{"pts": r_upper_ew, "half_w": 3.4},
+		],
+		"clearings": [
+			{"xz": Vector2(0, 84),   "r": 18.0}, # Entrance Crypt Vestibule
+			{"xz": Vector2(-28, 44), "r": 16.0}, # West Venom Basin (flat!)
+			{"xz": Vector2(28, 44),  "r": 16.0}, # East Venom Basin (flat!)
+			{"xz": Vector2(-64, 8),  "r": 22.0}, # West Tomb Hall
+			{"xz": Vector2(64, 8),   "r": 22.0}, # East Forbidden Archive Wing
+			{"xz": Vector2(0, -70),  "r": 28.0}, # Elevated Crypt Alpha Viper Boss Sanctum
+		],
 		"water": {},
 		"terrain_pal": {
-			"grass_a": Color("#1E2C22"), "grass_b": Color("#2A3D2F"), "hill": Color("#152018"),
-			"road_a": Color("#556658"), "road_b": Color("#3C4A3E"), "bank": Color("#334436"), "cobble": 1.0
+			"grass_a": Color("#203326"), "grass_b": Color("#2E4636"), "hill": Color("#17251B"),
+			"road_a": Color("#627666"), "road_b": Color("#445447"), "bank": Color("#384B3C"), "cobble": 1.0
 		},
 		"env": {
-			"sky_top": Color("#0D1E14"), "sky_hor": Color("#1E422C"), "gnd_bot": Color("#142218"),
-			"fog_col": Color("#1B3B28"), "fog_dens": 0.0095, "amb": 0.68, "sun_energy": 0.95,
-			"sun_col": Color("#C2FFCC"), "particle_col": Color("#4ADE80"), "particle_fall": false
+			"sky_top": Color("#142D1E"), "sky_hor": Color("#2C5D3F"), "gnd_bot": Color("#1A3022"),
+			"fog_col": Color("#245036"), "fog_dens": 0.0038, "amb": 0.90, "sun_energy": 1.18,
+			"sun_col": Color("#D4FFDD"), "particle_col": Color("#5EE896"), "particle_fall": false
 		},
-		"lantern_color": Color("#4ADE80"),
+		"lantern_color": Color("#5EE896"),
 		"trees": [
-			{"path": "res://assets/models/env_ruins/wall_cracked.gltf", "count": 24, "s_min": 1.0, "s_max": 1.25, "road_pad": 5.5},
-			{"path": "res://assets/models/env_ruins/pillar.gltf",       "count": 24, "s_min": 0.9, "s_max": 1.3, "road_pad": 5.0},
+			{"path": "res://assets/models/env_ruins/wall_cracked.gltf", "count": 46, "s_min": 1.15, "s_max": 1.55, "road_pad": 6.2},
+			{"path": "res://assets/models/env_ruins/pillar.gltf",       "count": 48, "s_min": 1.1,  "s_max": 1.55, "road_pad": 5.8},
+			{"path": "res://assets/models/env_ruins/wall_broken.gltf",  "count": 28, "s_min": 1.1,  "s_max": 1.5,  "road_pad": 6.4},
 		],
 		"clutter": [
-			{"path": "res://assets/models/env_ruins/banner_green.gltf",    "count": 24, "s_min": 0.85, "s_max": 1.15, "hug_road": true},
-			{"path": "res://assets/models/env_ruins/candelabrum_tall.glb", "count": 24, "s_min": 0.9, "s_max": 1.25, "hug_road": true},
-			{"path": "res://assets/models/env_ruins/rubble_half.gltf",     "count": 32, "s_min": 0.4, "s_max": 0.8},
+			{"path": "res://assets/models/env_ruins/banner_green.gltf",    "count": 42, "s_min": 0.95, "s_max": 1.3,  "hug_road": true},
+			{"path": "res://assets/models/env_ruins/candelabrum_tall.glb", "count": 40, "s_min": 1.0,  "s_max": 1.35, "hug_road": true},
+			{"path": "res://assets/models/env_ruins/rubble_half.gltf",     "count": 55, "s_min": 0.5,  "s_max": 1.0},
+			{"path": "res://assets/models/env_ruins/rubble_large.gltf",    "count": 38, "s_min": 0.65, "s_max": 1.2},
 		],
 		"props": [
-			{"path": "res://assets/models/env_ruins/wall_arched.gltf", "xz": Vector2(0, -38), "rot": 0.0, "scale": 1.4},
+			{"path": "res://assets/models/env_ruins/wall_doorway.gltf",         "xz": Vector2(0, 98),   "rot": 0.0,  "scale": 1.90},
+			{"path": "res://assets/models/env_ruins/wall_arched.gltf",          "xz": Vector2(-34, 8),  "rot": 90.0, "scale": 1.70},
+			{"path": "res://assets/models/env_ruins/wall_arched.gltf",          "xz": Vector2(34, 8),   "rot": 90.0, "scale": 1.70},
+			{"path": "res://assets/models/env_ruins/floor_tile_big_grate.gltf", "xz": Vector2(0, 8),    "rot": 0.0,  "scale": 1.65},
+			{"path": "res://assets/models/env_ruins/table_long.gltf",           "xz": Vector2(68, 16),  "rot": -25.0,"scale": 1.15},
+			{"path": "res://assets/models/env_ruins/book_open.glb",             "xz": Vector2(68, 16),  "rot": -25.0,"scale": 0.95, "y_off": 0.95},
+			{"path": "res://assets/models/env_ruins/crates_stacked.gltf",       "xz": Vector2(-68, 16), "rot": 20.0, "scale": 1.15},
+			{"path": "res://assets/models/env_ruins/barrel_large.gltf",         "xz": Vector2(-12, 82), "rot": 0.0,  "scale": 1.08},
+			{"path": "res://assets/models/env_ruins/banner_green.gltf",         "xz": Vector2(-9, -34), "rot": 0.0,  "scale": 1.45},
+			{"path": "res://assets/models/env_ruins/banner_green.gltf",         "xz": Vector2(9, -34),  "rot": 0.0,  "scale": 1.45},
 		],
-		"chests": [{"id": "vc_boss", "name": "Peti Kripta Viper", "xz": Vector2(-12, -26), "rarity": "epic", "gold": 480, "item": "potion_l", "qty": 3}],
-		"gather_nodes": [{"name": "Zamrud Kripta", "xz": Vector2(12, 8), "item": "potion_l", "model": "res://assets/models/items/gem_emerald.glb", "scale": 1.6, "gold": 70}],
-		"campfires": [{"name": "Perapian Kripta", "xz": Vector2(-7, 30)}],
-		"signposts": [{"title": "Info Viper Crypt Lv.55", "xz": Vector2(7, 30), "msg": "Viper Crypt — Waspadai racun Crypt Alpha Viper!", "rot": 0.0}],
-		"portals": [{"target": "ShroomForest", "label": "Kembali ke ShroomForest", "xz": Vector2(0, 42), "tag": "default", "color": Color("#4ADE80"), "rot": 180.0}],
+		"chests": [
+			{"id": "vc_boss", "name": "Peti Tahta Crypt Alpha Viper", "xz": Vector2(-14, -78), "rarity": "epic", "gold": 540, "item": "potion_l", "qty": 3, "rot": 30.0},
+			{"id": "vc_west", "name": "Peti Makam Kripta Barat",      "xz": Vector2(-78, 10),  "rarity": "epic", "gold": 380, "item": "potion_l", "qty": 2, "rot": 90.0},
+			{"id": "vc_east", "name": "Peti Arsip Terlarang Timur",   "xz": Vector2(78, 10),   "rarity": "epic", "gold": 400, "item": "potion_l", "qty": 2, "rot": -90.0},
+		],
+		"gather_nodes": [
+			{"name": "Zamrud Kripta",       "xz": Vector2(18, 18),   "item": "potion_l", "model": "res://assets/models/items/gem_emerald.glb",     "scale": 1.7, "gold": 70},
+			{"name": "Zamrud Makam Barat",  "xz": Vector2(-58, -4),  "item": "potion_l", "model": "res://assets/models/items/gem_emerald.glb",     "scale": 1.7, "gold": 75},
+			{"name": "Zamrud Arsip Timur",  "xz": Vector2(58, -4),   "item": "potion_l", "model": "res://assets/models/items/gem_emerald.glb",     "scale": 1.7, "gold": 75},
+			{"name": "Starlight Stone Gua", "xz": Vector2(-42, -48), "item": "potion_l", "model": "res://assets/models/items/starlight_stone.glb", "scale": 1.6, "gold": 65},
+			{"name": "Inti Racun Zamrud",   "xz": Vector2(42, -48),  "item": "potion_l", "model": "res://assets/models/items/starlight_core.glb",  "scale": 1.6, "gold": 80},
+		],
+		"campfires": [
+			{"name": "Perapian Gerbang Kripta", "xz": Vector2(-9, 80)},
+			{"name": "Perapian Tangga Altar",   "xz": Vector2(10, -10)},
+		],
+		"signposts": [
+			{"title": "Info Viper Crypt Lv.55", "xz": Vector2(9, 80), "msg": "Viper Crypt — Jelajahi Sayap Makam Barat & Timur lalu naiki tangga utara menghadapi Crypt Alpha Viper!", "rot": 0.0},
+		],
+		"portals": [
+			{"target": "ShroomForest", "label": "Kembali ke ShroomForest", "xz": Vector2(0, 96), "tag": "default", "color": Color("#4ADE80"), "rot": 180.0},
+		],
 		"npcs": [],
+		# 20 Active Crypt Dungeon Monsters across 5 Chambers!
 		"monsters": [
-			{"id": "snake_green",   "xz": Vector2(-8, 12), "model": "res://assets/models/monsters/snake.glb", "name": "Crypt Viper"},
-			{"id": "spider_shroom", "xz": Vector2(10, -2), "model": "res://assets/models/monsters/spider.glb", "name": "Crypt Widow"},
-			{"id": "snake_boss",    "xz": Vector2(0, -22), "model": "res://assets/models/monsters/snake_boss.glb", "name": "Crypt Alpha Viper (Boss)"},
+			# Chamber 1: Lower Entrance & Venom Basins (4 mobs)
+			{"id": "snake_green",    "xz": Vector2(-10, 56), "model": "res://assets/models/monsters/snake.glb",      "name": "Crypt Viper"},
+			{"id": "snake_green",    "xz": Vector2(10, 52),  "model": "res://assets/models/monsters/snake.glb",      "name": "Crypt Viper"},
+			{"id": "spider_shroom",  "xz": Vector2(-10, 24), "model": "res://assets/models/monsters/spider.glb",     "name": "Crypt Widow"},
+			{"id": "skeleton_guard", "xz": Vector2(10, 20),  "model": "res://assets/models/monsters/skeleton.glb",   "name": "Crypt Sentinel"},
+			# Chamber 2: West Tomb Hall (4 mobs)
+			{"id": "snake_green",    "xz": Vector2(-46, 12), "model": "res://assets/models/monsters/snake.glb",      "name": "Tomb Viper"},
+			{"id": "spider_shroom",  "xz": Vector2(-64, 4),  "model": "res://assets/models/monsters/spider.glb",     "name": "Crypt Widow"},
+			{"id": "skeleton_guard", "xz": Vector2(-70, -6), "model": "res://assets/models/monsters/skeleton.glb",   "name": "Crypt Skeleton"},
+			{"id": "snake_green",    "xz": Vector2(-54, 18), "model": "res://assets/models/monsters/snake.glb",      "name": "Venom Fang"},
+			# Chamber 3: East Forbidden Archive Wing (4 mobs)
+			{"id": "spider_shroom",  "xz": Vector2(46, 12),  "model": "res://assets/models/monsters/spider.glb",     "name": "Crypt Widow"},
+			{"id": "skeleton_guard", "xz": Vector2(64, 4),   "model": "res://assets/models/monsters/skeleton.glb",   "name": "Archive Guard"},
+			{"id": "snake_green",    "xz": Vector2(70, -6),  "model": "res://assets/models/monsters/snake.glb",      "name": "Crypt Viper"},
+			{"id": "spider_shroom",  "xz": Vector2(54, 18),  "model": "res://assets/models/monsters/spider.glb",     "name": "Shadow Weaver"},
+			# Chamber 4: Upper Crypt Wings (4 mobs)
+			{"id": "skeleton_guard", "xz": Vector2(-44, -46),"model": "res://assets/models/monsters/skeleton.glb",   "name": "Upper Crypt Guard"},
+			{"id": "snake_green",    "xz": Vector2(-56, -54),"model": "res://assets/models/monsters/snake.glb",      "name": "Elder Crypt Viper"},
+			{"id": "skeleton_guard", "xz": Vector2(44, -46), "model": "res://assets/models/monsters/skeleton.glb",   "name": "Upper Crypt Guard"},
+			{"id": "spider_shroom",  "xz": Vector2(56, -54), "model": "res://assets/models/monsters/spider.glb",     "name": "Elder Crypt Widow"},
+			# Chamber 5: Elevated Boss Sanctum (4 mobs)
+			{"id": "snake_green",    "xz": Vector2(-14, -62),"model": "res://assets/models/monsters/snake.glb",      "name": "Royal Venom Guard"},
+			{"id": "snake_green",    "xz": Vector2(14, -62), "model": "res://assets/models/monsters/snake.glb",      "name": "Royal Venom Guard"},
+			{"id": "spider_shroom",  "xz": Vector2(0, -54),  "model": "res://assets/models/monsters/spider.glb",     "name": "Sanctum Widow"},
+			{"id": "snake_boss",     "xz": Vector2(0, -70),  "model": "res://assets/models/monsters/snake_boss.glb", "name": "Crypt Alpha Viper (Boss)"},
 		],
 	}
 
 
+static func _polish_celestial_citadel(zone: WorldZoneScene, cfg: Dictionary) -> void:
+	# 300x300m GRAND FINALE SKY RAID CITADEL & ENDLESS STARLIGHT TOWER!
+	# Towering Ivory-Gold & Royal-Violet 4-Sided Citadel Walls + Endless Golden-Violet Cloud Sea + 3 Grand Stepped Courtyards + Twin Starlight Fountains + Raid Dragon Throne + 26 Endgame Monsters!
+	var gate_gaps: Array[Dictionary] = [
+		{"xz": Vector2(0.0, 134.0),   "r": 12.0}, # South Gate -> AstralSanctum
+		{"xz": Vector2(-134.0, 76.0), "r": 12.0}, # West Gate -> SunnyHarbor Return
+	]
+
+	# 1) 360° Colossal Sky Citadel Fortress Walls (11.5m tall Ivory Marble + Royal Violet Cones & Gold Finials!)
+	MapBoundaryBuilder.build_castle_wall_ring(zone, 292.0, ["N", "S", "W", "E"], gate_gaps, Color("#DFD9EC"), Color("#6E3EC8"), 11.5)
+
+	var root: Node3D = Node3D.new()
+	root.name = "CelestialCitadelArchitecture"
+	zone.add_child(root)
+
+	# Endless Golden-Violet Cloud Sea stretching 1500m to horizon far below the 300m Sky Citadel!
+	var cloud_mi: MeshInstance3D = MeshInstance3D.new()
+	var cpm: PlaneMesh = PlaneMesh.new(); cpm.size = Vector2(1500.0, 1500.0)
+	var cmat: ShaderMaterial = ShaderMaterial.new(); cmat.shader = WATER_SHADER
+	cmat.set_shader_parameter("shallow_color", Color("#B98CF5"))
+	cmat.set_shader_parameter("deep_color", Color("#321A5E"))
+	cmat.set_shader_parameter("foam_color", Color("#FFE8A6"))
+	cmat.set_shader_parameter("wave_speed", 0.25)
+	cmat.set_shader_parameter("wave_scale", 0.10)
+	cmat.set_shader_parameter("alpha_val", 0.94)
+	cpm.material = cmat; cloud_mi.mesh = cpm; cloud_mi.position = Vector3(0.0, -6.5, 0.0)
+	root.add_child(cloud_mi)
+
+	var marble_m: StandardMaterial3D = StandardMaterial3D.new(); marble_m.albedo_color = Color("#F0EAF8"); marble_m.roughness = 0.44
+	var stone_m: StandardMaterial3D = StandardMaterial3D.new(); stone_m.albedo_color = Color("#BEB2D6"); stone_m.roughness = 0.56
+	var gold_m: StandardMaterial3D = StandardMaterial3D.new(); gold_m.albedo_color = Color("#F5CE5C"); gold_m.metallic = 0.78; gold_m.roughness = 0.24
+	var royal_carpet: StandardMaterial3D = StandardMaterial3D.new(); royal_carpet.albedo_color = Color("#A82C5C"); royal_carpet.roughness = 0.52
+	var star_glow: StandardMaterial3D = StandardMaterial3D.new()
+	star_glow.albedo_color = Color("#FFF2BE"); star_glow.emission_enabled = true; star_glow.emission = Color("#FFD466"); star_glow.emission_energy_multiplier = 1.25
+	var orb_m: SphereMesh = SphereMesh.new(); orb_m.radius = 0.30; orb_m.height = 0.56; orb_m.material = star_glow
+
+	# 2) TWO GRAND ROYAL CITADEL STAIRCASES (Tier 1->2 at z=42..28, Tier 2->3 Summit at z=-34..-48, width = 18m!)
+	for tr_idx: int in range(2):
+		var z_bot: float = 42.0 if tr_idx == 0 else -34.0
+		var z_top: float = 28.0 if tr_idx == 0 else -48.0
+		var y_bot: float = 0.0 if tr_idx == 0 else 3.0
+		var y_top: float = 3.0 if tr_idx == 0 else 6.0
+		var stair_w: float = 18.0
+		var n_st: int = 12
+		var dz_s: float = (z_bot - z_top) / float(n_st)
+		var dy_s: float = (y_top - y_bot) / float(n_st)
+		for si: int in range(n_st):
+			var sz: float = z_bot - (float(si) + 0.5) * dz_s
+			var sy: float = y_bot + float(si + 1) * dy_s
+			var sm: BoxMesh = BoxMesh.new(); sm.size = Vector3(stair_w, 0.32, dz_s + 0.28); sm.material = marble_m if si % 2 == 0 else stone_m
+			var smi: MeshInstance3D = MeshInstance3D.new(); smi.mesh = sm; smi.position = Vector3(0.0, sy - 0.14, sz); root.add_child(smi)
+			var cp: BoxMesh = BoxMesh.new(); cp.size = Vector3(7.2, 0.05, dz_s + 0.30); cp.material = royal_carpet
+			var cpi: MeshInstance3D = MeshInstance3D.new(); cpi.mesh = cp; cpi.position = Vector3(0.0, sy + 0.02, sz); root.add_child(cpi)
+
+		for sx: float in [-1.0, 1.0]:
+			for end_i: int in range(2):
+				var oz: float = z_bot + 1.2 if end_i == 0 else z_top - 1.2
+				var oy: float = y_bot if end_i == 0 else y_top
+				_spawn_static_prop(zone, "res://assets/models/env_ruins/pillar_decorated.gltf", Vector3(sx * (stair_w * 0.5 + 1.6), oy - 0.1, oz), 0.0, 1.95, false)
+				_spawn_static_prop(zone, "res://assets/models/env_ruins/candelabrum_tall.glb", Vector3(sx * (stair_w * 0.5 + 0.3), oy, oz), 0.0, 1.35, false)
+				var om: MeshInstance3D = MeshInstance3D.new(); om.mesh = orb_m; om.position = Vector3(sx * (stair_w * 0.5 + 0.3), oy + 2.55, oz); root.add_child(om)
+			# Continuous Regal Marble Terrace Retaining Balustrade + Carved Arches extending left & right!
+			var mid_z: float = (z_bot + z_top) * 0.5
+			var bala_m: BoxMesh = BoxMesh.new(); bala_m.size = Vector3(122.0, 2.8, 1.4); bala_m.material = stone_m
+			var bm: MeshInstance3D = MeshInstance3D.new(); bm.mesh = bala_m; bm.position = Vector3(sx * 73.0, y_bot + 1.35, mid_z); root.add_child(bm)
+			var cap_m: BoxMesh = BoxMesh.new(); cap_m.size = Vector3(122.0, 0.34, 1.85); cap_m.material = marble_m
+			var cm_b: MeshInstance3D = MeshInstance3D.new(); cm_b.mesh = cap_m; cm_b.position = Vector3(sx * 73.0, y_bot + 2.88, mid_z); root.add_child(cm_b)
+			for wk: int in range(7):
+				var wx: float = sx * (20.0 + float(wk) * 18.0)
+				_spawn_static_prop(zone, "res://assets/models/env_ruins/pillar_decorated.gltf", Vector3(wx, y_bot + 0.1, mid_z), 0.0, 1.55, false)
+
+	# 3) TWIN GOLDEN STARLIGHT FOUNTAINS on Tier 1 Grand Forecourt (x = ±34, z = 82)!
+	var pool_mat: ShaderMaterial = ShaderMaterial.new(); pool_mat.shader = WATER_SHADER
+	pool_mat.set_shader_parameter("shallow_color", Color("#80DCFF"))
+	pool_mat.set_shader_parameter("deep_color", Color("#3E2C8A"))
+	pool_mat.set_shader_parameter("alpha_val", 0.92)
+	var pool_m: CylinderMesh = CylinderMesh.new(); pool_m.radial_segments = 28; pool_m.top_radius = 10.5; pool_m.bottom_radius = 10.5; pool_m.height = 0.08; pool_m.material = pool_mat
+	var rim_m: CylinderMesh = CylinderMesh.new(); rim_m.radial_segments = 28; rim_m.top_radius = 11.8; rim_m.bottom_radius = 12.2; rim_m.height = 0.54; rim_m.material = marble_m
+	var g_ring: CylinderMesh = CylinderMesh.new(); g_ring.radial_segments = 28; g_ring.top_radius = 11.9; g_ring.bottom_radius = 11.9; g_ring.height = 0.10; g_ring.material = gold_m
+	var f_ped: CylinderMesh = CylinderMesh.new(); f_ped.radial_segments = 16; f_ped.top_radius = 1.2; f_ped.bottom_radius = 1.8; f_ped.height = 2.0; f_ped.material = marble_m
+	var f_orb: SphereMesh = SphereMesh.new(); f_orb.radius = 0.72; f_orb.height = 1.44; f_orb.material = star_glow
+	for sx: float in [-1.0, 1.0]:
+		var px: float = sx * 34.0
+		var rmi: MeshInstance3D = MeshInstance3D.new(); rmi.mesh = rim_m; rmi.position = Vector3(px, 0.22, 82.0); root.add_child(rmi)
+		var gmi: MeshInstance3D = MeshInstance3D.new(); gmi.mesh = g_ring; gmi.position = Vector3(px, 0.42, 82.0); root.add_child(gmi)
+		var pmi: MeshInstance3D = MeshInstance3D.new(); pmi.mesh = pool_m; pmi.position = Vector3(px, 0.52, 82.0); root.add_child(pmi)
+		var ped: MeshInstance3D = MeshInstance3D.new(); ped.mesh = f_ped; ped.position = Vector3(px, 1.35, 82.0); root.add_child(ped)
+		var ob: MeshInstance3D = MeshInstance3D.new(); ob.mesh = f_orb; ob.position = Vector3(px, 2.75, 82.0); root.add_child(ob)
+
+	# 4) TIER 3 GRAND RAID DRAGON THRONE & ENDLESS STARLIGHT TOWER (center: (0, -82), y = +6.0m) — Flush Royal Medallion + Wide Open Approach!
+	var sy: float = 6.0
+	var soft_gold_glow: StandardMaterial3D = StandardMaterial3D.new()
+	soft_gold_glow.albedo_color = Color("#FFE394"); soft_gold_glow.emission_enabled = true; soft_gold_glow.emission = Color("#E8B442"); soft_gold_glow.emission_energy_multiplier = 0.68; soft_gold_glow.roughness = 0.32
+	var dais1: CylinderMesh = CylinderMesh.new(); dais1.radial_segments = 36; dais1.top_radius = 29.0; dais1.bottom_radius = 29.8; dais1.height = 0.10; dais1.material = stone_m
+	var d1: MeshInstance3D = MeshInstance3D.new(); d1.mesh = dais1; d1.position = Vector3(0.0, sy + 0.03, -82.0); root.add_child(d1)
+	var dais2: CylinderMesh = CylinderMesh.new(); dais2.radial_segments = 36; dais2.top_radius = 22.5; dais2.bottom_radius = 23.0; dais2.height = 0.06; dais2.material = marble_m
+	var d2: MeshInstance3D = MeshInstance3D.new(); d2.mesh = dais2; d2.position = Vector3(0.0, sy + 0.09, -82.0); root.add_child(d2)
+	var gdisc: CylinderMesh = CylinderMesh.new(); gdisc.radial_segments = 36; gdisc.top_radius = 9.8; gdisc.bottom_radius = 9.8; gdisc.height = 0.03; gdisc.material = soft_gold_glow
+	var gd: MeshInstance3D = MeshInstance3D.new(); gd.mesh = gdisc; gd.position = Vector3(0.0, sy + 0.13, -82.0); root.add_child(gd)
+
+	for ai: int in range(14):
+		var ang: float = float(ai) * TAU / 14.0
+		var ax: float = cos(ang) * 31.5
+		var az: float = -82.0 + sin(ang) * 31.5
+		if absf(ax) < 18.0 and az > -82.0:
+			continue
+		if absf(ax) < 12.0 and az < -82.0:
+			continue
+		_spawn_static_prop(zone, "res://assets/models/env_ruins/wall_arched.gltf", Vector3(ax, sy - 0.1, az), rad_to_deg(-ang) + 90.0, 1.90, false)
+		_spawn_static_prop(zone, "res://assets/models/env_ruins/pillar_decorated.gltf", Vector3(cos(ang) * 26.8, sy, -82.0 + sin(ang) * 26.8), 0.0, 1.85, false)
+		if ai % 2 == 0:
+			_spawn_static_prop(zone, "res://assets/models/env_ruins/candelabrum_tall.glb", Vector3(cos(ang) * 24.5, sy + 0.10, -82.0 + sin(ang) * 24.5), 0.0, 1.38, false)
+			var fl: MeshInstance3D = MeshInstance3D.new(); fl.mesh = orb_m; fl.position = Vector3(cos(ang) * 24.5, sy + 2.65, -82.0 + sin(ang) * 24.5); root.add_child(fl)
+	for sx: float in [-1.0, 1.0]:
+		_spawn_static_prop(zone, "res://assets/models/env_ruins/pillar_decorated.gltf", Vector3(sx * 16.5, sy - 0.1, -55.0), 0.0, 2.05, false)
+
+	# Regal Golden & Violet Celestial Illumination across all 300m!
+	for ld in [
+		[Vector3(0, 10.0, 96),   Color("#FFE8B6"), 2.4, 42.0],
+		[Vector3(0, 13.0, -4),   Color("#EBD8FF"), 2.6, 46.0],
+		[Vector3(-76, 11.0, -4), Color("#FFE4B8"), 2.2, 36.0],
+		[Vector3(76, 11.0, -4),  Color("#FFE4B8"), 2.2, 36.0],
+		[Vector3(0, 18.0, -82),  Color("#FFF0C2"), 3.2, 52.0],
+	]:
+		var ol: OmniLight3D = OmniLight3D.new(); ol.position = ld[0]; ol.light_color = ld[1]; ol.light_energy = float(ld[2]); ol.omni_range = float(ld[3]); root.add_child(ol)
+
+
 static func _cfg_celestial_citadel() -> Dictionary:
-	var r1: PackedVector2Array = PackedVector2Array([Vector2(0, 44), Vector2(0, 12), Vector2(0, -18), Vector2(0, -40)])
+	# 300x300m GRAND FINALE SKY RAID CITADEL & ENDLESS STARLIGHT TOWER (3 Monumental Tiers, 2 NPCs, 4 Legendary Chests, 26 Endgame Monsters!)
+	var r_main: PackedVector2Array = PackedVector2Array([
+		Vector2(0, 126), Vector2(0, 82), Vector2(0, 34), Vector2(0, -4), Vector2(0, -42), Vector2(0, -82), Vector2(0, -112)
+	])
+	var r_t1_ew: PackedVector2Array = PackedVector2Array([
+		Vector2(-126, 76), Vector2(-72, 78), Vector2(0, 82), Vector2(72, 78), Vector2(106, 76)
+	])
+	var r_t2_ew: PackedVector2Array = PackedVector2Array([
+		Vector2(-104, -4), Vector2(-56, -4), Vector2(0, -4), Vector2(56, -4), Vector2(104, -4)
+	])
+	var r_t2_loop_w: PackedVector2Array = PackedVector2Array([Vector2(-76, 18), Vector2(-76, -4), Vector2(-76, -24)])
+	var r_t2_loop_e: PackedVector2Array = PackedVector2Array([Vector2(76, 18), Vector2(76, -4), Vector2(76, -24)])
 	return {
-		"size": 120.0, "seed": 1212, "hill_amp": 1.2, "rim_height": 5.5, "is_ruins": true,
-		"spawns": {"default": Vector3(0, 0, 38)},
-		"roads": [{"pts": r1, "half_w": 5.2}],
-		"clearings": [{"xz": Vector2(0, 0), "r": 32.0}, {"xz": Vector2(0, -22), "r": 22.0}],
+		"size": 300.0, "seed": 1212, "hill_amp": 0.8, "rim_height": 1.0, "is_ruins": true, "auto_pave_buildings": true,
+		"custom_bounds": {"min_x": -128.0, "max_x": 128.0, "min_z": -128.0, "max_z": 128.0},
+		"elev_tiers": [
+			{"z_start": 42.0,  "z_end": 28.0,  "dh": 3.0}, # Tier 1 (0.0m) -> Tier 2 (+3.0m)
+			{"z_start": -34.0, "z_end": -48.0, "dh": 3.0}, # Tier 2 (+3.0m) -> Tier 3 Summit (+6.0m)
+		],
+		"spawns": {"default": Vector3(0, 0, 114)},
+		"roads": [
+			{"pts": r_main,      "half_w": 6.5},
+			{"pts": r_t1_ew,     "half_w": 5.0},
+			{"pts": r_t2_ew,     "half_w": 5.2},
+			{"pts": r_t2_loop_w, "half_w": 4.2},
+			{"pts": r_t2_loop_e, "half_w": 4.2},
+		],
+		"clearings": [
+			{"xz": Vector2(0, 102),   "r": 26.0}, # Tier 1 Grand Forecourt & Garrison
+			{"xz": Vector2(-34, 82),  "r": 16.0}, # West Golden Fountain (flat!)
+			{"xz": Vector2(34, 82),   "r": 16.0}, # East Golden Fountain (flat!)
+			{"xz": Vector2(-82, 76),  "r": 24.0}, # Tier 1 West Garrison Wing
+			{"xz": Vector2(82, 76),   "r": 24.0}, # Tier 1 East Garrison Wing
+			{"xz": Vector2(0, -4),    "r": 28.0}, # Tier 2 Grand Battle Courtyard
+			{"xz": Vector2(-78, -4),  "r": 28.0}, # Tier 2 Hall of Valor (West)
+			{"xz": Vector2(78, -4),   "r": 28.0}, # Tier 2 Hall of Starlight (East)
+			{"xz": Vector2(0, -82),   "r": 38.0}, # Tier 3 Summit Raid Boss Throne & Endless Tower
+		],
 		"water": {},
 		"terrain_pal": {
-			"grass_a": Color("#2E2448"), "grass_b": Color("#45366B"), "hill": Color("#221A38"),
-			"road_a": Color("#C2B4DC"), "road_b": Color("#8B7AA8"), "bank": Color("#564878"), "cobble": 1.0
+			"grass_a": Color("#382C5C"), "grass_b": Color("#4E3E7D"), "hill": Color("#2A2048"),
+			"road_a": Color("#D8CEE8"), "road_b": Color("#A696C4"), "bank": Color("#6B5B94"), "cobble": 1.0
 		},
 		"env": {
-			"sky_top": Color("#1E103C"), "sky_hor": Color("#6E44A8"), "gnd_bot": Color("#261A42"),
-			"fog_col": Color("#4A2C78"), "fog_dens": 0.0055, "amb": 0.78, "sun_energy": 1.35,
-			"sun_col": Color("#FFF0C4"), "particle_col": Color("#FDE047"), "particle_fall": false
+			"sky_top": Color("#221244"), "sky_hor": Color("#8A5CC0"), "gnd_bot": Color("#2E1D52"),
+			"fog_col": Color("#5E3C92"), "fog_dens": 0.0018, "amb": 0.88, "sun_energy": 1.40,
+			"sun_col": Color("#FFF2CA"), "particle_col": Color("#FFE678"), "particle_fall": false
 		},
-		"lantern_color": Color("#FFD859"),
+		"lantern_color": Color("#FFD86B"),
 		"trees": [
-			{"path": "res://assets/models/env_ruins/pillar_decorated.gltf", "count": 28, "s_min": 1.05, "s_max": 1.45, "road_pad": 6.0},
-			{"path": "res://assets/models/env_ruins/wall_arched.gltf",      "count": 18, "s_min": 1.0, "s_max": 1.3, "road_pad": 6.5},
+			{"path": "res://assets/models/env_ruins/pillar_decorated.gltf", "count": 56, "s_min": 1.3,  "s_max": 1.85, "road_pad": 6.8},
+			{"path": "res://assets/models/env_ruins/wall_arched.gltf",      "count": 32, "s_min": 1.3,  "s_max": 1.75, "road_pad": 7.2},
+			{"path": "res://assets/models/env_nature/birchtree_2.glb",      "count": 36, "s_min": 1.9,  "s_max": 2.8,  "road_pad": 7.0},
 		],
 		"clutter": [
-			{"path": "res://assets/models/env_ruins/banner_yellow.gltf",   "count": 26, "s_min": 0.9, "s_max": 1.2, "hug_road": true},
-			{"path": "res://assets/models/env_ruins/candelabrum_tall.glb", "count": 24, "s_min": 1.0, "s_max": 1.3, "hug_road": true},
+			{"path": "res://assets/models/env_ruins/banner_yellow.gltf",        "count": 48, "s_min": 1.05, "s_max": 1.4,  "hug_road": true},
+			{"path": "res://assets/models/env_ruins/banner_shield_yellow.gltf", "count": 42, "s_min": 1.05, "s_max": 1.4,  "hug_road": true},
+			{"path": "res://assets/models/env_ruins/candelabrum_tall.glb",      "count": 48, "s_min": 1.1,  "s_max": 1.42, "hug_road": true},
+			{"path": "res://assets/models/env_nature/flowers.glb",              "count": 100,"s_min": 1.0,  "s_max": 1.5,  "hug_road": true},
 		],
 		"props": [
-			{"path": "res://assets/models/env_town/Barracks_SecondAge_Level3.gltf", "xz": Vector2(0, -44), "rot": 0.0, "scale": 1.35},
+			# === TIER 3 NORTH SUMMIT: ENDLESS STARLIGHT TOWER MONUMENTAL COMPLEX (z = -114) ===
+			{"path": "res://assets/models/env_town/Wonder_FirstAge_Level1.gltf",     "xz": Vector2(0, -118),   "rot": 0.0,   "scale": 2.10},
+			{"path": "res://assets/models/env_town/Barracks_SecondAge_Level3.gltf",  "xz": Vector2(-24, -110), "rot": 15.0,  "scale": 1.45, "collider": true},
+			{"path": "res://assets/models/env_town/Barracks_SecondAge_Level3.gltf",  "xz": Vector2(24, -110),  "rot": -15.0, "scale": 1.45, "collider": true},
+			{"path": "res://assets/models/env_town/WatchTower_FirstAge_Level1.gltf", "xz": Vector2(-42, -102), "rot": 25.0,  "scale": 1.55},
+			{"path": "res://assets/models/env_town/WatchTower_FirstAge_Level1.gltf", "xz": Vector2(42, -102),  "rot": -25.0, "scale": 1.55},
+			# === TIER 2 GRAND BATTLE COURTYARD: HALL OF VALOR (WEST) & HALL OF STARLIGHT (EAST) ===
+			{"path": "res://assets/models/env_town/Barracks_SecondAge_Level3.gltf",  "xz": Vector2(-96, -4),   "rot": 90.0,  "scale": 1.50, "collider": true},
+			{"path": "res://assets/models/env_town/TownCenter_SecondAge_Level3.gltf","xz": Vector2(96, -4),    "rot": -90.0, "scale": 1.50, "collider": true},
+			{"path": "res://assets/models/env_town/Archery_SecondAge_Level1.gltf",   "xz": Vector2(-82, 20),   "rot": 45.0,  "scale": 1.25, "collider": true},
+			{"path": "res://assets/models/env_town/Temple_FirstAge_Level1.gltf",     "xz": Vector2(82, 20),    "rot": -45.0, "scale": 1.25, "collider": true},
+			{"path": "res://assets/models/env_town/WallTowers_FirstAge.gltf",        "xz": Vector2(-84, -24),  "rot": 120.0, "scale": 1.40},
+			{"path": "res://assets/models/env_town/WallTowers_FirstAge.gltf",        "xz": Vector2(84, -24),   "rot": -120.0,"scale": 1.40},
+			# === TIER 1 GARRISON FORECOURT: BARRACKS, COTTAGES, WATCHTOWERS & SUPPLY CAMP ===
+			{"path": "res://assets/models/env_town/Barracks_FirstAge_Level3.gltf",   "xz": Vector2(-76, 98),   "rot": 20.0,  "scale": 1.28, "collider": true},
+			{"path": "res://assets/models/env_town/Barracks_FirstAge_Level3.gltf",   "xz": Vector2(76, 98),    "rot": -20.0, "scale": 1.28, "collider": true},
+			{"path": "res://assets/models/env_town/Houses_SecondAge_1_Level1.gltf",  "xz": Vector2(-56, 108),  "rot": 10.0,  "scale": 1.20, "collider": true},
+			{"path": "res://assets/models/env_town/Houses_SecondAge_2_Level1.gltf",  "xz": Vector2(56, 108),   "rot": -10.0, "scale": 1.20, "collider": true},
+			{"path": "res://assets/models/env_town/Houses_FirstAge_2_Level1.gltf",   "xz": Vector2(-94, 56),   "rot": 70.0,  "scale": 1.18, "collider": true},
+			{"path": "res://assets/models/env_town/Houses_FirstAge_3_Level1.gltf",   "xz": Vector2(94, 56),    "rot": -70.0, "scale": 1.18, "collider": true},
+			{"path": "res://assets/models/env_town/WatchTower_FirstAge_Level1.gltf", "xz": Vector2(-12, 124),  "rot": 180.0, "scale": 1.45},
+			{"path": "res://assets/models/env_town/WatchTower_FirstAge_Level1.gltf", "xz": Vector2(12, 124),   "rot": 180.0, "scale": 1.45},
+			{"path": "res://assets/models/env_town/WatchTower_FirstAge_Level1.gltf", "xz": Vector2(-122, 66),  "rot": 90.0,  "scale": 1.40},
+			{"path": "res://assets/models/env_town/WatchTower_FirstAge_Level1.gltf", "xz": Vector2(-122, 86),  "rot": 90.0,  "scale": 1.40},
+			{"path": "res://assets/models/env_ruins/table_long.gltf",                "xz": Vector2(-16, 104),  "rot": 15.0,  "scale": 1.15},
+			{"path": "res://assets/models/env_ruins/book_open.glb",                  "xz": Vector2(-16, 104),  "rot": 15.0,  "scale": 0.95, "y_off": 0.95},
+			{"path": "res://assets/models/env_ruins/crates_stacked.gltf",            "xz": Vector2(16, 104),   "rot": -20.0, "scale": 1.15},
 		],
 		"chests": [
-			{"id": "cc_1", "name": "Peti Raid Celestial", "xz": Vector2(-14, -26), "rarity": "legendary", "gold": 1500, "item": "potion_l", "qty": 5},
-			{"id": "cc_2", "name": "Peti Menara Starlight", "xz": Vector2(14, -26), "rarity": "legendary", "gold": 1500, "item": "potion_l", "qty": 5},
+			{"id": "cc_1", "name": "Peti Legendaris Raid Barat",   "xz": Vector2(-24, -92), "rarity": "legendary", "gold": 1500, "item": "potion_l", "qty": 5, "rot": 25.0},
+			{"id": "cc_2", "name": "Peti Menara Starlight Timur",  "xz": Vector2(24, -92),  "rarity": "legendary", "gold": 1500, "item": "potion_l", "qty": 5, "rot": -25.0},
+			{"id": "cc_3", "name": "Peti Hall of Valor",           "xz": Vector2(-84, -18), "rarity": "legendary", "gold": 1100, "item": "potion_l", "qty": 4, "rot": 45.0},
+			{"id": "cc_4", "name": "Peti Hall of Starlight",       "xz": Vector2(84, -18),  "rarity": "legendary", "gold": 1100, "item": "potion_l", "qty": 4, "rot": -45.0},
 		],
-		"gather_nodes": [{"name": "Inti Kosmik Raid", "xz": Vector2(16, 10), "item": "potion_l", "model": "res://assets/models/items/starlight_core.glb", "scale": 1.7, "gold": 150}],
-		"campfires": [{"name": "Api Suci Benteng Raid", "xz": Vector2(-9, 30)}],
-		"signposts": [{"title": "Gerbang Celestial Citadel", "xz": Vector2(9, 30), "msg": "Raid Endgame Lv.90–100 + Endless Starlight Tower (Lantai 1–50)!", "rot": 0.0}],
+		"gather_nodes": [
+			{"name": "Inti Kosmik Raid",       "xz": Vector2(26, 14),   "item": "potion_l", "model": "res://assets/models/items/starlight_core.glb", "scale": 1.8, "gold": 150},
+			{"name": "Berlian Citadel Barat",  "xz": Vector2(-26, 14),  "item": "potion_l", "model": "res://assets/models/items/gem_diamond.glb",    "scale": 1.8, "gold": 150},
+			{"name": "Inti Hall of Valor",     "xz": Vector2(-64, 16),  "item": "potion_l", "model": "res://assets/models/items/starlight_core.glb", "scale": 1.8, "gold": 150},
+			{"name": "Berlian Hall Starlight", "xz": Vector2(64, 16),   "item": "potion_l", "model": "res://assets/models/items/gem_diamond.glb",    "scale": 1.8, "gold": 150},
+			{"name": "Berlian Tahta Naga",     "xz": Vector2(-28, -70), "item": "potion_l", "model": "res://assets/models/items/gem_diamond.glb",    "scale": 1.9, "gold": 180},
+			{"name": "Inti Menara Abadi",      "xz": Vector2(28, -70),  "item": "potion_l", "model": "res://assets/models/items/starlight_core.glb", "scale": 1.9, "gold": 180},
+		],
+		"campfires": [
+			{"name": "Api Suci Benteng Raid",    "xz": Vector2(-12, 98)},
+			{"name": "Api Suci Halaman Tengah",  "xz": Vector2(18, 12)},
+			{"name": "Api Suci Gerbang Tahta",   "xz": Vector2(-16, -54)},
+		],
+		"signposts": [
+			{"title": "Gerbang Celestial Citadel", "xz": Vector2(12, 102), "msg": "Raid Endgame Lv.90–100 + Endless Starlight Tower! Naiki 2 Tangga Emas menuju Tahta Citadel Overlord Dragon!", "rot": 0.0},
+		],
 		"portals": [
-			{"target": "AstralSanctum", "label": "Astral Sanctum", "xz": Vector2(0, 44), "tag": "default", "color": Color("#C084FC"), "rot": 180.0},
-			{"target": "SunnyHarbor", "label": "Kota SunnyHarbor", "xz": Vector2(-34, 0), "tag": "default", "color": Color("#45D8FF"), "rot": -90.0},
+			{"target": "AstralSanctum", "label": "Astral Sanctum (Lv.82-100)", "xz": Vector2(0, 124),   "tag": "default", "color": Color("#C084FC"), "rot": 180.0},
+			{"target": "SunnyHarbor",   "label": "Kota SunnyHarbor (Safe)",    "xz": Vector2(-120, 76), "tag": "default", "color": Color("#45D8FF"), "rot": -90.0},
 		],
-		"npcs": [{"name": "Commander Solaris", "role": "Penjaga Menara Endless", "xz": Vector2(-8, 34), "rot": 25.0, "model": "res://assets/models/npcs/npc_guild_master.glb", "line": "Selamat datang di Celestial Citadel & Starlight Tower! Hanya pahlawan sejati yang menaklukkan puncak ini."}],
+		"npcs": [
+			{"name": "Commander Solaris", "role": "Penjaga Menara Endless",    "xz": Vector2(-12, 105), "rot": 25.0,  "model": "res://assets/models/npcs/npc_guild_master.glb",    "line": "Selamat datang di Celestial Citadel & Starlight Tower! Hanya pahlawan terkuat yang sanggup menaklukkan 3 tingkat kastil raid ini."},
+			{"name": "Vaelen",            "role": "Quartermaster Raid Endgame","xz": Vector2(12, 105),  "rot": -25.0, "model": "res://assets/models/npcs/npc_potion_merchant.glb", "line": "Pastikan perlengkapan +7 dan persediaan HP/MP Potion penuh sebelum menantang Citadel Overlord Dragon di puncak!"},
+		],
+		# 26 Active Endgame Raid Monsters across all 3 Monumental Sky Citadel Tiers!
 		"monsters": [
-			{"id": "skeleton_lord", "xz": Vector2(-12, 6), "model": "res://assets/models/monsters/skeleton.glb", "name": "Citadel Warden"},
-			{"id": "bat_astral",    "xz": Vector2(12, 6), "model": "res://assets/models/monsters/bat.glb", "name": "Citadel Seraph Bat"},
-			{"id": "dragon_boss",   "xz": Vector2(0, -20), "model": "res://assets/models/monsters/dragon.glb", "name": "Citadel Overlord Dragon (Raid Boss)"},
+			# Tier 1 West & East Garrison Forecourts (8 mobs)
+			{"id": "skeleton_lord", "xz": Vector2(-64, 72), "model": "res://assets/models/monsters/skeleton.glb", "name": "Citadel Warden"},
+			{"id": "bat_astral",    "xz": Vector2(-84, 82), "model": "res://assets/models/monsters/bat.glb",      "name": "Citadel Seraph Bat"},
+			{"id": "skeleton_lord", "xz": Vector2(-56, 56), "model": "res://assets/models/monsters/skeleton.glb", "name": "Forecourt Knight"},
+			{"id": "bat_astral",    "xz": Vector2(-94, 68), "model": "res://assets/models/monsters/bat.glb",      "name": "Starlight Wraith"},
+			{"id": "skeleton_lord", "xz": Vector2(64, 72),  "model": "res://assets/models/monsters/skeleton.glb", "name": "Citadel Warden"},
+			{"id": "bat_astral",    "xz": Vector2(84, 82),  "model": "res://assets/models/monsters/bat.glb",      "name": "Citadel Seraph Bat"},
+			{"id": "skeleton_lord", "xz": Vector2(56, 56),  "model": "res://assets/models/monsters/skeleton.glb", "name": "Forecourt Knight"},
+			{"id": "bat_astral",    "xz": Vector2(94, 68),  "model": "res://assets/models/monsters/bat.glb",      "name": "Starlight Wraith"},
+			# Tier 2 West Hall of Valor (5 mobs)
+			{"id": "skeleton_lord", "xz": Vector2(-56, -4), "model": "res://assets/models/monsters/skeleton.glb", "name": "Valor Champion"},
+			{"id": "bat_astral",    "xz": Vector2(-72, 8),  "model": "res://assets/models/monsters/bat.glb",      "name": "Citadel Seraph Bat"},
+			{"id": "skeleton_lord", "xz": Vector2(-76, -16),"model": "res://assets/models/monsters/skeleton.glb", "name": "Royal Dragon Guard"},
+			{"id": "skeleton_lord", "xz": Vector2(-42, -18),"model": "res://assets/models/monsters/skeleton.glb", "name": "Citadel Warden"},
+			{"id": "bat_astral",    "xz": Vector2(-34, 6),  "model": "res://assets/models/monsters/bat.glb",      "name": "Starlight Wraith"},
+			# Tier 2 East Hall of Starlight (5 mobs)
+			{"id": "skeleton_lord", "xz": Vector2(56, -4),  "model": "res://assets/models/monsters/skeleton.glb", "name": "Starlight Champion"},
+			{"id": "bat_astral",    "xz": Vector2(72, 8),   "model": "res://assets/models/monsters/bat.glb",      "name": "Citadel Seraph Bat"},
+			{"id": "skeleton_lord", "xz": Vector2(76, -16), "model": "res://assets/models/monsters/skeleton.glb", "name": "Royal Dragon Guard"},
+			{"id": "skeleton_lord", "xz": Vector2(42, -18), "model": "res://assets/models/monsters/skeleton.glb", "name": "Citadel Warden"},
+			{"id": "bat_astral",    "xz": Vector2(34, 6),   "model": "res://assets/models/monsters/bat.glb",      "name": "Starlight Wraith"},
+			# Tier 2 Center Courtyard Vanguard (2 mobs)
+			{"id": "skeleton_lord", "xz": Vector2(-14, -14),"model": "res://assets/models/monsters/skeleton.glb", "name": "Citadel Vanguard"},
+			{"id": "skeleton_lord", "xz": Vector2(14, -14), "model": "res://assets/models/monsters/skeleton.glb", "name": "Citadel Vanguard"},
+			# Tier 3 Grand Raid Boss Throne & Endless Tower Summit (6 mobs!)
+			{"id": "skeleton_lord", "xz": Vector2(-20, -68),"model": "res://assets/models/monsters/skeleton.glb", "name": "Overlord Royal Guard"},
+			{"id": "skeleton_lord", "xz": Vector2(20, -68), "model": "res://assets/models/monsters/skeleton.glb", "name": "Overlord Royal Guard"},
+			{"id": "bat_astral",    "xz": Vector2(-22, -92),"model": "res://assets/models/monsters/bat.glb",      "name": "Celestial Familiar"},
+			{"id": "bat_astral",    "xz": Vector2(22, -92), "model": "res://assets/models/monsters/bat.glb",      "name": "Celestial Familiar"},
+			{"id": "skeleton_lord", "xz": Vector2(0, -64),  "model": "res://assets/models/monsters/skeleton.glb", "name": "Tower Gatekeeper"},
+			{"id": "dragon_boss",   "xz": Vector2(0, -82),  "model": "res://assets/models/monsters/dragon.glb",   "name": "Citadel Overlord Dragon (Raid Boss)"},
 		],
 	}
