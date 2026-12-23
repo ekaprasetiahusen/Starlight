@@ -8,8 +8,9 @@ var _tab_buttons: Dictionary = {}
 var _content_box: VBoxContainer
 var _ribbon_lbl: Label
 var _status_lbl: Label
-var _quest_filter: String = "main"
 var _use_protection: bool = true
+# Tab Quest & Pet kini membuka modal mandiri (QuestLogModal / PetModal) lewat HUD.
+const TAB_MODAL_REDIRECT: Dictionary = {"quest": "quest_log", "pet": "pet", "stats": "stats"}
 
 const TAB_META: Array[Dictionary] = [
 	{"id": "character", "label": "Karakter", "icon": "character", "title": "Status Karakter & Perlengkapan"},
@@ -140,13 +141,19 @@ func _refresh_view() -> void:
 		int(p.get("gold", 0)), int(p.get("starlight_coins", 0)), String(p.get("guild_rank", "F"))
 	]
 
-	match _active_tab:
-		"character":
-			_build_character_tab()
-		"quest":
-			_build_quest_tab()
-		"pet":
-			_build_pet_tab()
+	if TAB_MODAL_REDIRECT.has(_active_tab):
+		_redirect_to_modal(String(TAB_MODAL_REDIRECT[_active_tab]))
+		return
+	_build_character_tab()
+
+
+# Buka modal progres mandiri lewat HUD lalu tutup menu ini (juga melepas Menu Jeda bila dibuka dari sana).
+func _redirect_to_modal(modal_id: String) -> void:
+	var parent_node: Node = get_parent()
+	if parent_node is PauseModalController and (parent_node as PauseModalController).visible:
+		(parent_node as PauseModalController).toggle_pause()
+	EventBus.call_deferred("emit_signal", "ui_modal_requested", modal_id)
+	_close()
 
 
 func _build_character_tab() -> void:
@@ -249,116 +256,16 @@ func _build_character_tab() -> void:
 	)
 	ev.add_child(go_forge)
 
-
-func _build_quest_tab() -> void:
-	var frow: HBoxContainer = HBoxContainer.new()
-	frow.add_theme_constant_override("separation", 8)
-	_content_box.add_child(frow)
-
-	for qf: Array in [["main", "Main Quest (20)"], ["side", "Side Quest (18)"], ["daily", "Harian (12)"]]:
-		var fb: Button = Button.new()
-		fb.text = String(qf[1])
-		fb.custom_minimum_size = Vector2(150, 34)
-		StarlightThemeHelper.style_game_button(fb, "selected" if _quest_filter == String(qf[0]) else "royal", "quest", 18, 9)
-		fb.pressed.connect(func() -> void:
-			AudioManager.play_ui_click()
-			_quest_filter = String(qf[0])
-			_refresh_view()
-		)
-		frow.add_child(fb)
-
-	var shown: int = 0
-	for qres_v: Variant in DataRegistry.quests.values():
-		var qd: QuestData = qres_v as QuestData
-		if qd == null:
-			continue
-		var matches: bool = (_quest_filter == "main" and qd.quest_category == "main") \
-			or (_quest_filter == "daily" and qd.quest_category == "daily") \
-			or (_quest_filter == "side" and qd.quest_category != "main" and qd.quest_category != "daily")
-		if not matches:
-			continue
-		shown += 1
-		if shown > 8:
-			break
-		var card: PanelContainer = PanelContainer.new()
-		card.add_theme_stylebox_override("panel", StarlightThemeHelper.make_rpg_card_style(_quest_filter == "main", 11))
-		_content_box.add_child(card)
-
-		var hb: HBoxContainer = HBoxContainer.new()
-		hb.add_theme_constant_override("separation", 10)
-		card.add_child(hb)
-
-		var qv: VBoxContainer = VBoxContainer.new()
-		qv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		qv.add_theme_constant_override("separation", 3)
-		hb.add_child(qv)
-
-		qv.add_child(_gold_title("[Lv.%d] %s" % [qd.recommended_level, qd.display_name]))
-		qv.add_child(_sub_text(qd.description))
-		qv.add_child(EquipmentModalController.build_reward_row(qd))
-
-		var track_b: Button = Button.new()
-		track_b.text = "Lacak"
-		track_b.custom_minimum_size = Vector2(96, 34)
-		StarlightThemeHelper.style_game_button(track_b, "royal", "check", 18, 9)
-		track_b.pressed.connect(func() -> void:
-			AudioManager.play_ui_click()
-			EventBus.ui_toast_requested.emit("Melacak Quest: %s" % qd.display_name)
-		)
-		hb.add_child(track_b)
-
-
-func _build_pet_tab() -> void:
-	var grid: GridContainer = GridContainer.new()
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 12)
-	grid.add_theme_constant_override("v_separation", 12)
-	_content_box.add_child(grid)
-
-	var active_pd: PetData = GameState.get_active_pet_data()
-	var active_pid: String = active_pd.id if active_pd != null else ""
-	for pres_v: Variant in DataRegistry.pets.values():
-		var pd: PetData = pres_v as PetData
-		if pd == null:
-			continue
-		var is_act: bool = (pd.id == active_pid)
-		var card: PanelContainer = PanelContainer.new()
-		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		card.add_theme_stylebox_override("panel", StarlightThemeHelper.make_rpg_card_style(is_act, 13))
-		grid.add_child(card)
-
-		var pv: VBoxContainer = VBoxContainer.new()
-		pv.add_theme_constant_override("separation", 6)
-		card.add_child(pv)
-
-		pv.add_child(_gold_title("%s%s" % [pd.display_name, "  [AKTIF]" if is_act else ""]))
-		pv.add_child(_sub_text("Evolusi 3 Tahap • Mount siap di Stage %d+ (Lv.25+) dengan tombol [M]" % pd.mount_unlock_stage))
-
-		var act_b: Button = Button.new()
-		act_b.text = "Sedang Dipanggil" if is_act else "Panggil Pet Ini"
-		act_b.disabled = is_act
-		act_b.custom_minimum_size = Vector2(0, 36)
-		StarlightThemeHelper.style_game_button(act_b, "hero" if not is_act else "subtle", "pet", 20, 10)
-		act_b.pressed.connect(func() -> void:
-			AudioManager.play_sfx_id("mount")
-			var owned: Array = GameState.pets.get("owned", [])
-			var found_idx: int = -1
-			for idx: int in range(owned.size()):
-				var st: Dictionary = owned[idx] as Dictionary
-				if String(st.get("pet_id", "")) == pd.id:
-					found_idx = idx
-					break
-			if found_idx < 0:
-				owned.append({"pet_id": pd.id, "nickname": pd.display_name, "level": 25, "exp": 0, "stage": 2, "affinity": 80, "hunger": 100})
-				GameState.pets["owned"] = owned
-				found_idx = owned.size() - 1
-			GameState.pets["active_index"] = found_idx
-			EventBus.pet_updated.emit(GameState.get_active_pet_state())
-			EventBus.ui_toast_requested.emit("Pet aktif: %s!" % pd.display_name)
-			EventBus.player_stats_changed.emit()
-			_refresh_view()
-		)
-		pv.add_child(act_b)
+	var free_pts: int = int(p.get("stat_points", 0))
+	var go_stats: Button = Button.new()
+	go_stats.text = "Bagi Stat & Naik Job [K]" + (" (%d poin)" % free_pts if free_pts > 0 else "")
+	go_stats.custom_minimum_size = Vector2(0, 38)
+	StarlightThemeHelper.style_game_button(go_stats, "royal", "skill", 22, 11)
+	go_stats.pressed.connect(func() -> void:
+		AudioManager.play_ui_click()
+		_redirect_to_modal("stats")
+	)
+	ev.add_child(go_stats)
 
 
 func _gold_title(txt: String) -> Label:
