@@ -49,11 +49,11 @@ func _build_ui() -> void:
 	title.text = "Jeda — Starlight Tales"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 22)
-	title.add_theme_color_override("font_color", StarlightThemeHelper.SKY_DARK)
+	title.add_theme_color_override("font_color", StarlightThemeHelper.GOLD_BRIGHT)
 	vbox.add_child(title)
 
 	_add_btn(vbox, "Lanjutkan Main", StarlightThemeHelper.CTA_GREEN, StarlightThemeHelper.CTA_GREEN_HOVER, toggle_pause)
-	_add_btn(vbox, "Simpan Game", StarlightThemeHelper.SKY_PRIMARY, Color("#72C4F5"), func() -> void:
+	_add_btn(vbox, "Simpan Game", StarlightThemeHelper.SKY_PRIMARY, Color("#3C88DB"), func() -> void:
 		if SaveManager.save_game():
 			EventBus.ui_toast_requested.emit("Progress game berhasil disimpan!")
 	)
@@ -61,24 +61,24 @@ func _build_ui() -> void:
 		var m: Node = (load(STORE_MODAL_SCENE) as PackedScene).instantiate()
 		m.process_mode = Node.PROCESS_MODE_ALWAYS
 		add_child(m)
-	)
-	_add_btn(vbox, "Pengaturan", Color("#5E83A8"), Color("#749CC4"), func() -> void:
+	, StarlightThemeHelper.INK_DARK)
+	_add_btn(vbox, "Pengaturan", StarlightThemeHelper.ROYAL_CARD, Color("#243E73"), func() -> void:
 		var m: Node = (load(SETTINGS_MODAL_SCENE) as PackedScene).instantiate()
 		m.process_mode = Node.PROCESS_MODE_ALWAYS
 		add_child(m)
 	)
-	_add_btn(vbox, "Simpan & Kembali ke Menu", Color("#C95454"), Color("#E06B6B"), func() -> void:
+	_add_btn(vbox, "Simpan & Kembali ke Menu", Color("#8E2C3B"), Color("#B33A4D"), func() -> void:
 		SaveManager.save_game()
 		get_tree().paused = false
 		get_tree().change_scene_to_file(MAIN_MENU_SCENE)
 	)
 
 
-func _add_btn(parent: VBoxContainer, txt: String, bg: Color, hov: Color, cb: Callable) -> void:
+func _add_btn(parent: VBoxContainer, txt: String, bg: Color, hov: Color, cb: Callable, txt_col: Color = StarlightThemeHelper.TEXT_LIGHT) -> void:
 	var b: Button = Button.new()
 	b.text = txt
 	b.custom_minimum_size = Vector2(0, 42)
-	StarlightThemeHelper.style_button(b, bg, hov, StarlightThemeHelper.INK_DARK)
+	StarlightThemeHelper.style_button(b, bg, hov, StarlightThemeHelper.GOLD_BORDER, txt_col)
 	b.pressed.connect(func() -> void:
 		AudioManager.play_ui_click()
 		cb.call()

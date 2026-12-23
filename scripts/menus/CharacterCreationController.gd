@@ -82,7 +82,7 @@ func _ready() -> void:
 func _build_ui() -> void:
 	var bg: ColorRect = ColorRect.new()
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	bg.color = Color("#2C6AA0")
+	bg.color = Color("#09132A")
 	add_child(bg)
 
 	var margin: MarginContainer = MarginContainer.new()
@@ -97,16 +97,16 @@ func _build_ui() -> void:
 	root_v.add_theme_constant_override("separation", 14)
 	margin.add_child(root_v)
 
-	# Header bar
+	# Header bar (Starlight Astral Royal)
 	var header: PanelContainer = PanelContainer.new()
-	header.add_theme_stylebox_override("panel", StarlightThemeHelper.make_panel_style(StarlightThemeHelper.SKY_PRIMARY, StarlightThemeHelper.GOLD_BRIGHT, 12, 2, 10))
+	header.add_theme_stylebox_override("panel", StarlightThemeHelper.make_header_style(12, 10))
 	root_v.add_child(header)
 
 	var htitle: Label = Label.new()
 	htitle.text = "Pembuatan Karakter — Pilih Penampilan & Base Job (Lv. 1)"
 	htitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	htitle.add_theme_font_size_override("font_size", 22)
-	htitle.add_theme_color_override("font_color", Color.WHITE)
+	htitle.add_theme_color_override("font_color", StarlightThemeHelper.GOLD_BRIGHT)
 	header.add_child(htitle)
 
 	# 3-Column body
@@ -146,7 +146,7 @@ func _build_ui() -> void:
 
 	var dice_btn: Button = Button.new()
 	dice_btn.text = "Acak"
-	StarlightThemeHelper.style_button(dice_btn, StarlightThemeHelper.GOLD_BORDER, StarlightThemeHelper.GOLD_BRIGHT, StarlightThemeHelper.INK_DARK)
+	StarlightThemeHelper.style_button(dice_btn, StarlightThemeHelper.GOLD_BORDER, StarlightThemeHelper.GOLD_BRIGHT, StarlightThemeHelper.GOLD_BRIGHT, StarlightThemeHelper.INK_DARK)
 	dice_btn.pressed.connect(_on_random_name)
 	name_row.add_child(dice_btn)
 
@@ -196,7 +196,7 @@ func _build_ui() -> void:
 		ab.custom_minimum_size = Vector2(0, 28)
 		ab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		ab.add_theme_font_size_override("font_size", 11)
-		StarlightThemeHelper.style_button(ab, StarlightThemeHelper.CREAM_CARD, StarlightThemeHelper.GOLD_BRIGHT, StarlightThemeHelper.GOLD_BORDER, StarlightThemeHelper.INK_DARK, 6)
+		StarlightThemeHelper.style_button(ab, StarlightThemeHelper.ROYAL_CARD, StarlightThemeHelper.SKY_PRIMARY, StarlightThemeHelper.GOLD_BORDER, StarlightThemeHelper.TEXT_LIGHT, 6)
 		ab.pressed.connect(_on_head_acc_selected.bind(acc["path"]))
 		a_grid.add_child(ab)
 
@@ -213,7 +213,7 @@ func _build_ui() -> void:
 		bb.custom_minimum_size = Vector2(0, 28)
 		bb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		bb.add_theme_font_size_override("font_size", 11)
-		StarlightThemeHelper.style_button(bb, StarlightThemeHelper.CREAM_CARD, StarlightThemeHelper.GOLD_BRIGHT, StarlightThemeHelper.GOLD_BORDER, StarlightThemeHelper.INK_DARK, 6)
+		StarlightThemeHelper.style_button(bb, StarlightThemeHelper.ROYAL_CARD, StarlightThemeHelper.SKY_PRIMARY, StarlightThemeHelper.GOLD_BORDER, StarlightThemeHelper.TEXT_LIGHT, 6)
 		bb.pressed.connect(_on_back_acc_selected.bind(bacc["path"]))
 		b_grid.add_child(bb)
 
@@ -364,13 +364,13 @@ func _build_ui() -> void:
 
 	_job_title_lbl = Label.new()
 	_job_title_lbl.add_theme_font_size_override("font_size", 18)
-	_job_title_lbl.add_theme_color_override("font_color", StarlightThemeHelper.SKY_DARK)
+	_job_title_lbl.add_theme_color_override("font_color", StarlightThemeHelper.GOLD_BRIGHT)
 	iv.add_child(_job_title_lbl)
 
 	_job_desc_lbl = Label.new()
 	_job_desc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_job_desc_lbl.add_theme_font_size_override("font_size", 13)
-	_job_desc_lbl.add_theme_color_override("font_color", StarlightThemeHelper.INK_DARK)
+	_job_desc_lbl.add_theme_color_override("font_color", StarlightThemeHelper.TEXT_LIGHT)
 	iv.add_child(_job_desc_lbl)
 
 	_skills_box = VBoxContainer.new()
@@ -388,8 +388,8 @@ func _build_ui() -> void:
 func _section_label(txt: String) -> Label:
 	var l: Label = Label.new()
 	l.text = txt
-	l.add_theme_font_size_override("font_size", 15)
-	l.add_theme_color_override("font_color", StarlightThemeHelper.SKY_DARK)
+	l.add_theme_font_size_override("font_size", 14)
+	l.add_theme_color_override("font_color", StarlightThemeHelper.GOLD_BRIGHT)
 	return l
 
 
@@ -466,9 +466,9 @@ func _refresh_preview(play_pose: bool) -> void:
 	for pid: String in _gender_buttons.keys():
 		var b: Button = _gender_buttons[pid] as Button
 		if pid == _selected_preset_key:
-			StarlightThemeHelper.style_button(b, StarlightThemeHelper.GOLD_BORDER, StarlightThemeHelper.GOLD_BRIGHT, StarlightThemeHelper.INK_DARK)
+			StarlightThemeHelper.style_button(b, StarlightThemeHelper.GOLD_BORDER, StarlightThemeHelper.GOLD_BRIGHT, StarlightThemeHelper.GOLD_BRIGHT, StarlightThemeHelper.INK_DARK)
 		else:
-			StarlightThemeHelper.style_button(b, StarlightThemeHelper.SKY_PRIMARY, Color("#72C4F5"), StarlightThemeHelper.SKY_DARK)
+			StarlightThemeHelper.style_button(b, StarlightThemeHelper.ROYAL_CARD, StarlightThemeHelper.SKY_PRIMARY, StarlightThemeHelper.SKY_PRIMARY, StarlightThemeHelper.TEXT_LIGHT)
 
 	var app: Dictionary = {
 		"gender": _selected_gender,
@@ -495,9 +495,9 @@ func _refresh_job_info() -> void:
 	for jid: String in _job_buttons.keys():
 		var b: Button = _job_buttons[jid] as Button
 		if jid == _selected_job:
-			StarlightThemeHelper.style_button(b, StarlightThemeHelper.GOLD_BORDER, StarlightThemeHelper.GOLD_BRIGHT, StarlightThemeHelper.INK_DARK)
+			StarlightThemeHelper.style_button(b, StarlightThemeHelper.GOLD_BORDER, StarlightThemeHelper.GOLD_BRIGHT, StarlightThemeHelper.GOLD_BRIGHT, StarlightThemeHelper.INK_DARK)
 		else:
-			StarlightThemeHelper.style_button(b, StarlightThemeHelper.SKY_PRIMARY, Color("#72C4F5"), StarlightThemeHelper.SKY_DARK)
+			StarlightThemeHelper.style_button(b, StarlightThemeHelper.ROYAL_CARD, StarlightThemeHelper.SKY_PRIMARY, StarlightThemeHelper.CRYSTAL_CYAN, StarlightThemeHelper.TEXT_LIGHT)
 
 	var jd: JobData = DataRegistry.get_job(_selected_job)
 	if jd == null:
@@ -516,9 +516,9 @@ func _refresh_job_info() -> void:
 		ch.queue_free()
 
 	var sh: Label = Label.new()
-	sh.text = "3 Skill Awal (Lv. 1 — klik untuk dengar SFX):"
+	sh.text = "3 Skill Awal (Lv. 1 — klik ikon untuk dengar SFX):"
 	sh.add_theme_font_size_override("font_size", 13)
-	sh.add_theme_color_override("font_color", StarlightThemeHelper.SKY_DARK)
+	sh.add_theme_color_override("font_color", StarlightThemeHelper.CRYSTAL_CYAN)
 	_skills_box.add_child(sh)
 
 	for sid: String in jd.unlocked_skill_ids:
@@ -551,7 +551,7 @@ func _refresh_job_info() -> void:
 			sl.text = "%s (MP %d, CD %.1fs)\n%s" % [sd.display_name, sd.mp_cost, sd.cooldown, sd.description]
 			sl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			sl.add_theme_font_size_override("font_size", 11)
-			sl.add_theme_color_override("font_color", Color("#4B3F33"))
+			sl.add_theme_color_override("font_color", StarlightThemeHelper.TEXT_SUB)
 			row.add_child(sl)
 
 

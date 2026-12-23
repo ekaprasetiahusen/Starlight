@@ -6,23 +6,25 @@ Dokumen ini menjadi acuan desain visual di **Figma** (`C:\Users\ADMIN\AppData\Lo
 
 ## 1. Design Tokens (Palet Warna & Tipografi)
 
-### 1.1 Warna Utama (Nuansa Pastel Cerah ala Celestia Luna)
+### 1.1 Warna Utama (**Tema Resmi: *Starlight Astral Royal*** — Serasi Logo Bulan Sabit Emas & Kristal Bintang Biru)
 | Token | Hex | Penggunaan |
 | :--- | :---: | :--- |
-| `sky_primary` | `#5AB2E8` | Header banner modal, aksen UI utama, tombol sekunder |
-| `sky_dark` | `#2B6EA3` | Border dalam, shadow tombol biru, teks label badge |
-| `cream_surface` | `#FDF6E3` | Background panel modal (Stats, Job Tree, Pet, Shop) |
-| `cream_card` | `#F4E8CC` | Kartu sub-bagian, slot item kosong |
-| `gold_border` | `#D4A54A` | Bingkai luar panel, highlight job terpilih, ikon bintang |
-| `gold_bright` | `#FFD859` | Tombol `AUTO` aktif, efek `CRIT!`, EXP bar |
-| `ink_dark` | `#3A2E25` | Teks utama di atas panel krem |
-| `hp_red` | `#E64C4C` | HP bar Player & Monster |
-| `mp_blue` | `#3B9EFF` | MP bar Player |
-| `exp_gold` | `#F2B830` | EXP bar Player |
+| `royal_surface` | `#0E1B37` *(94%)* | Background utama panel modal & kartu menu (*Midnight Sapphire Glass*) |
+| `royal_card` | `#182C55` *(95%)* | Kartu sub-bagian, slot item, tombol sekunder |
+| `royal_header` | `#1E3C73` *(96%)* | Header banner modal & judul layar |
+| `sky_primary` | `#2A6DB8` | Tombol aksi biru safir, highlight pilihan |
+| `crystal_cyan` | `#57D7FF` | Aksen kristal biru bintang, teks harga/preview, kilau ikon |
+| `gold_border` | `#D9B058` | Bingkai luar panel & bingkai *Gold Filigree* pada 45 ikon skill |
+| `gold_bright` | `#FFD859` | Judul header, tab aktif, tombol `AUTO` aktif, bingkai 6 Ultimate `[R]` |
+| `text_light` / `text_sub` | `#F4F8FF` / `#B8D2F2` | Teks utama putih mutiara & deskripsi biru lembut di atas panel safir |
+| `ink_dark` | `#1B140A` | Teks gelap kontras tinggi di atas tombol emas terang |
+| `hp_red` | `#E84A5F` | HP bar Player & Monster |
+| `mp_blue` | `#3FA9FF` | MP bar Player |
+| `exp_gold` | `#F6C344` | EXP bar Player |
 | `affinity_pink` | `#F06A9B` | Bar Affinity Pet |
 | `hunger_orange` | `#F29938` | Bar Mood/Hunger Pet |
-| `cta_green` | `#4EC96B` | Tombol aksi utama (`ADVANCE JOB`, `EVOLVE`, `BUY`) |
-| `boss_purple` | `#6F42C1` | Bingkai Boss HP Bar (`Starlight Dragon`) |
+| `cta_green` | `#2FA866` | Tombol aksi utama (`LANJUTKAN`, `MULAI PETUALANGAN`, `ADVANCE JOB`, `BUY`) |
+| `boss_purple` | `#8B5CF6` | Bingkai Boss HP Bar (`Celestial Starlight Dragon`) |
 
 ### 1.2 Tipografi & Ukuran
 - **Font Heading / Judul Banner:** Rounded Fantasy Sans (contoh gratis Google Fonts: `Fredoka` Bold / `Nunito` ExtraBold)

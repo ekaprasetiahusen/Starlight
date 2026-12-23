@@ -62,36 +62,56 @@ class IconCanvas:
         fm = np.clip((-sdf) / aa + 0.5, 0.0, 1.0)
         self.blend(fm, col, 1.0)
 
-    def bg_frame(self, bg_in, bg_out, border_col, is_ult=False):
-        # Rounded square outer mask
-        sd_box = sd_round_box(self.x, self.y, 0.90, 0.90, 0.20)
+    def bg_frame(self, bg_in, bg_out, border_col, is_ult=False, seed=0):
+        # Starlight Astral Royal — Celestial Enamel & Gold Filigree Frame!
+        sd_box = sd_round_box(self.x, self.y, 0.92, 0.92, 0.22)
         aa = 2.0 / self.sz
         inside = np.clip((-sd_box) / aa + 0.5, 0.0, 1.0)
-        r = np.sqrt(self.x ** 2 + (self.y + 0.15) ** 2)
-        t = np.clip(r / 1.25, 0.0, 1.0)
+        # Deep cosmic nebula radial gradient
+        r = np.sqrt((self.x * 0.95) ** 2 + (self.y + 0.12) ** 2)
+        t = np.clip(r / 1.18, 0.0, 1.0)
         grad = bg_in[None, None, :] * (1.0 - t[..., None]) + bg_out[None, None, :] * t[..., None]
-        # Subtle glossy top highlight
-        gloss = np.clip((0.15 - self.y - 0.12 * self.x ** 2) * 2.5, 0.0, 1.0) * 0.18
+        # Subtle starry dust shimmer inside midnight enamel
+        rng = np.random.default_rng(100 + seed)
+        stars = np.zeros_like(self.x)
+        for _ in range(11):
+            sx, sy = float(rng.uniform(-0.72, 0.72)), float(rng.uniform(-0.72, 0.72))
+            sr = float(rng.uniform(0.012, 0.026))
+            stars += np.exp(-((self.x - sx) ** 2 + (self.y - sy) ** 2) / (sr * sr)) * float(rng.uniform(0.22, 0.50))
+        grad = np.clip(grad + stars[..., None] * hex_rgb("#CFEAFF")[None, None, :], 0.0, 1.0)
+        # Soft curved glass enamel top sheen
+        gloss = np.clip((0.10 - self.y - 0.18 * self.x ** 2) * 2.2, 0.0, 1.0) * 0.14
         grad = np.clip(grad + gloss[..., None], 0.0, 1.0)
         self.rgb = grad * inside[..., None]
         self.a = inside
 
-        # Inner dark bevel + crisp metallic border
-        sd_in = sd_round_box(self.x, self.y, 0.80, 0.80, 0.15)
-        ring = np.clip((-sd_box) / aa + 0.5, 0.0, 1.0) * np.clip((sd_in) / aa + 0.5, 0.0, 1.0)
-        rim_shine = 0.72 + 0.35 * np.clip(-self.y * 0.7 - self.x * 0.5 + 0.3, 0.0, 1.0)
-        bcol = np.clip(border_col[None, None, :] * rim_shine[..., None], 0.0, 1.0)
-        self.rgb = self.rgb * (1.0 - ring[..., None]) + bcol * ring[..., None]
+        # Outer midnight bevel -> Metallic Gold Filigree rim -> Inner crystal accent
+        sd_mid = sd_round_box(self.x, self.y, 0.87, 0.87, 0.19)
+        sd_in = sd_round_box(self.x, self.y, 0.78, 0.78, 0.15)
+        outer_bevel = np.clip((-sd_box) / aa + 0.5, 0.0, 1.0) * np.clip((sd_mid) / aa + 0.5, 0.0, 1.0)
+        self.blend(outer_bevel, hex_rgb("#091124"), 0.96)
 
-        # Thin inner bright highlight line
-        thin = np.clip((0.018 - np.abs(sd_in)) / aa + 0.5, 0.0, 1.0)
-        self.blend(thin, np.clip(border_col * 1.35 + 0.25, 0.0, 1.0), 0.65)
+        gold_rim = np.clip((-sd_mid) / aa + 0.5, 0.0, 1.0) * np.clip((sd_in) / aa + 0.5, 0.0, 1.0)
+        gold_base = hex_rgb("#E8BF62") if is_ult else hex_rgb("#C99E4E")
+        rim_shine = 0.72 + 0.42 * np.clip(-self.y * 0.65 - self.x * 0.55 + 0.35, 0.0, 1.0)
+        rim_col = np.clip(gold_base[None, None, :] * rim_shine[..., None], 0.0, 1.0)
+        self.rgb = self.rgb * (1.0 - gold_rim[..., None]) + rim_col * gold_rim[..., None]
 
+        # Crisp branch-tinted inner crystal filament
+        thin = np.clip((0.017 - np.abs(sd_in)) / aa + 0.5, 0.0, 1.0)
+        self.blend(thin, border_col, 0.82)
+
+        # 4 Filigree Corner Diamonds (small refined gold studs on normal, blazing starlight gems on Ultimates!)
+        gold_hi = hex_rgb("#FFF2B2")
+        dk_gold = hex_rgb("#261A08")
         if is_ult:
-            # Crisp Ultimate corner stars & royal gold aura (balanced contrast, zero whiteout!)
-            gold = hex_rgb("#FFE566")
             for sx, sy in ((-0.74, -0.74), (0.74, -0.74), (-0.74, 0.74), (0.74, 0.74)):
-                self.fill_sdf(sd_star4(self.x - sx, self.y - sy, 0.11, 0.028), hex_rgb("#FFF8CC"), DK_ULT, 0.015, gold, 0.05, 0.35)
+                self.fill_sdf(sd_star4(self.x - sx, self.y - sy, 0.125, 0.032), gold_hi, dk_gold, 0.014, hex_rgb("#FFD859"), 0.06, 0.38)
+            # Royal crescent top gem accent matching official Starlight Tales logo!
+            self.fill_sdf(sd_star4(self.x, self.y + 0.82, 0.11, 0.034), hex_rgb("#7BE8FF"), dk_gold, 0.014, hex_rgb("#57D7FF"), 0.06, 0.45)
+        else:
+            for sx, sy in ((-0.75, -0.75), (0.75, -0.75), (-0.75, 0.75), (0.75, 0.75)):
+                self.fill_sdf(sd_star4(self.x - sx, self.y - sy, 0.075, 0.026), gold_hi, dk_gold, 0.012)
 
     def to_128_u8(self):
         # 2x2 box downsample for razor-sharp anti-aliasing
@@ -213,23 +233,23 @@ def render_skill_icon(sid):
 
     is_ult = sid in ("cr_judgment", "ds_cataclysm", "hk_meteor_bow", "ph_eclipse", "sw_galaxy", "st_miracle")
 
-    # Background themes per Job branch (slightly deeper rich contrast for Ultimates so golden emblems pop!)
+    # Starlight Astral Royal — Rich Deep Midnight-Sapphire Enamel Gradients per Job branch
     if sid.startswith(("f_", "k_", "p_", "cr_")):
-        bg = (hex_rgb("#264A86" if is_ult else "#3A66A8"), hex_rgb("#0E1A36" if is_ult else "#16284A"), GLD if is_ult else hex_rgb("#8CD1FF"))
+        bg = (hex_rgb("#1E4588"), hex_rgb("#0A1530"), GLD if is_ult else hex_rgb("#68D8FF"))
     elif sid.startswith(("w_", "g_", "ds_")):
-        bg = (hex_rgb("#88281E" if is_ult else "#A63A2A"), hex_rgb("#2C0B10" if is_ult else "#3B1218"), GLD if is_ult else hex_rgb("#FF9C66"))
+        bg = (hex_rgb("#78242C"), hex_rgb("#1E0A16"), GLD if is_ult else hex_rgb("#FF9666"))
     elif sid.startswith(("r_", "rg_", "sn_", "hk_")):
-        bg = (hex_rgb("#175E4E" if is_ult else "#1F7A62"), hex_rgb("#0A201E" if is_ult else "#0F2D2A"), GLD if is_ult else hex_rgb("#68F0B8"))
+        bg = (hex_rgb("#145C58"), hex_rgb("#081C24"), GLD if is_ult else hex_rgb("#5CF0C2"))
     elif sid.startswith(("as_", "sh_", "ph_")):
-        bg = (hex_rgb("#481D70" if is_ult else "#5A2A88"), hex_rgb("#140826" if is_ult else "#1C0E34"), GLD if is_ult else hex_rgb("#C585FF"))
+        bg = (hex_rgb("#481E78"), hex_rgb("#120926"), GLD if is_ult else hex_rgb("#CA88FF"))
     elif sid.startswith(("m_", "wz_", "am_", "sw_")):
-        bg = (hex_rgb("#1F3882" if is_ult else "#264B9E"), hex_rgb("#0B1030" if is_ult else "#121A44"), GLD if is_ult else hex_rgb("#74C8FF"))
+        bg = (hex_rgb("#1D3984"), hex_rgb("#09102C"), GLD if is_ult else hex_rgb("#68CCFF"))
     elif sid.startswith(("cl_", "bs_", "st_")):
-        bg = (hex_rgb("#8C6216" if is_ult else "#C49428"), hex_rgb("#2B1B08" if is_ult else "#3D2B10"), GLD if is_ult else hex_rgb("#FFE58F"))
+        bg = (hex_rgb("#6E541E"), hex_rgb("#1C150C"), GLD if is_ult else hex_rgb("#FFE484"))
     else:
-        bg = (hex_rgb("#345882"), hex_rgb("#142238"), GLD)
+        bg = (hex_rgb("#1A3566"), hex_rgb("#0A142B"), hex_rgb("#57D7FF"))
 
-    c.bg_frame(bg[0], bg[1], bg[2], is_ult=is_ult)
+    c.bg_frame(bg[0], bg[1], bg[2], is_ult=is_ult, seed=sum(ord(ch) for ch in sid))
 
     # --- 45 BESPOKE EMBLEMS ---
     if sid == "f_slash":

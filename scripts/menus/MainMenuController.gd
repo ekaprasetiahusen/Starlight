@@ -179,11 +179,11 @@ func _build_menu_ui() -> void:
 		title.add_theme_color_override("font_color", StarlightThemeHelper.GOLD_BRIGHT)
 		tv.add_child(title)
 
-	# Menu Card (5 Vertical Buttons)
+	# Menu Card (5 Vertical Buttons — Starlight Astral Royal Midnight Glass)
 	var menu_panel: PanelContainer = PanelContainer.new()
-	menu_panel.custom_minimum_size = Vector2(330, 0)
+	menu_panel.custom_minimum_size = Vector2(336, 0)
 	menu_panel.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	menu_panel.add_theme_stylebox_override("panel", StarlightThemeHelper.make_panel_style(Color(0.99, 0.96, 0.89, 0.94), StarlightThemeHelper.GOLD_BORDER, 14, 3, 16))
+	menu_panel.add_theme_stylebox_override("panel", StarlightThemeHelper.make_panel_style(StarlightThemeHelper.ROYAL_SURFACE, StarlightThemeHelper.GOLD_BORDER, 14, 2, 16))
 	vbox.add_child(menu_panel)
 
 	var mv: VBoxContainer = VBoxContainer.new()
@@ -192,42 +192,42 @@ func _build_menu_ui() -> void:
 
 	_continue_btn = Button.new()
 	_continue_btn.text = "Lanjutkan Petualangan"
-	_continue_btn.custom_minimum_size = Vector2(290, 46)
-	StarlightThemeHelper.style_button(_continue_btn, StarlightThemeHelper.CTA_GREEN, StarlightThemeHelper.CTA_GREEN_HOVER, Color("#2E8B45"))
+	_continue_btn.custom_minimum_size = Vector2(296, 46)
+	StarlightThemeHelper.style_button(_continue_btn, StarlightThemeHelper.CTA_GREEN, StarlightThemeHelper.CTA_GREEN_HOVER, StarlightThemeHelper.GOLD_BORDER)
 	_continue_btn.pressed.connect(_on_continue_pressed)
 	mv.add_child(_continue_btn)
 
 	_preview_lbl = Label.new()
 	_preview_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_preview_lbl.add_theme_font_size_override("font_size", 12)
-	_preview_lbl.add_theme_color_override("font_color", StarlightThemeHelper.SKY_DARK)
+	_preview_lbl.add_theme_color_override("font_color", StarlightThemeHelper.CRYSTAL_CYAN)
 	mv.add_child(_preview_lbl)
 
 	var new_btn: Button = Button.new()
 	new_btn.text = "Mulai Baru (New Game)"
-	new_btn.custom_minimum_size = Vector2(290, 44)
-	StarlightThemeHelper.style_button(new_btn, StarlightThemeHelper.SKY_PRIMARY, Color("#72C4F5"), StarlightThemeHelper.SKY_DARK)
+	new_btn.custom_minimum_size = Vector2(296, 44)
+	StarlightThemeHelper.style_button(new_btn, StarlightThemeHelper.SKY_PRIMARY, Color("#3C88DB"), StarlightThemeHelper.CRYSTAL_CYAN)
 	new_btn.pressed.connect(_on_new_game_pressed)
 	mv.add_child(new_btn)
 
 	var store_btn: Button = Button.new()
 	store_btn.text = "Starlight Store"
-	store_btn.custom_minimum_size = Vector2(290, 42)
-	StarlightThemeHelper.style_button(store_btn, StarlightThemeHelper.GOLD_BORDER, StarlightThemeHelper.GOLD_BRIGHT, StarlightThemeHelper.INK_DARK)
+	store_btn.custom_minimum_size = Vector2(296, 42)
+	StarlightThemeHelper.style_button(store_btn, StarlightThemeHelper.GOLD_BORDER, StarlightThemeHelper.GOLD_BRIGHT, StarlightThemeHelper.GOLD_BRIGHT, StarlightThemeHelper.INK_DARK)
 	store_btn.pressed.connect(_on_store_pressed)
 	mv.add_child(store_btn)
 
 	var settings_btn: Button = Button.new()
 	settings_btn.text = "Pengaturan (Settings)"
-	settings_btn.custom_minimum_size = Vector2(290, 42)
-	StarlightThemeHelper.style_button(settings_btn, Color("#5E83A8"), Color("#749CC4"), Color("#395572"))
+	settings_btn.custom_minimum_size = Vector2(296, 42)
+	StarlightThemeHelper.style_button(settings_btn, StarlightThemeHelper.ROYAL_CARD, Color("#243E73"), StarlightThemeHelper.GOLD_BORDER)
 	settings_btn.pressed.connect(_on_settings_pressed)
 	mv.add_child(settings_btn)
 
 	var exit_btn: Button = Button.new()
 	exit_btn.text = "Keluar (Exit)"
-	exit_btn.custom_minimum_size = Vector2(290, 40)
-	StarlightThemeHelper.style_button(exit_btn, Color("#C95454"), Color("#E06B6B"), Color("#872D2D"))
+	exit_btn.custom_minimum_size = Vector2(296, 40)
+	StarlightThemeHelper.style_button(exit_btn, Color("#8E2C3B"), Color("#B33A4D"), Color("#E87A88"))
 	exit_btn.pressed.connect(_on_exit_pressed)
 	mv.add_child(exit_btn)
 

@@ -139,7 +139,7 @@ func _build_hud() -> void:
 	tr.offset_right = -16
 	tr.offset_top = 16
 	tr.offset_bottom = 148
-	tr.add_theme_stylebox_override("panel", StarlightThemeHelper.make_panel_style(StarlightThemeHelper.DARK_GLASS, StarlightThemeHelper.SKY_PRIMARY, 12, 2, 10))
+	tr.add_theme_stylebox_override("panel", StarlightThemeHelper.make_panel_style(StarlightThemeHelper.DARK_GLASS, StarlightThemeHelper.GOLD_BORDER, 12, 2, 10))
 	add_child(tr)
 
 	var trv: VBoxContainer = VBoxContainer.new()
@@ -199,7 +199,7 @@ func _build_hud() -> void:
 	bl.offset_right = 330
 	bl.offset_top = -112
 	bl.offset_bottom = -16
-	bl.add_theme_stylebox_override("panel", StarlightThemeHelper.make_panel_style(Color(0.06, 0.09, 0.14, 0.72), StarlightThemeHelper.SKY_DARK, 10, 1, 8))
+	bl.add_theme_stylebox_override("panel", StarlightThemeHelper.make_panel_style(StarlightThemeHelper.DARK_GLASS, StarlightThemeHelper.GOLD_BORDER, 10, 1, 8))
 	add_child(bl)
 
 	_log_lbl = Label.new()
@@ -312,10 +312,10 @@ func _create_icon_slot(key_tag: String, default_icon_path: String, is_ult: bool)
 	btn.text = ""
 	StarlightThemeHelper.style_button(
 		btn,
-		Color("#4C3275") if is_ult else Color("#1B2E48"),
-		Color("#744CB3") if is_ult else Color("#2D4F7A"),
-		StarlightThemeHelper.GOLD_BRIGHT if is_ult else StarlightThemeHelper.SKY_PRIMARY,
-		Color.WHITE,
+		Color("#2A1B4D") if is_ult else Color("#0D1A36"),
+		Color("#482D82") if is_ult else Color("#1A3466"),
+		StarlightThemeHelper.GOLD_BRIGHT if is_ult else StarlightThemeHelper.GOLD_BORDER,
+		StarlightThemeHelper.TEXT_LIGHT,
 		8
 	)
 

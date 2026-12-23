@@ -43,14 +43,14 @@ func _build_ui() -> void:
 	panel.add_child(vbox)
 
 	var title_bar: PanelContainer = PanelContainer.new()
-	title_bar.add_theme_stylebox_override("panel", StarlightThemeHelper.make_panel_style(StarlightThemeHelper.SKY_PRIMARY, StarlightThemeHelper.SKY_DARK, 8, 2, 8))
+	title_bar.add_theme_stylebox_override("panel", StarlightThemeHelper.make_header_style(8, 8))
 	vbox.add_child(title_bar)
 
 	var title: Label = Label.new()
 	title.text = "Pengaturan — Starlight Tales"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 22)
-	title.add_theme_color_override("font_color", Color.WHITE)
+	title.add_theme_color_override("font_color", StarlightThemeHelper.GOLD_BRIGHT)
 	title_bar.add_child(title)
 
 	var grid: GridContainer = GridContainer.new()
@@ -104,7 +104,7 @@ func _build_ui() -> void:
 func _make_label(txt: String) -> Label:
 	var lbl: Label = Label.new()
 	lbl.text = txt
-	lbl.add_theme_color_override("font_color", StarlightThemeHelper.INK_DARK)
+	lbl.add_theme_color_override("font_color", StarlightThemeHelper.TEXT_LIGHT)
 	lbl.add_theme_font_size_override("font_size", 15)
 	return lbl
 

@@ -35,9 +35,9 @@ func _build_ui() -> void:
 	vbox.add_theme_constant_override("separation", 12)
 	panel.add_child(vbox)
 
-	# Header
+	# Header (Starlight Astral Royal)
 	var header: PanelContainer = PanelContainer.new()
-	header.add_theme_stylebox_override("panel", StarlightThemeHelper.make_panel_style(StarlightThemeHelper.SKY_PRIMARY, StarlightThemeHelper.SKY_DARK, 8, 2, 10))
+	header.add_theme_stylebox_override("panel", StarlightThemeHelper.make_header_style(8, 10))
 	vbox.add_child(header)
 
 	var hbox: HBoxContainer = HBoxContainer.new()
@@ -46,7 +46,7 @@ func _build_ui() -> void:
 	var title: Label = Label.new()
 	title.text = "Starlight Store — Kosmetik & Bundle"
 	title.add_theme_font_size_override("font_size", 22)
-	title.add_theme_color_override("font_color", Color.WHITE)
+	title.add_theme_color_override("font_color", StarlightThemeHelper.GOLD_BRIGHT)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hbox.add_child(title)
 
@@ -91,7 +91,7 @@ func _build_ui() -> void:
 
 	_status_label = Label.new()
 	_status_label.text = "Dapatkan Starlight Coins dari Government Quest & Boss!"
-	_status_label.add_theme_color_override("font_color", StarlightThemeHelper.INK_DARK)
+	_status_label.add_theme_color_override("font_color", StarlightThemeHelper.CRYSTAL_CYAN)
 	_status_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	footer.add_child(_status_label)
 
@@ -116,9 +116,9 @@ func _refresh_store() -> void:
 	for tid: String in _tab_buttons.keys():
 		var b: Button = _tab_buttons[tid] as Button
 		if tid == _active_tab:
-			StarlightThemeHelper.style_button(b, StarlightThemeHelper.GOLD_BORDER, StarlightThemeHelper.GOLD_BRIGHT, StarlightThemeHelper.INK_DARK)
+			StarlightThemeHelper.style_button(b, StarlightThemeHelper.GOLD_BORDER, StarlightThemeHelper.GOLD_BRIGHT, StarlightThemeHelper.GOLD_BRIGHT, StarlightThemeHelper.INK_DARK)
 		else:
-			StarlightThemeHelper.style_button(b, StarlightThemeHelper.SKY_PRIMARY, Color("#72C4F5"), StarlightThemeHelper.SKY_DARK)
+			StarlightThemeHelper.style_button(b, StarlightThemeHelper.ROYAL_CARD, StarlightThemeHelper.SKY_PRIMARY, StarlightThemeHelper.CRYSTAL_CYAN, StarlightThemeHelper.TEXT_LIGHT)
 
 	for ch: Node in _cards_grid.get_children():
 		ch.queue_free()
@@ -141,14 +141,14 @@ func _refresh_store() -> void:
 		var name_l: Label = Label.new()
 		name_l.text = item_res.display_name
 		name_l.add_theme_font_size_override("font_size", 16)
-		name_l.add_theme_color_override("font_color", StarlightThemeHelper.INK_DARK)
+		name_l.add_theme_color_override("font_color", StarlightThemeHelper.GOLD_BRIGHT)
 		cv.add_child(name_l)
 
 		var desc_l: Label = Label.new()
 		desc_l.text = item_res.description
 		desc_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		desc_l.add_theme_font_size_override("font_size", 12)
-		desc_l.add_theme_color_override("font_color", Color("#5B4C3F"))
+		desc_l.add_theme_color_override("font_color", StarlightThemeHelper.TEXT_SUB)
 		desc_l.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		cv.add_child(desc_l)
 
@@ -160,7 +160,7 @@ func _refresh_store() -> void:
 		var price_l: Label = Label.new()
 		price_l.text = "Harga: " + " / ".join(price_parts)
 		price_l.add_theme_font_size_override("font_size", 13)
-		price_l.add_theme_color_override("font_color", StarlightThemeHelper.SKY_DARK)
+		price_l.add_theme_color_override("font_color", StarlightThemeHelper.CRYSTAL_CYAN)
 		cv.add_child(price_l)
 
 		var action_btn: Button = Button.new()
