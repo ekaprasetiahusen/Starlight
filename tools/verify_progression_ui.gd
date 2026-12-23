@@ -64,6 +64,29 @@ func _run() -> void:
 		_assert(String(gs.player["job_id"]) == tj.id, "Job harus berubah ke %s" % tj.id)
 		_assert(JSON.stringify(gs.player["hotbar"]) != JSON.stringify(hotbar_before) or tj.unlocked_skill_ids.is_empty(), "Hotbar harus mendapat skill baru")
 
+	# --- Pet: tetaskan telur (Lv.1 stage 1), makan, evolusi di Lv.25, mount hanya stage 2+ ---
+	gs.pets["owned"] = []
+	gs.pets["active_index"] = -1
+	gs.call("add_item", "egg_bird", 1)
+	_assert(bool(gs.call("hatch_pet_egg", "egg_bird", "")), "Tetaskan egg_bird gagal")
+	var pst: Dictionary = gs.call("get_active_pet_state") as Dictionary
+	_assert(int(pst.get("level", 0)) == 1 and int(pst.get("stage", 0)) == 1, "Pet hasil tetas harus Lv.1 stage 1")
+	_assert(not bool(gs.call("toggle_mount")), "Mount harus ditolak untuk pet stage 1")
+	_assert(not bool(gs.call("evolve_active_pet")), "Evolusi harus ditolak di Lv.1")
+	pst["hunger"] = 40
+	gs.call("add_item", "food_apple", 1)
+	_assert(bool(gs.call("feed_active_pet", "food_apple")) and int(pst["hunger"]) > 40, "Beri makan harus menaikkan kenyang")
+	pst["level"] = 25
+	_assert(bool(gs.call("evolve_active_pet")) and int(pst["stage"]) == 2, "Evolusi ke stage 2 di Lv.25 gagal")
+	_assert(bool(gs.call("toggle_mount")), "Mount harus bisa untuk pet stage 2")
+	gs.call("toggle_mount")
+	var mq1d: QuestData = reg.call("get_quest", "mq_01_arrival_forest") as QuestData
+	var gives_egg: bool = false
+	for rw: Dictionary in mq1d.reward_items:
+		if String(rw.get("item_id", "")) == "egg_bird":
+			gives_egg = true
+	_assert(gives_egg, "mq_01 harus memberi Starlight Bird Egg")
+
 	# --- Modal mandiri bisa dibuat tanpa error ---
 	for p: String in [
 		"res://scenes/ui/StatsModal.tscn",
@@ -72,8 +95,6 @@ func _run() -> void:
 		"res://scenes/ui/QuestLogModal.tscn",
 	]:
 		if not ResourceLoader.exists(p):
-			if p.ends_with("PetModal.tscn"):
-				continue
 			_assert(false, "Scene hilang: " + p)
 			continue
 		var inst: Node = (load(p) as PackedScene).instantiate()
@@ -84,7 +105,7 @@ func _run() -> void:
 	await process_frame
 
 	if _errors.is_empty():
-		print("ALL PROGRESSION UI CHECKS PASSED (Status alloc/reset, Job Master advance, standalone modals)!")
+		print("ALL PROGRESSION UI CHECKS PASSED (Status alloc/reset, Job Master advance, Pet hatch/feed/evolve/mount, standalone modals)!")
 		quit(0)
 	else:
 		print("PROGRESSION UI FAILED WITH %d ERRORS:" % _errors.size())
