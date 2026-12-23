@@ -266,6 +266,8 @@ func _build_hud() -> void:
 			EventBus.zone_change_requested.emit(chosen_zone, "default")
 	)
 	trv.add_child(_zone_picker)
+	# Teleport bebas 12 map hanya untuk debug; pemain biasa berpindah zona lewat ZonePortal.
+	_zone_picker.visible = DataRegistry.is_feature_enabled("enable_debug_overlay")
 
 	var q_box: PanelContainer = PanelContainer.new()
 	q_box.add_theme_stylebox_override("panel", StarlightThemeHelper.make_panel_style(StarlightThemeHelper.ROYAL_CARD, Color(0.34, 0.84, 1.0, 0.55), 7, 1, 7))

@@ -141,6 +141,22 @@ func _run() -> void:
 	_assert(bool((migrated["quest_meta"] as Dictionary).get("prologue_seen", false)), "Save lama tidak boleh menampilkan prolog lagi")
 	_assert(not (migrated["quests"] as Dictionary).has("junk"), "Entri quest tak valid harus dibuang saat migrasi")
 
+	# --- 7b. Penyimpanan aman: .tmp -> rename, cadangan .bak, fallback bila save utama rusak ---
+	var tpath: String = "user://verify_quest_save.json"
+	sm.call("delete_save", tpath)
+	_assert(bool(sm.call("save_game", tpath)), "save_game pertama gagal")
+	_assert(bool(sm.call("save_game", tpath)), "save_game kedua gagal")
+	var bak: String = String(sm.call("get_backup_path", tpath))
+	_assert(bak == "user://verify_quest_save.bak.json", "Path cadangan salah: " + bak)
+	_assert(FileAccess.file_exists(bak), "File cadangan .bak harus ada setelah save kedua")
+	_assert(not FileAccess.file_exists(tpath + ".tmp"), "File .tmp harus sudah diganti nama")
+	var cf: FileAccess = FileAccess.open(tpath, FileAccess.WRITE)
+	cf.store_string("{rusak")
+	cf.close()
+	_assert(bool(sm.call("load_game", tpath)), "load_game harus memakai cadangan saat save utama rusak")
+	sm.call("delete_save", tpath)
+	_assert(not FileAccess.file_exists(bak), "delete_save harus ikut menghapus cadangan")
+
 	# --- 8. Scene modal baru bisa dimuat ---
 	for p: String in ["res://scenes/ui/QuestLogModal.tscn", "res://scenes/ui/NpcDialogModal.tscn"]:
 		var packed: Resource = load(p)

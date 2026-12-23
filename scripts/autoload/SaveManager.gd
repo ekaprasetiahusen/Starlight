@@ -61,27 +61,64 @@ func has_save_file(path: String = SAVE_PATH) -> bool:
 	return FileAccess.file_exists(path)
 
 
+# starlight_save.json -> starlight_save.json.tmp (sementara) & starlight_save.bak.json (cadangan)
+static func get_tmp_path(path: String) -> String:
+	return path + ".tmp"
+
+
+static func get_backup_path(path: String) -> String:
+	return path.get_basename() + ".bak." + path.get_extension()
+
+
+# Penyimpanan aman: tulis ke .tmp, simpan save lama sebagai .bak, lalu ganti nama .tmp menjadi file save.
 func save_game(path: String = SAVE_PATH) -> bool:
 	var payload: Dictionary = GameState.to_save_dict()
 	var json_text: String = JSON.stringify(payload, "\t")
-	var f: FileAccess = FileAccess.open(path, FileAccess.WRITE)
+	var tmp_path: String = get_tmp_path(path)
+	var f: FileAccess = FileAccess.open(tmp_path, FileAccess.WRITE)
 	if f == null:
 		return false
 	f.store_string(json_text)
 	f.close()
-	return true
+	# Pastikan .tmp terbaca utuh sebelum menggantikan save lama.
+	if not (_read_save_dict(tmp_path) is Dictionary):
+		return false
+	var abs_path: String = ProjectSettings.globalize_path(path)
+	var abs_tmp: String = ProjectSettings.globalize_path(tmp_path)
+	var abs_bak: String = ProjectSettings.globalize_path(get_backup_path(path))
+	if FileAccess.file_exists(path):
+		if FileAccess.file_exists(get_backup_path(path)):
+			DirAccess.remove_absolute(abs_bak)
+		if DirAccess.rename_absolute(abs_path, abs_bak) != OK:
+			DirAccess.copy_absolute(abs_path, abs_bak)
+			DirAccess.remove_absolute(abs_path)
+	return DirAccess.rename_absolute(abs_tmp, abs_path) == OK
+
+
+static func _read_save_dict(path: String) -> Variant:
+	if not FileAccess.file_exists(path):
+		return null
+	var f: FileAccess = FileAccess.open(path, FileAccess.READ)
+	if f == null:
+		return null
+	var json: JSON = JSON.new()
+	var err: Error = json.parse(f.get_as_text())
+	f.close()
+	if err != OK:
+		return null
+	return json.data if json.data is Dictionary else null
 
 
 func load_game(path: String = SAVE_PATH) -> bool:
 	if not FileAccess.file_exists(path):
 		return false
-	var f: FileAccess = FileAccess.open(path, FileAccess.READ)
-	if f == null:
-		return false
-	var parsed: Variant = JSON.parse_string(f.get_as_text())
-	f.close()
+	var parsed: Variant = _read_save_dict(path)
 	if not (parsed is Dictionary):
-		return false
+		# Save utama rusak: pakai cadangan .bak bila ada.
+		parsed = _read_save_dict(get_backup_path(path))
+		if not (parsed is Dictionary):
+			return false
+		push_warning("SaveManager: save utama rusak, memuat cadangan %s" % get_backup_path(path))
 	var clean_data: Dictionary = migrate_save(parsed as Dictionary)
 	GameState.from_save_dict(clean_data)
 	EventBus.player_stats_changed.emit()
@@ -110,8 +147,9 @@ func get_save_preview(path: String = SAVE_PATH) -> Dictionary:
 
 
 func delete_save(path: String = SAVE_PATH) -> void:
-	if FileAccess.file_exists(path):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	for p: String in [path, get_tmp_path(path), get_backup_path(path)]:
+		if FileAccess.file_exists(p):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
 
 
 func save_settings(settings_dict: Dictionary, path: String = SETTINGS_PATH) -> bool:

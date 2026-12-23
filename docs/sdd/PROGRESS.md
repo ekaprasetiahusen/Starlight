@@ -5,8 +5,8 @@
 ---
 
 ## Status Global
-- **Terakhir Diperbarui:** `2026-12-16`
-- **Fase Aktif:** `Phase 4 — World Zones (6 Maps), 6-Rarity Hunting Loot, 11-Slot Gear/Costume, Quests & Training Ground (SDD v3.0)`
+- **Terakhir Diperbarui:** `2026-12-23`
+- **Fase Aktif:** `Phase 4 — World Zones (12 Maps), Monster Pack, Equipment Catalog, Quest System berjalan, Status/Job Master & Pet Modal (SDD v3.0)` *(Rombakan Inventory/Equipment/Toko/Tempa sedang berjalan paralel)*
 - **Last Completed Phase:** `Phase 3 + Full Asset, Audio & 50-Quest Pack (346 Model 3D [11 Player 12-anim, 18 NPC Chibi, 24 Monster Smooth+Elite, 12 Cute Bird/Pegasus/Bat/Dragon Pets, 60 Weapons incl. 7 Mythic Dragon, 49 Cozy Chibi SunnyHarbor], 4 Shaders, 12 Map Scenes, 9 VFX, Logo/Icon Resmi, 58 Audio CC0 [25 BGM + 33 SFX], & 178 .tres [50 Quest Lv.1–100] — Verified 103/103 PASS Blender & 0 Errors Godot 4.7.2)`
 - **Target Repo:** `https://github.com/ekaprasetiahusen/Starlight.git`
 - **Godot Project Path:** `C:\Users\ADMIN\Documents\Create Game\Ide Game\Starlight Tales`
@@ -24,7 +24,7 @@
 | **Phase 1** | Asset Pipeline (VRoid + Blender 5.3 → GLB) | `[x] Done` | `faaa5a2` | **191 model `.glb`/`.gltf` terverifikasi (`0 errors` di Godot 4.7.2):** 6 VRoid Chibi per-Job (`player_fighter/rogue/mage_m/f.glb`, 91–135 bone, 58 ShapeKeys, 4 socket, 7 anims) + prototipe `player_starlight_styled.glb` + 6 KayKit NPC (32 anims) + 12 monster + 9 evolusi Pet (+`MountSeatSocket`) + 53 senjata + 11 item + 79 aset dunia (`env_nature`, `env_town`, `env_ruins`) |
 | **Phase 2** | Core Architecture & Data Layer (Change-Ready) | `[x] Done` | `62a0a19` | 8 `Resource` schemas (`QuestData` 3-tab), 5 Autoloads, `StatCalculator` & `DamageSystem`, **178 `.tres`** (21 Jobs, 45 Skills, **27 Monsters**, **4 Universal Pets**, **24 Items**, **50 Quests [20 Main / 18 Side / 12 Daily]**, 6 Store, FeatureFlags) + `verify_data_layer.gd` **100% PASS** (`0 errors`) |
 | **Phase 3** | Main Menu, Character Creation & Real-Time Combat | `[x] Done` | `866acf9` | `MainMenu` (diorama 3D + Continue/Load preview + New/Store/Settings/Exit), `CharacterCreation` (3 kolom + turntable 3D VRoid Chibi 360° + Gender & Base Job), `SettingsModal`, `StoreModal`, `Player` + `CameraRig` + `SkillExecutor` + 4 VFX (`SlashArc`, `Projectile`, `AoERing`, `FloatingDamage`), `Hud`, `PauseModal`, & arena playable `Main.tscn` (5 mob) — `verify_phase3.gd` **100% PASS (`0 errors`)** |
-| **Phase 4** | World Maps (6 Zona), 6-Rarity Hunting Loot & Quests | `[ ] Pending` | - | 6 Zona (`StarlightForest` → `SunnyHarbor` [Guild + Gov + Blacksmith + Training Dummy] → `AstralSanctum`), `LootGenerator` (6 Rarity + Affixes + `LootBeam`), 11-Slot Gear & 6-Slot Costume UI, `TreasureChest`, Quest Board & Minimap |
+| **Phase 4** | World Maps (6 Zona), 6-Rarity Hunting Loot & Quests | `[~] In Progress` | `f46238d` → `phase-4` | 6 Zona (`StarlightForest` → `SunnyHarbor` [Guild + Gov + Blacksmith + Training Dummy] → `AstralSanctum`), `LootGenerator` (6 Rarity + Affixes + `LootBeam`), 11-Slot Gear & 6-Slot Costume UI, `TreasureChest`, Quest Board & Minimap |
 | **Phase 5** | 4-Tier Jobs (21 Jobs, 45 Skills) & Blacksmith Tempa (`+1..+7`) | `[ ] Pending` | - | Job Master (Lv.20/50/80), 45 skill VFX, **`UpgradeSystem` (`+1..+7/+10` Menyala `weapon_enhance_aura.gdshader`)**, Gem Socket, Salvage & Transmog |
 | **Phase 6** | Universal Pet System (Evolution Lv.25/60 & Mount) | `[ ] Pending` | - | Pet bebas semua Job, Hatch Egg, Auto-Loot 12m, Feed, Evolusi Lv.25/60 (Lv.100), **Mount (`M`) +45%/+75% speed & Quick Dismount** |
 | **Phase 7** | Figma UI (12 Frames), Audacity Audio, Boss & MVP `.exe` | `[ ] Pending` | - | Integrasi `Starlight.svg` + 12 frame Figma, 7 BGM & 15+ SFX Audacity, Final Boss Celestial Starlight Dragon, QA & export `v0.1.0-mvp` |
@@ -57,10 +57,19 @@
 - [x] `Hud.tscn` (HP/MP/EXP, Target Bar, Hotbar `[LMB]`/`[1-5]`/`[R]`/`[Q]`/`[T]`, Combat Log) + `PauseModal.tscn` (`Esc`) + arena playable `Main.tscn` (5 mob aktif `TrainingMonster.gd`)
 - [x] Uji integrasi headless `tools/verify_phase3.gd` lulus 100% (`0 errors`, `exit code 0`) di Godot 4.7.2
 
-## Checklist Berikutnya (Phase 4)
-- [ ] Bangun `MonsterBase.tscn` + `MonsterAI.gd`, `MobSpawner.gd`, `LootDrop.tscn`, `ZonePortal.gd`, & `NpcInteractable.gd`
-- [ ] Susun 6 zona 3D penuh (`StarlightForest`, `SunnyHarbor` [Balai Guild + Kantor Pemerintah + Toko], `SunnyMeadow`, `ShroomForest`, `StarlightRuins`, `AstralSanctum`)
-- [ ] Bangun `StatsModal.tscn`, `QuestBoardModal.tscn` (Guild & Gov + Repeatable), `BagShopModal.tscn`, & `Minimap.tscn`
+## Checklist Phase 4 (Berjalan)
+- [x] Monster hidup + AI (`TrainingMonster.gd`), `ZonePortal.gd`, `NpcInteractable.gd`, peti/gather/api unggun, & loot drop + `LootBeam` (sebelum `f46238d`)
+- [x] **12 map 3D playable** (`StarlightForest`, `SunnyHarbor`, `SunnyMeadow`, `ShroomForest`, `StarlightRuins`, `AstralSanctum`, `SuncoastOasis`, `AmberGrove`, `FrostpeakPass`, `SlimeCavern`, `ViperCrypt`, `CelestialCitadel`) — `verify_world_maps.gd` 12/12 PASS
+- [x] **Monster Pack & Pack Leader** + spot berkelompok & boss di 11 map tempur (`468cbeb`, `f46238d`)
+- [x] **Katalog Equipment 21 tier Lv.1–100 + Set Bonus** (`f46238d`)
+- [x] **Sistem Quest berjalan** — autoload `QuestManager` (accept/progress/turn-in, kill/talk/visit/deliver/enhance/pet_evolve, reset harian), dialog NPC ber-`npc_id` + penanda `!`/`?`, Buku Quest `[J]` + pelacak HUD, Prolog 4 slide → auto-terima `mq_01`, Save v2 (`quest_meta`) — `verify_quest_system.gd` PASS
+- [x] **Modal Status `[K]`** (bagi stat +1/+5, stat turunan, Reset Stat via Scroll/Gold, skill point "segera hadir", badge stat point di HUD) + **Job Master** (Master Vance; syarat level/Gold/ujian, skill baru, pasif, Naik Job + `LevelUpFx`) — `verify_progression_ui.gd` PASS
+- [x] **PetModal `[P]`** (hanya pet dimiliki, siluet terkunci + cara mendapatkan, Tetaskan + `EvolutionFx`, Jadikan Aktif, Beri Makan, Evolusi Lv.25/60, bar EXP; pet instan hanya di `enable_debug_overlay`)
+- [x] Pemilih zona cepat HUD disembunyikan di balik `FeatureFlags.enable_debug_overlay` (pemain biasa lewat `ZonePortal`); `SaveManager.save_game()` aman (`.tmp` → rename + cadangan `starlight_save.bak.json`)
+- [ ] **Satukan sistem Tempa** (`enhance_equipped_slot` vs tab Tempa InGameMenu, batas +7/+10, migrasi `weapon_enhance`) — **DITUNDA** sampai rombakan Inventory/Equipment/Tempa selesai
+- [ ] **Hapus jalan pintas tab Pet di `InGameMenuController._build_pet_tab`** (memberi pet Lv.25 stage 2 instan) setelah rombakan selesai; arahkan tab Pet/Quest/Status InGameMenu ke `PetModal`/`QuestLogModal`/`StatsModal`
+- [ ] Sistem naik level skill (memakai `skill_points`) — saat ini hanya ditampilkan di Status
+- [ ] Minimap
 
 ---
 
@@ -87,6 +96,13 @@
 - `2026-12-17`: **Naskah Cerita & Dialog 20 Chapter Main Quest (*The Shattered Starcore*, `CHG-014`) selesai & terverifikasi:** menulis `sdd/06_STORY_LORE_AND_DIALOGUES.md` (World Lore, 14 NPC Cast, Prolog, 5 Act, Ch.1–Ch.20, Ending), menanamkan dialog penuh (`accept`/`progress`/`complete`) ke seluruh 20 Main Quest `.tres` & `data/config/story_cutscenes.json`, lulus `verify_data_layer.gd` & `verify_phase3.gd` (**0 errors**).
 - `2026-12-17`: **45 Ikon Skill 128×128 + 45 Audio SFX Unik Per-Skill (`CHG-015`) selesai & terverifikasi:** membangun 45 ikon skill kustom (+3 ikon utilitas HUD) & 45 audio SFX unik (`assets/audio/sfx/skills/<skill_id>.wav`, total **103 audio CC0**), memasang ke `SkillData.gd`, `AudioManager.play_skill_sfx()`, `SkillExecutor.gd`, **RPG Icon Hotbar 56×56 (`HudController.gd`)**, & preview klik-suara di `CharacterCreationController.gd` — lulus 100% Godot 4.7.2 (`0 errors, 0 leaks`).
 - `2026-12-23`: **Tema Visual Resmi *Starlight Astral Royal* (`CHG-016`) diterapkan menyeluruh:** seluruh UI/HUD (`StarlightThemeHelper`, `MainMenu`, `CharacterCreation`, `HUD`, `Settings`, `Store`, `PauseModal`) selaras palet **Midnight Sapphire Glass + Royal Gold + Crystal Cyan** sesuai logo resmi, & seluruh 45 Ikon Skill (+3 HUD) dipoles ke gaya **Celestial Enamel & Gold Filigree** (lulus Godot 4.7.2 `0 errors`).
+- `2026-12-23`: **Perbaikan 4 Sistem Progres (`CHG-017`, commit `phase-4`):**
+  1. **Quest benar-benar berjalan** — `QuestManager` + dialog NPC + Buku Quest `[J]` + Prolog; ID NPC Resepsionis disatukan menjadi `npc_quest_receptionist`; tidak ada quest yang memakai `dragon_boss` sebagai `issuer_npc_id` (Aurelion hanya pembicara dialog `mq_20`).
+  2. **Progres tidak terkunci quest** — level murni dari EXP berburu; quest hanya wajib sebagai ujian naik job (`q3_tier2`/`q5_tier3`/`q7_tier4`), dan ujian itu kini bisa diambil hanya dengan syarat level.
+  3. **Status `[K]` + Job Master** — `allocate_stat`, `reset_stats` (berbayar), & `advance_job` kini dipakai UI.
+  4. **Alur Pet benar** — `PetModal [P]` menggantikan jalan pintas tab Pet (tab lama di `InGameMenuController` belum diubah karena sedang dirombak pekerjaan lain).
+  - Modal baru berdiri sendiri (`scenes/ui/QuestLogModal`, `StatsModal`, `JobMasterModal`, `PetModal`, `NpcDialogModal`) dan belum disambungkan ke tab InGameMenu.
+  - **Tugas Tempa ditunda** (lihat checklist Phase 4).
 - **Gap Tersisa (Non-Blocker untuk Phase 4–6):**
   1. **UI 2D Figma (`res://assets/ui/`):** Logo & ikon resmi sudah terpasang; 12 frame Figma + ikon skill/job/gear/gem dipoles di Phase 7.
   2. **Voice Karakter & Kostum 3D Opsi 2 *(Opsional Phase 8+)*:** Dapat ditambahkan belakangan tanpa mengubah arsitektur utama.
