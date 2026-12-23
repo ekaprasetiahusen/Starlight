@@ -11,6 +11,9 @@ var _preview_lbl: Label
 var _confirm_dialog: ConfirmationDialog
 var _diorama_cam: Camera3D
 var _orbit_angle: float = 0.0
+var _hero_applier: CharacterAppearanceApplier
+var _sparkles_root: Node3D
+var _sparkle_nodes: Array[Node3D] = []
 
 
 func _ready() -> void:
@@ -22,11 +25,17 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	_orbit_angle += delta * 0.28
 	if _diorama_cam != null:
-		_orbit_angle += delta * 0.14
-		var r: float = 11.5
-		_diorama_cam.position = Vector3(sin(_orbit_angle) * r, 4.8, cos(_orbit_angle) * r)
-		_diorama_cam.look_at(Vector3(0.0, 1.5, 0.0), Vector3.UP)
+		# Smooth cinematic slow-pan across SunnyHarbor Plaza while keeping Hero + Pets framed on the right!
+		var sway_x: float = sin(_orbit_angle) * 0.72
+		var sway_y: float = sin(_orbit_angle * 0.7) * 0.10
+		_diorama_cam.position = Vector3(0.35 + sway_x, 1.55 + sway_y, 20.8)
+		_diorama_cam.look_at(Vector3(0.45, 1.48, -8.0), Vector3.UP)
+	for i: int in range(_sparkle_nodes.size()):
+		var sp: Node3D = _sparkle_nodes[i]
+		if is_instance_valid(sp):
+			sp.position.y += sin(_orbit_angle * 2.2 + float(i) * 1.1) * delta * 0.16
 
 
 func _build_3d_diorama() -> void:
@@ -45,65 +54,70 @@ func _build_3d_diorama() -> void:
 	world_root.name = "DioramaWorld"
 	vp.add_child(world_root)
 
-	# Bright pastel sky + sunlight
-	var env: WorldEnvironment = WorldEnvironment.new()
-	var e: Environment = Environment.new()
-	var sky: Sky = Sky.new()
-	var sky_mat: ProceduralSkyMaterial = ProceduralSkyMaterial.new()
-	sky_mat.sky_top_color = Color("#3D98E0")
-	sky_mat.sky_horizon_color = Color("#B7E4FA")
-	sky_mat.ground_bottom_color = Color("#5CA663")
-	sky_mat.ground_horizon_color = Color("#9FD89E")
-	sky.sky_material = sky_mat
-	e.background_mode = Environment.BG_SKY
-	e.sky = sky
-	e.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	e.ambient_light_energy = 0.75
-	env.environment = e
-	world_root.add_child(env)
+	# Load the REAL polished SunnyHarbor 3D city scene directly as the living Main Menu backdrop!
+	var city_path: String = "res://scenes/maps/SunnyHarbor.tscn"
+	if ResourceLoader.exists(city_path):
+		var city_ps: PackedScene = load(city_path) as PackedScene
+		if city_ps != null:
+			var city_inst: Node3D = city_ps.instantiate() as Node3D
+			world_root.add_child(city_inst)
 
-	var sun: DirectionalLight3D = DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-42.0, 32.0, 0.0)
-	sun.light_energy = 1.35
-	sun.light_color = Color("#FFF4DE")
-	world_root.add_child(sun)
+	# Place Hero Chibi (from saved character if available) + Starlight Bird + Starlight Pegasus cleanly on SunnyHarbor Plaza right-foreground!
+	var hero_stage: Node3D = Node3D.new()
+	hero_stage.name = "MenuHeroStage"
+	hero_stage.position = Vector3(1.85, 0.04, 15.5)
+	hero_stage.rotation_degrees = Vector3(0.0, -18.0, 0.0)
+	world_root.add_child(hero_stage)
 
-	# Grass ground plane
-	var ground: MeshInstance3D = MeshInstance3D.new()
-	var plane: PlaneMesh = PlaneMesh.new()
-	plane.size = Vector2(60.0, 60.0)
-	var gmat: StandardMaterial3D = StandardMaterial3D.new()
-	gmat.albedo_color = Color("#6EC46E")
-	gmat.roughness = 0.85
-	plane.material = gmat
-	ground.mesh = plane
-	world_root.add_child(ground)
+	_hero_applier = CharacterAppearanceApplier.new()
+	world_root.add_child(_hero_applier)
+	var hero_job: String = "fighter"
+	var hero_app: Dictionary = {"gender": "male", "preset_id": "vroid_chibi", "weapon_enhance": 5}
+	if SaveManager.has_save_file():
+		var pv: Dictionary = SaveManager.get_save_preview()
+		var pj: String = String(pv.get("job_id", "fighter"))
+		if DataRegistry.get_job(pj) != null:
+			hero_job = pj
+	_hero_applier.apply_to_root(hero_stage, hero_job, hero_app)
+	_hero_applier.play_animation("Idle", true)
 
-	# Spawn curated 3D town & forest diorama props (upgraded with ready v3.0 assets!)
-	_spawn_model(world_root, "res://assets/models/env_town/Houses_FirstAge_1_Level1.gltf", Vector3(-3.5, 0.0, -3.0), Vector3(0.0, 35.0, 0.0), 1.4)
-	_spawn_model(world_root, "res://assets/models/env_town/Windmill_FirstAge.gltf", Vector3(4.2, 0.0, -4.2), Vector3(0.0, -25.0, 0.0), 1.35)
-	_spawn_model(world_root, "res://assets/models/env_town/town_well.glb", Vector3(-2.8, 0.0, 1.8), Vector3.ZERO, 0.85)
-	_spawn_model(world_root, "res://assets/models/env_town/town_banner_2017.glb", Vector3(2.8, 0.0, -2.0), Vector3(0.0, -20.0, 0.0), 1.1)
-	_spawn_model(world_root, "res://assets/models/env_town/training_dummy.glb", Vector3(-4.6, 0.0, 0.4), Vector3(0.0, 50.0, 0.0), 1.0)
-	_spawn_model(world_root, "res://assets/models/env_ruins/animated_chest.glb", Vector3(-1.4, 0.0, -0.9), Vector3(0.0, 28.0, 0.0), 0.8)
-	_spawn_model(world_root, "res://assets/models/env_nature/commontree_1.glb", Vector3(-6.2, 0.0, 1.5), Vector3.ZERO, 1.2)
-	_spawn_model(world_root, "res://assets/models/env_nature/birchtree_1.glb", Vector3(6.0, 0.0, 2.0), Vector3.ZERO, 1.25)
-	_spawn_model(world_root, "res://assets/models/env_nature/flowers.glb", Vector3(-1.2, 0.0, 2.2), Vector3.ZERO, 1.3)
-	_spawn_model(world_root, "res://assets/models/env_nature/flowers.glb", Vector3(2.1, 0.0, 1.8), Vector3(0.0, 90.0, 0.0), 1.2)
-
-	# Hero + Starlight Bird + Starlight Pegasus Mount in the diorama!
-	var hero: Node3D = _spawn_model(world_root, "res://assets/models/characters/player_fighter_m.glb", Vector3(0.0, 0.0, 0.5), Vector3(0.0, 15.0, 0.0), 1.0)
-	_play_first_anim(hero, "Idle")
-	var bird: Node3D = _spawn_model(world_root, "res://assets/models/pets/pet_bird_t1.glb", Vector3(-1.2, 0.0, 1.1), Vector3(0.0, 28.0, 0.0), 1.0)
+	var bird: Node3D = _spawn_model(world_root, "res://assets/models/pets/pet_bird_t1.glb", Vector3(0.82, 0.04, 16.05), Vector3(0.0, 18.0, 0.0), 1.0)
 	_play_first_anim(bird, "Idle")
-	var peg: Node3D = _spawn_model(world_root, "res://assets/models/pets/pet_pegasus_t2.glb", Vector3(2.1, 0.0, 0.9), Vector3(0.0, -35.0, 0.0), 1.0)
+	var peg: Node3D = _spawn_model(world_root, "res://assets/models/pets/pet_pegasus_t2.glb", Vector3(3.15, 0.04, 15.15), Vector3(0.0, -32.0, 0.0), 1.0)
 	_play_first_anim(peg, "Idle")
 
+	# Soft floating Starlight golden dust sparkles around Hero & Pets
+	_sparkles_root = Node3D.new()
+	world_root.add_child(_sparkles_root)
+	var sp_mesh: SphereMesh = SphereMesh.new()
+	sp_mesh.radius = 0.042
+	sp_mesh.height = 0.084
+	var sp_mat: StandardMaterial3D = StandardMaterial3D.new()
+	sp_mat.albedo_color = Color("#FFE885")
+	sp_mat.emission_enabled = true
+	sp_mat.emission = Color("#FFD859")
+	sp_mat.emission_energy_multiplier = 2.4
+	sp_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	sp_mesh.material = sp_mat
+	var sp_offsets: Array[Vector3] = [
+		Vector3(0.35, 1.35, 15.6), Vector3(1.35, 2.05, 14.9), Vector3(2.65, 1.85, 15.9),
+		Vector3(3.65, 2.35, 14.7), Vector3(1.75, 2.45, 14.5), Vector3(2.95, 1.15, 16.1),
+		Vector3(-0.05, 2.15, 14.4), Vector3(4.05, 1.65, 15.4),
+	]
+	for p: Vector3 in sp_offsets:
+		var mi: MeshInstance3D = MeshInstance3D.new()
+		mi.mesh = sp_mesh
+		mi.position = p
+		_sparkles_root.add_child(mi)
+		_sparkle_nodes.append(mi)
+
 	_diorama_cam = Camera3D.new()
-	_diorama_cam.fov = 48.0
-	_diorama_cam.position = Vector3(0.0, 4.8, 11.5)
+	_diorama_cam.fov = 42.0
+	_diorama_cam.far = 260.0
+	_diorama_cam.position = Vector3(0.35, 1.55, 20.8)
 	world_root.add_child(_diorama_cam)
-	_diorama_cam.look_at(Vector3(0.0, 1.5, 0.0), Vector3.UP)
+	_diorama_cam.look_at(Vector3(0.45, 1.48, -8.0), Vector3.UP)
+	_diorama_cam.current = true
 
 
 func _spawn_model(parent: Node3D, path: String, pos: Vector3, rot_deg: Vector3, scale_f: float) -> Node3D:
@@ -132,6 +146,9 @@ func _play_first_anim(root_node: Node3D, anim_name: String) -> void:
 
 
 func _build_menu_ui() -> void:
+	# Smooth Midnight-Sapphire left vignette so the Logo & Menu Card stand out cleanly over SunnyHarbor!
+	add_child(StarlightThemeHelper.make_left_vignette(580))
+
 	var margin: MarginContainer = MarginContainer.new()
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
 	margin.add_theme_constant_override("margin_left", 48)

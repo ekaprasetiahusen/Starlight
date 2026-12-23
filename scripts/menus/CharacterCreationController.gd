@@ -16,15 +16,13 @@ const HAIR_SWATCHES: Array[Dictionary] = [
 	{"name": "Ungu Astral", "hex": "#9B72F2", "col": Color("#9B72F2")},
 ]
 const CHARACTER_PRESETS: Array[Dictionary] = [
-	{"id": "vroid_chibi_m", "preset_id": "vroid_chibi", "gender": "male",   "label": "Kael (VRoid M)"},
-	{"id": "vroid_chibi_f", "preset_id": "vroid_chibi", "gender": "female", "label": "Lyra (VRoid F)"},
+	{"id": "vroid_chibi_m", "preset_id": "vroid_chibi", "gender": "male",   "label": "Kael (Human M)"},
+	{"id": "vroid_chibi_f", "preset_id": "vroid_chibi", "gender": "female", "label": "Lyra (Human F)"},
 	{"id": "vanguard_m",    "preset_id": "vanguard_m",  "gender": "male",   "label": "Vanguard M"},
 	{"id": "sage_f",        "preset_id": "sage_f",      "gender": "female", "label": "Sage F"},
-	{"id": "styled_hero",   "preset_id": "styled_hero", "gender": "male",   "label": "Styled Hero"},
+	{"id": "styled_hero",   "preset_id": "styled_hero", "gender": "male",   "label": "Awakened Hero"},
 	{"id": "elf_m",         "preset_id": "elf_m",       "gender": "male",   "label": "Elf Cowok"},
 	{"id": "elf_f",         "preset_id": "elf_f",       "gender": "female", "label": "Elf Cewek"},
-	{"id": "orc_m",         "preset_id": "orc_m",       "gender": "male",   "label": "Orc Cowok"},
-	{"id": "orc_f",         "preset_id": "orc_f",       "gender": "female", "label": "Orc Cewek"},
 ]
 const ENHANCE_PREVIEWS: Array[Dictionary] = [
 	{"label": "+0", "lv": 0, "col": Color("#94A3B8")},
@@ -142,6 +140,7 @@ func _build_ui() -> void:
 	_name_input.max_length = 16
 	_name_input.placeholder_text = "Nama karakter..."
 	_name_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	StarlightThemeHelper.style_line_edit(_name_input)
 	name_row.add_child(_name_input)
 
 	var dice_btn: Button = Button.new()
@@ -150,7 +149,7 @@ func _build_ui() -> void:
 	dice_btn.pressed.connect(_on_random_name)
 	name_row.add_child(dice_btn)
 
-	lv.add_child(_section_label("2. Karakter & Ras (9 Preset / 13 Model)"))
+	lv.add_child(_section_label("2. Karakter & Ras (7 Preset / 11 Model)"))
 	var p_grid: GridContainer = GridContainer.new()
 	p_grid.columns = 3
 	p_grid.add_theme_constant_override("h_separation", 5)
@@ -179,7 +178,9 @@ func _build_ui() -> void:
 		sb.text = sw["name"]
 		sb.custom_minimum_size = Vector2(0, 28)
 		sb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		StarlightThemeHelper.style_button(sb, sw["col"], (sw["col"] as Color).lightened(0.15), StarlightThemeHelper.INK_DARK, StarlightThemeHelper.INK_DARK, 6)
+		var sw_col: Color = sw["col"] as Color
+		var txt_col: Color = StarlightThemeHelper.TEXT_LIGHT if sw_col.get_luminance() < 0.48 else StarlightThemeHelper.INK_DARK
+		StarlightThemeHelper.style_button(sb, sw_col, sw_col.lightened(0.15), StarlightThemeHelper.GOLD_BORDER, txt_col, 6)
 		sb.pressed.connect(_on_hair_selected.bind(sw["hex"]))
 		h_grid.add_child(sb)
 
@@ -273,33 +274,121 @@ func _build_ui() -> void:
 
 	var env: WorldEnvironment = WorldEnvironment.new()
 	var e: Environment = Environment.new()
-	e.background_mode = Environment.BG_COLOR
-	e.background_color = Color("#6FB6E8")
+	var sky: Sky = Sky.new()
+	var smat: ProceduralSkyMaterial = ProceduralSkyMaterial.new()
+	smat.sky_top_color = Color("#0C1B44")
+	smat.sky_horizon_color = Color("#346BB8")
+	smat.ground_bottom_color = Color("#081228")
+	smat.ground_horizon_color = Color("#1B3B70")
+	sky.sky_material = smat
+	e.background_mode = Environment.BG_SKY
+	e.sky = sky
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	e.ambient_light_color = Color("#E8F2FF")
-	e.ambient_light_energy = 0.85
+	e.ambient_light_color = Color("#CFE4FF")
+	e.ambient_light_energy = 0.65
+	e.glow_enabled = true
+	e.glow_intensity = 0.55
 	env.environment = e
 	stage_root.add_child(env)
 
-	var light: DirectionalLight3D = DirectionalLight3D.new()
-	light.rotation_degrees = Vector3(-35.0, 25.0, 0.0)
-	light.light_energy = 1.3
-	stage_root.add_child(light)
+	# 3-Point Studio Lighting (Warm Key + Crystal Cyan Rim + Soft Fill)
+	var key_light: DirectionalLight3D = DirectionalLight3D.new()
+	key_light.rotation_degrees = Vector3(-32.0, 26.0, 0.0)
+	key_light.light_energy = 1.35
+	key_light.light_color = Color("#FFF4E2")
+	stage_root.add_child(key_light)
 
-	# Pedestal disk
+	var rim_light: DirectionalLight3D = DirectionalLight3D.new()
+	rim_light.rotation_degrees = Vector3(-22.0, -148.0, 0.0)
+	rim_light.light_energy = 0.95
+	rim_light.light_color = Color("#57D7FF")
+	stage_root.add_child(rim_light)
+
+	var fill_light: OmniLight3D = OmniLight3D.new()
+	fill_light.position = Vector3(-1.4, 1.3, 1.6)
+	fill_light.light_energy = 0.65
+	fill_light.light_color = Color("#C2DCFF")
+	stage_root.add_child(fill_light)
+
+	# Starlight Astral Royal Ornate Stone-Sapphire & Gold Pedestal + Glowing Rune Ring!
 	var ped: MeshInstance3D = MeshInstance3D.new()
 	var cyl: CylinderMesh = CylinderMesh.new()
 	cyl.top_radius = 0.72
-	cyl.bottom_radius = 0.82
-	cyl.height = 0.14
+	cyl.bottom_radius = 0.86
+	cyl.height = 0.16
 	var pmat: StandardMaterial3D = StandardMaterial3D.new()
-	pmat.albedo_color = Color("#F5D77F")
-	pmat.metallic = 0.25
-	pmat.roughness = 0.35
+	pmat.albedo_color = Color("#172C59")
+	pmat.metallic = 0.35
+	pmat.roughness = 0.32
 	cyl.material = pmat
 	ped.mesh = cyl
-	ped.position = Vector3(0.0, -0.07, 0.0)
+	ped.position = Vector3(0.0, -0.08, 0.0)
 	stage_root.add_child(ped)
+
+	var gold_ring: MeshInstance3D = MeshInstance3D.new()
+	var tor: TorusMesh = TorusMesh.new()
+	tor.inner_radius = 0.70
+	tor.outer_radius = 0.77
+	var grmat: StandardMaterial3D = StandardMaterial3D.new()
+	grmat.albedo_color = Color("#FFD859")
+	grmat.metallic = 0.75
+	grmat.roughness = 0.22
+	grmat.emission_enabled = true
+	grmat.emission = Color("#E8B84A")
+	grmat.emission_energy_multiplier = 0.65
+	tor.material = grmat
+	gold_ring.mesh = tor
+	gold_ring.position = Vector3(0.0, 0.01, 0.0)
+	stage_root.add_child(gold_ring)
+
+	var cyan_ring: MeshInstance3D = MeshInstance3D.new()
+	var ctor: TorusMesh = TorusMesh.new()
+	ctor.inner_radius = 0.90
+	ctor.outer_radius = 0.935
+	var crmat: StandardMaterial3D = StandardMaterial3D.new()
+	crmat.albedo_color = Color("#57D7FF")
+	crmat.emission_enabled = true
+	crmat.emission = Color("#57D7FF")
+	crmat.emission_energy_multiplier = 1.6
+	crmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ctor.material = crmat
+	cyan_ring.mesh = ctor
+	cyan_ring.position = Vector3(0.0, 0.02, 0.0)
+	stage_root.add_child(cyan_ring)
+
+	# Soft Astral Sanctuary background silhouettes (trees + floating stars)
+	for bg_prop: Dictionary in [
+		{"p": "res://assets/models/env_nature/commontree_1.glb", "pos": Vector3(-2.8, -0.2, -3.8), "sc": 0.95},
+		{"p": "res://assets/models/env_nature/birchtree_1.glb",  "pos": Vector3(2.9, -0.2, -4.1),  "sc": 0.95},
+		{"p": "res://assets/models/env_nature/flowers.glb",      "pos": Vector3(-1.3, -0.15, -1.8), "sc": 1.1},
+		{"p": "res://assets/models/env_nature/flowers.glb",      "pos": Vector3(1.35, -0.15, -1.9), "sc": 1.1},
+	]:
+		if ResourceLoader.exists(String(bg_prop["p"])):
+			var bp: PackedScene = load(String(bg_prop["p"])) as PackedScene
+			if bp != null:
+				var bi: Node3D = bp.instantiate() as Node3D
+				bi.position = bg_prop["pos"] as Vector3
+				bi.scale = Vector3.ONE * float(bg_prop["sc"])
+				stage_root.add_child(bi)
+
+	var st_mesh: SphereMesh = SphereMesh.new()
+	st_mesh.radius = 0.032
+	st_mesh.height = 0.064
+	var st_mat: StandardMaterial3D = StandardMaterial3D.new()
+	st_mat.albedo_color = Color("#FFF0A8")
+	st_mat.emission_enabled = true
+	st_mat.emission = Color("#FFD859")
+	st_mat.emission_energy_multiplier = 2.4
+	st_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	st_mesh.material = st_mat
+	for sp_pos: Vector3 in [
+		Vector3(-1.15, 1.42, -1.1), Vector3(1.18, 1.55, -1.2), Vector3(-0.82, 0.68, -0.9),
+		Vector3(0.95, 0.85, -1.0), Vector3(1.28, 1.18, -1.4), Vector3(-1.35, 1.02, -1.5),
+	]:
+		var smi: MeshInstance3D = MeshInstance3D.new()
+		smi.mesh = st_mesh
+		smi.position = sp_pos
+		stage_root.add_child(smi)
 
 	_preview_stage = Node3D.new()
 	_preview_stage.name = "PreviewTurntable"
@@ -310,9 +399,9 @@ func _build_ui() -> void:
 
 	_preview_cam = Camera3D.new()
 	_preview_cam.fov = 38.0
-	_preview_cam.position = Vector3(0.0, 0.85, 2.55)
+	_preview_cam.position = Vector3(0.0, 0.92, 2.85)
 	stage_root.add_child(_preview_cam)
-	_preview_cam.look_at(Vector3(0.0, 0.65, 0.0), Vector3.UP)
+	_preview_cam.look_at(Vector3(0.0, 0.62, 0.0), Vector3.UP)
 
 	var ctrl_row: HBoxContainer = HBoxContainer.new()
 	ctrl_row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -413,8 +502,8 @@ func _on_toggle_zoom() -> void:
 		_preview_cam.position = Vector3(0.0, 1.02, 1.15)
 		_preview_cam.look_at(Vector3(0.0, 0.96, 0.0), Vector3.UP)
 	else:
-		_preview_cam.position = Vector3(0.0, 0.85, 2.55)
-		_preview_cam.look_at(Vector3(0.0, 0.65, 0.0), Vector3.UP)
+		_preview_cam.position = Vector3(0.0, 0.92, 2.85)
+		_preview_cam.look_at(Vector3(0.0, 0.62, 0.0), Vector3.UP)
 
 
 func _on_random_name() -> void:

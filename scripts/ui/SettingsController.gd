@@ -70,6 +70,7 @@ func _build_ui() -> void:
 	_res_option = OptionButton.new()
 	for r: String in RESOLUTIONS:
 		_res_option.add_item(r)
+	StarlightThemeHelper.style_option_button(_res_option, 7)
 	grid.add_child(_res_option)
 
 	_shadows_check = _add_check_row(grid, "Bayangan 3D (Shadows)")
@@ -117,6 +118,7 @@ func _add_slider_row(grid: GridContainer, label_text: String, min_v: float, max_
 	sl.step = step_v
 	sl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sl.custom_minimum_size = Vector2(220, 24)
+	StarlightThemeHelper.style_slider(sl)
 	grid.add_child(sl)
 	return sl
 
@@ -124,6 +126,7 @@ func _add_slider_row(grid: GridContainer, label_text: String, min_v: float, max_
 func _add_check_row(grid: GridContainer, label_text: String) -> CheckButton:
 	grid.add_child(_make_label(label_text))
 	var cb: CheckButton = CheckButton.new()
+	StarlightThemeHelper.style_check_button(cb)
 	grid.add_child(cb)
 	return cb
 

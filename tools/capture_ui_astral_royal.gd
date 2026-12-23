@@ -25,6 +25,9 @@ func _run() -> void:
 		var pl: Dictionary = gs.get("player") as Dictionary
 		pl["level"] = 80
 		pl["job_id"] = "crusader"
+		pl["hp"] = 3120
+		pl["mp"] = 840
+		pl["exp"] = 74500
 		pl["hotbar"] = ["f_slash", "f_guard", "k_bash", "p_holy", "cr_consecrate", "cr_judgment"]
 		pl["gold"] = 12450
 		pl["starlight_coins"] = 320

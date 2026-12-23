@@ -2,6 +2,8 @@ extends Control
 class_name HudController
 
 var _name_job_lbl: Label
+var _job_emblem: TextureRect
+var _pet_status_lbl: Label
 var _hp_bar: ProgressBar
 var _hp_lbl: Label
 var _mp_bar: ProgressBar
@@ -67,16 +69,35 @@ func _connect_events() -> void:
 
 
 func _build_hud() -> void:
-	# --- TOP-LEFT: Player Status Frame ---
+	# --- TOP-LEFT: Player Status Frame (Starlight Astral Royal + Job Emblem + Pet/Mount Row) ---
 	var tl: PanelContainer = PanelContainer.new()
 	tl.position = Vector2(16, 16)
-	tl.custom_minimum_size = Vector2(300, 126)
+	tl.custom_minimum_size = Vector2(332, 136)
 	tl.add_theme_stylebox_override("panel", StarlightThemeHelper.make_panel_style(StarlightThemeHelper.DARK_GLASS, StarlightThemeHelper.GOLD_BORDER, 12, 2, 10))
 	add_child(tl)
 
+	var tl_root: VBoxContainer = VBoxContainer.new()
+	tl_root.add_theme_constant_override("separation", 5)
+	tl.add_child(tl_root)
+
+	var tl_top: HBoxContainer = HBoxContainer.new()
+	tl_top.add_theme_constant_override("separation", 10)
+	tl_root.add_child(tl_top)
+
+	var emb_frame: PanelContainer = PanelContainer.new()
+	emb_frame.custom_minimum_size = Vector2(46, 46)
+	emb_frame.add_theme_stylebox_override("panel", StarlightThemeHelper.make_panel_style(StarlightThemeHelper.ROYAL_CARD, StarlightThemeHelper.GOLD_BRIGHT, 10, 2, 3))
+	tl_top.add_child(emb_frame)
+
+	_job_emblem = TextureRect.new()
+	_job_emblem.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_job_emblem.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	emb_frame.add_child(_job_emblem)
+
 	var tlv: VBoxContainer = VBoxContainer.new()
+	tlv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tlv.add_theme_constant_override("separation", 4)
-	tl.add_child(tlv)
+	tl_top.add_child(tlv)
 
 	_name_job_lbl = Label.new()
 	_name_job_lbl.add_theme_font_size_override("font_size", 15)
@@ -84,27 +105,37 @@ func _build_hud() -> void:
 	tlv.add_child(_name_job_lbl)
 
 	_hp_bar = ProgressBar.new()
-	_hp_bar.custom_minimum_size = Vector2(0, 18)
+	_hp_bar.custom_minimum_size = Vector2(0, 17)
 	StarlightThemeHelper.style_progress_bar(_hp_bar, StarlightThemeHelper.HP_RED)
 	tlv.add_child(_hp_bar)
 	_hp_lbl = _overlay_bar_label(_hp_bar)
 
 	_mp_bar = ProgressBar.new()
-	_mp_bar.custom_minimum_size = Vector2(0, 16)
+	_mp_bar.custom_minimum_size = Vector2(0, 15)
 	StarlightThemeHelper.style_progress_bar(_mp_bar, StarlightThemeHelper.MP_BLUE)
 	tlv.add_child(_mp_bar)
 	_mp_lbl = _overlay_bar_label(_mp_bar)
 
 	_exp_bar = ProgressBar.new()
-	_exp_bar.custom_minimum_size = Vector2(0, 14)
+	_exp_bar.custom_minimum_size = Vector2(0, 13)
 	StarlightThemeHelper.style_progress_bar(_exp_bar, StarlightThemeHelper.EXP_GOLD)
-	tlv.add_child(_exp_bar)
+	tl_root.add_child(_exp_bar)
 	_exp_lbl = _overlay_bar_label(_exp_bar)
+
+	var div_line: ColorRect = ColorRect.new()
+	div_line.custom_minimum_size = Vector2(0, 1)
+	div_line.color = Color(0.85, 0.69, 0.35, 0.45)
+	tl_root.add_child(div_line)
 
 	_gold_lbl = Label.new()
 	_gold_lbl.add_theme_font_size_override("font_size", 12)
-	_gold_lbl.add_theme_color_override("font_color", Color("#E9F4FF"))
-	tlv.add_child(_gold_lbl)
+	_gold_lbl.add_theme_color_override("font_color", StarlightThemeHelper.TEXT_LIGHT)
+	tl_root.add_child(_gold_lbl)
+
+	_pet_status_lbl = Label.new()
+	_pet_status_lbl.add_theme_font_size_override("font_size", 11)
+	_pet_status_lbl.add_theme_color_override("font_color", StarlightThemeHelper.CRYSTAL_CYAN)
+	tl_root.add_child(_pet_status_lbl)
 
 	# --- TOP-CENTER: Target HP Bar ---
 	_target_panel = PanelContainer.new()
@@ -132,34 +163,42 @@ func _build_hud() -> void:
 	StarlightThemeHelper.style_progress_bar(_target_hp_bar, StarlightThemeHelper.HP_RED)
 	tv.add_child(_target_hp_bar)
 
-	# --- TOP-RIGHT: Zone, Quick-Travel Map Selector & Quest Tracker ---
+	# --- TOP-RIGHT: Zone, Quick-Travel Map Selector & Active Quest Tracker ---
 	var tr: PanelContainer = PanelContainer.new()
 	tr.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	tr.offset_left = -275
+	tr.offset_left = -316
 	tr.offset_right = -16
 	tr.offset_top = 16
-	tr.offset_bottom = 148
+	tr.offset_bottom = 176
+	tr.custom_minimum_size = Vector2(300, 0)
 	tr.add_theme_stylebox_override("panel", StarlightThemeHelper.make_panel_style(StarlightThemeHelper.DARK_GLASS, StarlightThemeHelper.GOLD_BORDER, 12, 2, 10))
 	add_child(tr)
 
 	var trv: VBoxContainer = VBoxContainer.new()
-	trv.add_theme_constant_override("separation", 4)
+	trv.add_theme_constant_override("separation", 6)
 	tr.add_child(trv)
 
 	_zone_lbl = Label.new()
 	_zone_lbl.text = "Hutan Starlight (Lv. 1–10)"
+	_zone_lbl.clip_text = true
 	_zone_lbl.add_theme_font_size_override("font_size", 14)
 	_zone_lbl.add_theme_color_override("font_color", StarlightThemeHelper.GOLD_BRIGHT)
 	trv.add_child(_zone_lbl)
 
 	_zone_picker = OptionButton.new()
-	_zone_picker.custom_minimum_size = Vector2(0, 26)
+	_zone_picker.custom_minimum_size = Vector2(0, 28)
+	_zone_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_zone_picker.fit_to_longest_item = false
+	_zone_picker.clip_text = true
+	_zone_picker.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_zone_picker.add_theme_font_size_override("font_size", 12)
 	var all_z: Array[String] = WorldMapBuilder.get_all_zone_ids()
 	for i: int in range(all_z.size()):
 		var zid: String = all_z[i]
 		var zmeta: Dictionary = WorldMapBuilder.get_zone_meta(zid)
 		_zone_picker.add_item("%d. %s (%s)" % [i + 1, String(zmeta["name"]), String(zmeta["lv"])], i)
 		_zone_picker.set_item_metadata(i, zid)
+	StarlightThemeHelper.style_option_button(_zone_picker, 7)
 	_zone_picker.item_selected.connect(func(idx: int) -> void:
 		var chosen_zone: String = String(_zone_picker.get_item_metadata(idx))
 		if chosen_zone != GameState.current_zone:
@@ -168,11 +207,16 @@ func _build_hud() -> void:
 	)
 	trv.add_child(_zone_picker)
 
+	var q_box: PanelContainer = PanelContainer.new()
+	q_box.add_theme_stylebox_override("panel", StarlightThemeHelper.make_panel_style(StarlightThemeHelper.ROYAL_CARD, Color(0.34, 0.84, 1.0, 0.55), 7, 1, 7))
+	trv.add_child(q_box)
+
 	var q_lbl: Label = Label.new()
-	q_lbl.text = "Kontrol:\n• [WASD] Jalan | [F/E] Interaksi Peti/NPC/Portal\n• [LMB/1-5] Serang | [T] Auto | [Esc] Menu"
+	q_lbl.text = "Quest Aktif: Ch.1 Pendatang Baru\n• [WASD] Gerak • [F/E] Interaksi\n• [LMB / 1–5 / R] Serang & Skill"
+	q_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	q_lbl.add_theme_font_size_override("font_size", 11)
-	q_lbl.add_theme_color_override("font_color", Color("#E4F4FF"))
-	trv.add_child(q_lbl)
+	q_lbl.add_theme_color_override("font_color", StarlightThemeHelper.TEXT_LIGHT)
+	q_box.add_child(q_lbl)
 
 	# --- CENTER-BOTTOM (ABOVE HOTBAR): Floating [F] Interaction Prompt ---
 	_interact_panel = PanelContainer.new()
@@ -285,8 +329,8 @@ func _build_hud() -> void:
 
 	var save_btn: Button = Button.new()
 	save_btn.text = "Simpan"
-	save_btn.custom_minimum_size = Vector2(90, 40)
-	StarlightThemeHelper.style_button(save_btn, StarlightThemeHelper.CTA_GREEN, StarlightThemeHelper.CTA_GREEN_HOVER, Color("#2E8B45"))
+	save_btn.custom_minimum_size = Vector2(92, 42)
+	StarlightThemeHelper.style_button(save_btn, Color("#1D6E48"), StarlightThemeHelper.CTA_GREEN_HOVER, StarlightThemeHelper.GOLD_BORDER, StarlightThemeHelper.TEXT_LIGHT, 10)
 	save_btn.pressed.connect(func() -> void:
 		if SaveManager.save_game():
 			_push_log("Game tersimpan!")
@@ -295,8 +339,8 @@ func _build_hud() -> void:
 
 	var esc_btn: Button = Button.new()
 	esc_btn.text = "Menu [Esc]"
-	esc_btn.custom_minimum_size = Vector2(96, 40)
-	StarlightThemeHelper.style_button(esc_btn, StarlightThemeHelper.SKY_PRIMARY, Color("#72C4F5"), StarlightThemeHelper.SKY_DARK)
+	esc_btn.custom_minimum_size = Vector2(102, 42)
+	StarlightThemeHelper.style_button(esc_btn, StarlightThemeHelper.ROYAL_CARD, StarlightThemeHelper.SKY_PRIMARY, StarlightThemeHelper.GOLD_BORDER, StarlightThemeHelper.GOLD_BRIGHT, 10)
 	esc_btn.pressed.connect(func() -> void:
 		var ev: InputEventKey = InputEventKey.new()
 		ev.keycode = KEY_ESCAPE
@@ -424,6 +468,17 @@ func _refresh_player_panel() -> void:
 	_exp_lbl.text = "EXP %d / %d" % [exp_v, exp_req]
 
 	_gold_lbl.text = "Gold: %d G  |  SC: %d  |  Rank %s" % [int(p.get("gold", 0)), int(p.get("starlight_coins", 0)), String(p.get("guild_rank", "E"))]
+	if _job_emblem != null and jd != null and not jd.unlocked_skill_ids.is_empty():
+		var first_sd: SkillData = DataRegistry.get_skill(jd.unlocked_skill_ids[0])
+		if first_sd != null:
+			_job_emblem.texture = first_sd.get_icon_texture()
+	if _pet_status_lbl != null:
+		var pet_st: Dictionary = GameState.get_active_pet_state()
+		if not pet_st.is_empty():
+			var m_tag: String = "MOUNTED" if GameState.is_mounted else ("[M] Mount Siap" if int(pet_st.get("stage", 1)) >= 2 else "Companion")
+			_pet_status_lbl.text = "Pet: %s Lv.%d • %s" % [String(pet_st.get("nickname", "Pet")), int(pet_st.get("level", 1)), m_tag]
+		else:
+			_pet_status_lbl.text = "Pet: Belum Aktif • [M] Mount (Lv.25+)"
 
 
 func _refresh_hotbar() -> void:

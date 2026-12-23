@@ -84,3 +84,72 @@ static func style_progress_bar(bar: ProgressBar, fill_color: Color, bg_color: Co
 	bar.add_theme_stylebox_override("background", bg)
 	bar.add_theme_stylebox_override("fill", fill)
 	bar.show_percentage = false
+
+
+static func style_line_edit(le: LineEdit) -> void:
+	var n: StyleBoxFlat = make_panel_style(Color(0.04, 0.08, 0.17, 0.96), GOLD_BORDER, 8, 2, 7)
+	var f: StyleBoxFlat = make_panel_style(Color(0.06, 0.12, 0.25, 0.98), CRYSTAL_CYAN, 8, 2, 7)
+	le.add_theme_stylebox_override("normal", n)
+	le.add_theme_stylebox_override("focus", f)
+	le.add_theme_color_override("font_color", TEXT_LIGHT)
+	le.add_theme_color_override("font_placeholder_color", TEXT_SUB)
+	le.add_theme_color_override("caret_color", GOLD_BRIGHT)
+
+
+static func style_option_button(ob: OptionButton, radius: int = 8) -> void:
+	style_button(ob, ROYAL_CARD, Color("#243F78"), GOLD_BORDER, TEXT_LIGHT, radius)
+	var pop: PopupMenu = ob.get_popup()
+	if pop != null:
+		pop.add_theme_stylebox_override("panel", make_panel_style(ROYAL_SURFACE, GOLD_BORDER, 8, 2, 6))
+		pop.add_theme_stylebox_override("hover", make_panel_style(SKY_PRIMARY, CRYSTAL_CYAN, 6, 1, 4))
+		pop.add_theme_color_override("font_color", TEXT_LIGHT)
+		pop.add_theme_color_override("font_hover_color", GOLD_BRIGHT)
+
+
+static func style_slider(sl: HSlider) -> void:
+	var track: StyleBoxFlat = StyleBoxFlat.new()
+	track.bg_color = Color(0.04, 0.07, 0.16, 0.95)
+	track.border_color = GOLD_BORDER
+	track.set_border_width_all(1)
+	track.set_corner_radius_all(4)
+	track.content_margin_top = 4
+	track.content_margin_bottom = 4
+
+	var fill: StyleBoxFlat = StyleBoxFlat.new()
+	fill.bg_color = CRYSTAL_CYAN
+	fill.set_corner_radius_all(4)
+
+	var fill_hi: StyleBoxFlat = StyleBoxFlat.new()
+	fill_hi.bg_color = GOLD_BRIGHT
+	fill_hi.set_corner_radius_all(4)
+
+	sl.add_theme_stylebox_override("slider", track)
+	sl.add_theme_stylebox_override("grabber_area", fill)
+	sl.add_theme_stylebox_override("grabber_area_highlight", fill_hi)
+
+
+static func style_check_button(cb: CheckButton) -> void:
+	cb.add_theme_color_override("font_color", TEXT_LIGHT)
+	cb.add_theme_color_override("font_hover_color", GOLD_BRIGHT)
+	cb.add_theme_color_override("font_pressed_color", CRYSTAL_CYAN)
+
+
+static func make_left_vignette(width: int = 560) -> TextureRect:
+	var grad: Gradient = Gradient.new()
+	grad.set_color(0, Color(0.025, 0.055, 0.140, 0.78))
+	grad.set_color(1, Color(0.025, 0.055, 0.140, 0.0))
+	var gt: GradientTexture2D = GradientTexture2D.new()
+	gt.gradient = grad
+	gt.width = 256
+	gt.height = 8
+	gt.fill_from = Vector2(0.0, 0.5)
+	gt.fill_to = Vector2(1.0, 0.5)
+
+	var tr: TextureRect = TextureRect.new()
+	tr.texture = gt
+	tr.set_anchors_preset(Control.PRESET_LEFT_WIDE)
+	tr.offset_right = width
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_SCALE
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return tr
