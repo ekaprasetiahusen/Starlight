@@ -60,6 +60,7 @@ func _ready() -> void:
 
 	EventBus.damage_dealt.connect(_on_damage_dealt)
 	EventBus.player_leveled_up.connect(_on_player_leveled_up)
+	EventBus.player_job_changed.connect(_on_player_job_changed)
 	EventBus.zone_change_requested.connect(_on_zone_change_requested)
 
 	var start_zone: String = GameState.current_zone if not GameState.current_zone.is_empty() else "StarlightForest"
@@ -390,6 +391,11 @@ func _on_damage_dealt(world_pos: Vector3, amount: int, is_crit: bool, is_heal: b
 	fd.setup(world_pos, amount, is_crit, is_heal)
 	if not is_heal:
 		AudioManager.play_sfx_id("crit" if is_crit else "hit")
+
+
+func _on_player_job_changed(_new_job_id: String) -> void:
+	# Naik Job (Job Master): efek cahaya LevelUpFx + SFX, sama seperti naik level.
+	_on_player_leveled_up(int(GameState.player.get("level", 1)))
 
 
 func _on_player_leveled_up(_new_level: int) -> void:
