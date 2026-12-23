@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t18_rogue_weapon"
+display_name = "Golden Seraph Golden Longbow"
+description = "Senjata tingkat Lv.85 (Legendary) untuk jalur Rogue."
+slot = "weapon"
+required_level = 85
+tier_index = 18
+rarity = "legendary"
+allowed_base_jobs = Array[String](["rogue"])
+set_id = ""
+price_gold = 28110
+sell_gold = 8724
+can_enhance = true
+patk = 724
+matk = 0
+def = 0
+max_hp = 0
+max_mp = 0
+bonus_str = 0
+bonus_agi = 49
+bonus_int = 0
+bonus_vit = 0
+crit_rate = 7.80
+attack_speed_pct = 0.110
+move_speed_pct = 0.000
+mesh_path = "res://assets/models/weapons/bow_golden.glb"
+armor_tint = Color(0.9020, 0.6627, 0.2314, 1)

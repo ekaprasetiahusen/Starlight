@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t04_rogue_hands"
+display_name = "Starlight Breeze Leather Gloves"
+description = "Pelindung tangan bagian dari Starlight Breeze Leather Set (Lv.15)."
+slot = "hands"
+required_level = 15
+tier_index = 4
+rarity = "uncommon"
+allowed_base_jobs = Array[String](["rogue"])
+set_id = "set_t04_rogue"
+price_gold = 1163
+sell_gold = 391
+can_enhance = true
+patk = 10
+matk = 0
+def = 9
+max_hp = 60
+max_mp = 21
+bonus_str = 0
+bonus_agi = 3
+bonus_int = 0
+bonus_vit = 0
+crit_rate = 1.16
+attack_speed_pct = 0.027
+move_speed_pct = 0.000
+mesh_path = ""
+armor_tint = Color(0.2471, 0.5569, 0.6078, 1)

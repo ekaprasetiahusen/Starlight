@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t01_all_acc1"
+display_name = "Novice Starlight Ring"
+description = "Aksesori universal Lv.1 (Common) penambah daya serang & kritikal."
+slot = "accessory_1"
+required_level = 1
+tier_index = 1
+rarity = "common"
+allowed_base_jobs = Array[String](["all"])
+set_id = ""
+price_gold = 122
+sell_gold = 40
+can_enhance = true
+patk = 3
+matk = 3
+def = 0
+max_hp = 12
+max_mp = 6
+bonus_str = 1
+bonus_agi = 1
+bonus_int = 1
+bonus_vit = 0
+crit_rate = 1.48
+attack_speed_pct = 0.000
+move_speed_pct = 0.000
+mesh_path = ""
+armor_tint = Color(1.0000, 1.0000, 1.0000, 1)

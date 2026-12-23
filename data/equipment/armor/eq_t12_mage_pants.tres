@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t12_mage_pants"
+display_name = "Crimson Guardian Robe Trousers"
+description = "Pelindung kaki & celana bagian dari Crimson Guardian Robe Set (Lv.55)."
+slot = "pants"
+required_level = 55
+tier_index = 12
+rarity = "rare"
+allowed_base_jobs = Array[String](["mage"])
+set_id = "set_t12_mage"
+price_gold = 7890
+sell_gold = 2664
+can_enhance = true
+patk = 0
+matk = 0
+def = 48
+max_hp = 415
+max_mp = 282
+bonus_str = 0
+bonus_agi = 0
+bonus_int = 0
+bonus_vit = 0
+crit_rate = 0.00
+attack_speed_pct = 0.000
+move_speed_pct = 0.040
+mesh_path = ""
+armor_tint = Color(0.5569, 0.2667, 0.6784, 1)

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="EquipmentSetData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentSetData.gd" id="1_set"]
+
+[resource]
+script = ExtResource("1_set")
+id = "set_t13_rogue"
+display_name = "Ruins Sentinel Leather Set (Lv.60)"
+required_level = 60
+tier_index = 13
+base_job_id = "rogue"
+rarity = "epic"
+bonus_2pc_desc = "+60 AGI, +7.0% Crit Rate"
+bonus_2pc_stats = {
+"agi": 60,
+"crit_rate": 7.050
+}
+bonus_4pc_desc = "+12% P.ATK, +10% Attack Speed, +8% Move Speed"
+bonus_4pc_stats = {
+"patk_pct": 0.120,
+"attack_speed_pct": 0.100,
+"move_speed_pct": 0.080
+}

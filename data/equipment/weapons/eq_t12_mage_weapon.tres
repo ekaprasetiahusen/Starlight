@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t12_mage_weapon"
+display_name = "Crimson Guardian Holy Scepter"
+description = "Senjata tingkat Lv.55 (Rare) untuk jalur Mage."
+slot = "weapon"
+required_level = 55
+tier_index = 12
+rarity = "rare"
+allowed_base_jobs = Array[String](["mage"])
+set_id = ""
+price_gold = 11327
+sell_gold = 3515
+can_enhance = true
+patk = 0
+matk = 395
+def = 0
+max_hp = 0
+max_mp = 0
+bonus_str = 0
+bonus_agi = 0
+bonus_int = 25
+bonus_vit = 0
+crit_rate = 2.30
+attack_speed_pct = 0.000
+move_speed_pct = 0.000
+mesh_path = "res://assets/models/weapons/staff_holy.glb"
+armor_tint = Color(0.5569, 0.2667, 0.6784, 1)

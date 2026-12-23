@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t10_rogue_weapon"
+display_name = "Twilight Stalker Viper Fang"
+description = "Senjata tingkat Lv.45 (Rare) untuk jalur Rogue."
+slot = "weapon"
+required_level = 45
+tier_index = 10
+rarity = "rare"
+allowed_base_jobs = Array[String](["rogue"])
+set_id = ""
+price_gold = 8549
+sell_gold = 2653
+can_enhance = true
+patk = 270
+matk = 0
+def = 0
+max_hp = 0
+max_mp = 0
+bonus_str = 0
+bonus_agi = 20
+bonus_int = 0
+bonus_vit = 0
+crit_rate = 5.00
+attack_speed_pct = 0.070
+move_speed_pct = 0.000
+mesh_path = "res://assets/models/weapons/dagger_A.gltf"
+armor_tint = Color(0.2706, 0.3216, 0.4784, 1)

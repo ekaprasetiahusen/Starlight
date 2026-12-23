@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t03_fighter_hands"
+display_name = "Sunny Meadow Plate Gauntlets"
+description = "Pelindung tangan bagian dari Sunny Meadow Plate Set (Lv.10)."
+slot = "hands"
+required_level = 10
+tier_index = 3
+rarity = "uncommon"
+allowed_base_jobs = Array[String](["fighter"])
+set_id = "set_t03_fighter"
+price_gold = 729
+sell_gold = 245
+can_enhance = true
+patk = 7
+matk = 0
+def = 8
+max_hp = 55
+max_mp = 9
+bonus_str = 2
+bonus_agi = 0
+bonus_int = 0
+bonus_vit = 0
+crit_rate = 1.02
+attack_speed_pct = 0.024
+move_speed_pct = 0.000
+mesh_path = ""
+armor_tint = Color(0.4353, 0.6392, 0.4784, 1)

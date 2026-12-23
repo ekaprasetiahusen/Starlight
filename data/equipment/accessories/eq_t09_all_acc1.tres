@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t09_all_acc1"
+display_name = "Shroom Warden Ring"
+description = "Aksesori universal Lv.40 (Rare) penambah daya serang & kritikal."
+slot = "accessory_1"
+required_level = 40
+tier_index = 9
+rarity = "rare"
+allowed_base_jobs = Array[String](["all"])
+set_id = ""
+price_gold = 5766
+sell_gold = 1905
+can_enhance = true
+patk = 57
+matk = 57
+def = 0
+max_hp = 252
+max_mp = 101
+bonus_str = 9
+bonus_agi = 9
+bonus_int = 9
+bonus_vit = 0
+crit_rate = 3.72
+attack_speed_pct = 0.000
+move_speed_pct = 0.000
+mesh_path = ""
+armor_tint = Color(1.0000, 1.0000, 1.0000, 1)

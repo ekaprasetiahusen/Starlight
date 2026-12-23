@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t10_fighter_head"
+display_name = "Twilight Stalker Plate Helm"
+description = "Pelindung kepala bagian dari Twilight Stalker Plate Set (Lv.45)."
+slot = "head"
+required_level = 45
+tier_index = 10
+rarity = "rare"
+allowed_base_jobs = Array[String](["fighter"])
+set_id = "set_t10_fighter"
+price_gold = 5719
+sell_gold = 1928
+can_enhance = true
+patk = 0
+matk = 0
+def = 53
+max_hp = 456
+max_mp = 71
+bonus_str = 0
+bonus_agi = 0
+bonus_int = 0
+bonus_vit = 10
+crit_rate = 0.00
+attack_speed_pct = 0.000
+move_speed_pct = 0.000
+mesh_path = "res://assets/models/characters/accessories/knight_helmet.glb"
+armor_tint = Color(0.3569, 0.4118, 0.5804, 1)

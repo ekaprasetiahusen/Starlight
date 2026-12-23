@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t08_mage_pants"
+display_name = "Amber Grove Robe Trousers"
+description = "Pelindung kaki & celana bagian dari Amber Grove Robe Set (Lv.35)."
+slot = "pants"
+required_level = 35
+tier_index = 8
+rarity = "rare"
+allowed_base_jobs = Array[String](["mage"])
+set_id = "set_t08_mage"
+price_gold = 4225
+sell_gold = 1426
+can_enhance = true
+patk = 0
+matk = 0
+def = 30
+max_hp = 252
+max_mp = 179
+bonus_str = 0
+bonus_agi = 0
+bonus_int = 0
+bonus_vit = 0
+crit_rate = 0.00
+attack_speed_pct = 0.000
+move_speed_pct = 0.030
+mesh_path = ""
+armor_tint = Color(0.5412, 0.4196, 0.8392, 1)

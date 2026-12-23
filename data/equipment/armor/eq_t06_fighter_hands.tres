@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t06_fighter_hands"
+display_name = "Suncoast Oasis Plate Gauntlets"
+description = "Pelindung tangan bagian dari Suncoast Oasis Plate Set (Lv.25)."
+slot = "hands"
+required_level = 25
+tier_index = 6
+rarity = "rare"
+allowed_base_jobs = Array[String](["fighter"])
+set_id = "set_t06_fighter"
+price_gold = 2445
+sell_gold = 822
+can_enhance = true
+patk = 19
+matk = 0
+def = 21
+max_hp = 154
+max_mp = 24
+bonus_str = 6
+bonus_agi = 0
+bonus_int = 0
+bonus_vit = 0
+crit_rate = 1.44
+attack_speed_pct = 0.033
+move_speed_pct = 0.000
+mesh_path = ""
+armor_tint = Color(0.7882, 0.5922, 0.2902, 1)

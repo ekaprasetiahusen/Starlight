@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t13_all_acc1"
+display_name = "Ruins Sentinel Ring"
+description = "Aksesori universal Lv.60 (Epic) penambah daya serang & kritikal."
+slot = "accessory_1"
+required_level = 60
+tier_index = 13
+rarity = "epic"
+allowed_base_jobs = Array[String](["all"])
+set_id = ""
+price_gold = 11552
+sell_gold = 3817
+can_enhance = true
+patk = 101
+matk = 101
+def = 0
+max_hp = 450
+max_mp = 174
+bonus_str = 15
+bonus_agi = 15
+bonus_int = 15
+bonus_vit = 0
+crit_rate = 4.84
+attack_speed_pct = 0.000
+move_speed_pct = 0.000
+mesh_path = ""
+armor_tint = Color(1.0000, 1.0000, 1.0000, 1)

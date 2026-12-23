@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="EquipmentSetData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentSetData.gd" id="1_set"]
+
+[resource]
+script = ExtResource("1_set")
+id = "set_t15_rogue"
+display_name = "Glacier Sovereign Leather Set (Lv.70)"
+required_level = 70
+tier_index = 15
+base_job_id = "rogue"
+rarity = "epic"
+bonus_2pc_desc = "+70 AGI, +7.8% Crit Rate"
+bonus_2pc_stats = {
+"agi": 70,
+"crit_rate": 7.750
+}
+bonus_4pc_desc = "+12% P.ATK, +10% Attack Speed, +8% Move Speed"
+bonus_4pc_stats = {
+"patk_pct": 0.120,
+"attack_speed_pct": 0.100,
+"move_speed_pct": 0.080
+}

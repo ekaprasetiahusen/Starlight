@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t17_fighter_weapon"
+display_name = "Astral Paragon Twinaxe"
+description = "Senjata tingkat Lv.80 (Epic) untuk jalur Fighter."
+slot = "weapon"
+required_level = 80
+tier_index = 17
+rarity = "epic"
+allowed_base_jobs = Array[String](["fighter"])
+set_id = ""
+price_gold = 22120
+sell_gold = 6865
+can_enhance = true
+patk = 632
+matk = 0
+def = 0
+max_hp = 0
+max_mp = 0
+bonus_str = 40
+bonus_agi = 0
+bonus_int = 0
+bonus_vit = 0
+crit_rate = 3.05
+attack_speed_pct = 0.000
+move_speed_pct = 0.000
+mesh_path = "res://assets/models/weapons/axe_double.glb"
+armor_tint = Color(0.4314, 0.4824, 1.0000, 1)

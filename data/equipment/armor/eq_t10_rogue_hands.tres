@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t10_rogue_hands"
+display_name = "Twilight Stalker Leather Gloves"
+description = "Pelindung tangan bagian dari Twilight Stalker Leather Set (Lv.45)."
+slot = "hands"
+required_level = 45
+tier_index = 10
+rarity = "rare"
+allowed_base_jobs = Array[String](["rogue"])
+set_id = "set_t10_rogue"
+price_gold = 5365
+sell_gold = 1804
+can_enhance = true
+patk = 35
+matk = 0
+def = 29
+max_hp = 212
+max_mp = 67
+bonus_str = 0
+bonus_agi = 10
+bonus_int = 0
+bonus_vit = 0
+crit_rate = 2.00
+attack_speed_pct = 0.045
+move_speed_pct = 0.000
+mesh_path = ""
+armor_tint = Color(0.2706, 0.3216, 0.4784, 1)

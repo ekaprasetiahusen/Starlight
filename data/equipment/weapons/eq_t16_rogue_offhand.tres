@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t16_rogue_offhand"
+display_name = "Valor Tempest Quiver"
+description = "Pelengkap tangan kiri Lv.75 (Epic) untuk jalur Rogue."
+slot = "offhand"
+required_level = 75
+tier_index = 16
+rarity = "epic"
+allowed_base_jobs = Array[String](["rogue"])
+set_id = ""
+price_gold = 14570
+sell_gold = 4857
+can_enhance = true
+patk = 141
+matk = 0
+def = 68
+max_hp = 0
+max_mp = 0
+bonus_str = 0
+bonus_agi = 19
+bonus_int = 0
+bonus_vit = 0
+crit_rate = 0.00
+attack_speed_pct = 0.000
+move_speed_pct = 0.000
+mesh_path = "res://assets/models/weapons/quiver.gltf"
+armor_tint = Color(0.7686, 0.4196, 0.2196, 1)

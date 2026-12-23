@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t05_fighter_body"
+display_name = "Harbor Guard Plate Armor"
+description = "Pelindung badan utama bagian dari Harbor Guard Plate Set (Lv.20)."
+slot = "body"
+required_level = 20
+tier_index = 5
+rarity = "uncommon"
+allowed_base_jobs = Array[String](["fighter"])
+set_id = "set_t05_fighter"
+price_gold = 2015
+sell_gold = 682
+can_enhance = true
+patk = 0
+matk = 0
+def = 35
+max_hp = 297
+max_mp = 40
+bonus_str = 4
+bonus_agi = 0
+bonus_int = 0
+bonus_vit = 0
+crit_rate = 0.00
+attack_speed_pct = 0.000
+move_speed_pct = 0.000
+mesh_path = ""
+armor_tint = Color(0.3059, 0.4902, 0.6510, 1)

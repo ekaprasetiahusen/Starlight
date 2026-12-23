@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t10_fighter_hands"
+display_name = "Twilight Stalker Plate Gauntlets"
+description = "Pelindung tangan bagian dari Twilight Stalker Plate Set (Lv.45)."
+slot = "hands"
+required_level = 45
+tier_index = 10
+rarity = "rare"
+allowed_base_jobs = Array[String](["fighter"])
+set_id = "set_t10_fighter"
+price_gold = 5365
+sell_gold = 1804
+can_enhance = true
+patk = 35
+matk = 0
+def = 39
+max_hp = 290
+max_mp = 43
+bonus_str = 10
+bonus_agi = 0
+bonus_int = 0
+bonus_vit = 0
+crit_rate = 2.00
+attack_speed_pct = 0.045
+move_speed_pct = 0.000
+mesh_path = ""
+armor_tint = Color(0.3569, 0.4118, 0.5804, 1)

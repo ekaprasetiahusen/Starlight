@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t11_mage_offhand"
+display_name = "Emerald Champion Grimoire"
+description = "Pelengkap tangan kiri Lv.50 (Rare) untuk jalur Mage."
+slot = "offhand"
+required_level = 50
+tier_index = 11
+rarity = "rare"
+allowed_base_jobs = Array[String](["mage"])
+set_id = ""
+price_gold = 7170
+sell_gold = 2390
+can_enhance = true
+patk = 0
+matk = 92
+def = 39
+max_hp = 0
+max_mp = 247
+bonus_str = 0
+bonus_agi = 0
+bonus_int = 11
+bonus_vit = 0
+crit_rate = 0.00
+attack_speed_pct = 0.000
+move_speed_pct = 0.000
+mesh_path = "res://assets/models/weapons/spellbook_open.gltf"
+armor_tint = Color(0.2314, 0.5569, 0.7686, 1)

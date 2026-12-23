@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t05_all_acc1"
+display_name = "Harbor Guard Ring"
+description = "Aksesori universal Lv.20 (Uncommon) penambah daya serang & kritikal."
+slot = "accessory_1"
+required_level = 20
+tier_index = 5
+rarity = "uncommon"
+allowed_base_jobs = Array[String](["all"])
+set_id = ""
+price_gold = 2087
+sell_gold = 690
+can_enhance = true
+patk = 25
+matk = 25
+def = 0
+max_hp = 108
+max_mp = 46
+bonus_str = 4
+bonus_agi = 4
+bonus_int = 4
+bonus_vit = 0
+crit_rate = 2.60
+attack_speed_pct = 0.000
+move_speed_pct = 0.000
+mesh_path = ""
+armor_tint = Color(1.0000, 1.0000, 1.0000, 1)

@@ -55,26 +55,77 @@ func apply_to_root(visual_root: Node3D, job_id: String, appearance: Dictionary) 
 	if _model_instance == null:
 		return
 
-	# Equip primary weapon on RightHandSocket & offhand on LeftHandSocket (+ EnhanceAuraFx if +4..+10!)
-	if jd != null:
-		_attach_to_socket("RightHandSocket", jd.weapon_mesh_path, Vector3.ONE * 0.52)
-		_attach_to_socket("LeftHandSocket", jd.offhand_mesh_path, Vector3.ONE * 0.52)
-		var enh_lv: int = int(appearance.get("weapon_enhance", 0))
-		if enh_lv < 4 and jd.weapon_has_starlight_glow:
-			enh_lv = 7
-		_apply_weapon_enhance_fx(enh_lv)
+	# Resolve equipped 3D weapon, offhand, helmet, back wing/cape, and body armor tier tint!
+	var eq_map: Dictionary = GameState.player.get("equipment", {}) if GameState != null else {}
+	var eq_weapon: EquipmentData = _get_equipped_res(eq_map, "weapon")
+	var eq_offhand: EquipmentData = _get_equipped_res(eq_map, "offhand")
+	var eq_head: EquipmentData = _get_equipped_res(eq_map, "head")
+	var eq_body: EquipmentData = _get_equipped_res(eq_map, "body")
+	var eq_acc2: EquipmentData = _get_equipped_res(eq_map, "accessory_2")
 
-	# Equip normalized Head Accessory (0.38-0.45m) & Back Accessory (0.85-1.15m)
+	# Equip primary weapon on RightHandSocket & offhand on LeftHandSocket (+ EnhanceAuraFx if +4..+10!)
+	var resolved_weapon_mesh: String = eq_weapon.mesh_path if (eq_weapon != null and not eq_weapon.mesh_path.is_empty()) else (jd.weapon_mesh_path if jd != null else "")
+	var resolved_offhand_mesh: String = eq_offhand.mesh_path if (eq_offhand != null and not eq_offhand.mesh_path.is_empty()) else (jd.offhand_mesh_path if jd != null else "")
+	_attach_to_socket("RightHandSocket", resolved_weapon_mesh, Vector3.ONE * 0.52)
+	_attach_to_socket("LeftHandSocket", resolved_offhand_mesh, Vector3.ONE * 0.52)
+	var w_entry: Dictionary = eq_map.get("weapon", {}) as Dictionary
+	var enh_lv: int = maxi(int(appearance.get("weapon_enhance", 0)), int(w_entry.get("enhance", 0)))
+	if enh_lv < 4 and jd != null and jd.weapon_has_starlight_glow:
+		enh_lv = 7
+	_apply_weapon_enhance_fx(enh_lv)
+
+	# Equip normalized Head Accessory (cosmetic override > equipped helmet mesh) & Back Accessory (cosmetic override > equipped cape/wing)
 	var head_acc: String = String(appearance.get("head_accessory", ""))
+	if head_acc.is_empty() and eq_head != null:
+		head_acc = eq_head.mesh_path
 	_attach_to_socket("HeadAccessorySocket", head_acc, Vector3.ONE)
 
 	var back_acc: String = String(appearance.get("back_accessory", ""))
+	if back_acc.is_empty() and eq_acc2 != null:
+		back_acc = eq_acc2.mesh_path
 	_attach_to_socket("BackAccessorySocket", back_acc, Vector3.ONE)
+
+	# Apply armor tier color tint to outfit cloth meshes if body armor is equipped
+	if eq_body != null and eq_body.armor_tint != Color.WHITE:
+		_tint_outfit_meshes(eq_body.armor_tint)
 
 	# Apply optional hair tint across VRoid, Elf, Orc, Vanguard, & Sage hair meshes
 	var hair_hex: String = String(appearance.get("hair_color", ""))
 	if not hair_hex.is_empty() and hair_hex != "default":
 		_tint_hair_meshes(Color(hair_hex))
+
+
+func _get_equipped_res(eq_map: Dictionary, slot_name: String) -> EquipmentData:
+	var entry: Variant = eq_map.get(slot_name, null)
+	if entry is Dictionary:
+		var eid: String = String((entry as Dictionary).get("eq_id", ""))
+		if not eid.is_empty():
+			return DataRegistry.get_equipment(eid)
+	return null
+
+
+func _tint_outfit_meshes(tint: Color) -> void:
+	if _model_instance == null:
+		return
+	var stack: Array[Node] = [_model_instance]
+	while not stack.is_empty():
+		var cur: Node = stack.pop_back()
+		if cur is MeshInstance3D:
+			var mi: MeshInstance3D = cur as MeshInstance3D
+			var msh: Mesh = mi.mesh
+			if msh != null:
+				for surf_idx: int in range(msh.get_surface_count()):
+					var mat: Material = mi.get_active_material(surf_idx)
+					if mat == null:
+						continue
+					var mname: String = mat.resource_name.to_lower()
+					if ("tops" in mname or "bottoms" in mname or "cloth" in mname or "armor" in mname) and not ("skin" in mname or "face" in mname or "eye" in mname):
+						if mat is StandardMaterial3D:
+							var dup: StandardMaterial3D = (mat as StandardMaterial3D).duplicate() as StandardMaterial3D
+							dup.albedo_color = Color.WHITE.lerp(tint, 0.42)
+							mi.set_surface_override_material(surf_idx, dup)
+		for ch: Node in cur.get_children():
+			stack.append(ch)
 
 
 func _attach_to_socket(socket_name: String, mesh_path: String, item_scale: Vector3) -> void:

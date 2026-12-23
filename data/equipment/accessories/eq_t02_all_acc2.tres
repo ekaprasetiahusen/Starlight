@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t02_all_acc2"
+display_name = "Woodland Scout Starlight Charm"
+description = "Aksesori punggung/jimat universal Lv.5 (Common) untuk semua job."
+slot = "accessory_2"
+required_level = 5
+tier_index = 2
+rarity = "common"
+allowed_base_jobs = Array[String](["all"])
+set_id = ""
+price_gold = 435
+sell_gold = 146
+can_enhance = true
+patk = 0
+matk = 0
+def = 5
+max_hp = 36
+max_mp = 17
+bonus_str = 0
+bonus_agi = 0
+bonus_int = 0
+bonus_vit = 1
+crit_rate = 0.00
+attack_speed_pct = 0.015
+move_speed_pct = 0.028
+mesh_path = ""
+armor_tint = Color(1.0000, 1.0000, 1.0000, 1)

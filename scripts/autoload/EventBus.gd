@@ -11,6 +11,8 @@ signal damage_dealt(world_pos: Vector3, amount: int, is_crit: bool, is_heal: boo
 signal monster_killed(mob_id: String, exp_reward: int, gold_reward: int)
 signal loot_collected(item_id: String, amount: int, gold: int)
 signal inventory_changed()
+signal equipment_changed()
+signal equipment_shop_requested(npc_name: String)
 signal pet_updated(active_pet_state: Dictionary)
 signal mount_state_changed(is_mounted: bool, pet_id: String, stage: int)
 signal boss_engaged(boss_node: Node3D)

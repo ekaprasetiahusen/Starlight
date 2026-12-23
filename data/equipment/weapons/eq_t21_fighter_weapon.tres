@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t21_fighter_weapon"
+display_name = "Celestial Starlight Starlight Excalibur"
+description = "Senjata tingkat Lv.100 (Legendary) untuk jalur Fighter."
+slot = "weapon"
+required_level = 100
+tier_index = 21
+rarity = "legendary"
+allowed_base_jobs = Array[String](["fighter"])
+set_id = ""
+price_gold = 35827
+sell_gold = 11119
+can_enhance = true
+patk = 947
+matk = 0
+def = 0
+max_hp = 0
+max_mp = 0
+bonus_str = 58
+bonus_agi = 0
+bonus_int = 0
+bonus_vit = 0
+crit_rate = 3.65
+attack_speed_pct = 0.000
+move_speed_pct = 0.000
+mesh_path = "res://assets/models/weapons/weapon_dragon_sword.glb"
+armor_tint = Color(1.0000, 0.8510, 0.3529, 1)

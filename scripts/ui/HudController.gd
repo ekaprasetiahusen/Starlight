@@ -36,15 +36,18 @@ var _auto_state_lbl: Label
 
 var _player_ref: PlayerController
 var _active_target: Node3D
+var _equip_modal: EquipmentModalController
 
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_build_hud()
+	_equip_modal = EquipmentModalController.new()
+	add_child(_equip_modal)
 	_connect_events()
 	_refresh_player_panel()
-	_push_log("Selamat datang di Hutan Starlight! WASD gerak, LMB/1-5 serang, T Auto-Battle.")
+	_push_log("Selamat datang di Hutan Starlight! WASD gerak, LMB/1-5 serang, E Gear, T Auto-Battle.")
 
 
 func bind_player(p: PlayerController) -> void:
@@ -136,6 +139,30 @@ func _build_hud() -> void:
 	_pet_status_lbl.add_theme_font_size_override("font_size", 11)
 	_pet_status_lbl.add_theme_color_override("font_color", StarlightThemeHelper.CRYSTAL_CYAN)
 	tl_root.add_child(_pet_status_lbl)
+
+	var gear_row: HBoxContainer = HBoxContainer.new()
+	gear_row.add_theme_constant_override("separation", 6)
+	tl_root.add_child(gear_row)
+
+	var gear_btn: Button = Button.new()
+	gear_btn.text = "⚔ Gear [E]"
+	gear_btn.custom_minimum_size = Vector2(106, 26)
+	StarlightThemeHelper.style_button(gear_btn, Color("#1D4ED8"), Color("#2563EB"), StarlightThemeHelper.GOLD_BRIGHT, Color.WHITE, 6)
+	gear_btn.pressed.connect(func() -> void:
+		if _equip_modal != null:
+			_equip_modal.open_modal(0)
+	)
+	gear_row.add_child(gear_btn)
+
+	var shop_btn: Button = Button.new()
+	shop_btn.text = "🛡 Toko Gear"
+	shop_btn.custom_minimum_size = Vector2(114, 26)
+	StarlightThemeHelper.style_button(shop_btn, Color("#B45309"), Color("#D97706"), StarlightThemeHelper.GOLD_BRIGHT, Color.WHITE, 6)
+	shop_btn.pressed.connect(func() -> void:
+		if _equip_modal != null:
+			_equip_modal.open_modal(2)
+	)
+	gear_row.add_child(shop_btn)
 
 	# --- TOP-CENTER: Target HP Bar ---
 	_target_panel = PanelContainer.new()
@@ -383,6 +410,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		if ke.pressed and not ke.echo:
 			match ke.keycode:
 				KEY_C: _open_rpg_hub("character")
+				KEY_E:
+					if _equip_modal != null:
+						_equip_modal.toggle_modal()
 				KEY_I: _open_rpg_hub("bag")
 				KEY_J: _open_rpg_hub("quest")
 				KEY_P: _open_rpg_hub("pet")

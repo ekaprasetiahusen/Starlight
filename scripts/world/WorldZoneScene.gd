@@ -8,6 +8,7 @@ class_name WorldZoneScene
 
 var spawn_points: Dictionary = {"default": Vector3(0.0, 0.3, 46.0)}
 var spawned_monsters: Array[TrainingMonster] = []
+var monster_packs: Array[MonsterPack] = []
 var total_tree_instances: int = 0
 var total_clutter_instances: int = 0
 var has_roads: bool = false

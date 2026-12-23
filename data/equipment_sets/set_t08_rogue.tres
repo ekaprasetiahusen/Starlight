@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="EquipmentSetData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentSetData.gd" id="1_set"]
+
+[resource]
+script = ExtResource("1_set")
+id = "set_t08_rogue"
+display_name = "Amber Grove Leather Set (Lv.35)"
+required_level = 35
+tier_index = 8
+base_job_id = "rogue"
+rarity = "rare"
+bonus_2pc_desc = "+32 AGI, +5.3% Crit Rate"
+bonus_2pc_stats = {
+"agi": 32,
+"crit_rate": 5.300
+}
+bonus_4pc_desc = "+12% P.ATK, +10% Attack Speed, +8% Move Speed"
+bonus_4pc_stats = {
+"patk_pct": 0.120,
+"attack_speed_pct": 0.100,
+"move_speed_pct": 0.080
+}

@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t18_mage_weapon"
+display_name = "Golden Seraph Dragon Holy Staff"
+description = "Senjata tingkat Lv.85 (Legendary) untuk jalur Mage."
+slot = "weapon"
+required_level = 85
+tier_index = 18
+rarity = "legendary"
+allowed_base_jobs = Array[String](["mage"])
+set_id = ""
+price_gold = 28110
+sell_gold = 8724
+can_enhance = true
+patk = 0
+matk = 850
+def = 0
+max_hp = 0
+max_mp = 0
+bonus_str = 0
+bonus_agi = 0
+bonus_int = 49
+bonus_vit = 0
+crit_rate = 3.20
+attack_speed_pct = 0.000
+move_speed_pct = 0.000
+mesh_path = "res://assets/models/weapons/weapon_dragon_holy_staff.glb"
+armor_tint = Color(0.4863, 0.8314, 0.9922, 1)

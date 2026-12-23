@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t16_all_acc1"
+display_name = "Valor Tempest Amulet"
+description = "Aksesori universal Lv.75 (Epic) penambah daya serang & kritikal."
+slot = "accessory_1"
+required_level = 75
+tier_index = 16
+rarity = "epic"
+allowed_base_jobs = Array[String](["all"])
+set_id = ""
+price_gold = 15957
+sell_gold = 5273
+can_enhance = true
+patk = 129
+matk = 129
+def = 0
+max_hp = 579
+max_mp = 220
+bonus_str = 19
+bonus_agi = 19
+bonus_int = 19
+bonus_vit = 0
+crit_rate = 5.68
+attack_speed_pct = 0.000
+move_speed_pct = 0.000
+mesh_path = ""
+armor_tint = Color(1.0000, 1.0000, 1.0000, 1)

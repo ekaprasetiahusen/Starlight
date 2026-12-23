@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t05_fighter_hands"
+display_name = "Harbor Guard Plate Gauntlets"
+description = "Pelindung tangan bagian dari Harbor Guard Plate Set (Lv.20)."
+slot = "hands"
+required_level = 20
+tier_index = 5
+rarity = "uncommon"
+allowed_base_jobs = Array[String](["fighter"])
+set_id = "set_t05_fighter"
+price_gold = 1652
+sell_gold = 555
+can_enhance = true
+patk = 13
+matk = 0
+def = 15
+max_hp = 109
+max_mp = 17
+bonus_str = 4
+bonus_agi = 0
+bonus_int = 0
+bonus_vit = 0
+crit_rate = 1.30
+attack_speed_pct = 0.030
+move_speed_pct = 0.000
+mesh_path = ""
+armor_tint = Color(0.3059, 0.4902, 0.6510, 1)

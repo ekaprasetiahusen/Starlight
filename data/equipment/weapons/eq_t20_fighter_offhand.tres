@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t20_fighter_offhand"
+display_name = "Eclipse Overlord Shield"
+description = "Pelengkap tangan kiri Lv.95 (Legendary) untuk jalur Fighter."
+slot = "offhand"
+required_level = 95
+tier_index = 20
+rarity = "legendary"
+allowed_base_jobs = Array[String](["fighter"])
+set_id = ""
+price_gold = 24022
+sell_gold = 8007
+can_enhance = true
+patk = 89
+matk = 0
+def = 295
+max_hp = 1224
+max_mp = 0
+bonus_str = 0
+bonus_agi = 0
+bonus_int = 0
+bonus_vit = 27
+crit_rate = 0.00
+attack_speed_pct = 0.000
+move_speed_pct = 0.000
+mesh_path = "res://assets/models/weapons/weapon_dragon_shield.glb"
+armor_tint = Color(0.3686, 0.3608, 0.9020, 1)

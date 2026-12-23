@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t13_fighter_pants"
+display_name = "Ruins Sentinel Plate Greaves"
+description = "Pelindung kaki & celana bagian dari Ruins Sentinel Plate Set (Lv.60)."
+slot = "pants"
+required_level = 60
+tier_index = 13
+rarity = "epic"
+allowed_base_jobs = Array[String](["fighter"])
+set_id = "set_t13_fighter"
+price_gold = 10145
+sell_gold = 3425
+can_enhance = true
+patk = 0
+matk = 0
+def = 97
+max_hp = 844
+max_mp = 109
+bonus_str = 0
+bonus_agi = 0
+bonus_int = 0
+bonus_vit = 15
+crit_rate = 0.00
+attack_speed_pct = 0.000
+move_speed_pct = 0.043
+mesh_path = ""
+armor_tint = Color(0.4863, 0.5451, 0.6510, 1)

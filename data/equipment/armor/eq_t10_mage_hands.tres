@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t10_mage_hands"
+display_name = "Twilight Stalker Robe Cuffs"
+description = "Pelindung tangan bagian dari Twilight Stalker Robe Set (Lv.45)."
+slot = "hands"
+required_level = 45
+tier_index = 10
+rarity = "rare"
+allowed_base_jobs = Array[String](["mage"])
+set_id = "set_t10_mage"
+price_gold = 5365
+sell_gold = 1804
+can_enhance = true
+patk = 0
+matk = 35
+def = 24
+max_hp = 179
+max_mp = 138
+bonus_str = 0
+bonus_agi = 0
+bonus_int = 10
+bonus_vit = 0
+crit_rate = 2.00
+attack_speed_pct = 0.045
+move_speed_pct = 0.000
+mesh_path = ""
+armor_tint = Color(0.4157, 0.2980, 0.7216, 1)

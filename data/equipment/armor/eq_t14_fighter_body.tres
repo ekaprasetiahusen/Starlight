@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t14_fighter_body"
+display_name = "Frostpeak Knight Plate Armor"
+description = "Pelindung badan utama bagian dari Frostpeak Knight Plate Set (Lv.65)."
+slot = "body"
+required_level = 65
+tier_index = 14
+rarity = "epic"
+allowed_base_jobs = Array[String](["fighter"])
+set_id = "set_t14_fighter"
+price_gold = 12510
+sell_gold = 4238
+can_enhance = true
+patk = 0
+matk = 0
+def = 145
+max_hp = 1351
+max_mp = 166
+bonus_str = 16
+bonus_agi = 0
+bonus_int = 0
+bonus_vit = 0
+crit_rate = 0.00
+attack_speed_pct = 0.000
+move_speed_pct = 0.000
+mesh_path = ""
+armor_tint = Color(0.4039, 0.7216, 0.9098, 1)

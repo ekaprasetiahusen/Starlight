@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t21_rogue_hands"
+display_name = "Celestial Starlight Leather Gloves"
+description = "Pelindung tangan bagian dari Celestial Starlight Leather Set (Lv.100)."
+slot = "hands"
+required_level = 100
+tier_index = 21
+rarity = "legendary"
+allowed_base_jobs = Array[String](["rogue"])
+set_id = "set_t21_rogue"
+price_gold = 22484
+sell_gold = 7561
+can_enhance = true
+patk = 114
+matk = 0
+def = 88
+max_hp = 691
+max_mp = 201
+bonus_str = 0
+bonus_agi = 29
+bonus_int = 0
+bonus_vit = 0
+crit_rate = 3.54
+attack_speed_pct = 0.078
+move_speed_pct = 0.000
+mesh_path = ""
+armor_tint = Color(0.4863, 0.9059, 1.0000, 1)

@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t07_rogue_weapon"
+display_name = "Silver Vanguard Claw Blade"
+description = "Senjata tingkat Lv.30 (Rare) untuk jalur Rogue."
+slot = "weapon"
+required_level = 30
+tier_index = 7
+rarity = "rare"
+allowed_base_jobs = Array[String](["rogue"])
+set_id = ""
+price_gold = 4940
+sell_gold = 1533
+can_enhance = true
+patk = 175
+matk = 0
+def = 0
+max_hp = 0
+max_mp = 0
+bonus_str = 0
+bonus_agi = 14
+bonus_int = 0
+bonus_vit = 0
+crit_rate = 3.95
+attack_speed_pct = 0.055
+move_speed_pct = 0.000
+mesh_path = "res://assets/models/weapons/fistweapon_B.gltf"
+armor_tint = Color(0.2941, 0.4353, 0.5804, 1)

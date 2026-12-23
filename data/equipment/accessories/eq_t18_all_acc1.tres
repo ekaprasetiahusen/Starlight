@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t18_all_acc1"
+display_name = "Golden Seraph Amulet"
+description = "Aksesori universal Lv.85 (Legendary) penambah daya serang & kritikal."
+slot = "accessory_1"
+required_level = 85
+tier_index = 18
+rarity = "legendary"
+allowed_base_jobs = Array[String](["all"])
+set_id = ""
+price_gold = 22294
+sell_gold = 7367
+can_enhance = true
+patk = 173
+matk = 173
+def = 0
+max_hp = 776
+max_mp = 291
+bonus_str = 24
+bonus_agi = 24
+bonus_int = 24
+bonus_vit = 0
+crit_rate = 6.24
+attack_speed_pct = 0.000
+move_speed_pct = 0.000
+mesh_path = ""
+armor_tint = Color(1.0000, 1.0000, 1.0000, 1)

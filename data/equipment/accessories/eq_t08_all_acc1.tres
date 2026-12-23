@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t08_all_acc1"
+display_name = "Amber Grove Amulet"
+description = "Aksesori universal Lv.35 (Rare) penambah daya serang & kritikal."
+slot = "accessory_1"
+required_level = 35
+tier_index = 8
+rarity = "rare"
+allowed_base_jobs = Array[String](["all"])
+set_id = ""
+price_gold = 4810
+sell_gold = 1590
+can_enhance = true
+patk = 49
+matk = 49
+def = 0
+max_hp = 218
+max_mp = 89
+bonus_str = 8
+bonus_agi = 8
+bonus_int = 8
+bonus_vit = 0
+crit_rate = 3.44
+attack_speed_pct = 0.000
+move_speed_pct = 0.000
+mesh_path = ""
+armor_tint = Color(1.0000, 1.0000, 1.0000, 1)

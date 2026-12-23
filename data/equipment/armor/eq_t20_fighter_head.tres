@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t20_fighter_head"
+display_name = "Eclipse Overlord Plate Helm"
+description = "Pelindung kepala bagian dari Eclipse Overlord Plate Set (Lv.95)."
+slot = "head"
+required_level = 95
+tier_index = 20
+rarity = "legendary"
+allowed_base_jobs = Array[String](["fighter"])
+set_id = "set_t20_fighter"
+price_gold = 22192
+sell_gold = 7481
+can_enhance = true
+patk = 0
+matk = 0
+def = 155
+max_hp = 1401
+max_mp = 204
+bonus_str = 0
+bonus_agi = 0
+bonus_int = 0
+bonus_vit = 27
+crit_rate = 0.00
+attack_speed_pct = 0.000
+move_speed_pct = 0.000
+mesh_path = "res://assets/models/characters/accessories/crown_starlight.glb"
+armor_tint = Color(0.3686, 0.3608, 0.9020, 1)

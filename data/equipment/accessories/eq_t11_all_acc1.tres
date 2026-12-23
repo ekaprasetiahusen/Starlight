@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t11_all_acc1"
+display_name = "Emerald Champion Ring"
+description = "Aksesori universal Lv.50 (Rare) penambah daya serang & kritikal."
+slot = "accessory_1"
+required_level = 50
+tier_index = 11
+rarity = "rare"
+allowed_base_jobs = Array[String](["all"])
+set_id = ""
+price_gold = 7853
+sell_gold = 2595
+can_enhance = true
+patk = 73
+matk = 73
+def = 0
+max_hp = 323
+max_mp = 127
+bonus_str = 11
+bonus_agi = 11
+bonus_int = 11
+bonus_vit = 0
+crit_rate = 4.28
+attack_speed_pct = 0.000
+move_speed_pct = 0.000
+mesh_path = ""
+armor_tint = Color(1.0000, 1.0000, 1.0000, 1)

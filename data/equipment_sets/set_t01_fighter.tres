@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="EquipmentSetData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentSetData.gd" id="1_set"]
+
+[resource]
+script = ExtResource("1_set")
+id = "set_t01_fighter"
+display_name = "Novice Starlight Plate Set (Lv.1)"
+required_level = 1
+tier_index = 1
+base_job_id = "fighter"
+rarity = "common"
+bonus_2pc_desc = "+3 DEF, +22 Max HP"
+bonus_2pc_stats = {
+"def": 3,
+"max_hp": 22
+}
+bonus_4pc_desc = "+10% Max HP, +12% DEF, +8% P.ATK"
+bonus_4pc_stats = {
+"max_hp_pct": 0.100,
+"def_pct": 0.120,
+"patk_pct": 0.080
+}

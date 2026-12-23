@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="EquipmentSetData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentSetData.gd" id="1_set"]
+
+[resource]
+script = ExtResource("1_set")
+id = "set_t18_mage"
+display_name = "Golden Seraph Robe Set (Lv.85)"
+required_level = 85
+tier_index = 18
+base_job_id = "mage"
+rarity = "legendary"
+bonus_2pc_desc = "+98 INT, +727 Max MP"
+bonus_2pc_stats = {
+"int": 98,
+"max_mp": 727
+}
+bonus_4pc_desc = "+14% M.ATK, +12% Max MP, +6% Crit Rate"
+bonus_4pc_stats = {
+"matk_pct": 0.140,
+"max_mp_pct": 0.120,
+"crit_rate": 6.000
+}

@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t14_mage_hands"
+display_name = "Frostpeak Knight Robe Cuffs"
+description = "Pelindung tangan bagian dari Frostpeak Knight Robe Set (Lv.65)."
+slot = "hands"
+required_level = 65
+tier_index = 14
+rarity = "epic"
+allowed_base_jobs = Array[String](["mage"])
+set_id = "set_t14_mage"
+price_gold = 10256
+sell_gold = 3449
+can_enhance = true
+patk = 0
+matk = 60
+def = 40
+max_hp = 306
+max_mp = 229
+bonus_str = 0
+bonus_agi = 0
+bonus_int = 16
+bonus_vit = 0
+crit_rate = 2.56
+attack_speed_pct = 0.057
+move_speed_pct = 0.000
+mesh_path = ""
+armor_tint = Color(0.3373, 0.8000, 0.9490, 1)

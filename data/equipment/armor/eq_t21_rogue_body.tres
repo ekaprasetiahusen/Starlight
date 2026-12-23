@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t21_rogue_body"
+display_name = "Celestial Starlight Leather Tunic"
+description = "Pelindung badan utama bagian dari Celestial Starlight Leather Set (Lv.100)."
+slot = "body"
+required_level = 100
+tier_index = 21
+rarity = "legendary"
+allowed_base_jobs = Array[String](["rogue"])
+set_id = "set_t21_rogue"
+price_gold = 27426
+sell_gold = 9290
+can_enhance = true
+patk = 0
+matk = 0
+def = 197
+max_hp = 1875
+max_mp = 469
+bonus_str = 0
+bonus_agi = 0
+bonus_int = 0
+bonus_vit = 0
+crit_rate = 0.00
+attack_speed_pct = 0.000
+move_speed_pct = 0.000
+mesh_path = ""
+armor_tint = Color(0.4863, 0.9059, 1.0000, 1)

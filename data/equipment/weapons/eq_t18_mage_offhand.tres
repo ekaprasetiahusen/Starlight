@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t18_mage_offhand"
+display_name = "Golden Seraph Grimoire"
+description = "Pelengkap tangan kiri Lv.85 (Legendary) untuk jalur Mage."
+slot = "offhand"
+required_level = 85
+tier_index = 18
+rarity = "legendary"
+allowed_base_jobs = Array[String](["mage"])
+set_id = ""
+price_gold = 20355
+sell_gold = 6785
+can_enhance = true
+patk = 0
+matk = 220
+def = 90
+max_hp = 0
+max_mp = 565
+bonus_str = 0
+bonus_agi = 0
+bonus_int = 24
+bonus_vit = 0
+crit_rate = 0.00
+attack_speed_pct = 0.000
+move_speed_pct = 0.000
+mesh_path = "res://assets/models/weapons/spellbook_open.gltf"
+armor_tint = Color(0.4863, 0.8314, 0.9922, 1)

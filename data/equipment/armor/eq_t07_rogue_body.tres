@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t07_rogue_body"
+display_name = "Silver Vanguard Leather Tunic"
+description = "Pelindung badan utama bagian dari Silver Vanguard Leather Set (Lv.30)."
+slot = "body"
+required_level = 30
+tier_index = 7
+rarity = "rare"
+allowed_base_jobs = Array[String](["rogue"])
+set_id = "set_t07_rogue"
+price_gold = 3782
+sell_gold = 1281
+can_enhance = true
+patk = 0
+matk = 0
+def = 42
+max_hp = 370
+max_mp = 104
+bonus_str = 0
+bonus_agi = 0
+bonus_int = 0
+bonus_vit = 0
+crit_rate = 0.00
+attack_speed_pct = 0.000
+move_speed_pct = 0.000
+mesh_path = ""
+armor_tint = Color(0.2941, 0.4353, 0.5804, 1)

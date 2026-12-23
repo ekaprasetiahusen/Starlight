@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t07_all_acc1"
+display_name = "Silver Vanguard Ring"
+description = "Aksesori universal Lv.30 (Rare) penambah daya serang & kritikal."
+slot = "accessory_1"
+required_level = 30
+tier_index = 7
+rarity = "rare"
+allowed_base_jobs = Array[String](["all"])
+set_id = ""
+price_gold = 3918
+sell_gold = 1295
+can_enhance = true
+patk = 42
+matk = 42
+def = 0
+max_hp = 185
+max_mp = 76
+bonus_str = 7
+bonus_agi = 7
+bonus_int = 7
+bonus_vit = 0
+crit_rate = 3.16
+attack_speed_pct = 0.000
+move_speed_pct = 0.000
+mesh_path = ""
+armor_tint = Color(1.0000, 1.0000, 1.0000, 1)

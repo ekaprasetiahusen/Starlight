@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t15_rogue_weapon"
+display_name = "Glacier Sovereign Storm Claws"
+description = "Senjata tingkat Lv.70 (Epic) untuk jalur Rogue."
+slot = "weapon"
+required_level = 70
+tier_index = 15
+rarity = "epic"
+allowed_base_jobs = Array[String](["rogue"])
+set_id = ""
+price_gold = 18193
+sell_gold = 5646
+can_enhance = true
+patk = 501
+matk = 0
+def = 0
+max_hp = 0
+max_mp = 0
+bonus_str = 0
+bonus_agi = 35
+bonus_int = 0
+bonus_vit = 0
+crit_rate = 6.75
+attack_speed_pct = 0.095
+move_speed_pct = 0.000
+mesh_path = "res://assets/models/weapons/fistweapon_B_stacked.gltf"
+armor_tint = Color(0.2392, 0.5412, 0.7804, 1)

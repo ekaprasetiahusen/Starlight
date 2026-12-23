@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t07_mage_pants"
+display_name = "Silver Vanguard Robe Trousers"
+description = "Pelindung kaki & celana bagian dari Silver Vanguard Robe Set (Lv.30)."
+slot = "pants"
+required_level = 30
+tier_index = 7
+rarity = "rare"
+allowed_base_jobs = Array[String](["mage"])
+set_id = "set_t07_mage"
+price_gold = 3441
+sell_gold = 1162
+can_enhance = true
+patk = 0
+matk = 0
+def = 26
+max_hp = 213
+max_mp = 154
+bonus_str = 0
+bonus_agi = 0
+bonus_int = 0
+bonus_vit = 0
+crit_rate = 0.00
+attack_speed_pct = 0.000
+move_speed_pct = 0.028
+mesh_path = ""
+armor_tint = Color(0.4196, 0.4353, 0.8392, 1)

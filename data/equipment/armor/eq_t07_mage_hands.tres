@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t07_mage_hands"
+display_name = "Silver Vanguard Robe Cuffs"
+description = "Pelindung tangan bagian dari Silver Vanguard Robe Set (Lv.30)."
+slot = "hands"
+required_level = 30
+tier_index = 7
+rarity = "rare"
+allowed_base_jobs = Array[String](["mage"])
+set_id = "set_t07_mage"
+price_gold = 3100
+sell_gold = 1043
+can_enhance = true
+patk = 0
+matk = 23
+def = 16
+max_hp = 115
+max_mp = 92
+bonus_str = 0
+bonus_agi = 0
+bonus_int = 7
+bonus_vit = 0
+crit_rate = 1.58
+attack_speed_pct = 0.036
+move_speed_pct = 0.000
+mesh_path = ""
+armor_tint = Color(0.4196, 0.4353, 0.8392, 1)

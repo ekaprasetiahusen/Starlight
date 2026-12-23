@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="EquipmentSetData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentSetData.gd" id="1_set"]
+
+[resource]
+script = ExtResource("1_set")
+id = "set_t05_fighter"
+display_name = "Harbor Guard Plate Set (Lv.20)"
+required_level = 20
+tier_index = 5
+base_job_id = "fighter"
+rarity = "uncommon"
+bonus_2pc_desc = "+19 DEF, +210 Max HP"
+bonus_2pc_stats = {
+"def": 19,
+"max_hp": 210
+}
+bonus_4pc_desc = "+10% Max HP, +12% DEF, +8% P.ATK"
+bonus_4pc_stats = {
+"max_hp_pct": 0.100,
+"def_pct": 0.120,
+"patk_pct": 0.080
+}

@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t19_all_acc2"
+display_name = "Dragonheart Starlight Wings"
+description = "Aksesori punggung/jimat universal Lv.90 (Legendary) untuk semua job."
+slot = "accessory_2"
+required_level = 90
+tier_index = 19
+rarity = "legendary"
+allowed_base_jobs = Array[String](["all"])
+set_id = ""
+price_gold = 26380
+sell_gold = 8864
+can_enhance = true
+patk = 0
+matk = 0
+def = 117
+max_hp = 1105
+max_mp = 411
+bonus_str = 0
+bonus_agi = 0
+bonus_int = 0
+bonus_vit = 26
+crit_rate = 0.00
+attack_speed_pct = 0.058
+move_speed_pct = 0.096
+mesh_path = "res://assets/models/characters/accessories/wing_starlight.glb"
+armor_tint = Color(1.0000, 1.0000, 1.0000, 1)

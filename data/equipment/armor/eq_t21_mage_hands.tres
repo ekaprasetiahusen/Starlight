@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t21_mage_hands"
+display_name = "Celestial Starlight Robe Cuffs"
+description = "Pelindung tangan bagian dari Celestial Starlight Robe Set (Lv.100)."
+slot = "hands"
+required_level = 100
+tier_index = 21
+rarity = "legendary"
+allowed_base_jobs = Array[String](["mage"])
+set_id = "set_t21_mage"
+price_gold = 22484
+sell_gold = 7561
+can_enhance = true
+patk = 0
+matk = 114
+def = 74
+max_hp = 582
+max_mp = 417
+bonus_str = 0
+bonus_agi = 0
+bonus_int = 29
+bonus_vit = 0
+crit_rate = 3.54
+attack_speed_pct = 0.078
+move_speed_pct = 0.000
+mesh_path = ""
+armor_tint = Color(0.8863, 0.7216, 1.0000, 1)

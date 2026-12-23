@@ -24,5 +24,11 @@ extends Resource
 @export var aoe_telegraph_duration: float = 1.8
 @export var aoe_multiplier: float = 2.3
 
+# Pack / Squad settings (same-species group led by 1 Pack Leader)
+@export var pack_enabled: bool = true
+@export var pack_min_size: int = 3
+@export var pack_max_size: int = 4
+@export var leader_title_prefix: String = "Alpha"
+
 # Each entry: {"item_id": String, "chance": float (0..1), "min_qty": int, "max_qty": int}
 @export var drops: Array[Dictionary] = []

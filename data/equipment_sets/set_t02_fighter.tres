@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="EquipmentSetData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentSetData.gd" id="1_set"]
+
+[resource]
+script = ExtResource("1_set")
+id = "set_t02_fighter"
+display_name = "Woodland Scout Plate Set (Lv.5)"
+required_level = 5
+tier_index = 2
+base_job_id = "fighter"
+rarity = "common"
+bonus_2pc_desc = "+5 DEF, +53 Max HP"
+bonus_2pc_stats = {
+"def": 5,
+"max_hp": 53
+}
+bonus_4pc_desc = "+10% Max HP, +12% DEF, +8% P.ATK"
+bonus_4pc_stats = {
+"max_hp_pct": 0.100,
+"def_pct": 0.120,
+"patk_pct": 0.080
+}

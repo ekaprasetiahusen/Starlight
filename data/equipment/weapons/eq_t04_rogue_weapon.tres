@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t04_rogue_weapon"
+display_name = "Starlight Breeze Knuckles"
+description = "Senjata tingkat Lv.15 (Uncommon) untuk jalur Rogue."
+slot = "weapon"
+required_level = 15
+tier_index = 4
+rarity = "uncommon"
+allowed_base_jobs = Array[String](["rogue"])
+set_id = ""
+price_gold = 1853
+sell_gold = 575
+can_enhance = true
+patk = 77
+matk = 0
+def = 0
+max_hp = 0
+max_mp = 0
+bonus_str = 0
+bonus_agi = 7
+bonus_int = 0
+bonus_vit = 0
+crit_rate = 2.90
+attack_speed_pct = 0.040
+move_speed_pct = 0.000
+mesh_path = "res://assets/models/weapons/fistweapon_A.gltf"
+armor_tint = Color(0.2471, 0.5569, 0.6078, 1)

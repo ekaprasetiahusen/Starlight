@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t10_rogue_pants"
+display_name = "Twilight Stalker Leather Leggings"
+description = "Pelindung kaki & celana bagian dari Twilight Stalker Leather Set (Lv.45)."
+slot = "pants"
+required_level = 45
+tier_index = 10
+rarity = "rare"
+allowed_base_jobs = Array[String](["rogue"])
+set_id = "set_t10_rogue"
+price_gold = 5955
+sell_gold = 2011
+can_enhance = true
+patk = 0
+matk = 0
+def = 46
+max_hp = 394
+max_mp = 111
+bonus_str = 0
+bonus_agi = 10
+bonus_int = 0
+bonus_vit = 0
+crit_rate = 0.00
+attack_speed_pct = 0.000
+move_speed_pct = 0.035
+mesh_path = ""
+armor_tint = Color(0.2706, 0.3216, 0.4784, 1)

@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t17_all_acc2"
+display_name = "Astral Paragon Angel Wings"
+description = "Aksesori punggung/jimat universal Lv.80 (Epic) untuk semua job."
+slot = "accessory_2"
+required_level = 80
+tier_index = 17
+rarity = "epic"
+allowed_base_jobs = Array[String](["all"])
+set_id = ""
+price_gold = 19069
+sell_gold = 6407
+can_enhance = true
+patk = 0
+matk = 0
+def = 89
+max_hp = 831
+max_mp = 313
+bonus_str = 0
+bonus_agi = 0
+bonus_int = 0
+bonus_vit = 20
+crit_rate = 0.00
+attack_speed_pct = 0.053
+move_speed_pct = 0.088
+mesh_path = "res://assets/models/characters/accessories/wing_angel.glb"
+armor_tint = Color(1.0000, 1.0000, 1.0000, 1)

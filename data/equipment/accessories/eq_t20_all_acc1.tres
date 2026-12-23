@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t20_all_acc1"
+display_name = "Eclipse Overlord Amulet"
+description = "Aksesori universal Lv.95 (Legendary) penambah daya serang & kritikal."
+slot = "accessory_1"
+required_level = 95
+tier_index = 20
+rarity = "legendary"
+allowed_base_jobs = Array[String](["all"])
+set_id = ""
+price_gold = 26310
+sell_gold = 8694
+can_enhance = true
+patk = 196
+matk = 196
+def = 0
+max_hp = 881
+max_mp = 327
+bonus_str = 27
+bonus_agi = 27
+bonus_int = 27
+bonus_vit = 0
+crit_rate = 6.80
+attack_speed_pct = 0.000
+move_speed_pct = 0.000
+mesh_path = ""
+armor_tint = Color(1.0000, 1.0000, 1.0000, 1)

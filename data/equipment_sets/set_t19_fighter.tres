@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="EquipmentSetData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentSetData.gd" id="1_set"]
+
+[resource]
+script = ExtResource("1_set")
+id = "set_t19_fighter"
+display_name = "Dragonheart Plate Set (Lv.90)"
+required_level = 90
+tier_index = 19
+base_job_id = "fighter"
+rarity = "legendary"
+bonus_2pc_desc = "+133 DEF, +1611 Max HP"
+bonus_2pc_stats = {
+"def": 133,
+"max_hp": 1611
+}
+bonus_4pc_desc = "+10% Max HP, +12% DEF, +8% P.ATK"
+bonus_4pc_stats = {
+"max_hp_pct": 0.100,
+"def_pct": 0.120,
+"patk_pct": 0.080
+}

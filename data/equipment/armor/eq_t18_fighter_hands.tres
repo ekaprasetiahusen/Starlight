@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t18_fighter_hands"
+display_name = "Golden Seraph Plate Gauntlets"
+description = "Pelindung tangan bagian dari Golden Seraph Plate Set (Lv.85)."
+slot = "hands"
+required_level = 85
+tier_index = 18
+rarity = "legendary"
+allowed_base_jobs = Array[String](["fighter"])
+set_id = "set_t18_fighter"
+price_gold = 17641
+sell_gold = 5932
+can_enhance = true
+patk = 94
+matk = 0
+def = 100
+max_hp = 784
+max_mp = 109
+bonus_str = 24
+bonus_agi = 0
+bonus_int = 0
+bonus_vit = 0
+crit_rate = 3.12
+attack_speed_pct = 0.069
+move_speed_pct = 0.000
+mesh_path = ""
+armor_tint = Color(0.9490, 0.7569, 0.3059, 1)

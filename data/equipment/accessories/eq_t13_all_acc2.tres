@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t13_all_acc2"
+display_name = "Ruins Sentinel Angel Wings"
+description = "Aksesori punggung/jimat universal Lv.60 (Epic) untuk semua job."
+slot = "accessory_2"
+required_level = 60
+tier_index = 13
+rarity = "epic"
+allowed_base_jobs = Array[String](["all"])
+set_id = ""
+price_gold = 12556
+sell_gold = 4219
+can_enhance = true
+patk = 0
+matk = 0
+def = 65
+max_hp = 600
+max_mp = 232
+bonus_str = 0
+bonus_agi = 0
+bonus_int = 0
+bonus_vit = 15
+crit_rate = 0.00
+attack_speed_pct = 0.043
+move_speed_pct = 0.072
+mesh_path = "res://assets/models/characters/accessories/wing_angel.glb"
+armor_tint = Color(1.0000, 1.0000, 1.0000, 1)

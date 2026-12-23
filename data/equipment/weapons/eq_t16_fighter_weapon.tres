@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t16_fighter_weapon"
+display_name = "Valor Tempest Twinhammer"
+description = "Senjata tingkat Lv.75 (Epic) untuk jalur Fighter."
+slot = "weapon"
+required_level = 75
+tier_index = 16
+rarity = "epic"
+allowed_base_jobs = Array[String](["fighter"])
+set_id = ""
+price_gold = 20120
+sell_gold = 6244
+can_enhance = true
+patk = 588
+matk = 0
+def = 0
+max_hp = 0
+max_mp = 0
+bonus_str = 38
+bonus_agi = 0
+bonus_int = 0
+bonus_vit = 0
+crit_rate = 2.90
+attack_speed_pct = 0.000
+move_speed_pct = 0.000
+mesh_path = "res://assets/models/weapons/hammer_double.glb"
+armor_tint = Color(0.8510, 0.6078, 0.2196, 1)

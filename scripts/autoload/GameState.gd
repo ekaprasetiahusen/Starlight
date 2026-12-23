@@ -52,6 +52,17 @@ static func create_default_save_dict() -> Dictionary:
 			"stats": {"str": 5, "agi": 5, "int": 5, "vit": 5},
 			"skill_levels": {},
 			"hotbar": ["", "", "", "", "", ""],
+			"equipment": {
+				"weapon": {"eq_id": "", "enhance": 0},
+				"offhand": {"eq_id": "", "enhance": 0},
+				"head": {"eq_id": "", "enhance": 0},
+				"body": {"eq_id": "", "enhance": 0},
+				"pants": {"eq_id": "", "enhance": 0},
+				"hands": {"eq_id": "", "enhance": 0},
+				"accessory_1": {"eq_id": "", "enhance": 0},
+				"accessory_2": {"eq_id": "", "enhance": 0},
+			},
+			"equipment_bag": [],
 			"gold": 100,
 			"starlight_coins": 0,
 			"hp": 250,
@@ -87,6 +98,7 @@ func new_game(character_name: String, base_job_id: String, appearance_overrides:
 		app[k] = appearance_overrides[k]
 
 	_unlock_job_skills_to_state(valid_job)
+	_equip_starter_gear(valid_job)
 	var computed: Dictionary = get_computed_stats()
 	player["hp"] = int(computed["max_hp"])
 	player["mp"] = int(computed["max_mp"])
@@ -288,6 +300,198 @@ func get_item_qty(item_id: String) -> int:
 	return 0
 
 
+# ==============================================================================
+# EQUIPMENT SYSTEM (8 Slots, 21 Level Tiers Lv.1-100, Set Bonuses, Enhance +0..+10)
+# ==============================================================================
+func _ensure_equipment_containers() -> void:
+	if not player.has("equipment") or not (player["equipment"] is Dictionary):
+		player["equipment"] = {}
+	var eq_map: Dictionary = player["equipment"]
+	for slot_name: String in EquipmentData.VALID_SLOTS:
+		if not eq_map.has(slot_name) or not (eq_map[slot_name] is Dictionary):
+			eq_map[slot_name] = {"eq_id": "", "enhance": 0}
+	if not player.has("equipment_bag") or not (player["equipment_bag"] is Array):
+		player["equipment_bag"] = []
+
+
+func _equip_starter_gear(base_job_id: String) -> void:
+	_ensure_equipment_containers()
+	var starter: Dictionary = DataRegistry.get_starter_equipment_for_job(base_job_id)
+	var eq_map: Dictionary = player["equipment"]
+	for slot_name: String in starter.keys():
+		var eq_id: String = String(starter[slot_name])
+		if DataRegistry.get_equipment(eq_id) != null:
+			eq_map[slot_name] = {"eq_id": eq_id, "enhance": 0}
+	_sync_weapon_enhance_appearance()
+
+
+func get_base_job_id() -> String:
+	var jd: JobData = DataRegistry.get_job(String(player.get("job_id", "fighter")))
+	if jd != null and not jd.base_job_id.is_empty():
+		return jd.base_job_id
+	return "fighter"
+
+
+func add_equipment_to_bag(eq_id: String, enhance_level: int = 0) -> bool:
+	if DataRegistry.get_equipment(eq_id) == null:
+		return false
+	_ensure_equipment_containers()
+	var bag: Array = player["equipment_bag"]
+	bag.append({"eq_id": eq_id, "enhance": clampi(enhance_level, 0, 10)})
+	EventBus.inventory_changed.emit()
+	return true
+
+
+func can_equip_equipment(eq_id: String) -> Dictionary:
+	var eq: EquipmentData = DataRegistry.get_equipment(eq_id)
+	if eq == null:
+		return {"ok": false, "reason": "Equipment tidak ditemukan."}
+	var plv: int = int(player.get("level", 1))
+	if plv < eq.required_level:
+		return {"ok": false, "reason": "Membutuhkan minimal Level %d." % eq.required_level}
+	var base_job: String = get_base_job_id()
+	if not eq.is_allowed_for_base_job(base_job):
+		return {"ok": false, "reason": "Khusus job %s." % ", ".join(eq.allowed_base_jobs)}
+	return {"ok": true, "reason": ""}
+
+
+func equip_direct(eq_id: String, enhance_level: int = 0) -> Dictionary:
+	var check: Dictionary = can_equip_equipment(eq_id)
+	if not bool(check["ok"]):
+		return check
+	_ensure_equipment_containers()
+	var eq: EquipmentData = DataRegistry.get_equipment(eq_id)
+	var eq_map: Dictionary = player["equipment"]
+	var old_entry: Dictionary = eq_map.get(eq.slot, {"eq_id": "", "enhance": 0}) as Dictionary
+	var old_id: String = String(old_entry.get("eq_id", ""))
+	if not old_id.is_empty():
+		(player["equipment_bag"] as Array).append({"eq_id": old_id, "enhance": int(old_entry.get("enhance", 0))})
+	eq_map[eq.slot] = {"eq_id": eq_id, "enhance": clampi(enhance_level, 0, 10)}
+	_sync_weapon_enhance_appearance()
+	_clamp_hp_mp_after_stat_change()
+	EventBus.equipment_changed.emit()
+	EventBus.inventory_changed.emit()
+	EventBus.player_stats_changed.emit()
+	return {"ok": true, "reason": ""}
+
+
+func equip_from_bag(bag_index: int) -> Dictionary:
+	_ensure_equipment_containers()
+	var bag: Array = player["equipment_bag"]
+	if bag_index < 0 or bag_index >= bag.size():
+		return {"ok": false, "reason": "Slot tas tidak valid."}
+	var entry: Dictionary = bag[bag_index] as Dictionary
+	var eq_id: String = String(entry.get("eq_id", ""))
+	var enh: int = int(entry.get("enhance", 0))
+	var check: Dictionary = can_equip_equipment(eq_id)
+	if not bool(check["ok"]):
+		return check
+	bag.remove_at(bag_index)
+	return equip_direct(eq_id, enh)
+
+
+func unequip_slot(slot_name: String) -> bool:
+	_ensure_equipment_containers()
+	var eq_map: Dictionary = player["equipment"]
+	if not eq_map.has(slot_name):
+		return false
+	var cur: Dictionary = eq_map[slot_name] as Dictionary
+	var eq_id: String = String(cur.get("eq_id", ""))
+	if eq_id.is_empty():
+		return false
+	(player["equipment_bag"] as Array).append({"eq_id": eq_id, "enhance": int(cur.get("enhance", 0))})
+	eq_map[slot_name] = {"eq_id": "", "enhance": 0}
+	_sync_weapon_enhance_appearance()
+	_clamp_hp_mp_after_stat_change()
+	EventBus.equipment_changed.emit()
+	EventBus.inventory_changed.emit()
+	EventBus.player_stats_changed.emit()
+	return true
+
+
+func enhance_equipped_slot(slot_name: String, use_protection: bool = false, force_success: bool = false) -> Dictionary:
+	_ensure_equipment_containers()
+	var eq_map: Dictionary = player["equipment"]
+	if not eq_map.has(slot_name):
+		return {"ok": false, "reason": "Slot tidak ditemukan."}
+	var cur: Dictionary = eq_map[slot_name] as Dictionary
+	var eq_id: String = String(cur.get("eq_id", ""))
+	var eq: EquipmentData = DataRegistry.get_equipment(eq_id)
+	if eq == null or not eq.can_enhance:
+		return {"ok": false, "reason": "Tidak ada equipment yang bisa di-enhance di slot ini."}
+	var cur_enh: int = int(cur.get("enhance", 0))
+	if cur_enh >= 10:
+		return {"ok": false, "reason": "Sudah mencapai batas maksimal (+10)."}
+	var stone_cost: int = 1 + (cur_enh / 3)
+	var gold_cost: int = 40 + cur_enh * 65 + eq.required_level * 8
+	if get_item_qty("starlight_stone") < stone_cost:
+		return {"ok": false, "reason": "Membutuhkan %d Starlight Stone." % stone_cost}
+	if int(player.get("gold", 0)) < gold_cost:
+		return {"ok": false, "reason": "Membutuhkan %d Gold." % gold_cost}
+	if use_protection and get_item_qty("protection_scroll") < 1:
+		return {"ok": false, "reason": "Protection Scroll tidak tersedia."}
+
+	remove_item("starlight_stone", stone_cost)
+	player["gold"] = int(player.get("gold", 0)) - gold_cost
+	if use_protection:
+		remove_item("protection_scroll", 1)
+
+	# Success rate: +1..+3 100%, +4 85%, +5 75%, +6 65%, +7 55%, +8 45%, +9 35%, +10 25%
+	var rate: float = 1.0 if cur_enh < 3 else clampf(0.95 - float(cur_enh - 2) * 0.10, 0.25, 0.90)
+	var success: bool = force_success or (randf() <= rate)
+	if success:
+		cur["enhance"] = cur_enh + 1
+		eq_map[slot_name] = cur
+		_sync_weapon_enhance_appearance()
+		AudioManager.play_sfx_id("enhance_ok")
+		EventBus.equipment_changed.emit()
+		EventBus.player_stats_changed.emit()
+		return {"ok": true, "success": true, "new_enhance": cur_enh + 1, "reason": "Berhasil! %s menjadi +%d!" % [eq.display_name, cur_enh + 1]}
+	else:
+		if not use_protection and cur_enh >= 5:
+			cur["enhance"] = maxi(0, cur_enh - 1)
+			eq_map[slot_name] = cur
+		_sync_weapon_enhance_appearance()
+		AudioManager.play_sfx_id("enhance_fail")
+		EventBus.equipment_changed.emit()
+		EventBus.player_stats_changed.emit()
+		return {"ok": true, "success": false, "new_enhance": int(cur["enhance"]), "reason": "Enhance gagal! (%s tetap +%d)" % [eq.display_name, int(cur["enhance"])]}
+
+
+func buy_equipment(eq_id: String, auto_equip: bool = false) -> Dictionary:
+	var eq: EquipmentData = DataRegistry.get_equipment(eq_id)
+	if eq == null:
+		return {"ok": false, "reason": "Equipment tidak ditemukan."}
+	var gold: int = int(player.get("gold", 0))
+	if gold < eq.price_gold:
+		return {"ok": false, "reason": "Gold tidak cukup (%d G)." % eq.price_gold}
+	player["gold"] = gold - eq.price_gold
+	AudioManager.play_sfx_id("coin")
+	if auto_equip and bool(can_equip_equipment(eq_id)["ok"]):
+		equip_direct(eq_id, 0)
+		return {"ok": true, "reason": "Membeli & memakai %s!" % eq.display_name}
+	add_equipment_to_bag(eq_id, 0)
+	EventBus.player_stats_changed.emit()
+	return {"ok": true, "reason": "Membeli %s (masuk Tas Equipment)!" % eq.display_name}
+
+
+func _sync_weapon_enhance_appearance() -> void:
+	var app: Dictionary = player.get("appearance", {})
+	var eq_map: Dictionary = player.get("equipment", {})
+	var w_entry: Dictionary = eq_map.get("weapon", {}) as Dictionary
+	app["weapon_enhance"] = int(w_entry.get("enhance", 0))
+	player["appearance"] = app
+
+
+func _clamp_hp_mp_after_stat_change() -> void:
+	var stats: Dictionary = get_computed_stats()
+	var mhp: int = int(stats["max_hp"])
+	var mmp: int = int(stats["max_mp"])
+	player["hp"] = mini(int(player.get("hp", mhp)), mhp)
+	player["mp"] = mini(int(player.get("mp", mmp)), mmp)
+	EventBus.player_hp_mp_changed.emit(int(player["hp"]), mhp, int(player["mp"]), mmp)
+
+
 func hatch_pet_egg(egg_item_id: String, nickname: String = "") -> bool:
 	var item: ItemData = DataRegistry.get_item(egg_item_id)
 	if item == null or item.category != "pet_egg":
@@ -383,6 +587,7 @@ func from_save_dict(data: Dictionary) -> void:
 	for z: Variant in data.get("unlocked_zones", ["StarlightForest", "SunnyHarbor"]):
 		unlocked_zones.append(String(z))
 	player = (data.get("player", {}) as Dictionary).duplicate(true)
+	_ensure_equipment_containers()
 	store = (data.get("store", {}) as Dictionary).duplicate(true)
 	inventory.clear()
 	for item_entry: Variant in data.get("inventory", []):

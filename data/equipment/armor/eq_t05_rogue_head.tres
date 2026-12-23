@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t05_rogue_head"
+display_name = "Harbor Guard Leather Hood"
+description = "Pelindung kepala bagian dari Harbor Guard Leather Set (Lv.20)."
+slot = "head"
+required_level = 20
+tier_index = 5
+rarity = "uncommon"
+allowed_base_jobs = Array[String](["rogue"])
+set_id = "set_t05_rogue"
+price_gold = 1761
+sell_gold = 594
+can_enhance = true
+patk = 0
+matk = 0
+def = 16
+max_hp = 126
+max_mp = 45
+bonus_str = 0
+bonus_agi = 4
+bonus_int = 0
+bonus_vit = 0
+crit_rate = 0.00
+attack_speed_pct = 0.000
+move_speed_pct = 0.000
+mesh_path = "res://assets/models/characters/accessories/bandana_rogue.glb"
+armor_tint = Color(0.2431, 0.4784, 0.5490, 1)

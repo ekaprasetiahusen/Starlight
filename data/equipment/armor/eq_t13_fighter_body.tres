@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t13_fighter_body"
+display_name = "Ruins Sentinel Plate Armor"
+description = "Pelindung badan utama bagian dari Ruins Sentinel Plate Set (Lv.60)."
+slot = "body"
+required_level = 60
+tier_index = 13
+rarity = "epic"
+allowed_base_jobs = Array[String](["fighter"])
+set_id = "set_t13_fighter"
+price_gold = 11150
+sell_gold = 3777
+can_enhance = true
+patk = 0
+matk = 0
+def = 134
+max_hp = 1234
+max_mp = 152
+bonus_str = 15
+bonus_agi = 0
+bonus_int = 0
+bonus_vit = 0
+crit_rate = 0.00
+attack_speed_pct = 0.000
+move_speed_pct = 0.000
+mesh_path = ""
+armor_tint = Color(0.4863, 0.5451, 0.6510, 1)

@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t08_rogue_weapon"
+display_name = "Amber Grove Hunter Bow"
+description = "Senjata tingkat Lv.35 (Rare) untuk jalur Rogue."
+slot = "weapon"
+required_level = 35
+tier_index = 8
+rarity = "rare"
+allowed_base_jobs = Array[String](["rogue"])
+set_id = ""
+price_gold = 6065
+sell_gold = 1882
+can_enhance = true
+patk = 206
+matk = 0
+def = 0
+max_hp = 0
+max_mp = 0
+bonus_str = 0
+bonus_agi = 16
+bonus_int = 0
+bonus_vit = 0
+crit_rate = 4.30
+attack_speed_pct = 0.060
+move_speed_pct = 0.000
+mesh_path = "res://assets/models/weapons/bow_B_withString.gltf"
+armor_tint = Color(0.7216, 0.4314, 0.1804, 1)

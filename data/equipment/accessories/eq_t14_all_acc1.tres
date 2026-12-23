@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t14_all_acc1"
+display_name = "Frostpeak Knight Amulet"
+description = "Aksesori universal Lv.65 (Epic) penambah daya serang & kritikal."
+slot = "accessory_1"
+required_level = 65
+tier_index = 14
+rarity = "epic"
+allowed_base_jobs = Array[String](["all"])
+set_id = ""
+price_gold = 12960
+sell_gold = 4283
+can_enhance = true
+patk = 110
+matk = 110
+def = 0
+max_hp = 492
+max_mp = 189
+bonus_str = 16
+bonus_agi = 16
+bonus_int = 16
+bonus_vit = 0
+crit_rate = 5.12
+attack_speed_pct = 0.000
+move_speed_pct = 0.000
+mesh_path = ""
+armor_tint = Color(1.0000, 1.0000, 1.0000, 1)

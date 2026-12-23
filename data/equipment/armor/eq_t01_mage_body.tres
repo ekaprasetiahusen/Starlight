@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t01_mage_body"
+display_name = "Novice Starlight Robe Robe"
+description = "Pelindung badan utama bagian dari Novice Starlight Robe Set (Lv.1)."
+slot = "body"
+required_level = 1
+tier_index = 1
+rarity = "common"
+allowed_base_jobs = Array[String](["mage"])
+set_id = "set_t01_mage"
+price_gold = 118
+sell_gold = 40
+can_enhance = true
+patk = 0
+matk = 0
+def = 3
+max_hp = 19
+max_mp = 17
+bonus_str = 0
+bonus_agi = 0
+bonus_int = 1
+bonus_vit = 0
+crit_rate = 0.00
+attack_speed_pct = 0.000
+move_speed_pct = 0.000
+mesh_path = ""
+armor_tint = Color(0.3569, 0.4784, 0.7686, 1)

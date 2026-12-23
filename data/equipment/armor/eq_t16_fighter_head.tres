@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t16_fighter_head"
+display_name = "Valor Tempest Plate Helm"
+description = "Pelindung kepala bagian dari Valor Tempest Plate Set (Lv.75)."
+slot = "head"
+required_level = 75
+tier_index = 16
+rarity = "epic"
+allowed_base_jobs = Array[String](["fighter"])
+set_id = "set_t16_fighter"
+price_gold = 13460
+sell_gold = 4537
+can_enhance = true
+patk = 0
+matk = 0
+def = 103
+max_hp = 920
+max_mp = 137
+bonus_str = 0
+bonus_agi = 0
+bonus_int = 0
+bonus_vit = 19
+crit_rate = 0.00
+attack_speed_pct = 0.000
+move_speed_pct = 0.000
+mesh_path = "res://assets/models/characters/accessories/knight_helmet.glb"
+armor_tint = Color(0.8510, 0.6078, 0.2196, 1)

@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t15_fighter_body"
+display_name = "Glacier Sovereign Plate Armor"
+description = "Pelindung badan utama bagian dari Glacier Sovereign Plate Set (Lv.70)."
+slot = "body"
+required_level = 70
+tier_index = 15
+rarity = "epic"
+allowed_base_jobs = Array[String](["fighter"])
+set_id = "set_t15_fighter"
+price_gold = 13927
+sell_gold = 4718
+can_enhance = true
+patk = 0
+matk = 0
+def = 157
+max_hp = 1469
+max_mp = 179
+bonus_str = 17
+bonus_agi = 0
+bonus_int = 0
+bonus_vit = 0
+crit_rate = 0.00
+attack_speed_pct = 0.000
+move_speed_pct = 0.000
+mesh_path = ""
+armor_tint = Color(0.3216, 0.6549, 0.8784, 1)

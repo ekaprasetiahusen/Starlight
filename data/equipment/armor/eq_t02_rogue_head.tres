@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t02_rogue_head"
+display_name = "Woodland Scout Leather Hood"
+description = "Pelindung kepala bagian dari Woodland Scout Leather Set (Lv.5)."
+slot = "head"
+required_level = 5
+tier_index = 2
+rarity = "common"
+allowed_base_jobs = Array[String](["rogue"])
+set_id = "set_t02_rogue"
+price_gold = 338
+sell_gold = 114
+can_enhance = true
+patk = 0
+matk = 0
+def = 4
+max_hp = 32
+max_mp = 13
+bonus_str = 0
+bonus_agi = 1
+bonus_int = 0
+bonus_vit = 0
+crit_rate = 0.00
+attack_speed_pct = 0.000
+move_speed_pct = 0.000
+mesh_path = "res://assets/models/characters/accessories/bandana_rogue.glb"
+armor_tint = Color(0.2941, 0.4980, 0.3216, 1)

@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t03_all_acc1"
+display_name = "Sunny Meadow Ring"
+description = "Aksesori universal Lv.10 (Uncommon) penambah daya serang & kritikal."
+slot = "accessory_1"
+required_level = 10
+tier_index = 3
+rarity = "uncommon"
+allowed_base_jobs = Array[String](["all"])
+set_id = ""
+price_gold = 921
+sell_gold = 304
+can_enhance = true
+patk = 13
+matk = 13
+def = 0
+max_hp = 55
+max_mp = 25
+bonus_str = 2
+bonus_agi = 2
+bonus_int = 2
+bonus_vit = 0
+crit_rate = 2.04
+attack_speed_pct = 0.000
+move_speed_pct = 0.000
+mesh_path = ""
+armor_tint = Color(1.0000, 1.0000, 1.0000, 1)

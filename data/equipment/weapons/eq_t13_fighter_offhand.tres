@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t13_fighter_offhand"
+display_name = "Ruins Sentinel Shield"
+description = "Pelengkap tangan kiri Lv.60 (Epic) untuk jalur Fighter."
+slot = "offhand"
+required_level = 60
+tier_index = 13
+rarity = "epic"
+allowed_base_jobs = Array[String](["fighter"])
+set_id = ""
+price_gold = 10547
+sell_gold = 3516
+can_enhance = true
+patk = 46
+matk = 0
+def = 156
+max_hp = 625
+max_mp = 0
+bonus_str = 0
+bonus_agi = 0
+bonus_int = 0
+bonus_vit = 15
+crit_rate = 0.00
+attack_speed_pct = 0.000
+move_speed_pct = 0.000
+mesh_path = "res://assets/models/weapons/shield_B.gltf"
+armor_tint = Color(0.4863, 0.5451, 0.6510, 1)

@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t08_rogue_body"
+display_name = "Amber Grove Leather Tunic"
+description = "Pelindung badan utama bagian dari Amber Grove Leather Set (Lv.35)."
+slot = "body"
+required_level = 35
+tier_index = 8
+rarity = "rare"
+allowed_base_jobs = Array[String](["rogue"])
+set_id = "set_t08_rogue"
+price_gold = 4643
+sell_gold = 1573
+can_enhance = true
+patk = 0
+matk = 0
+def = 50
+max_hp = 437
+max_mp = 121
+bonus_str = 0
+bonus_agi = 0
+bonus_int = 0
+bonus_vit = 0
+crit_rate = 0.00
+attack_speed_pct = 0.000
+move_speed_pct = 0.000
+mesh_path = ""
+armor_tint = Color(0.7216, 0.4314, 0.1804, 1)

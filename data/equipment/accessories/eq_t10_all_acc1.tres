@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t10_all_acc1"
+display_name = "Twilight Stalker Amulet"
+description = "Aksesori universal Lv.45 (Rare) penambah daya serang & kritikal."
+slot = "accessory_1"
+required_level = 45
+tier_index = 10
+rarity = "rare"
+allowed_base_jobs = Array[String](["all"])
+set_id = ""
+price_gold = 6780
+sell_gold = 2240
+can_enhance = true
+patk = 65
+matk = 65
+def = 0
+max_hp = 287
+max_mp = 114
+bonus_str = 10
+bonus_agi = 10
+bonus_int = 10
+bonus_vit = 0
+crit_rate = 4.00
+attack_speed_pct = 0.000
+move_speed_pct = 0.000
+mesh_path = ""
+armor_tint = Color(1.0000, 1.0000, 1.0000, 1)

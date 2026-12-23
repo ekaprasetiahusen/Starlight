@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t09_rogue_hands"
+display_name = "Shroom Warden Leather Gloves"
+description = "Pelindung tangan bagian dari Shroom Warden Leather Set (Lv.40)."
+slot = "hands"
+required_level = 40
+tier_index = 9
+rarity = "rare"
+allowed_base_jobs = Array[String](["rogue"])
+set_id = "set_t09_rogue"
+price_gold = 4563
+sell_gold = 1534
+can_enhance = true
+patk = 31
+matk = 0
+def = 25
+max_hp = 186
+max_mp = 59
+bonus_str = 0
+bonus_agi = 9
+bonus_int = 0
+bonus_vit = 0
+crit_rate = 1.86
+attack_speed_pct = 0.042
+move_speed_pct = 0.000
+mesh_path = ""
+armor_tint = Color(0.2471, 0.5294, 0.4000, 1)

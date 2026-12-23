@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t11_fighter_head"
+display_name = "Emerald Champion Plate Helm"
+description = "Pelindung kepala bagian dari Emerald Champion Plate Set (Lv.50)."
+slot = "head"
+required_level = 50
+tier_index = 11
+rarity = "rare"
+allowed_base_jobs = Array[String](["fighter"])
+set_id = "set_t11_fighter"
+price_gold = 6624
+sell_gold = 2233
+can_enhance = true
+patk = 0
+matk = 0
+def = 59
+max_hp = 513
+max_mp = 80
+bonus_str = 0
+bonus_agi = 0
+bonus_int = 0
+bonus_vit = 11
+crit_rate = 0.00
+attack_speed_pct = 0.000
+move_speed_pct = 0.000
+mesh_path = "res://assets/models/characters/accessories/knight_helmet.glb"
+armor_tint = Color(0.1843, 0.6588, 0.4314, 1)

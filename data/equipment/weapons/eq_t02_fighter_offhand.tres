@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t02_fighter_offhand"
+display_name = "Woodland Scout Shield"
+description = "Pelengkap tangan kiri Lv.5 (Common) untuk jalur Fighter."
+slot = "offhand"
+required_level = 5
+tier_index = 2
+rarity = "common"
+allowed_base_jobs = Array[String](["fighter"])
+set_id = ""
+price_gold = 365
+sell_gold = 122
+can_enhance = true
+patk = 3
+matk = 0
+def = 11
+max_hp = 38
+max_mp = 0
+bonus_str = 0
+bonus_agi = 0
+bonus_int = 0
+bonus_vit = 1
+crit_rate = 0.00
+attack_speed_pct = 0.000
+move_speed_pct = 0.000
+mesh_path = "res://assets/models/weapons/shield_round_color.gltf"
+armor_tint = Color(0.4784, 0.5490, 0.4471, 1)

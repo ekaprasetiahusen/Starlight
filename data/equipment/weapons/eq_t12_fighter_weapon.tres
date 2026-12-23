@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t12_fighter_weapon"
+display_name = "Crimson Guardian Crusher"
+description = "Senjata tingkat Lv.55 (Rare) untuk jalur Fighter."
+slot = "weapon"
+required_level = 55
+tier_index = 12
+rarity = "rare"
+allowed_base_jobs = Array[String](["fighter"])
+set_id = ""
+price_gold = 11327
+sell_gold = 3515
+can_enhance = true
+patk = 366
+matk = 0
+def = 0
+max_hp = 0
+max_mp = 0
+bonus_str = 25
+bonus_agi = 0
+bonus_int = 0
+bonus_vit = 0
+crit_rate = 2.30
+attack_speed_pct = 0.000
+move_speed_pct = 0.000
+mesh_path = "res://assets/models/weapons/hammer_C.gltf"
+armor_tint = Color(0.7686, 0.2902, 0.2902, 1)

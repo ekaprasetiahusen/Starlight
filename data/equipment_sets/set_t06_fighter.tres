@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="EquipmentSetData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentSetData.gd" id="1_set"]
+
+[resource]
+script = ExtResource("1_set")
+id = "set_t06_fighter"
+display_name = "Suncoast Oasis Plate Set (Lv.25)"
+required_level = 25
+tier_index = 6
+base_job_id = "fighter"
+rarity = "rare"
+bonus_2pc_desc = "+27 DEF, +296 Max HP"
+bonus_2pc_stats = {
+"def": 27,
+"max_hp": 296
+}
+bonus_4pc_desc = "+10% Max HP, +12% DEF, +8% P.ATK"
+bonus_4pc_stats = {
+"max_hp_pct": 0.100,
+"def_pct": 0.120,
+"patk_pct": 0.080
+}

@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t17_all_acc1"
+display_name = "Astral Paragon Ring"
+description = "Aksesori universal Lv.80 (Epic) penambah daya serang & kritikal."
+slot = "accessory_1"
+required_level = 80
+tier_index = 17
+rarity = "epic"
+allowed_base_jobs = Array[String](["all"])
+set_id = ""
+price_gold = 17543
+sell_gold = 5797
+can_enhance = true
+patk = 139
+matk = 139
+def = 0
+max_hp = 623
+max_mp = 235
+bonus_str = 20
+bonus_agi = 20
+bonus_int = 20
+bonus_vit = 0
+crit_rate = 5.96
+attack_speed_pct = 0.000
+move_speed_pct = 0.000
+mesh_path = ""
+armor_tint = Color(1.0000, 1.0000, 1.0000, 1)

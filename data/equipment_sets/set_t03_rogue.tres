@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="EquipmentSetData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentSetData.gd" id="1_set"]
+
+[resource]
+script = ExtResource("1_set")
+id = "set_t03_rogue"
+display_name = "Sunny Meadow Leather Set (Lv.10)"
+required_level = 10
+tier_index = 3
+base_job_id = "rogue"
+rarity = "uncommon"
+bonus_2pc_desc = "+10 AGI, +3.5% Crit Rate"
+bonus_2pc_stats = {
+"agi": 10,
+"crit_rate": 3.550
+}
+bonus_4pc_desc = "+12% P.ATK, +10% Attack Speed, +8% Move Speed"
+bonus_4pc_stats = {
+"patk_pct": 0.120,
+"attack_speed_pct": 0.100,
+"move_speed_pct": 0.080
+}

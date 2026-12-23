@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="EquipmentSetData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentSetData.gd" id="1_set"]
+
+[resource]
+script = ExtResource("1_set")
+id = "set_t05_mage"
+display_name = "Harbor Guard Robe Set (Lv.20)"
+required_level = 20
+tier_index = 5
+base_job_id = "mage"
+rarity = "uncommon"
+bonus_2pc_desc = "+18 INT, +115 Max MP"
+bonus_2pc_stats = {
+"int": 18,
+"max_mp": 115
+}
+bonus_4pc_desc = "+14% M.ATK, +12% Max MP, +6% Crit Rate"
+bonus_4pc_stats = {
+"matk_pct": 0.140,
+"max_mp_pct": 0.120,
+"crit_rate": 6.000
+}

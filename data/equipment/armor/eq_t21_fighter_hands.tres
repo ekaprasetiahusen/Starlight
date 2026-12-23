@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t21_fighter_hands"
+display_name = "Celestial Starlight Plate Gauntlets"
+description = "Pelindung tangan bagian dari Celestial Starlight Plate Set (Lv.100)."
+slot = "hands"
+required_level = 100
+tier_index = 21
+rarity = "legendary"
+allowed_base_jobs = Array[String](["fighter"])
+set_id = "set_t21_fighter"
+price_gold = 22484
+sell_gold = 7561
+can_enhance = true
+patk = 114
+matk = 0
+def = 119
+max_hp = 946
+max_mp = 129
+bonus_str = 29
+bonus_agi = 0
+bonus_int = 0
+bonus_vit = 0
+crit_rate = 3.54
+attack_speed_pct = 0.078
+move_speed_pct = 0.000
+mesh_path = ""
+armor_tint = Color(1.0000, 0.8510, 0.3529, 1)

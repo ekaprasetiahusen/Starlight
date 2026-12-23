@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t16_fighter_hands"
+display_name = "Valor Tempest Plate Gauntlets"
+description = "Pelindung tangan bagian dari Valor Tempest Plate Set (Lv.75)."
+slot = "hands"
+required_level = 75
+tier_index = 16
+rarity = "epic"
+allowed_base_jobs = Array[String](["fighter"])
+set_id = "set_t16_fighter"
+price_gold = 12627
+sell_gold = 4246
+can_enhance = true
+patk = 71
+matk = 0
+def = 75
+max_hp = 585
+max_mp = 82
+bonus_str = 19
+bonus_agi = 0
+bonus_int = 0
+bonus_vit = 0
+crit_rate = 2.84
+attack_speed_pct = 0.063
+move_speed_pct = 0.000
+mesh_path = ""
+armor_tint = Color(0.8510, 0.6078, 0.2196, 1)

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="EquipmentSetData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentSetData.gd" id="1_set"]
+
+[resource]
+script = ExtResource("1_set")
+id = "set_t11_fighter"
+display_name = "Emerald Champion Plate Set (Lv.50)"
+required_level = 50
+tier_index = 11
+base_job_id = "fighter"
+rarity = "rare"
+bonus_2pc_desc = "+54 DEF, +628 Max HP"
+bonus_2pc_stats = {
+"def": 54,
+"max_hp": 628
+}
+bonus_4pc_desc = "+10% Max HP, +12% DEF, +8% P.ATK"
+bonus_4pc_stats = {
+"max_hp_pct": 0.100,
+"def_pct": 0.120,
+"patk_pct": 0.080
+}

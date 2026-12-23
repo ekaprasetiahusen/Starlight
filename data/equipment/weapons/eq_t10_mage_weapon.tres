@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t10_mage_weapon"
+display_name = "Twilight Stalker Astral Rod"
+description = "Senjata tingkat Lv.45 (Rare) untuk jalur Mage."
+slot = "weapon"
+required_level = 45
+tier_index = 10
+rarity = "rare"
+allowed_base_jobs = Array[String](["mage"])
+set_id = ""
+price_gold = 8549
+sell_gold = 2653
+can_enhance = true
+patk = 0
+matk = 317
+def = 0
+max_hp = 0
+max_mp = 0
+bonus_str = 0
+bonus_agi = 0
+bonus_int = 20
+bonus_vit = 0
+crit_rate = 2.00
+attack_speed_pct = 0.000
+move_speed_pct = 0.000
+mesh_path = "res://assets/models/weapons/staff_B.gltf"
+armor_tint = Color(0.4157, 0.2980, 0.7216, 1)

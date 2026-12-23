@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t09_mage_hands"
+display_name = "Shroom Warden Robe Cuffs"
+description = "Pelindung tangan bagian dari Shroom Warden Robe Set (Lv.40)."
+slot = "hands"
+required_level = 40
+tier_index = 9
+rarity = "rare"
+allowed_base_jobs = Array[String](["mage"])
+set_id = "set_t09_mage"
+price_gold = 4563
+sell_gold = 1534
+can_enhance = true
+patk = 0
+matk = 31
+def = 21
+max_hp = 157
+max_mp = 123
+bonus_str = 0
+bonus_agi = 0
+bonus_int = 9
+bonus_vit = 0
+crit_rate = 1.86
+attack_speed_pct = 0.042
+move_speed_pct = 0.000
+mesh_path = ""
+armor_tint = Color(0.4980, 0.3608, 0.7686, 1)

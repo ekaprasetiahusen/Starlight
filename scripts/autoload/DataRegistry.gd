@@ -7,6 +7,8 @@ var skills: Dictionary = {}
 var monsters: Dictionary = {}
 var pets: Dictionary = {}
 var items: Dictionary = {}
+var equipment: Dictionary = {}
+var equipment_sets: Dictionary = {}
 var quests: Dictionary = {}
 var store_items: Dictionary = {}
 var feature_flags: FeatureFlags = FeatureFlags.new()
@@ -23,6 +25,8 @@ func reload_all() -> void:
 	monsters.clear()
 	pets.clear()
 	items.clear()
+	equipment.clear()
+	equipment_sets.clear()
 	quests.clear()
 	store_items.clear()
 	overrides.clear()
@@ -33,6 +37,8 @@ func reload_all() -> void:
 	_scan_resource_folder(DATA_ROOT + "/monsters", monsters)
 	_scan_resource_folder(DATA_ROOT + "/pets", pets)
 	_scan_resource_folder(DATA_ROOT + "/items", items)
+	_scan_resource_folder_recursive(DATA_ROOT + "/equipment", equipment)
+	_scan_resource_folder(DATA_ROOT + "/equipment_sets", equipment_sets)
 	_scan_resource_folder(DATA_ROOT + "/quests", quests)
 	_scan_resource_folder(DATA_ROOT + "/store", store_items)
 	_apply_overrides(DATA_ROOT + "/overrides")
@@ -70,6 +76,33 @@ func _scan_resource_folder(folder_path: String, target_dict: Dictionary) -> void
 	dir.list_dir_end()
 
 
+func _scan_resource_folder_recursive(folder_path: String, target_dict: Dictionary) -> void:
+	var dir: DirAccess = DirAccess.open(folder_path)
+	if dir == null:
+		return
+	dir.list_dir_begin()
+	var file_name: String = dir.get_next()
+	while file_name != "":
+		if file_name.begins_with("."):
+			file_name = dir.get_next()
+			continue
+		var full_path: String = folder_path + "/" + file_name
+		if dir.current_is_dir():
+			_scan_resource_folder_recursive(full_path, target_dict)
+		else:
+			var clean_name: String = file_name
+			if clean_name.ends_with(".remap"):
+				clean_name = clean_name.trim_suffix(".remap")
+			if clean_name.ends_with(".tres") or clean_name.ends_with(".res"):
+				var res: Resource = load(folder_path + "/" + clean_name)
+				if res != null:
+					var res_id: Variant = res.get("id")
+					if res_id is String and not (res_id as String).is_empty():
+						target_dict[res_id] = res
+		file_name = dir.get_next()
+	dir.list_dir_end()
+
+
 func _apply_overrides(folder_path: String) -> void:
 	var dir: DirAccess = DirAccess.open(folder_path)
 	if dir == null:
@@ -97,6 +130,8 @@ func _apply_override_dict(data: Dictionary) -> void:
 		"monsters": monsters,
 		"pets": pets,
 		"items": items,
+		"equipment": equipment,
+		"equipment_sets": equipment_sets,
 		"quests": quests,
 		"store": store_items,
 	}
@@ -131,6 +166,42 @@ func get_pet(pet_id: String) -> PetData:
 
 func get_item(item_id: String) -> ItemData:
 	return items.get(item_id, null) as ItemData
+
+
+func get_equipment(eq_id: String) -> EquipmentData:
+	return equipment.get(eq_id, null) as EquipmentData
+
+
+func get_equipment_set(set_id: String) -> EquipmentSetData:
+	return equipment_sets.get(set_id, null) as EquipmentSetData
+
+
+func get_equipment_for_level_range(min_lv: int, max_lv: int, base_job_id: String = "") -> Array[EquipmentData]:
+	var result: Array[EquipmentData] = []
+	for eq: EquipmentData in equipment.values():
+		if eq.required_level >= min_lv and eq.required_level <= max_lv:
+			if base_job_id.is_empty() or eq.is_allowed_for_base_job(base_job_id):
+				result.append(eq)
+	result.sort_custom(func(a: EquipmentData, b: EquipmentData) -> bool:
+		if a.required_level != b.required_level:
+			return a.required_level < b.required_level
+		return a.id < b.id
+	)
+	return result
+
+
+func get_starter_equipment_for_job(base_job_id: String) -> Dictionary:
+	var jb: String = base_job_id if base_job_id in ["fighter", "rogue", "mage"] else "fighter"
+	return {
+		"weapon": "eq_t01_%s_weapon" % jb,
+		"offhand": "eq_t01_%s_offhand" % jb,
+		"head": "eq_t01_%s_head" % jb,
+		"body": "eq_t01_%s_body" % jb,
+		"pants": "eq_t01_%s_pants" % jb,
+		"hands": "eq_t01_%s_hands" % jb,
+		"accessory_1": "eq_t01_all_acc1",
+		"accessory_2": "eq_t01_all_acc2",
+	}
 
 
 func get_quest(quest_id: String) -> QuestData:

@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t16_all_acc2"
+display_name = "Valor Tempest Angel Wings"
+description = "Aksesori punggung/jimat universal Lv.75 (Epic) untuk semua job."
+slot = "accessory_2"
+required_level = 75
+tier_index = 16
+rarity = "epic"
+allowed_base_jobs = Array[String](["all"])
+set_id = ""
+price_gold = 17345
+sell_gold = 5828
+can_enhance = true
+patk = 0
+matk = 0
+def = 83
+max_hp = 772
+max_mp = 293
+bonus_str = 0
+bonus_agi = 0
+bonus_int = 0
+bonus_vit = 19
+crit_rate = 0.00
+attack_speed_pct = 0.050
+move_speed_pct = 0.084
+mesh_path = "res://assets/models/characters/accessories/wing_angel.glb"
+armor_tint = Color(1.0000, 1.0000, 1.0000, 1)

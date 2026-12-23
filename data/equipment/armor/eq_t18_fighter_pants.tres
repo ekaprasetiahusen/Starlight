@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t18_fighter_pants"
+display_name = "Golden Seraph Plate Greaves"
+description = "Pelindung kaki & celana bagian dari Golden Seraph Plate Set (Lv.85)."
+slot = "pants"
+required_level = 85
+tier_index = 18
+rarity = "legendary"
+allowed_base_jobs = Array[String](["fighter"])
+set_id = "set_t18_fighter"
+price_gold = 19580
+sell_gold = 6611
+can_enhance = true
+patk = 0
+matk = 0
+def = 162
+max_hp = 1457
+max_mp = 182
+bonus_str = 0
+bonus_agi = 0
+bonus_int = 0
+bonus_vit = 24
+crit_rate = 0.00
+attack_speed_pct = 0.000
+move_speed_pct = 0.055
+mesh_path = ""
+armor_tint = Color(0.9490, 0.7569, 0.3059, 1)

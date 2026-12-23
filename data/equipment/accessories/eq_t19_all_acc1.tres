@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EquipmentData.gd" id="1_eq"]
+
+[resource]
+script = ExtResource("1_eq")
+id = "eq_t19_all_acc1"
+display_name = "Dragonheart Ring"
+description = "Aksesori universal Lv.90 (Legendary) penambah daya serang & kritikal."
+slot = "accessory_1"
+required_level = 90
+tier_index = 19
+rarity = "legendary"
+allowed_base_jobs = Array[String](["all"])
+set_id = ""
+price_gold = 24270
+sell_gold = 8020
+can_enhance = true
+patk = 185
+matk = 185
+def = 0
+max_hp = 828
+max_mp = 309
+bonus_str = 26
+bonus_agi = 26
+bonus_int = 26
+bonus_vit = 0
+crit_rate = 6.52
+attack_speed_pct = 0.000
+move_speed_pct = 0.000
+mesh_path = ""
+armor_tint = Color(1.0000, 1.0000, 1.0000, 1)

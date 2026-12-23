@@ -71,3 +71,6 @@ func interact(player: Node3D) -> void:
 			_play_anim("Idle")
 	)
 	EventBus.ui_toast_requested.emit("%s: \"%s\"" % [npc_name, dialogue_line])
+	var combined: String = (npc_name + " " + npc_role).to_lower()
+	if "blacksmith" in combined or "pandai" in combined or "shop" in combined or "toko" in combined or "merchant" in combined or "pedagang" in combined or "armor" in combined or "equipment" in combined or "senjata" in combined:
+		EventBus.equipment_shop_requested.emit(npc_name)
