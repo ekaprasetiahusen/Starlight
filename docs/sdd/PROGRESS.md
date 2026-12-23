@@ -63,12 +63,14 @@
 - [x] **Monster Pack & Pack Leader** + spot berkelompok & boss di 11 map tempur (`468cbeb`, `f46238d`)
 - [x] **Katalog Equipment 21 tier Lv.1–100 + Set Bonus** (`f46238d`)
 - [x] **Sistem Quest berjalan** — autoload `QuestManager` (accept/progress/turn-in, kill/talk/visit/deliver/enhance/pet_evolve, reset harian), dialog NPC ber-`npc_id` + penanda `!`/`?`, Buku Quest `[J]` + pelacak HUD, Prolog 4 slide → auto-terima `mq_01`, Save v2 (`quest_meta`) — `verify_quest_system.gd` PASS
-- [x] **Modal Status `[K]`** (bagi stat +1/+5, stat turunan, Reset Stat via Scroll/Gold, skill point "segera hadir", badge stat point di HUD) + **Job Master** (Master Vance; syarat level/Gold/ujian, skill baru, pasif, Naik Job + `LevelUpFx`) — `verify_progression_ui.gd` PASS
+- [x] **Modal Status `[K]`** (bagi stat +1/+5, stat turunan, Reset Stat via Scroll/Gold, naik level skill Lv.1–10 memakai Skill Point, badge stat point di HUD) + **Job Master** (Master Vance; syarat level/Gold/ujian, skill baru, pasif, Naik Job + `LevelUpFx`) — `verify_progression_ui.gd` PASS
 - [x] **PetModal `[P]`** (hanya pet dimiliki, siluet terkunci + cara mendapatkan, Tetaskan + `EvolutionFx`, Jadikan Aktif, Beri Makan, Evolusi Lv.25/60, bar EXP; pet instan hanya di `enable_debug_overlay`)
 - [x] Pemilih zona cepat HUD disembunyikan di balik `FeatureFlags.enable_debug_overlay` (pemain biasa lewat `ZonePortal`); `SaveManager.save_game()` aman (`.tmp` → rename + cadangan `starlight_save.bak.json`)
-- [ ] **Satukan sistem Tempa** (`enhance_equipped_slot` vs tab Tempa InGameMenu, batas +7/+10, migrasi `weapon_enhance`) — **DITUNDA** sampai rombakan Inventory/Equipment/Tempa selesai
-- [ ] **Hapus jalan pintas tab Pet di `InGameMenuController._build_pet_tab`** (memberi pet Lv.25 stage 2 instan) setelah rombakan selesai; arahkan tab Pet/Quest/Status InGameMenu ke `PetModal`/`QuestLogModal`/`StatsModal`
-- [ ] Sistem naik level skill (memakai `skill_points`) — saat ini hanya ditampilkan di Status
+- [x] **Satukan sistem Tempa** — dikerjakan rombakan Inventory (`c819b02`); save lama dengan aura `appearance.weapon_enhance` > enhance senjata disamakan oleh migrasi **Save v3**
+- [x] **Jalan pintas pet instan Lv.25 dihapus**; tab Quest/Pet InGameMenu (juga dari Menu Jeda) membuka `QuestLogModal`/`PetModal`, tab Karakter punya tombol ke `StatsModal [K]`
+- [x] **Naik level skill** Lv.1–10 memakai `skill_points` (1 SP, Ultimate 2 SP; butuh karakter Lv.1+3×(level−1)); tiap level: pengali +`scaling_per_level`, cooldown −3%, MP −2% (`SkillData`); `SkillExecutor` & tooltip hotbar membaca level skill; UI di Status `[K]`
+- [x] **Perbaikan crash**: serangan dasar/skill ke monster yang baru mati (objek sudah dibebaskan) memicu SCRIPT ERROR → debugger menghentikan game (terlihat crash, Simpan tidak merespons); diuji di game berjendela via `tools/repro_save_crash.gd`
+- [ ] `verify_monster_packs.tscn` gagal "boss pack mixed species" (data/tes dari `f46238d`, belum ditangani)
 - [ ] Minimap
 
 ---
@@ -100,8 +102,8 @@
   1. **Quest benar-benar berjalan** — `QuestManager` + dialog NPC + Buku Quest `[J]` + Prolog; ID NPC Resepsionis disatukan menjadi `npc_quest_receptionist`; tidak ada quest yang memakai `dragon_boss` sebagai `issuer_npc_id` (Aurelion hanya pembicara dialog `mq_20`).
   2. **Progres tidak terkunci quest** — level murni dari EXP berburu; quest hanya wajib sebagai ujian naik job (`q3_tier2`/`q5_tier3`/`q7_tier4`), dan ujian itu kini bisa diambil hanya dengan syarat level.
   3. **Status `[K]` + Job Master** — `allocate_stat`, `reset_stats` (berbayar), & `advance_job` kini dipakai UI.
-  4. **Alur Pet benar** — `PetModal [P]` menggantikan jalan pintas tab Pet (tab lama di `InGameMenuController` belum diubah karena sedang dirombak pekerjaan lain).
-  - Modal baru berdiri sendiri (`scenes/ui/QuestLogModal`, `StatsModal`, `JobMasterModal`, `PetModal`, `NpcDialogModal`) dan belum disambungkan ke tab InGameMenu.
+  4. **Alur Pet benar** — `PetModal [P]` menggantikan jalan pintas tab Pet (tab Pet InGameMenu kini membuka `PetModal`).
+  - Modal baru berdiri sendiri (`scenes/ui/QuestLogModal`, `StatsModal`, `JobMasterModal`, `PetModal`, `NpcDialogModal`); tab InGameMenu mengarah ke modal ini.
   - **Tugas Tempa ditunda** (lihat checklist Phase 4).
 - **Gap Tersisa (Non-Blocker untuk Phase 4–6):**
   1. **UI 2D Figma (`res://assets/ui/`):** Logo & ikon resmi sudah terpasang; 12 frame Figma + ikon skill/job/gear/gem dipoles di Phase 7.

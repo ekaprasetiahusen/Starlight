@@ -14,7 +14,7 @@ var is_shop: bool = false
 func _init() -> void:
 	modal_title = "Dialog"
 	modal_icon = "quest"
-	modal_size = Vector2(760, 500)
+	modal_size = Vector2(760, 420)
 
 
 func setup(p_npc_id: String, p_name: String, p_role: String, p_line: String, p_is_shop: bool) -> void:

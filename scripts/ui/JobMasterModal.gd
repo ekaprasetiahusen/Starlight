@@ -103,6 +103,10 @@ func _branch_card(job: JobData, current_skills: Array[String]) -> PanelContainer
 		)
 		btns.add_child(eb)
 	var check: Dictionary = GameState.can_advance_job(job.id)
+	# Alasan dari GameState memakai id quest; tampilkan nama ujiannya.
+	var exam_qd: QuestData = DataRegistry.get_quest(job.required_quest_id) if not job.required_quest_id.is_empty() else null
+	if exam_qd != null:
+		check["reason"] = String(check["reason"]).replace(job.required_quest_id, "\"%s\"" % exam_qd.display_name)
 	var adv: Button = make_button("Naik Job", "hero", "check", 130)
 	adv.disabled = not bool(check["ok"])
 	adv.tooltip_text = String(check["reason"])
