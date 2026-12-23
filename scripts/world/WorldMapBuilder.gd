@@ -12,8 +12,8 @@ const ZONE_CATALOG: Dictionary = {
 	"StarlightRuins":   {"name": "Starlight Ruins",          "lv": "Lv. 55–82",  "size": 260.0, "bgm": "StarlightRuins"},
 	"AstralSanctum":    {"name": "Astral Sanctum",           "lv": "Lv. 82–100", "size": 220.0, "bgm": "AstralSanctum"},
 	"SuncoastOasis":    {"name": "Suncoast Oasis",           "lv": "Lv. 15–22",  "size": 240.0, "bgm": "SuncoastOasis"},
-	"AmberGrove":       {"name": "Amber Grove",              "lv": "Lv. 35–48",  "size": 140.0, "bgm": "AmberGrove"},
-	"FrostpeakPass":    {"name": "Frostpeak Pass",           "lv": "Lv. 68–80",  "size": 140.0, "bgm": "FrostpeakPass"},
+	"AmberGrove":       {"name": "Amber Grove",              "lv": "Lv. 35–48",  "size": 280.0, "bgm": "AmberGrove"},
+	"FrostpeakPass":    {"name": "Frostpeak Pass",           "lv": "Lv. 68–80",  "size": 280.0, "bgm": "FrostpeakPass"},
 	"SlimeCavern":      {"name": "Dungeon: Slime Cavern",    "lv": "Lv. 25",     "size": 110.0, "bgm": "DungeonSlimeCavern"},
 	"ViperCrypt":       {"name": "Dungeon: Viper Crypt",     "lv": "Lv. 55",     "size": 110.0, "bgm": "DungeonViperCrypt"},
 	"CelestialCitadel": {"name": "Celestial Citadel & Tower","lv": "Lv. 90–100", "size": 120.0, "bgm": "DungeonCelestialCitadel"},
@@ -827,6 +827,10 @@ static func _build_zone_boundaries_and_polish(zone: WorldZoneScene, zone_id: Str
 			_polish_astral_sanctum(zone, cfg)
 		"SuncoastOasis":
 			_polish_suncoast_oasis(zone, cfg)
+		"AmberGrove":
+			_polish_amber_grove(zone, cfg)
+		"FrostpeakPass":
+			_polish_frostpeak_pass(zone, cfg)
 		_:
 			pass
 
@@ -3561,98 +3565,540 @@ static func _cfg_suncoast_oasis() -> Dictionary:
 		],
 	}
 
+static func _polish_amber_grove(zone: WorldZoneScene, cfg: Dictionary) -> void:
+	# 280x280m GRAND GOLDEN AUTUMN VALLEY:
+	# Smooth crimson-ochre mountain ridges + 210 outer autumn pines/birches + Sunset River w/ 2 seamless bridges + Apple/Pumpkin Lumber Village + Sacred Maple Shrine + 24 Monsters!
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 8099
+	var gate_gaps: Array[Dictionary] = [
+		{"xz": Vector2(0.0, 128.0), "r": 16.0}, # South -> SunnyMeadow
+	]
+
+	# 1) 360° Smooth Golden-Crimson Autumn Mountain Cliffs (20m-34m)!
+	MapBoundaryBuilder.build_cliff_ring(zone, 274.0, ["N", "S", "W", "E"], Color("#7A462E"), Color("#CC7A30"), 20.0, 34.0, 8081, gate_gaps)
+
+	# 2) Dense Outer Autumn Forest Belt (210 towering autumn pines, birches & oaks hugging the cliffs!)
+	var p_ex: Dictionary = _extract_mesh_and_xform("res://assets/models/env_biomes/autumn/pinetree_autumn_1.glb")
+	var b_ex: Dictionary = _extract_mesh_and_xform("res://assets/models/env_biomes/autumn/birchtree_autumn_2.glb")
+	var c_ex: Dictionary = _extract_mesh_and_xform("res://assets/models/env_biomes/autumn/commontree_autumn_2.glb")
+	if not p_ex.is_empty() and not b_ex.is_empty() and not c_ex.is_empty():
+		var px: Array[Transform3D] = []; var bx: Array[Transform3D] = []; var cx: Array[Transform3D] = []
+		var lp: Transform3D = p_ex["xform"] as Transform3D
+		var lb: Transform3D = b_ex["xform"] as Transform3D
+		var lc: Transform3D = c_ex["xform"] as Transform3D
+		for i: int in range(210):
+			var s_i: int = i % 4
+			var x: float = 0.0; var z: float = 0.0
+			if s_i == 0: x = rng.randf_range(-124.0, 124.0); z = rng.randf_range(-132.0, -116.0)
+			elif s_i == 1:
+				x = rng.randf_range(-124.0, 124.0); z = rng.randf_range(116.0, 132.0)
+				if absf(x) < 15.0: continue
+			elif s_i == 2: x = rng.randf_range(-132.0, -116.0); z = rng.randf_range(-122.0, 122.0)
+			else: x = rng.randf_range(116.0, 132.0); z = rng.randf_range(-122.0, 122.0)
+			var py: float = _sample_height(x, z, cfg) - 0.25
+			var sc: float = rng.randf_range(2.8, 4.4)
+			var xf: Transform3D = Transform3D(Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3.ONE * sc), Vector3(x, py, z))
+			if i % 3 == 0: px.append(xf * lp)
+			elif i % 3 == 1: bx.append(xf * lb)
+			else: cx.append(xf * lc)
+		_add_multimesh_node(zone, "MM_AmberPerimeterPines", p_ex["mesh"] as Mesh, px)
+		_add_multimesh_node(zone, "MM_AmberPerimeterBirches", b_ex["mesh"] as Mesh, bx)
+		_add_multimesh_node(zone, "MM_AmberPerimeterOaks", c_ex["mesh"] as Mesh, cx)
+		zone.total_tree_instances += px.size() + bx.size() + cx.size()
+
+	# 3) Sunset Riverbank Dressing (mossy autumn boulders + autumn willows) + 2 Seamless Walkable Bridges at x=-54 & x=+54!
+	var rock_ex: Dictionary = _extract_mesh_and_xform("res://assets/models/env_biomes/autumn/rock_moss_1.glb")
+	var wil_ex: Dictionary = _extract_mesh_and_xform("res://assets/models/env_biomes/autumn/willow_autumn_1.glb")
+	var water_cfg: Dictionary = cfg["water"]
+	if not rock_ex.is_empty():
+		var rx_f: Array[Transform3D] = []; var wx_f: Array[Transform3D] = []
+		var lr: Transform3D = rock_ex["xform"] as Transform3D
+		var lw: Transform3D = wil_ex["xform"] as Transform3D if not wil_ex.is_empty() else Transform3D.IDENTITY
+		for step_i: int in range(-50, 51):
+			var rx: float = float(step_i) * 2.5 + rng.randf_range(-0.5, 0.5)
+			if absf(rx - (-54.0)) < 9.0 or absf(rx - 54.0) < 9.0:
+				continue
+			var rz_c: float = float(water_cfg["z"]) + sin(rx * 0.065) * float(water_cfg["bend"])
+			for bs: float in [-1.0, 1.0]:
+				var rz: float = rz_c + bs * rng.randf_range(4.8, 6.8)
+				rx_f.append(Transform3D(Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3.ONE * rng.randf_range(1.1, 2.2)), Vector3(rx, _sample_height(rx, rz, cfg) - 0.12, rz)) * lr)
+			if not wil_ex.is_empty() and step_i % 6 == 0:
+				var sw: float = 1.0 if step_i % 12 == 0 else -1.0
+				var wz: float = rz_c + sw * rng.randf_range(8.2, 11.2)
+				wx_f.append(Transform3D(Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3.ONE * rng.randf_range(2.4, 3.4)), Vector3(rx, _sample_height(rx, wz, cfg) - 0.10, wz)) * lw)
+		_add_multimesh_node(zone, "MM_AmberRiverRocks", rock_ex["mesh"] as Mesh, rx_f)
+		if not wx_f.is_empty():
+			_add_multimesh_node(zone, "MM_AmberRiverWillows", wil_ex["mesh"] as Mesh, wx_f)
+			zone.total_tree_instances += wx_f.size()
+		zone.total_clutter_instances += rx_f.size()
+
+	for bx_c: Vector2 in [Vector2(-54.0, -4.96), Vector2(54.0, -15.04)]:
+		_build_bridge_walkway_and_abutments(zone, Vector3(bx_c.x, -0.26, bx_c.y), 2.45)
+
+	# 4) Harvest Pumpkin & Apple Orchard Patch around the Southwest Autumn Village (x: -74..-36, z: 58..82) + Cozy Wooden Fence!
+	var pump_ex: Dictionary = _extract_mesh_and_xform("res://assets/models/env_crops/pumpkin_crop.glb")
+	var apple_ex: Dictionary = _extract_mesh_and_xform("res://assets/models/env_crops/apple_crop.glb")
+	if not pump_ex.is_empty():
+		var pm_xf: Array[Transform3D] = []
+		var lp_m: Transform3D = pump_ex["xform"] as Transform3D
+		for gx: int in range(8):
+			for gz: int in range(6):
+				var px: float = -72.0 + float(gx) * 3.0 + rng.randf_range(-0.4, 0.4)
+				var pz: float = 62.0 + float(gz) * 2.8 + rng.randf_range(-0.4, 0.4)
+				pm_xf.append(Transform3D(Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3.ONE * rng.randf_range(1.1, 1.65)), Vector3(px, _sample_height(px, pz, cfg) - 0.03, pz)) * lp_m)
+		_add_multimesh_node(zone, "MM_AmberOrchardPumpkins", pump_ex["mesh"] as Mesh, pm_xf)
+		zone.total_clutter_instances += pm_xf.size()
+	if not apple_ex.is_empty():
+		var ap_xf: Array[Transform3D] = []
+		var la_m: Transform3D = apple_ex["xform"] as Transform3D
+		for i: int in range(16):
+			var ax: float = -46.0 + float(i % 4) * 4.0 + rng.randf_range(-0.4, 0.4)
+			var az: float = 64.0 + float(i / 4) * 4.0 + rng.randf_range(-0.4, 0.4)
+			ap_xf.append(Transform3D(Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3.ONE * rng.randf_range(1.8, 2.4)), Vector3(ax, _sample_height(ax, az, cfg) - 0.05, az)) * la_m)
+		_add_multimesh_node(zone, "MM_AmberAppleOrchard", apple_ex["mesh"] as Mesh, ap_xf)
+		zone.total_clutter_instances += ap_xf.size()
+
+	# 5) SACRED GIANT AUTUMN TREE SHRINE in North Clearing (center: (0, -82)) — Mossy Stone Dais, 10 Pillars, Golden Lanterns & Colossal Sacred Tree!
+	var shrine_root: Node3D = Node3D.new()
+	shrine_root.name = "SacredAutumnShrine"
+	zone.add_child(shrine_root)
+	var sy: float = _sample_height(0.0, -82.0, cfg)
+	var stone_m: StandardMaterial3D = StandardMaterial3D.new(); stone_m.albedo_color = Color("#9B866E"); stone_m.roughness = 0.76
+	var dais_m: CylinderMesh = CylinderMesh.new(); dais_m.radial_segments = 28; dais_m.top_radius = 18.0; dais_m.bottom_radius = 19.5; dais_m.height = 0.55; dais_m.material = stone_m
+	var dmi: MeshInstance3D = MeshInstance3D.new(); dmi.mesh = dais_m; dmi.position = Vector3(0.0, sy + 0.22, -82.0); shrine_root.add_child(dmi)
+	# Colossal Sacred Autumn Maple Tree crowning the center of the shrine!
+	_spawn_static_prop(zone, "res://assets/models/env_biomes/autumn/commontree_autumn_1.glb", Vector3(0.0, sy + 0.45, -82.0), 15.0, 5.2, false)
+	for ai: int in range(10):
+		var ang: float = float(ai) * TAU / 10.0
+		var ax: float = cos(ang) * 20.5
+		var az: float = -82.0 + sin(ang) * 20.5
+		if absf(ax) < 6.0 and az > -82.0:
+			continue
+		_spawn_static_prop(zone, "res://assets/models/env_ruins/pillar_decorated.gltf" if ai % 2 == 0 else "res://assets/models/env_ruins/pillar.gltf", Vector3(ax, _sample_height(ax, az, cfg) - 0.1, az), rad_to_deg(-ang), 1.48, false)
+	for bx_b: float in [-7.5, 7.5]:
+		_spawn_static_prop(zone, "res://assets/models/env_ruins/banner_red.gltf", Vector3(bx_b, _sample_height(bx_b, -64.0, cfg), -64.0), 0.0, 1.45, false)
+	var shrine_light: OmniLight3D = OmniLight3D.new()
+	shrine_light.position = Vector3(0.0, sy + 10.0, -82.0)
+	shrine_light.light_color = Color("#FFBF66")
+	shrine_light.light_energy = 2.6
+	shrine_light.omni_range = 34.0
+	shrine_root.add_child(shrine_light)
+
+
 static func _cfg_amber_grove() -> Dictionary:
-	var r1: PackedVector2Array = PackedVector2Array([Vector2(0, 54), Vector2(10, 24), Vector2(-6, 0), Vector2(8, -26), Vector2(0, -52)])
+	# 280x280m GRAND GOLDEN AUTUMN VALLEY (2 Bridges over Sunset River, Orchard Lumber Village w/ 2 NPCs, Sacred Maple Shrine, 24 Active Monsters!)
+	var r_main: PackedVector2Array = PackedVector2Array([
+		Vector2(0, 118), Vector2(0, 84), Vector2(-18, 52), Vector2(-54, 24),
+		Vector2(-54, -5), Vector2(-54, -52), Vector2(0, -64), Vector2(0, -82)
+	])
+	var r_east_loop: PackedVector2Array = PackedVector2Array([
+		Vector2(0, 84), Vector2(44, 58), Vector2(54, 22), Vector2(54, -15),
+		Vector2(54, -54), Vector2(0, -64)
+	])
+	var r_village: PackedVector2Array = PackedVector2Array([
+		Vector2(-18, 52), Vector2(-44, 52), Vector2(-68, 46), Vector2(-54, 24)
+	])
 	return {
-		"size": 140.0, "seed": 8008, "hill_amp": 3.2, "rim_height": 6.5,
-		"spawns": {"default": Vector3(0, 0, 46)},
-		"roads": [{"pts": r1, "half_w": 3.4}],
-		"clearings": [{"xz": Vector2(0, 46), "r": 12.0}, {"xz": Vector2(-6, 0), "r": 14.0}, {"xz": Vector2(4, -32), "r": 14.0}],
-		"water": {},
+		"size": 280.0, "seed": 8008, "hill_amp": 2.6, "rim_height": 8.5,
+		"custom_bounds": {"min_x": -120.0, "max_x": 120.0, "min_z": -120.0, "max_z": 120.0},
+		"spawns": {"default": Vector3(0, 0, 106)},
+		"roads": [
+			{"pts": r_main,      "half_w": 4.0},
+			{"pts": r_east_loop, "half_w": 3.8},
+			{"pts": r_village,   "half_w": 3.2},
+		],
+		"clearings": [
+			{"xz": Vector2(0, 102),   "r": 16.0}, # South Arrival from SunnyMeadow
+			{"xz": Vector2(-50, 58),  "r": 26.0}, # Southwest Autumn Orchard & Lumber Village
+			{"xz": Vector2(-58, -56), "r": 24.0}, # Hunting Zone 2: Northwest Maple Glade
+			{"xz": Vector2(64, -56),  "r": 24.0}, # Hunting Zone 3: Northeast Golden Pine Ridge
+			{"xz": Vector2(64, 54),   "r": 24.0}, # Hunting Zone 4: Southeast Crimson Hollow
+			{"xz": Vector2(0, -82),   "r": 26.0}, # Hunting Zone 5: Sacred Giant Maple Shrine
+		],
+		"water": {
+			"kind": "river_z", "z": -10.0, "bend": 14.0, "half_w": 4.5,
+			"plane_size": Vector2(280.0, 46.0), "plane_pos": Vector3(0.0, -0.35, -10.0),
+			"shallow": Color("#48BBD6"), "deep": Color("#1E6484")
+		},
+		"bridge_crossings": [
+			{"xz": Vector2(-54.0, -4.96),  "inner_z": 3.6, "bank_z": 5.3, "half_w": 3.6, "outer_w": 8.2, "bank_y": 0.06},
+			{"xz": Vector2(54.0, -15.04),  "inner_z": 3.6, "bank_z": 5.3, "half_w": 3.6, "outer_w": 8.2, "bank_y": 0.06},
+		],
 		"terrain_pal": {
-			"grass_a": Color("#A86628"), "grass_b": Color("#C98334"), "hill": Color("#8A4E20"),
-			"road_a": Color("#D4AE74"), "road_b": Color("#AA824C"), "bank": Color("#C89B5A"), "cobble": 0.0
+			"grass_a": Color("#AA6A2C"), "grass_b": Color("#CC8738"), "hill": Color("#8B4F22"),
+			"road_a": Color("#D8B47A"), "road_b": Color("#AC844E"), "bank": Color("#CBA060"), "cobble": 0.0
 		},
 		"env": {
-			"sky_top": Color("#C46636"), "sky_hor": Color("#FFBE7D"), "gnd_bot": Color("#8A4E22"),
-			"fog_col": Color("#E5A264"), "fog_dens": 0.0055, "amb": 0.78, "sun_energy": 1.38,
-			"sun_col": Color("#FFD699"), "particle_col": Color("#FF9234"), "particle_fall": true
+			"sky_top": Color("#C26436"), "sky_hor": Color("#FFC282"), "gnd_bot": Color("#8D5124"),
+			"fog_col": Color("#E8A76B"), "fog_dens": 0.0024, "amb": 0.84, "sun_energy": 1.38,
+			"sun_col": Color("#FFD89E"), "particle_col": Color("#FF9436"), "particle_fall": true
 		},
+		"lantern_color": Color("#FFC466"),
 		"trees": [
-			{"path": "res://assets/models/env_biomes/autumn/commontree_autumn_1.glb", "count": 105, "s_min": 2.0, "s_max": 3.3, "road_pad": 3.8},
-			{"path": "res://assets/models/env_biomes/autumn/birchtree_autumn_1.glb",  "count": 88,  "s_min": 1.9, "s_max": 3.0, "road_pad": 3.8},
-			{"path": "res://assets/models/env_biomes/autumn/pinetree_autumn_1.glb",   "count": 78,  "s_min": 2.0, "s_max": 3.3, "road_pad": 4.0},
-			{"path": "res://assets/models/env_biomes/autumn/willow_autumn_1.glb",     "count": 42,  "s_min": 1.8, "s_max": 2.8, "road_pad": 4.0},
+			{"path": "res://assets/models/env_biomes/autumn/commontree_autumn_1.glb", "count": 135, "s_min": 2.1, "s_max": 3.5, "road_pad": 4.6},
+			{"path": "res://assets/models/env_biomes/autumn/commontree_autumn_2.glb", "count": 110, "s_min": 2.1, "s_max": 3.4, "road_pad": 4.6},
+			{"path": "res://assets/models/env_biomes/autumn/birchtree_autumn_1.glb",  "count": 110, "s_min": 2.0, "s_max": 3.2, "road_pad": 4.4},
+			{"path": "res://assets/models/env_biomes/autumn/pinetree_autumn_2.glb",   "count": 95,  "s_min": 2.1, "s_max": 3.5, "road_pad": 4.8},
+			{"path": "res://assets/models/env_biomes/autumn/willow_autumn_1.glb",     "count": 55,  "s_min": 2.0, "s_max": 3.1, "road_pad": 4.8},
 		],
 		"clutter": [
-			{"path": "res://assets/models/env_biomes/autumn/rock_moss_1.glb",    "count": 55, "s_min": 0.9, "s_max": 1.6, "hug_road": true},
-			{"path": "res://assets/models/env_biomes/autumn/treestump_moss.glb", "count": 48, "s_min": 0.9, "s_max": 1.5},
-			{"path": "res://assets/models/env_nature/bush_1.glb",                "count": 55, "s_min": 0.7, "s_max": 1.15},
-			{"path": "res://assets/models/env_nature/mushroom_3.glb",            "count": 65, "s_min": 1.2, "s_max": 2.1, "hug_road": true},
+			{"path": "res://assets/models/env_biomes/autumn/rock_moss_1.glb",    "count": 95,  "s_min": 1.0, "s_max": 1.9, "hug_road": true},
+			{"path": "res://assets/models/env_biomes/autumn/treestump_moss.glb", "count": 85,  "s_min": 1.0, "s_max": 1.7},
+			{"path": "res://assets/models/env_nature/bushberries_1.glb",         "count": 95,  "s_min": 0.85,"s_max": 1.4},
+			{"path": "res://assets/models/env_nature/mushroom_3.glb",            "count": 115, "s_min": 1.3, "s_max": 2.3, "hug_road": true},
+			{"path": "res://assets/models/env_nature/flowers.glb",               "count": 110, "s_min": 1.0, "s_max": 1.5, "hug_road": true},
 		],
-		"props": [],
-		"chests": [{"id": "ag_1", "name": "Peti Musim Gugur", "xz": Vector2(-24, -18), "rarity": "epic", "gold": 310, "item": "potion_m", "qty": 3}],
+		"props": [
+			# Two Seamless Walkable Bridges over the Sunset River!
+			{"path": "res://assets/models/env_town/town_bridge.glb",      "xz": Vector2(-54.0, -4.96), "rot": 90.0, "scale": 2.45, "flat_y": true, "y_off": -0.26},
+			{"path": "res://assets/models/env_town/town_bridge.glb",      "xz": Vector2(54.0, -15.04), "rot": 90.0, "scale": 2.45, "flat_y": true, "y_off": -0.26},
+			# Living Southwest Autumn Orchard & Lumber Village
+			{"path": "res://assets/models/env_town/Windmill_FirstAge.gltf",       "xz": Vector2(-62, 50), "rot": 20.0,  "scale": 1.28, "collider": true},
+			{"path": "res://assets/models/env_town/Houses_FirstAge_2_Level1.gltf","xz": Vector2(-46, 46), "rot": 10.0,  "scale": 1.18, "collider": true},
+			{"path": "res://assets/models/env_town/Houses_SecondAge_1_Level1.gltf","xz":Vector2(-32, 54), "rot": -25.0, "scale": 1.16, "collider": true},
+			{"path": "res://assets/models/env_town/Farm_SecondAge_Level1.gltf",   "xz": Vector2(-56, 58), "rot": 15.0,  "scale": 1.12, "collider": true},
+			{"path": "res://assets/models/env_town/Storage_FirstAge_Level2.gltf", "xz": Vector2(-72, 42), "rot": 50.0,  "scale": 1.12, "collider": true},
+			{"path": "res://assets/models/env_town/town_well.glb",                "xz": Vector2(-42, 54), "rot": 0.0,   "scale": 1.06},
+			{"path": "res://assets/models/env_town/Barrel.gltf",                  "xz": Vector2(-50, 49), "rot": 0.0,   "scale": 1.06},
+			{"path": "res://assets/models/env_town/Crate_Stack1.gltf",            "xz": Vector2(-52, 48), "rot": 20.0,  "scale": 1.06},
+			# East Woodsman Rest Cabin
+			{"path": "res://assets/models/env_town/Houses_FirstAge_1_Level1.gltf","xz": Vector2(68, 22),  "rot": -45.0, "scale": 1.14, "collider": true},
+			{"path": "res://assets/models/env_town/Barrel.gltf",                  "xz": Vector2(63, 20),  "rot": 0.0,   "scale": 1.05},
+			# South Border Gate Banners
+			{"path": "res://assets/models/env_town/town_banner_2017.glb",         "xz": Vector2(-6.5, 112),"rot": 180.0,"scale": 1.25},
+			{"path": "res://assets/models/env_town/town_banner_2017.glb",         "xz": Vector2(6.5, 112), "rot": 180.0,"scale": 1.25},
+		],
+		"chests": [
+			{"id": "ag_1", "name": "Peti Kuil Maple Suci",    "xz": Vector2(14, -90),  "rarity": "epic", "gold": 360, "item": "potion_m", "qty": 3, "rot": -25.0},
+			{"id": "ag_2", "name": "Peti Hutan Gugur Barat",  "xz": Vector2(-84, -64), "rarity": "rare", "gold": 280, "item": "potion_m", "qty": 3, "rot": 35.0},
+			{"id": "ag_3", "name": "Peti Puncak Pinus Timur", "xz": Vector2(86, -68),  "rarity": "epic", "gold": 340, "item": "potion_l", "qty": 2, "rot": -40.0},
+			{"id": "ag_4", "name": "Peti Kebun Labu Selatan", "xz": Vector2(-78, 76),  "rarity": "rare", "gold": 240, "item": "food_apple","qty": 5, "rot": 15.0},
+		],
 		"gather_nodes": [
-			{"name": "Batu Ruby Gugur", "xz": Vector2(18, -12), "item": "potion_m", "model": "res://assets/models/items/gem_ruby.glb", "scale": 1.6, "gold": 50},
-			{"name": "Apel Musim Gugur", "xz": Vector2(-14, 18), "item": "food_apple", "model": "res://assets/models/env_crops/apple_crop.glb", "scale": 1.8},
+			{"name": "Batu Ruby Gugur",   "xz": Vector2(36, -34),  "item": "potion_m",   "model": "res://assets/models/items/gem_ruby.glb",     "scale": 1.7, "gold": 50},
+			{"name": "Apel Musim Gugur",  "xz": Vector2(-38, 66),  "item": "food_apple", "model": "res://assets/models/env_crops/apple_crop.glb","scale": 1.9},
+			{"name": "Labu Senja Besar",  "xz": Vector2(-60, 68),  "item": "food_apple", "model": "res://assets/models/env_crops/pumpkin_crop.glb","scale": 1.35},
+			{"name": "Ruby Lembah Barat", "xz": Vector2(-62, -40), "item": "potion_m",   "model": "res://assets/models/items/gem_ruby.glb",     "scale": 1.7, "gold": 55},
+			{"name": "Jamur Gugur Emas",  "xz": Vector2(56, 42),   "item": "potion_m",   "model": "res://assets/models/env_nature/mushroom_3.glb","scale": 2.4, "gold": 35},
+			{"name": "Starlight Stone",   "xz": Vector2(-16, -72), "item": "potion_m",   "model": "res://assets/models/items/starlight_stone.glb","scale": 1.6,"gold": 60},
+			{"name": "Beri Merah Gugur",  "xz": Vector2(22, 66),   "item": "food_apple", "model": "res://assets/models/env_nature/bushberries_1.glb","scale": 0.9},
+			{"name": "Ruby Bukit Timur",  "xz": Vector2(76, -42),  "item": "potion_m",   "model": "res://assets/models/items/gem_ruby.glb",     "scale": 1.7, "gold": 55},
 		],
-		"campfires": [{"name": "Api Unggun Amber Grove", "xz": Vector2(-10, 20)}],
-		"signposts": [{"title": "Penunjuk Amber Grove", "xz": Vector2(6, 36), "msg": "Selatan: SunnyMeadow | Hati-hati Fire Imp di hutan gugur!", "rot": 0.0}],
-		"portals": [{"target": "SunnyMeadow", "label": "Sunny Meadow (Lv.10-25)", "xz": Vector2(0, 54), "tag": "default", "color": Color("#86EFAC"), "rot": 180.0}],
-		"npcs": [{"name": "Thorn", "role": "Penjaga Hutan Gugur", "xz": Vector2(-6, 38), "rot": 25.0, "model": "res://assets/models/npcs/npc_arena_captain.glb", "line": "Daun keemasan di Amber Grove menyembunyikan Fire Imp yang lincah."}],
+		"campfires": [
+			{"name": "Api Unggun Desa Kebun Gugur", "xz": Vector2(-38, 50)},
+			{"name": "Api Unggun Pos Rimba Timur",  "xz": Vector2(62, 24)},
+			{"name": "Api Unggun Jalan Kuil Utara", "xz": Vector2(-14, -56)},
+		],
+		"signposts": [
+			{"title": "Peta Amber Grove", "xz": Vector2(7, 94), "msg": "Barat: Desa Kebun Apel & Labu | Utara (2 Jembatan): Kuil Pohon Maple Suci | Selatan: SunnyMeadow", "rot": 0.0},
+		],
+		"portals": [
+			{"target": "SunnyMeadow", "label": "Sunny Meadow (Lv.10-25)", "xz": Vector2(0, 116), "tag": "default", "color": Color("#86EFAC"), "rot": 180.0},
+		],
+		"npcs": [
+			{"name": "Thorn",    "role": "Penjaga Hutan Gugur", "xz": Vector2(-7, 96),   "rot": 25.0,  "model": "res://assets/models/npcs/npc_arena_captain.glb", "line": "Lembah Amber Grove luas dan indah, tapi Fire Imp & Amber Puglin semakin agresif dekat Kuil Maple di utara!"},
+			{"name": "Bramwell", "role": "Petani Apel & Labu",  "xz": Vector2(-44, 51),  "rot": -20.0, "model": "res://assets/models/npcs/npc_village_elder.glb", "line": "Panen apel dan labu musim gugur kami melimpah! Beristirahatlah di api unggun desa sebelum menyeberangi jembatan."},
+		],
+		# 24 Active Autumn Valley Monsters across 5 spacious hunting sectors!
 		"monsters": [
-			{"id": "snake_green",   "xz": Vector2(12, 4), "model": "res://assets/models/monsters/imp.glb", "name": "Fire Imp"},
-			{"id": "spider_shroom", "xz": Vector2(-12, -10), "model": "res://assets/models/monsters/puglin.glb", "name": "Amber Puglin"},
-			{"id": "wasp_giant",    "xz": Vector2(4, -30), "model": "res://assets/models/monsters/imp.glb", "name": "Elder Fire Imp"},
+			# Zone 1: Southwest Forest Perimeter (4 mobs)
+			{"id": "snake_green",   "xz": Vector2(-84, 34),  "model": "res://assets/models/monsters/imp.glb",    "name": "Fire Imp"},
+			{"id": "spider_shroom", "xz": Vector2(-76, 16),  "model": "res://assets/models/monsters/puglin.glb", "name": "Amber Puglin"},
+			{"id": "snake_green",   "xz": Vector2(-34, 28),  "model": "res://assets/models/monsters/imp.glb",    "name": "Fire Imp"},
+			{"id": "wasp_giant",    "xz": Vector2(-16, 22),  "model": "res://assets/models/monsters/wasp.glb",   "name": "Autumn Hornet"},
+			# Zone 2: Southeast Crimson Hollow (5 mobs)
+			{"id": "snake_green",   "xz": Vector2(46, 56),   "model": "res://assets/models/monsters/imp.glb",    "name": "Fire Imp"},
+			{"id": "spider_shroom", "xz": Vector2(68, 62),   "model": "res://assets/models/monsters/puglin.glb", "name": "Amber Puglin"},
+			{"id": "wasp_giant",    "xz": Vector2(78, 44),   "model": "res://assets/models/monsters/wasp.glb",   "name": "Autumn Hornet"},
+			{"id": "snake_green",   "xz": Vector2(36, 40),   "model": "res://assets/models/monsters/imp.glb",    "name": "Fire Imp"},
+			{"id": "spider_shroom", "xz": Vector2(82, 68),   "model": "res://assets/models/monsters/puglin.glb", "name": "Crimson Puglin"},
+			# Zone 3: Northwest Maple Glade (5 mobs)
+			{"id": "spider_shroom", "xz": Vector2(-62, -46), "model": "res://assets/models/monsters/puglin.glb", "name": "Amber Puglin"},
+			{"id": "snake_green",   "xz": Vector2(-78, -56), "model": "res://assets/models/monsters/imp.glb",    "name": "Fire Imp"},
+			{"id": "wasp_giant",    "xz": Vector2(-46, -68), "model": "res://assets/models/monsters/wasp.glb",   "name": "Autumn Hornet"},
+			{"id": "snake_green",   "xz": Vector2(-32, -40), "model": "res://assets/models/monsters/imp.glb",    "name": "Fire Imp"},
+			{"id": "spider_shroom", "xz": Vector2(-72, -32), "model": "res://assets/models/monsters/puglin.glb", "name": "Maple Puglin"},
+			# Zone 4: Northeast Golden Pine Ridge (5 mobs)
+			{"id": "snake_green",   "xz": Vector2(60, -48),  "model": "res://assets/models/monsters/imp.glb",    "name": "Fire Imp"},
+			{"id": "wasp_giant",    "xz": Vector2(78, -58),  "model": "res://assets/models/monsters/wasp.glb",   "name": "Autumn Hornet"},
+			{"id": "spider_shroom", "xz": Vector2(52, -72),  "model": "res://assets/models/monsters/puglin.glb", "name": "Amber Puglin"},
+			{"id": "snake_green",   "xz": Vector2(36, -46),  "model": "res://assets/models/monsters/imp.glb",    "name": "Fire Imp"},
+			{"id": "wasp_giant",    "xz": Vector2(84, -36),  "model": "res://assets/models/monsters/wasp.glb",   "name": "Autumn Hornet"},
+			# Zone 5: North Sacred Giant Maple Shrine (5 mobs)
+			{"id": "snake_green",   "xz": Vector2(-14, -76), "model": "res://assets/models/monsters/imp.glb",    "name": "Shrine Fire Imp"},
+			{"id": "snake_green",   "xz": Vector2(14, -76),  "model": "res://assets/models/monsters/imp.glb",    "name": "Shrine Fire Imp"},
+			{"id": "spider_shroom", "xz": Vector2(-12, -92), "model": "res://assets/models/monsters/puglin.glb", "name": "Guardian Puglin"},
+			{"id": "spider_shroom", "xz": Vector2(12, -92),  "model": "res://assets/models/monsters/puglin.glb", "name": "Guardian Puglin"},
+			{"id": "wasp_giant",    "xz": Vector2(0, -82),   "model": "res://assets/models/monsters/imp.glb",    "name": "Elder Fire Imp (Elite)"},
 		],
 	}
+
+
+static func _polish_frostpeak_pass(zone: WorldZoneScene, cfg: Dictionary) -> void:
+	# 280x280m GRAND GLACIAL MOUNTAIN PASS:
+	# Towering Snow-Capped Alpine Peaks 360° + 210 Snow Pines + Frozen Glacier Lake + East Snow Watch Fort w/ 2 NPCs + Elevated North Ice Temple Plateau + 24 Monsters!
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 9099
+	var gate_gaps: Array[Dictionary] = [
+		{"xz": Vector2(128.0, 0.0), "r": 16.0}, # East -> StarlightRuins
+	]
+
+	# 1) 360° Towering Snow-Capped Glacial Peaks (24m-38m smooth alpine cliffs!)
+	MapBoundaryBuilder.build_cliff_ring(zone, 274.0, ["N", "S", "W", "E"], Color("#6C86A8"), Color("#EFF7FF"), 24.0, 38.0, 9091, gate_gaps)
+
+	# 2) Dense Outer Snow-Laden Pine Forest hugging the alpine slopes (210 giant snow pines!)
+	var p1_ex: Dictionary = _extract_mesh_and_xform("res://assets/models/env_biomes/snow/pinetree_snow_1.glb")
+	var p2_ex: Dictionary = _extract_mesh_and_xform("res://assets/models/env_biomes/snow/pinetree_snow_2.glb")
+	if not p1_ex.is_empty() and not p2_ex.is_empty():
+		var px1: Array[Transform3D] = []; var px2: Array[Transform3D] = []
+		var l1: Transform3D = p1_ex["xform"] as Transform3D
+		var l2: Transform3D = p2_ex["xform"] as Transform3D
+		for i: int in range(210):
+			var s_i: int = i % 4
+			var x: float = 0.0; var z: float = 0.0
+			if s_i == 0: x = rng.randf_range(-124.0, 124.0); z = rng.randf_range(-132.0, -116.0)
+			elif s_i == 1: x = rng.randf_range(-124.0, 124.0); z = rng.randf_range(116.0, 132.0)
+			elif s_i == 2: x = rng.randf_range(-132.0, -116.0); z = rng.randf_range(-122.0, 122.0)
+			else:
+				x = rng.randf_range(116.0, 132.0); z = rng.randf_range(-122.0, 122.0)
+				if absf(z) < 15.0: continue
+			var py: float = _sample_height(x, z, cfg) - 0.25
+			var sc: float = rng.randf_range(2.8, 4.5)
+			var xf: Transform3D = Transform3D(Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3.ONE * sc), Vector3(x, py, z))
+			if i % 2 == 0: px1.append(xf * l1)
+			else: px2.append(xf * l2)
+		_add_multimesh_node(zone, "MM_FrostPerimeterPines1", p1_ex["mesh"] as Mesh, px1)
+		_add_multimesh_node(zone, "MM_FrostPerimeterPines2", p2_ex["mesh"] as Mesh, px2)
+		zone.total_tree_instances += px1.size() + px2.size()
+
+	var root: Node3D = Node3D.new()
+	root.name = "FrostpeakArchitecture"
+	zone.add_child(root)
+
+	# 3) GLACIAL LAKE SHORELINE (center: (-42, 42), r = 22m) — Snowy Boulders + Cozy Wooden Snow Jetty!
+	var srock_ex: Dictionary = _extract_mesh_and_xform("res://assets/models/env_biomes/snow/rock_snow_1.glb")
+	if not srock_ex.is_empty():
+		var sr_xf: Array[Transform3D] = []
+		var lsr: Transform3D = srock_ex["xform"] as Transform3D
+		for i: int in range(32):
+			var ang: float = float(i) * TAU / 32.0
+			if ang > -0.35 and ang < 0.35:
+				continue # Keep East lakeside dock landing clear!
+			var rr: float = rng.randf_range(22.5, 25.5)
+			var rx: float = -42.0 + cos(ang) * rr
+			var rz: float = 42.0 + sin(ang) * rr
+			sr_xf.append(Transform3D(Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3.ONE * rng.randf_range(1.4, 2.6)), Vector3(rx, _sample_height(rx, rz, cfg) - 0.14, rz)) * lsr)
+		_add_multimesh_node(root, "MM_GlacierLakeRocks", srock_ex["mesh"] as Mesh, sr_xf)
+		zone.total_clutter_instances += sr_xf.size()
+
+	var wood_m: StandardMaterial3D = StandardMaterial3D.new(); wood_m.albedo_color = Color("#7A5D46"); wood_m.roughness = 0.76
+	var warm_glow: StandardMaterial3D = StandardMaterial3D.new(); warm_glow.albedo_color = Color("#FFE3A3"); warm_glow.emission_enabled = true; warm_glow.emission = Color("#FFB84D"); warm_glow.emission_energy_multiplier = 2.4
+	var orb_m: SphereMesh = SphereMesh.new(); orb_m.radius = 0.24; orb_m.height = 0.44; orb_m.material = warm_glow
+	var jetty_m: BoxMesh = BoxMesh.new(); jetty_m.size = Vector3(8.5, 0.30, 4.2); jetty_m.material = wood_m
+	var jmi: MeshInstance3D = MeshInstance3D.new(); jmi.mesh = jetty_m; jmi.position = Vector3(-19.5, 0.04, 42.0); root.add_child(jmi)
+
+	# 4) GRAND SNOW-STONE STAIRCASE ascending to the Elevated North Glacier Plateau (z = -24 .. -38, y = 0.0 -> +3.2m)!
+	var stone_m: StandardMaterial3D = StandardMaterial3D.new(); stone_m.albedo_color = Color("#9CB2CC"); stone_m.roughness = 0.65
+	var frost_m: StandardMaterial3D = StandardMaterial3D.new(); frost_m.albedo_color = Color("#DCEBFF"); frost_m.roughness = 0.56
+	var stair_w: float = 16.0
+	var n_st: int = 12
+	var dz_s: float = 14.0 / float(n_st)
+	var dy_s: float = 3.2 / float(n_st)
+	for si: int in range(n_st):
+		var sz: float = -24.0 - (float(si) + 0.5) * dz_s
+		var sy: float = float(si + 1) * dy_s
+		var sm: BoxMesh = BoxMesh.new(); sm.size = Vector3(stair_w, 0.30, dz_s + 0.28); sm.material = frost_m if si % 2 == 0 else stone_m
+		var smi: MeshInstance3D = MeshInstance3D.new(); smi.mesh = sm; smi.position = Vector3(-4.0, sy - 0.14, sz); root.add_child(smi)
+	for sx: float in [-1.0, 1.0]:
+		_spawn_static_prop(zone, "res://assets/models/env_ruins/pillar_decorated.gltf", Vector3(-4.0 + sx * 9.5, -0.1, -23.0), 0.0, 1.80, false)
+		_spawn_static_prop(zone, "res://assets/models/env_ruins/pillar_decorated.gltf", Vector3(-4.0 + sx * 9.5, 3.1, -39.0), 0.0, 1.80, false)
+		_spawn_static_prop(zone, "res://assets/models/env_ruins/candelabrum_tall.glb", Vector3(-4.0 + sx * 8.2, 0.0, -23.0), 0.0, 1.25, false)
+		var om1: MeshInstance3D = MeshInstance3D.new(); om1.mesh = orb_m; om1.position = Vector3(-4.0 + sx * 8.2, 2.35, -23.0); root.add_child(om1)
+		_spawn_static_prop(zone, "res://assets/models/env_ruins/candelabrum_tall.glb", Vector3(-4.0 + sx * 8.2, 3.2, -39.0), 0.0, 1.25, false)
+		var om2: MeshInstance3D = MeshInstance3D.new(); om2.mesh = orb_m; om2.position = Vector3(-4.0 + sx * 8.2, 5.55, -39.0); root.add_child(om2)
+
+	# 5) ANCIENT ICE TEMPLE SANCTUARY on North Glacier Plateau (center: (-4, -84), y = +3.2m)!
+	var ty: float = 3.2
+	var ice_glow: StandardMaterial3D = StandardMaterial3D.new()
+	ice_glow.albedo_color = Color("#9BE8FF"); ice_glow.emission_enabled = true; ice_glow.emission = Color("#5ECFFF"); ice_glow.emission_energy_multiplier = 0.85
+	var dais_m: CylinderMesh = CylinderMesh.new(); dais_m.radial_segments = 32; dais_m.top_radius = 22.0; dais_m.bottom_radius = 23.5; dais_m.height = 0.55; dais_m.material = stone_m
+	var dmi: MeshInstance3D = MeshInstance3D.new(); dmi.mesh = dais_m; dmi.position = Vector3(-4.0, ty + 0.24, -84.0); root.add_child(dmi)
+	var disc_m: CylinderMesh = CylinderMesh.new(); disc_m.radial_segments = 32; disc_m.top_radius = 8.5; disc_m.bottom_radius = 8.5; disc_m.height = 0.06; disc_m.material = ice_glow
+	var dsc_mi: MeshInstance3D = MeshInstance3D.new(); dsc_mi.mesh = disc_m; dsc_mi.position = Vector3(-4.0, ty + 0.56, -84.0); root.add_child(dsc_mi)
+	for ai: int in range(12):
+		var ang: float = float(ai) * TAU / 12.0
+		var ax: float = -4.0 + cos(ang) * 24.0
+		var az: float = -84.0 + sin(ang) * 24.0
+		if absf(ax + 4.0) < 7.5 and az > -84.0:
+			continue
+		_spawn_static_prop(zone, "res://assets/models/env_ruins/wall_arched.gltf" if ai % 2 == 0 else "res://assets/models/env_ruins/wall_cracked.gltf", Vector3(ax, ty - 0.1, az), rad_to_deg(-ang) + 90.0, 1.68, false)
+		if ai % 2 == 0:
+			_spawn_static_prop(zone, "res://assets/models/env_ruins/candelabrum_tall.glb", Vector3(-4.0 + cos(ang) * 19.5, ty + 0.45, -84.0 + sin(ang) * 19.5), 0.0, 1.25, false)
+			var fl: MeshInstance3D = MeshInstance3D.new(); fl.mesh = orb_m; fl.position = Vector3(-4.0 + cos(ang) * 19.5, ty + 2.8, -84.0 + sin(ang) * 19.5); root.add_child(fl)
+
+	# Tasteful Pale Ice Crystal Accents around the Ice Temple & Glacier Lake
+	var crys_m: CylinderMesh = CylinderMesh.new(); crys_m.radial_segments = 6; crys_m.top_radius = 0.08; crys_m.bottom_radius = 0.72; crys_m.height = 1.0; crys_m.material = ice_glow
+	var c_xf: Array[Transform3D] = []
+	for cp: Vector2 in [Vector2(-30, -84), Vector2(22, -84), Vector2(-64, 42), Vector2(-42, 66), Vector2(-78, -56), Vector2(68, -60)]:
+		var py: float = _sample_height(cp.x, cp.y, cfg)
+		for k: int in range(2):
+			var ch: float = rng.randf_range(2.6, 5.2)
+			var cb: Basis = Basis(Vector3.UP, rng.randf_range(0.0, TAU)).rotated(Vector3.FORWARD, rng.randf_range(-0.30, 0.30)).scaled(Vector3(0.95, ch, 0.95))
+			c_xf.append(Transform3D(cb, Vector3(cp.x + rng.randf_range(-2.0, 2.0), py + ch * 0.40, cp.y + rng.randf_range(-2.0, 2.0))))
+	_add_multimesh_node(root, "MM_GlacialIceCrystals", crys_m, c_xf)
+
+	# Warm contrasting lantern lights at East Snow Fort, Glacier Dock & North Ice Temple!
+	for ld in [[Vector3(64, 6.0, -4), Color("#FFD996"), 2.2, 30.0], [Vector3(-4, 11.0, -84), Color("#B8E8FF"), 2.4, 34.0]]:
+		var ol: OmniLight3D = OmniLight3D.new(); ol.position = ld[0]; ol.light_color = ld[1]; ol.light_energy = float(ld[2]); ol.omni_range = float(ld[3]); root.add_child(ol)
 
 
 static func _cfg_frostpeak_pass() -> Dictionary:
-	var r1: PackedVector2Array = PackedVector2Array([Vector2(54, 0), Vector2(24, -8), Vector2(0, 6), Vector2(-26, -6), Vector2(-50, 0)])
+	# 280x280m GRAND GLACIAL MOUNTAIN PASS (East Snow Fort w/ 2 NPCs, Frozen Glacier Lake, Stepped North Ice Temple Plateau, 24 Active Monsters!)
+	var r_main: PackedVector2Array = PackedVector2Array([
+		Vector2(118, 0), Vector2(68, -4), Vector2(24, 4), Vector2(-4, 0), Vector2(-56, -4), Vector2(-94, 4)
+	])
+	var r_north: PackedVector2Array = PackedVector2Array([
+		Vector2(-4, 0), Vector2(-4, -24), Vector2(-4, -44), Vector2(-4, -84)
+	])
+	var r_south_lake: PackedVector2Array = PackedVector2Array([
+		Vector2(68, -4), Vector2(46, 42), Vector2(10, 48), Vector2(-14, 42), Vector2(-4, 0)
+	])
+	var r_high_ew: PackedVector2Array = PackedVector2Array([
+		Vector2(-72, -56), Vector2(-36, -54), Vector2(-4, -52), Vector2(36, -54), Vector2(72, -56)
+	])
 	return {
-		"size": 140.0, "seed": 9009, "hill_amp": 3.8, "rim_height": 7.5,
-		"spawns": {"default": Vector3(46, 0, 0)},
-		"roads": [{"pts": r1, "half_w": 3.5}],
-		"clearings": [{"xz": Vector2(46, 0), "r": 12.0}, {"xz": Vector2(0, 6), "r": 15.0}, {"xz": Vector2(-38, 0), "r": 14.0}],
-		"water": {},
+		"size": 280.0, "seed": 9009, "hill_amp": 2.8, "rim_height": 9.0,
+		"custom_bounds": {"min_x": -120.0, "max_x": 120.0, "min_z": -120.0, "max_z": 120.0},
+		"elev_tiers": [
+			{"z_start": -24.0, "z_end": -38.0, "dh": 3.2}, # Elevated North Glacier Temple Plateau (+3.2m)!
+		],
+		"spawns": {"default": Vector3(104, 0, 0)},
+		"roads": [
+			{"pts": r_main,       "half_w": 4.2},
+			{"pts": r_north,      "half_w": 4.5},
+			{"pts": r_south_lake, "half_w": 3.4},
+			{"pts": r_high_ew,    "half_w": 3.4},
+		],
+		"clearings": [
+			{"xz": Vector2(104, 0),   "r": 14.0}, # East Portal from StarlightRuins
+			{"xz": Vector2(66, -4),   "r": 24.0}, # East Snow Watch Fort & Dwarf Forge
+			{"xz": Vector2(-42, 42),  "r": 28.0}, # Southwest Frozen Glacier Lake Basin
+			{"xz": Vector2(36, 56),   "r": 22.0}, # Hunting Zone 1: Southeast Snowy Pines
+			{"xz": Vector2(-78, 4),   "r": 24.0}, # Hunting Zone 2: West Frost Pass
+			{"xz": Vector2(-68, -58), "r": 24.0}, # Hunting Zone 3: Northwest Glacier Ridge
+			{"xz": Vector2(68, -58),  "r": 24.0}, # Hunting Zone 4: Northeast Ice Cavern Slope
+			{"xz": Vector2(-4, -84),  "r": 30.0}, # Hunting Zone 5: Elevated North Ice Temple
+		],
+		"water": {
+			"kind": "pond", "center": Vector2(-42, 42), "radius": 22.0,
+			"plane_size": Vector2(46.0, 46.0), "plane_pos": Vector3(-42.0, -0.35, 42.0),
+			"shallow": Color("#78E8FF"), "deep": Color("#206BA6")
+		},
 		"terrain_pal": {
-			"grass_a": Color("#DAE8F6"), "grass_b": Color("#EEF6FF"), "hill": Color("#A8BED8"),
-			"road_a": Color("#8FA4BE"), "road_b": Color("#6F839E"), "bank": Color("#C2D6EA"), "cobble": 1.0
+			"grass_a": Color("#DAE8F6"), "grass_b": Color("#F0F8FF"), "hill": Color("#A9C0DA"),
+			"road_a": Color("#8FA4BE"), "road_b": Color("#6E829E"), "bank": Color("#C6DAF0"), "cobble": 1.0
 		},
 		"env": {
-			"sky_top": Color("#5686BE"), "sky_hor": Color("#D4E8FA"), "gnd_bot": Color("#B8CCE2"),
-			"fog_col": Color("#D6E8F8"), "fog_dens": 0.006, "amb": 0.86, "sun_energy": 1.32,
-			"sun_col": Color("#F0F8FF"), "particle_col": Color("#FFFFFF"), "particle_fall": true
+			"sky_top": Color("#4E82BE"), "sky_hor": Color("#D6EAFC"), "gnd_bot": Color("#B8CCE2"),
+			"fog_col": Color("#D6E9FA"), "fog_dens": 0.0028, "amb": 0.88, "sun_energy": 1.32,
+			"sun_col": Color("#F2F9FF"), "particle_col": Color("#FFFFFF"), "particle_fall": true
 		},
+		"lantern_color": Color("#FFD680"),
 		"trees": [
-			{"path": "res://assets/models/env_biomes/snow/pinetree_snow_1.glb",   "count": 115, "s_min": 2.0, "s_max": 3.4, "road_pad": 4.0},
-			{"path": "res://assets/models/env_biomes/snow/pinetree_snow_2.glb",   "count": 88,  "s_min": 2.0, "s_max": 3.2, "road_pad": 4.0},
-			{"path": "res://assets/models/env_biomes/snow/birchtree_snow_1.glb",  "count": 62,  "s_min": 1.8, "s_max": 2.8, "road_pad": 3.8},
-			{"path": "res://assets/models/env_biomes/snow/commontree_snow_1.glb", "count": 50,  "s_min": 1.9, "s_max": 3.0, "road_pad": 4.0},
+			{"path": "res://assets/models/env_biomes/snow/pinetree_snow_1.glb",   "count": 145, "s_min": 2.1, "s_max": 3.6, "road_pad": 4.6},
+			{"path": "res://assets/models/env_biomes/snow/pinetree_snow_2.glb",   "count": 120, "s_min": 2.1, "s_max": 3.5, "road_pad": 4.6},
+			{"path": "res://assets/models/env_biomes/snow/birchtree_snow_1.glb",  "count": 85,  "s_min": 1.9, "s_max": 3.0, "road_pad": 4.4},
+			{"path": "res://assets/models/env_biomes/snow/commontree_snow_1.glb", "count": 70,  "s_min": 2.0, "s_max": 3.2, "road_pad": 4.6},
 		],
 		"clutter": [
-			{"path": "res://assets/models/env_biomes/snow/bush_snow_1.glb",     "count": 65, "s_min": 0.75, "s_max": 1.25, "hug_road": true},
-			{"path": "res://assets/models/env_biomes/snow/rock_snow_1.glb",     "count": 55, "s_min": 1.0, "s_max": 1.9},
-			{"path": "res://assets/models/env_biomes/snow/rock_snow_2.glb",     "count": 45, "s_min": 0.9, "s_max": 1.7},
-			{"path": "res://assets/models/env_biomes/snow/woodlog_snow.glb",    "count": 30, "s_min": 0.9, "s_max": 1.4, "hug_road": true},
+			{"path": "res://assets/models/env_biomes/snow/bush_snow_1.glb",    "count": 110, "s_min": 0.85, "s_max": 1.4, "hug_road": true},
+			{"path": "res://assets/models/env_biomes/snow/rock_snow_1.glb",    "count": 95,  "s_min": 1.1,  "s_max": 2.2},
+			{"path": "res://assets/models/env_biomes/snow/rock_snow_2.glb",    "count": 85,  "s_min": 1.0,  "s_max": 1.9},
+			{"path": "res://assets/models/env_biomes/snow/woodlog_snow.glb",   "count": 55,  "s_min": 1.0,  "s_max": 1.6, "hug_road": true},
+			{"path": "res://assets/models/env_biomes/snow/treestump_snow.glb", "count": 50,  "s_min": 1.0,  "s_max": 1.6},
 		],
-		"props": [],
-		"chests": [{"id": "fp_1", "name": "Peti Kristal Es", "xz": Vector2(-38, -6), "rarity": "legendary", "gold": 520, "item": "potion_l", "qty": 3}],
+		"props": [
+			# East Snow Watch Fort & Dwarf Forge Village (x: 54..84, z: -22..+20)
+			{"path": "res://assets/models/env_town/Barracks_FirstAge_Level2.gltf",  "xz": Vector2(68, -18), "rot": 0.0,   "scale": 1.24, "collider": true},
+			{"path": "res://assets/models/env_town/WatchTower_FirstAge_Level1.gltf","xz": Vector2(84, -12), "rot": -90.0, "scale": 1.32, "collider": true},
+			{"path": "res://assets/models/env_town/WatchTower_FirstAge_Level1.gltf","xz": Vector2(84, 10),  "rot": -90.0, "scale": 1.32, "collider": true},
+			{"path": "res://assets/models/env_town/Houses_SecondAge_1_Level1.gltf", "xz": Vector2(56, -14), "rot": 25.0,  "scale": 1.18, "collider": true},
+			{"path": "res://assets/models/env_town/Houses_SecondAge_2_Level1.gltf", "xz": Vector2(60, 14),  "rot": -25.0, "scale": 1.18, "collider": true},
+			{"path": "res://assets/models/env_town/Storage_FirstAge_Level2.gltf",   "xz": Vector2(74, 14),  "rot": -45.0, "scale": 1.12, "collider": true},
+			{"path": "res://assets/models/env_town/Barrel.gltf",                    "xz": Vector2(64, -10), "rot": 0.0,   "scale": 1.06},
+			{"path": "res://assets/models/env_town/Crate_Stack1.gltf",              "xz": Vector2(62, -9),  "rot": 20.0,  "scale": 1.06},
+			{"path": "res://assets/models/env_town/town_banner_2017.glb",           "xz": Vector2(106, -6), "rot": -90.0, "scale": 1.28},
+			{"path": "res://assets/models/env_town/town_banner_2017.glb",           "xz": Vector2(106, 6),  "rot": -90.0, "scale": 1.28},
+			# Western Frost Pass Lookout Cabin
+			{"path": "res://assets/models/env_town/Houses_FirstAge_2_Level1.gltf",  "xz": Vector2(-86, 16), "rot": 40.0,  "scale": 1.14, "collider": true},
+			{"path": "res://assets/models/env_town/Barrel.gltf",                    "xz": Vector2(-81, 13), "rot": 0.0,   "scale": 1.05},
+			# Ice Temple Banners
+			{"path": "res://assets/models/env_ruins/banner_shield_blue.gltf",       "xz": Vector2(-12, -62),"rot": 0.0,   "scale": 1.45},
+			{"path": "res://assets/models/env_ruins/banner_shield_blue.gltf",       "xz": Vector2(4, -62),  "rot": 0.0,   "scale": 1.45},
+		],
+		"chests": [
+			{"id": "fp_1", "name": "Peti Legendaris Kuil Es",  "xz": Vector2(-4, -96),  "rarity": "legendary", "gold": 580, "item": "potion_l", "qty": 3, "rot": 0.0},
+			{"id": "fp_2", "name": "Peti Gletser Barat Laut",  "xz": Vector2(-84, -64), "rarity": "epic",      "gold": 440, "item": "potion_l", "qty": 2, "rot": 35.0},
+			{"id": "fp_3", "name": "Peti Danau Beku Selatan",  "xz": Vector2(-42, 74),  "rarity": "epic",      "gold": 420, "item": "potion_l", "qty": 2, "rot": 15.0},
+			{"id": "fp_4", "name": "Peti Puncak Salju Timur",  "xz": Vector2(84, -66),  "rarity": "epic",      "gold": 460, "item": "potion_l", "qty": 2, "rot": -40.0},
+		],
 		"gather_nodes": [
-			{"name": "Kristal Safir Es", "xz": Vector2(-14, 14), "item": "potion_l", "model": "res://assets/models/items/gem_sapphire.glb", "scale": 1.6, "gold": 65},
+			{"name": "Kristal Safir Es",      "xz": Vector2(-14, 16),  "item": "potion_l", "model": "res://assets/models/items/gem_sapphire.glb",    "scale": 1.7, "gold": 65},
+			{"name": "Berlian Gletser",       "xz": Vector2(-62, -52), "item": "potion_l", "model": "res://assets/models/items/gem_diamond.glb",     "scale": 1.7, "gold": 75},
+			{"name": "Starlight Stone Salju", "xz": Vector2(58, -54),  "item": "potion_l", "model": "res://assets/models/items/starlight_stone.glb", "scale": 1.7, "gold": 65},
+			{"name": "Kristal Danau Es",      "xz": Vector2(-14, 52),  "item": "potion_l", "model": "res://assets/models/items/gem_sapphire.glb",    "scale": 1.7, "gold": 65},
+			{"name": "Inti Bintang Beku",     "xz": Vector2(14, -76),  "item": "potion_l", "model": "res://assets/models/items/starlight_core.glb",  "scale": 1.6, "gold": 80},
+			{"name": "Kristal Lereng Barat",  "xz": Vector2(-78, -14), "item": "potion_l", "model": "res://assets/models/items/gem_sapphire.glb",    "scale": 1.7, "gold": 65},
+			{"name": "Berlian Selatan",       "xz": Vector2(44, 62),   "item": "potion_l", "model": "res://assets/models/items/gem_diamond.glb",     "scale": 1.7, "gold": 75},
 		],
-		"campfires": [{"name": "Api Unggun Penghangat Salju", "xz": Vector2(18, -12)}, {"name": "Perapian Lembah Es", "xz": Vector2(-24, 6)}],
-		"signposts": [{"title": "Penunjuk Frostpeak", "xz": Vector2(36, -4), "msg": "Timur: Starlight Ruins | Tetap hangat dekat api unggun!", "rot": 0.0}],
-		"portals": [{"target": "StarlightRuins", "label": "Starlight Ruins (Lv.55-82)", "xz": Vector2(54, 0), "tag": "default", "color": Color("#818CF8"), "rot": 90.0}],
-		"npcs": [{"name": "Dain", "role": "Pandai Besi Kurcaci", "xz": Vector2(22, -14), "rot": -40.0, "model": "res://assets/models/npcs/npc_dwarf_smith.glb", "line": "Udara Frostpeak membekukan baja biasa, namun Starlight Stone tetap bersinar!"}],
+		"campfires": [
+			{"name": "Api Unggun Benteng Salju",  "xz": Vector2(64, -8)},
+			{"name": "Perapian Tepi Danau Beku",  "xz": Vector2(-12, 38)},
+			{"name": "Perapian Tangga Kuil Es",   "xz": Vector2(10, -46)},
+		],
+		"signposts": [
+			{"title": "Penunjuk Frostpeak Pass", "xz": Vector2(92, -6), "msg": "Timur: Starlight Ruins | Barat: Danau Gletser & Jalur Salju | Utara: Tangga Dataran Tinggi Kuil Es!", "rot": 0.0},
+		],
+		"portals": [
+			{"target": "StarlightRuins", "label": "Starlight Ruins (Lv.55-82)", "xz": Vector2(116, 0), "tag": "default", "color": Color("#818CF8"), "rot": 90.0},
+		],
+		"npcs": [
+			{"name": "Dain",  "role": "Pandai Besi Kurcaci",  "xz": Vector2(62, -12), "rot": -35.0, "model": "res://assets/models/npcs/npc_dwarf_smith.glb", "line": "Udara Frostpeak membekukan baja biasa, namun Starlight Stone tetap bersinar terang di bengkel kami!"},
+			{"name": "Freya", "role": "Komandan Pos Salju",   "xz": Vector2(70, 4),   "rot": -60.0, "model": "res://assets/models/npcs/npc_town_guard.glb",  "line": "Naiki tangga batu utara menuju Kuil Es Gletser jika kamu cukup kuat menghadapi Frost Warden!"},
+		],
+		# 24 Active Glacial & Frost Monsters across 5 spacious alpine zones!
 		"monsters": [
-			{"id": "skeleton_guard", "xz": Vector2(2, 10), "model": "res://assets/models/monsters/skeleton.glb", "name": "Frost Skeleton"},
-			{"id": "bat_star",       "xz": Vector2(-18, -8), "model": "res://assets/models/monsters/bat.glb", "name": "Ice Wing Bat"},
-			{"id": "skeleton_guard", "xz": Vector2(-36, 4), "model": "res://assets/models/monsters/skeleton.glb", "name": "Frost Warden"},
+			# Zone 1: Southeast Snowy Pines (5 mobs)
+			{"id": "skeleton_guard", "xz": Vector2(36, 48),  "model": "res://assets/models/monsters/skeleton.glb", "name": "Frost Skeleton"},
+			{"id": "bat_star",       "xz": Vector2(54, 62),  "model": "res://assets/models/monsters/bat.glb",      "name": "Ice Wing Bat"},
+			{"id": "skeleton_guard", "xz": Vector2(22, 62),  "model": "res://assets/models/monsters/skeleton.glb", "name": "Snow Soldier"},
+			{"id": "bat_star",       "xz": Vector2(64, 42),  "model": "res://assets/models/monsters/bat.glb",      "name": "Blizzard Bat"},
+			{"id": "skeleton_guard", "xz": Vector2(10, 32),  "model": "res://assets/models/monsters/skeleton.glb", "name": "Frost Skeleton"},
+			# Zone 2: Southwest Frozen Lake Perimeter (4 mobs)
+			{"id": "bat_star",       "xz": Vector2(-16, 62), "model": "res://assets/models/monsters/bat.glb",      "name": "Ice Wing Bat"},
+			{"id": "skeleton_guard", "xz": Vector2(-72, 46), "model": "res://assets/models/monsters/skeleton.glb", "name": "Glacier Guard"},
+			{"id": "bat_star",       "xz": Vector2(-62, 68), "model": "res://assets/models/monsters/bat.glb",      "name": "Ice Wing Bat"},
+			{"id": "skeleton_guard", "xz": Vector2(-42, 70), "model": "res://assets/models/monsters/skeleton.glb", "name": "Frozen Skeleton"},
+			# Zone 3: West Frost Pass (5 mobs)
+			{"id": "skeleton_guard", "xz": Vector2(-66, 2),  "model": "res://assets/models/monsters/skeleton.glb", "name": "Frost Skeleton"},
+			{"id": "bat_star",       "xz": Vector2(-82, -10),"model": "res://assets/models/monsters/bat.glb",      "name": "Ice Wing Bat"},
+			{"id": "skeleton_guard", "xz": Vector2(-46, -12),"model": "res://assets/models/monsters/skeleton.glb", "name": "Frost Warden"},
+			{"id": "bat_star",       "xz": Vector2(-92, 6),  "model": "res://assets/models/monsters/bat.glb",      "name": "Blizzard Bat"},
+			{"id": "skeleton_guard", "xz": Vector2(-28, 12), "model": "res://assets/models/monsters/skeleton.glb", "name": "Frost Skeleton"},
+			# Zone 4: North Plateau — West & East Ridges (5 mobs)
+			{"id": "skeleton_guard", "xz": Vector2(-62, -56),"model": "res://assets/models/monsters/skeleton.glb", "name": "Frost Warden"},
+			{"id": "bat_star",       "xz": Vector2(-76, -68),"model": "res://assets/models/monsters/bat.glb",      "name": "Glacier Bat"},
+			{"id": "skeleton_guard", "xz": Vector2(58, -56), "model": "res://assets/models/monsters/skeleton.glb", "name": "Frost Warden"},
+			{"id": "bat_star",       "xz": Vector2(74, -66), "model": "res://assets/models/monsters/bat.glb",      "name": "Blizzard Bat"},
+			{"id": "skeleton_guard", "xz": Vector2(36, -54), "model": "res://assets/models/monsters/skeleton.glb", "name": "Ice Sentinel"},
+			# Zone 5: Elevated North Ice Temple Sanctuary (5 mobs)
+			{"id": "skeleton_guard", "xz": Vector2(-18, -76),"model": "res://assets/models/monsters/skeleton.glb", "name": "Ice Temple Warden"},
+			{"id": "skeleton_guard", "xz": Vector2(10, -76), "model": "res://assets/models/monsters/skeleton.glb", "name": "Ice Temple Warden"},
+			{"id": "bat_star",       "xz": Vector2(-14, -92),"model": "res://assets/models/monsters/bat.glb",      "name": "Frost Herald"},
+			{"id": "bat_star",       "xz": Vector2(6, -92),  "model": "res://assets/models/monsters/bat.glb",      "name": "Frost Herald"},
+			{"id": "skeleton_lord",  "xz": Vector2(-4, -84), "model": "res://assets/models/monsters/skeleton.glb", "name": "Frostpeak Sovereign (Elite)"},
 		],
 	}
-
 
 static func _cfg_slime_cavern() -> Dictionary:
 	var r1: PackedVector2Array = PackedVector2Array([Vector2(0, 42), Vector2(0, 14), Vector2(0, -16), Vector2(0, -36)])
